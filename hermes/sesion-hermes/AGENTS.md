@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ activo | 07/10/2026 · rev. 10/10/2026 | Antonio |
+| ✅ activo | 07/10/2026 · rev. 07/11/2026 | Antonio |
 
 > Esquema de backup de Hermes: respaldo canónico, tarball con `restore.sh` dentro, credenciales en 0600, retención de 30 días y copia saneada en dotfiles.
 
@@ -216,6 +216,7 @@ Unidades de usuario del esquema (copia en `~/Config/hermes/units/`; las del dual
 | `hermes-auto-update.service` + `.timer` | actualiza Hermes solo los domingos de madrugada: comprueba release, actualiza con snapshot previo, re-niega la telemetría y avisa por Telegram (sección propia más abajo) |
 | `hermes-dual-sync-{import,export,apagado}.service` + `.timer` | estado compartido con Windows (ver «Dual boot») |
 | `hermes-renumerar.service` + `hermes-renumerar.timer` | renumera el orden de las sesiones cada minuto (`display_order`) para que la app no «corte» la conversación (ver «Dual boot») |
+| `hermes-alternar-modelos.{service,timer}` | cada 10 min sondea `deepseek-v4.1-flash` y `mimo-v2.6-flash` (2 de 3 intentos para darlo por viable) y deja como primario al que responda, con prioridad fija para deepseek; si ninguno va, no toca nada. Script: `~/.hermes/scripts/alternar-modelos.py` (entra en el tarball como `scripts/`), log en `~/.hermes/logs/alternar-modelos.log`. Por eso `model.default` puede aparecer en `mimo-v2.6-flash` aunque el preferido sea deepseek: es el relevo automático, no un cambio a mano |
 | `hermes-gateway.service` | **del propio Hermes**, no del esquema: la recrea `hermes gateway install` |
 
 ```bash
@@ -308,12 +309,11 @@ Los modelos se alternan con `/model <alias>`. Los alias viven en `model.aliases`
 | `nvidia` | `nvidia/nvidia/nemotron-3-ultra-550b-a55b` | agente `nvidia` |
 | `glimmer` | `nvidia/meta/muse-glimmer-30b` | whitelist |
 | `lightning` | `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` | whitelist |
-| `vision` | `nvidia/meta/llama-3.2-11b-vision-instruct` | whitelist |
 | `local-qwen35` | `lmstudio/qwen3.5-9b` | descargado en LM Studio |
 | `local-gemma` | `lmstudio/google/gemma-4-e4b` | descargado en LM Studio (único con visión) |
 | `multimodal` | `opencode-go/mimo-v2.5` | agente `multimodal` |
 
-> **Alias en `config.yaml` que no entran en esta tabla simple** (valor objeto o nombre distinto al catálogo OpenCode, documentados aparte): `nemotron-super-vl` → `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b`, `bolt` → `nvidia/nvidia/nemotron-3.5-bolt-e4b`, `flashnext` → objeto `qwen3.8-flash-next` en `:1919` (llama.cpp). El script de auditoría lee solo los 8 alias de valor simple arriba; estos tres se gestionan con `hermes-nvidia-aliases` y no se replican en el export de Windows.
+> **Alias en `config.yaml` que no entran en esta tabla simple** (valor objeto o nombre distinto al catálogo OpenCode, documentados aparte): `nemotron-super-vl` → `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b`, `bolt` → `nvidia/nvidia/nemotron-3.5-bolt-e4b`, `flashnext` → objeto `qwen3.8-flash-next` en `:1919` (llama.cpp) y `strata` → objeto `qwen3.8-flash-next-iq3_xxs` en `:8090` (llama.cpp). El script de auditoría lee solo los 7 alias de valor simple arriba; estos cuatro se gestionan a mano y no se replican en el export de Windows. El alias `vision` ya no existe: `meta/llama-3.2-11b-vision-instruct` salió del whitelist de OpenCode y `hermes-nvidia-aliases` retiró el alias (la visión de imágenes adjuntas la cubre `auxiliary.vision`, arriba).
 
 Requisito que vive **fuera** del backup de Hermes (es config de LM Studio, no de Hermes): `defaultContextLength` en `~/.lmstudio/settings.json` debe ser ≥ 65536; aquí está en 81920 (valor con el que los tres locales caben juntos en 16 GB: gemma-4-e4b 6,7 GB, qwen3.8-9b 11,5 GB). Hermes exige 64 000 tokens de ventana; con el valor de fábrica (8192) rechaza el local como modelo principal y deja inservible el escalón `lmstudio` de la cadena de respaldo (cae al escalón anterior).
 
@@ -576,7 +576,7 @@ Todo lo que se montó a mano vive en la raíz de `~/Config/hermes/` y entra en l
 
 `hermes-auditoria-manual` (`hermes-auditoria-manual.sh` + `.py`, atajo en `~/.local/bin`) contrasta **este documento y sus copias con el sistema vivo** y responde a la pregunta «¿está al día el manual?» sin releerlo a ojo. Devuelve **0** si todo cuadra y **1** si hay desfases (los enumera); `--json` para máquinas y `--sin-espejo` para saltarse el vault (equipos sin MEGA).
 
-Qué comprueba (10 bloques, ~100 comprobaciones):
+Qué comprueba (10 bloques, ~140 comprobaciones):
 
 | Bloque | Contraste |
 |---|---|
@@ -595,7 +595,7 @@ Se ejecuta a mano antes de dar por bueno un cambio del esquema (y después de to
 
 ## Skills propias
 
-Las skills viven en `~/.hermes/skills/` (entran en el backup). Las de autoría local, todas en `autonomous-ai-agents/`: `hermes-agent`, `hermes-backup-restore`, `hermes-cambio-de-modelo`, `hermes-modelos-proveedores`, `hermes-modelos-viables`, `hermes-dual-boot-sync`, `hermes-voz-local-gpu`, `hermes-local-surfaces`, `hermes-gateway-startup-alert`, `hermes-upstream-pr`, `hermes-auditoria-sesiones`, `hermes-event-hooks` (hooks de evento y arranque), `hermes-diagnostico-arranque` (errores y avisos al arrancar Hermes), `hermes-actualizaciones` (actualizar Hermes y depurar su arranque), `hermes-aviso-apagado-windows` (cuando no llega el aviso de apagado de Hermes en Windows), `hermes-perfil-real-navegador` (cuando una web pide sesión en el navegador real) y `modelos-locales-dimensionado`. Son la memoria operativa del esquema: ante una tarea de Hermes se carga la skill correspondiente antes de improvisar. El import del dual boot trae además las skills propias del lado Windows —hoy `hermes-voz-kokoro-windows` (voz de Hermes en Windows: «Falló la lectura en voz alta», servidor Kokoro, cambio de voz), con `platforms: [windows]`, así que solo aplica allí—; viven aquí porque el estado viaja, pero no deben cargarse en este equipo.
+Las skills viven en `~/.hermes/skills/` (entran en el backup). Las de autoría local, todas en `autonomous-ai-agents/`: `hermes-agent`, `hermes-backup-restore`, `hermes-cambio-de-modelo`, `hermes-modelos-proveedores`, `hermes-modelos-viables`, `hermes-dual-boot-sync`, `hermes-voz-local-gpu`, `hermes-gateway-startup-alert`, `hermes-auditoria-sesiones`, `hermes-event-hooks` (hooks de evento y arranque), `hermes-diagnostico-arranque` (errores y avisos al arrancar Hermes), `hermes-actualizaciones` (actualizar Hermes y depurar su arranque), `hermes-aviso-apagado-windows` (cuando no llega el aviso de apagado de Hermes en Windows), `hermes-perfil-real-navegador` (cuando una web pide sesión en el navegador real) y `modelos-locales-dimensionado`. Son la memoria operativa del esquema: ante una tarea de Hermes se carga la skill correspondiente antes de improvisar. El import del dual boot trae además las skills propias del lado Windows —hoy `hermes-voz-kokoro-windows` (voz de Hermes en Windows: «Falló la lectura en voz alta», servidor Kokoro, cambio de voz) y `hermes-backup-windows` (backup y restauración de Hermes en Windows), ambas con `platforms: [windows]`, así que solo aplican allí—; viven aquí porque el estado viaja, pero no deben cargarse en este equipo. Retiradas: `hermes-local-surfaces` y `hermes-upstream-pr` (ya no existen en `skills/`).
 
 ---
 

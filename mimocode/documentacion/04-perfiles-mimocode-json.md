@@ -67,7 +67,7 @@ Perfil por defecto para `mimo`. Incluye `model` principal, `model_groups.lite` (
 ```
 
 > ⚠️ **`small_model` NO se usa en MiMoCode**: no está definido en ninguno de los 3 perfiles. El modelo barato se fija con `model_groups.lite` (`opencode-go/mimo-v2.6-flash` en global y cloud; `lmstudio/models-qwen3.8-9b` en local — **regla de Antonio 09/10/2026**: en el perfil local la delegación barata se queda EN LOCAL).
-> ⚠️ El `model` top-level del global sigue en `nvidia/meta/muse-glimmer-30b`, pero el **agente** `nvidia` —que es el `default_agent`— apunta desde el 23/09/2026 a `nvidia/nvidia/nemotron-3-ultra-550b-a55b`. El top-level no lo usa ningún agente.
+> ⚠️ El `model` top-level del global sigue en `nvidia/meta/muse-glimmer-30b`, pero el **agente** `nvidia` —que es el `default_agent`— apunta desde el 24/10/2026 a `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` (antes Nemotron 3 Ultra 550B A55B). El top-level no lo usa ningún agente.
 
 ---
 
@@ -135,11 +135,11 @@ Los **8 agentes** están replicados en los 3 perfiles a partir de la configuraci
 | `plan` | (def.) | `opencode-go/deepseek-v4.1-flash` | igual | igual |
 | `local` | `primary` | `lmstudio/models-qwen3.8-9b` | `lmstudio/models-qwen3.8-9b` | 🔴 `disable: true` |
 | `cloud` | `primary` | `opencode-go/mimo-v2.6-flash` | `opencode-go/mimo-v2.6-flash` | `opencode-go/mimo-v2.6-flash` |
-| `nvidia` | `all` | `nvidia/nvidia/nemotron-3-ultra-550b-a55b` | igual | igual |
+|| `nvidia` | `all` | `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` | igual | igual |
 | `multimodal` | `all` | `opencode-go/mimo-v2.5` | igual | igual |
 | `compose` | `primary` | `nvidia/meta/muse-glimmer-30b` | igual | igual |
 
-> 🤖 `build` y `plan` conservan el prompt que en OpenCode era `{file:./prompts/read-agents.txt}`, con la ruta adaptada a `~/.config/mimocode/AGENTS.md` y el texto **inline** (MiMoCode ya carga `AGENTS.md` vía `instructions`, así que es un recordatorio redundante pero fiel al original). `multimodal` mantiene su prompt de sistema original. 🔐 El agente `cloud` declara `permission { actor: allow, task: allow }` — el equivalente MiMoCode del `permissions: [{action: "subagent"}]` de OpenCode — para poder delegar en subagentes. ⚠️ `mode: all` permite usar el agente tanto como primario (Shift+Tab) como de subagente; `primary` lo limita a primario. ⚠️ `nvidia` ya no lleva `temperature: 1` / `top_p: 0.95` (eran un ajuste específico de Muse Glimmer); ahora apunta a **Nemotron 3 Ultra 550B**, actualizado el 23/09/2026. ✅ Verificado con `mimo debug config` el 09/10/2026: los 3 perfiles cargan los **8 agentes** sin error de esquema.
+> 🤖 `build` y `plan` conservan el prompt que en OpenCode era `{file:./prompts/read-agents.txt}`, con la ruta adaptada a `~/.config/mimocode/AGENTS.md` y el texto **inline** (MiMoCode ya carga `AGENTS.md` vía `instructions`, así que es un recordatorio redundante pero fiel al original). `multimodal` mantiene su prompt de sistema original. 🔐 El agente `cloud` declara `permission { actor: allow, task: allow }` — el equivalente MiMoCode del `permissions: [{action: "subagent"}]` de OpenCode — para poder delegar en subagentes. ⚠️ `mode: all` permite usar el agente tanto como primario (Shift+Tab) como de subagente; `primary` lo limita a primario. ⚠️ `nvidia` ya no lleva `temperature: 1` / `top_p: 0.95` (eran un ajuste específico de Muse Glimmer); ahora apunta a **Nemotron 3.5 Super VL 120B A12B**, actualizado el 24/10/2026. ✅ Verificado con `mimo debug config` el 09/10/2026: los 3 perfiles cargan los **8 agentes** sin error de esquema.
 
 Comprobación rápida de coherencia (debe listar **8** agentes en los tres, con `local` `OFF` solo en cloud):
 

@@ -276,7 +276,7 @@ New-Item -ItemType Directory -Path $TargetConfig -Force | Out-Null
 # Ficheros de texto (con sustitucion de rutas) y binarios
 $textFiles = @(
   "opencode.jsonc", "opencode-local.json", "opencode-cloud.json", "tui.json", "cli.json", "AGENTS.md",
-  "README.md", "package.json", "prompts\read-agents.txt"
+  "README.md", "package.json", "prompts\read-agents.txt", ".env", ".gitignore"
 )
 foreach ($rel in $textFiles) {
   $s = Join-Path $ConfigSrc $rel
@@ -328,6 +328,22 @@ if (Test-Path -LiteralPath $scriptsSrc) {
 # data\memory
 $memDir = Join-Path $TargetConfig "data\memory"
 New-Item -ItemType Directory -Path $memDir -Force | Out-Null
+# Grafo de memoria (lo deja sync-opencode.ps1 en config\data\memory)
+$memSrc = Join-Path $ConfigSrc "data\memory\memory.jsonl"
+if (Test-Path -LiteralPath $memSrc) {
+  Copy-Binary -SrcFile $memSrc -DstFile (Join-Path $memDir "memory.jsonl")
+  Write-Ok "Grafo de memoria: data\memory\memory.jsonl"
+}
+
+# Credenciales de proveedores (NVIDIA nvapi-* / OpenCode GO sk-*).
+# Sin ellas los agentes en la nube no funcionan tras reinstalar.
+$authSrcFile = Join-Path $SourceDir "auth.json"
+if (Test-Path -LiteralPath $authSrcFile) {
+  Copy-Binary -SrcFile $authSrcFile -DstFile (Join-Path $TargetProfile ".local\share\opencode\auth.json")
+  Write-Ok "Credenciales de proveedores: auth.json"
+} else {
+  Write-Warn2 "No hay auth.json en $SourceDir (sin credenciales de proveedores)."
+}
 
 # =====================================================================
 #  PASO 4: Perfil de PowerShell
@@ -359,6 +375,16 @@ $binDst = Join-Path $TargetProfile ".local\bin"
 if (Test-Path -LiteralPath $binSrc) {
   New-Item -ItemType Directory -Path $binDst -Force | Out-Null
   Copy-Item -Path (Join-Path $binSrc "*.cmd") -Destination $binDst -Force
+  # Dependencias de los lanzadores de Hermes (hvoz.cmd / nvidia.bat). Sin ellas
+  # los atajos quedan rotos: hvoz.cmd invoca hermes-voz.py.
+  $binExtras = @(
+    "hermes-voz.py", "hermes-whisper-stt.py", "hermes-kokoro-tts.py",
+    "hermes-backup", "hvoz", "nvidia.bat"
+  )
+  foreach ($n in $binExtras) {
+    $sx = Join-Path $binSrc $n
+    if (Test-Path -LiteralPath $sx) { Copy-Binary -SrcFile $sx -DstFile (Join-Path $binDst $n) }
+  }
   Write-Ok "Lanzadores .cmd copiados a $binDst"
   $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
   if ($userPath -notlike "*$binDst*") {

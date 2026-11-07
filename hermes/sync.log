@@ -2230,3 +2230,203 @@ rsync error: some files/attrs were not transferred (see previous errors) (code 2
 [24/10/2026 20:19:13] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
 [24/10/2026 20:19:13] ✅ Archivos sincronizados
 [24/10/2026 20:19:13] 📦 Regenerando tarball de backup...
+[24/10/2026 20:19:16] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261024-201913.tar.gz
+[24/10/2026 20:19:16] ─────────────────────────────────────
+[24/10/2026 20:34:56] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[24/10/2026 20:34:56] ✅ Archivos sincronizados
+[24/10/2026 20:34:56] 📦 Regenerando tarball de backup...
+[24/10/2026 20:34:59] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261024-203456.tar.gz
+[24/10/2026 20:34:59] ─────────────────────────────────────
+[24/10/2026 22:01:05] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[24/10/2026 22:01:05] ✅ Archivos sincronizados
+[24/10/2026 22:01:05] 📦 Regenerando tarball de backup...
+[24/10/2026 22:01:08] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261024-220105.tar.gz
+[24/10/2026 22:01:08] ─────────────────────────────────────
+[24/10/2026 22:31:05] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[24/10/2026 22:31:05] ✅ Archivos sincronizados
+[24/10/2026 22:31:05] 📦 Regenerando tarball de backup...
+[24/10/2026 22:31:08] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261024-223105.tar.gz
+[24/10/2026 22:31:08] ─────────────────────────────────────
+[25/10/2026 06:30:32] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[25/10/2026 06:30:32] ✅ Archivos sincronizados
+[25/10/2026 06:30:32] 📦 Regenerando tarball de backup...
+[25/10/2026 06:30:35] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261025-063032.tar.gz
+[25/10/2026 06:30:35] ─────────────────────────────────────
+[25/10/2026 07:00:46] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[25/10/2026 07:00:46] ✅ Archivos sincronizados
+[25/10/2026 07:00:46] 📦 Regenerando tarball de backup...
+[25/10/2026 07:00:49] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261025-070046.tar.gz
+[25/10/2026 07:00:49] ─────────────────────────────────────
+[25/10/2026 07:31:04] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[25/10/2026 07:31:04] ✅ Archivos sincronizados
+[25/10/2026 07:31:04] 📦 Regenerando tarball de backup...
+[25/10/2026 07:31:07] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261025-073104.tar.gz
+[25/10/2026 07:31:07] ─────────────────────────────────────
+[25/10/2026 08:01:04] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[25/10/2026 08:01:04] ✅ Archivos sincronizados
+[25/10/2026 08:01:04] 📦 Regenerando tarball de backup...
+[25/10/2026 08:01:07] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261025-080104.tar.gz
+[25/10/2026 08:01:07] ─────────────────────────────────────
+[25/10/2026 08:31:04] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[25/10/2026 08:31:04] ✅ Archivos sincronizados
+[25/10/2026 08:31:04] 📦 Regenerando tarball de backup...
+[25/10/2026 08:31:07] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261025-083104.tar.gz
+[25/10/2026 08:31:07] ─────────────────────────────────────
+[25/10/2026 09:01:04] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[25/10/2026 09:01:04] ✅ Archivos sincronizados
+[25/10/2026 09:01:04] 📦 Regenerando tarball de backup...
+[25/10/2026 09:01:07] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261025-090104.tar.gz
+[25/10/2026 09:01:07] ─────────────────────────────────────
+[25/10/2026 09:31:26] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[25/10/2026 09:31:26] ✅ Archivos sincronizados
+[25/10/2026 09:31:26] 📦 Regenerando tarball de backup...
+[25/10/2026 09:31:29] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261025-093126.tar.gz
+[25/10/2026 09:31:29] ─────────────────────────────────────
+[25/10/2026 10:01:46] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[25/10/2026 10:01:46] ✅ Archivos sincronizados
+[25/10/2026 10:01:46] 📦 Regenerando tarball de backup...
+[25/10/2026 10:01:49] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261025-100146.tar.gz
+[25/10/2026 10:01:49] ─────────────────────────────────────
+[25/10/2026 10:32:04] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[25/10/2026 10:32:04] ✅ Archivos sincronizados
+[25/10/2026 10:32:04] 📦 Regenerando tarball de backup...
+[25/10/2026 10:32:07] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261025-103204.tar.gz
+[25/10/2026 10:32:07] ─────────────────────────────────────
+[25/10/2026 11:02:45] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[25/10/2026 11:02:45] ✅ Archivos sincronizados
+[25/10/2026 11:02:45] 📦 Regenerando tarball de backup...
+[25/10/2026 11:02:48] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261025-110245.tar.gz
+[25/10/2026 11:02:48] ─────────────────────────────────────
+[25/10/2026 11:32:46] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[25/10/2026 11:32:46] ✅ Archivos sincronizados
+[25/10/2026 11:32:46] 📦 Regenerando tarball de backup...
+[25/10/2026 11:32:49] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261025-113246.tar.gz
+[25/10/2026 11:32:49] ─────────────────────────────────────
+[25/10/2026 11:47:23] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[25/10/2026 11:47:23] ✅ Archivos sincronizados
+[25/10/2026 11:47:23] 📦 Regenerando tarball de backup...
+[25/10/2026 11:47:26] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261025-114723.tar.gz
+[25/10/2026 11:47:26] ─────────────────────────────────────
+[25/10/2026 12:17:23] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[25/10/2026 12:17:23] ✅ Archivos sincronizados
+[25/10/2026 12:17:23] 📦 Regenerando tarball de backup...
+[25/10/2026 12:17:26] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261025-121723.tar.gz
+[25/10/2026 12:17:26] ─────────────────────────────────────
+[25/10/2026 12:29:00] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[25/10/2026 12:29:00] ✅ Archivos sincronizados
+[25/10/2026 12:29:00] 📦 Regenerando tarball de backup...
+[25/10/2026 12:29:03] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261025-122900.tar.gz
+[25/10/2026 12:29:03] ─────────────────────────────────────
+[25/10/2026 12:59:00] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[25/10/2026 12:59:01] ✅ Archivos sincronizados
+[25/10/2026 12:59:01] 📦 Regenerando tarball de backup...
+[25/10/2026 12:59:03] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261025-125901.tar.gz
+[25/10/2026 12:59:03] ─────────────────────────────────────
+[25/10/2026 13:16:34] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[25/10/2026 13:16:34] ✅ Archivos sincronizados
+[25/10/2026 13:16:34] 📦 Regenerando tarball de backup...
+[25/10/2026 13:16:37] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261025-131634.tar.gz
+[25/10/2026 13:16:37] ─────────────────────────────────────
+[25/10/2026 13:56:15] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[25/10/2026 13:56:15] ✅ Archivos sincronizados
+[25/10/2026 13:56:15] 📦 Regenerando tarball de backup...
+[25/10/2026 13:56:18] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261025-135615.tar.gz
+[25/10/2026 13:56:18] ─────────────────────────────────────
+[25/10/2026 14:26:29] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[25/10/2026 14:26:29] ✅ Archivos sincronizados
+[25/10/2026 14:26:29] 📦 Regenerando tarball de backup...
+[25/10/2026 14:26:32] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261025-142629.tar.gz
+[25/10/2026 14:26:32] ─────────────────────────────────────
+[26/10/2026 15:53:59] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[26/10/2026 15:53:59] ✅ Archivos sincronizados
+[26/10/2026 15:53:59] 📦 Regenerando tarball de backup...
+[26/10/2026 15:54:01] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261026-155359.tar.gz
+[26/10/2026 15:54:01] ─────────────────────────────────────
+[31/10/2026 06:10:34] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[31/10/2026 06:10:35] ✅ Archivos sincronizados
+[31/10/2026 06:10:35] 📦 Regenerando tarball de backup...
+[31/10/2026 06:10:37] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261031-061035.tar.gz
+[31/10/2026 06:10:37] ─────────────────────────────────────
+[31/10/2026 06:40:44] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[31/10/2026 06:40:44] ✅ Archivos sincronizados
+[31/10/2026 06:40:44] 📦 Regenerando tarball de backup...
+[31/10/2026 06:40:47] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261031-064044.tar.gz
+[31/10/2026 06:40:47] ─────────────────────────────────────
+[31/10/2026 06:47:52] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[31/10/2026 06:47:52] ✅ Archivos sincronizados
+[31/10/2026 06:47:52] 📦 Regenerando tarball de backup...
+[31/10/2026 06:47:55] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261031-064752.tar.gz
+[31/10/2026 06:47:55] ─────────────────────────────────────
+[31/10/2026 07:40:07] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[31/10/2026 07:40:07] ✅ Archivos sincronizados
+[31/10/2026 07:40:07] 📦 Regenerando tarball de backup...
+[31/10/2026 07:40:10] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261031-074007.tar.gz
+[31/10/2026 07:40:10] ─────────────────────────────────────
+[31/10/2026 07:42:47] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[31/10/2026 07:42:48] ✅ Archivos sincronizados
+[31/10/2026 07:42:48] 📦 Regenerando tarball de backup...
+[31/10/2026 07:42:50] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261031-074248.tar.gz
+[31/10/2026 07:42:50] ─────────────────────────────────────
+[31/10/2026 08:12:49] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[31/10/2026 08:12:49] ✅ Archivos sincronizados
+[31/10/2026 08:12:49] 📦 Regenerando tarball de backup...
+[31/10/2026 08:12:52] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261031-081249.tar.gz
+[31/10/2026 08:12:52] ─────────────────────────────────────
+[07/11/2026 12:24:42] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[07/11/2026 12:24:42] ✅ Archivos sincronizados
+[07/11/2026 12:24:42] 📦 Regenerando tarball de backup...
+[07/11/2026 12:24:46] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261107-122442.tar.gz
+[07/11/2026 12:24:46] ─────────────────────────────────────
+[07/11/2026 12:55:16] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[07/11/2026 12:55:17] ✅ Archivos sincronizados
+[07/11/2026 12:55:17] 📦 Regenerando tarball de backup...
+[07/11/2026 12:55:19] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261107-125517.tar.gz
+[07/11/2026 12:55:19] ─────────────────────────────────────
+[07/11/2026 13:26:42] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[07/11/2026 13:26:42] ✅ Archivos sincronizados
+[07/11/2026 13:26:42] 📦 Regenerando tarball de backup...
+[07/11/2026 13:26:45] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261107-132642.tar.gz
+[07/11/2026 13:26:45] ─────────────────────────────────────
+[07/11/2026 13:56:42] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[07/11/2026 13:56:42] ✅ Archivos sincronizados
+[07/11/2026 13:56:42] 📦 Regenerando tarball de backup...
+[07/11/2026 13:56:45] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261107-135642.tar.gz
+[07/11/2026 13:56:45] ─────────────────────────────────────
+[07/11/2026 14:26:52] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[07/11/2026 14:26:53] ✅ Archivos sincronizados
+[07/11/2026 14:26:53] 📦 Regenerando tarball de backup...
+[07/11/2026 14:26:55] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261107-142653.tar.gz
+[07/11/2026 14:26:55] ─────────────────────────────────────
+[07/11/2026 14:57:42] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[07/11/2026 14:57:42] ✅ Archivos sincronizados
+[07/11/2026 14:57:42] 📦 Regenerando tarball de backup...
+[07/11/2026 14:57:45] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261107-145742.tar.gz
+[07/11/2026 14:57:45] ─────────────────────────────────────
+[07/11/2026 15:27:42] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[07/11/2026 15:27:42] ✅ Archivos sincronizados
+[07/11/2026 15:27:42] 📦 Regenerando tarball de backup...
+[07/11/2026 15:27:45] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261107-152742.tar.gz
+[07/11/2026 15:27:45] ─────────────────────────────────────
+[07/11/2026 15:57:52] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[07/11/2026 15:57:53] ✅ Archivos sincronizados
+[07/11/2026 15:57:53] 📦 Regenerando tarball de backup...
+[07/11/2026 15:57:55] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261107-155753.tar.gz
+[07/11/2026 15:57:55] ─────────────────────────────────────
+[07/11/2026 16:28:29] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[07/11/2026 16:28:29] ✅ Archivos sincronizados
+[07/11/2026 16:28:29] 📦 Regenerando tarball de backup...
+[07/11/2026 16:28:32] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261107-162829.tar.gz
+[07/11/2026 16:28:32] ─────────────────────────────────────
+[07/11/2026 16:53:29] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[07/11/2026 16:53:29] ✅ Archivos sincronizados
+[07/11/2026 16:53:29] 📦 Regenerando tarball de backup...
+[07/11/2026 16:53:32] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261107-165329.tar.gz
+[07/11/2026 16:53:32] ─────────────────────────────────────
+[07/11/2026 16:56:30] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[07/11/2026 16:56:30] ✅ Archivos sincronizados
+[07/11/2026 16:56:30] 📦 Regenerando tarball de backup...
+[07/11/2026 16:56:32] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261107-165630.tar.gz
+[07/11/2026 16:56:32] ─────────────────────────────────────
+[07/11/2026 16:58:42] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[07/11/2026 16:58:42] ✅ Archivos sincronizados
+[07/11/2026 16:58:42] 📦 Regenerando tarball de backup...

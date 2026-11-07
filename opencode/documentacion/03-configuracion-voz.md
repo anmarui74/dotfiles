@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 🗣️ Sistema de voz | 08/09/2026 · rev. 10/10/2026 | Antonio |
+| 🗣️ Sistema de voz | 08/09/2026 · rev. 07/11/2026 | Antonio |
 
 > Flujo completo: sox + whisper (STT) → OpenCode → Kokoro v1.0 GPU (TTS local)
 
@@ -51,7 +51,7 @@ Ctrl+R (detiene grabación)
     ↓
 whisper-cli transcribe el audio → texto crudo
     ↓
-LLM (Qwen 3.8) normaliza el texto
+limpieza de marcas de whisper ([...], (...), espacios)
     ↓
 OpenCode añade el texto al prompt (appendPrompt)
     ↓
@@ -191,7 +191,13 @@ async function doTranscribePipeline(...) {
 }
 ```
 
-#### 3. Normalizar con LLM
+#### 3. Normalización por LLM (implementada, no conectada)
+
+> ⚠️ **Estado real comprobado el 07/11/2026:** `lib/stt.js` define
+> `normalizeTranscription(complete, rawText, …)`, pero `doTranscribePipeline()` **no la
+> llama**: llama a `transcribe(kv, logger)` y añade el texto crudo de whisper. La
+> normalización por LLM **no está activa**. `cli.json` sigue pasando `endpoint`/`model`
+> (Qwen 3.8 en el proxy `:4001`) para cuando se vuelva a conectar.
 
 El plugin incluye un **system prompt** específico para normalizar transcripciones:
 
@@ -428,13 +434,15 @@ def speak_block(text):
 
 El plugin se carga como **plugin TUI de OpenCode V2** (config `cli.json`, array `plugins[]`); el directorio `opencode-voice-modified/` expone `tui.js` (puente V2 sobre `lib/`, con `Plugin.define({ id: "opencode-voice", setup })`).
 
-> ✅ **Normalización STT reactivada (22/09/2026):** el plugin se registra con **objeto de
-> opciones** en `cli.json` (`package` + `options.endpoint` + `options.model`), que es el
-> formato que valida el esquema V2 (`https://opencode.ai/v2/cli.json`). Así `lib/llm-client.js`
-> recibe `endpoint` y `model` y la **normalización STT por LLM vuelve a funcionar**.
->
-> Antes (al migrar de `tui.json` a `cli.json` el 16/09/2026) las opciones se perdieron y la
-> normalización quedaba desactivada (se usaba el texto crudo de whisper). Formato aplicado:
+> ℹ️ **Estado de la normalización STT (rev. 07/11/2026):** el plugin se registra con
+> **objeto de opciones** en `cli.json` (`package` + `options.endpoint` + `options.model`),
+> que es el formato que valida el esquema V2 (`https://opencode.ai/v2/cli.json`), y
+> `lib/llm-client.js` recibe `endpoint` y `model`. **Pero `normalizeTranscription()` no se
+> invoca desde `doTranscribePipeline()`**, así que hoy se usa el texto crudo de whisper
+> (solo se limpian marcas con regex). Verificado leyendo `lib/stt.js` el 07/11/2026.
+
+Formato actual en `cli.json`:
+
 > ```json
 > "plugins": [
 >   { "package": "/home/antonio/.config/opencode/opencode-voice-modified",

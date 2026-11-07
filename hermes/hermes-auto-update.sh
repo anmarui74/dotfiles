@@ -66,7 +66,11 @@ fi
 
 # --- 2. Actualizar --------------------------------------------------------
 log "lanzando hermes update --yes"
-timeout 1500 hermes update --yes >>"$LOG" 2>&1
+# El timeout DEBE superar el tope de drain del gateway (agent.restart_after_turn_timeout,
+# 1800 s por defecto; el updater anuncia ~1885 s). Con 1500 s se mataba `hermes update`
+# a mitad del drain y el gateway quedaba en `draining` para siempre -> cualquier sesión
+# nueva fallaba con `Error: runtime_draining`. 2400 s deja margen para pull + build.
+timeout 2400 hermes update --yes >>"$LOG" 2>&1
 rc=$?
 version_despues=$(hermes --version 2>/dev/null | head -1)
 

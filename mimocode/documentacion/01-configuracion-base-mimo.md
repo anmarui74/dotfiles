@@ -54,7 +54,7 @@ MiMoCode hereda la estructura de OpenCode pero con esquema propio `https://mimo.
 ## Proveedores
 
 - `opencode-go` → backend cloud (clave en `~/.local/share/mimocode/auth.json`)
-- `nvidia` → **whitelist de 7 modelos** (rev. 11/09/2026). El agente `nvidia` usa `nvidia/nvidia/nemotron-3-ultra-550b-a55b` (**Nemotron 3 Ultra 550B A55B**) desde el 23/09/2026 — antes Nemotron 3 Super 120B.
+- `nvidia` → **whitelist de 6 modelos** (rev. 24/10/2026). El agente `nvidia` usa `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` (**Nemotron 3.5 Super VL 120B A12B**) desde el 24/10/2026 — antes Nemotron 3 Ultra 550B A55B.
 - `lmstudio` → Qwen 3.8 vía proxy 4001 (`only_configured_models: true` para no listar modelos del catálogo que el servidor local no sirve)
 
 ### Infraestructura LM Studio (propia desde el 22/09/2026)

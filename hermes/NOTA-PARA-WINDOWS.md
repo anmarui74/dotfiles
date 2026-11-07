@@ -38,7 +38,7 @@ Eliminar de la whitelist de Windows (ya no están en Linux): `openai/gpt-oss-20b
 
 ### 3. Alias complejos no replicados en Windows
 
-`nemotron-super-vl` (`nemotron-3.5-super-vl-120b-a12b`), `bolt` (`nemotron-3.5-bolt-e4b`) y `flashnext` (objeto `qwen3.8-flash-next` en `:1919`) no entran en el export simple de Windows. Se gestionan desde Linux con `hermes-nvidia-aliases`.
+`nemotron-super-vl` (`nemotron-3.5-super-vl-120b-a12b`), `bolt` (`nemotron-3.5-bolt-e4b`) y `flashnext` no entran en el export simple de Windows. Se gestionan desde Linux con `hermes-nvidia-aliases`; `flashnext` es un modelo local que solo existe en Linux.
 
 ### 4. Qué no cambia
 

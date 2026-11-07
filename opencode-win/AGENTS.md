@@ -462,17 +462,17 @@ Resumen de la metodología (en orden, obligatorio):
 4. **Tool calling (OBLIGATORIO para OpenCode):** petición con `tools: [get_current_time]` + `tool_choice: auto`; exigir `tool_calls` reales en la respuesta. Sin tools = inutilizable en OpenCode.
 5. **Reintentos:** los 429/500/503/timeout se reintentan con más margen antes de decidir.
 
-Whitelist actual (rev. 10/10/2026): 7 modelos operativos en los perfiles. Los retirados devuelven **410 Gone** (end of life) y se eliminan del whitelist (p. ej. `minimaxai/minimax-m3`, retirado el 09/09/2026).
+Whitelist actual (rev. 24/10/2026): 7 modelos operativos en los perfiles. Predeterminado del agente `nvidia`: `nvidia/nemotron-3.5-super-vl-120b-a12b`. Los retirados devuelven **410 Gone** (end of life) y los eliminados del catálogo **404**; ambos se sacan del whitelist.
 
-| Proveedor/Modelo |
-|------------------|
-| `openai/gpt-oss-20b` |
-| `meta/llama-3.2-11b-vision-instruct` |
-| `meta/muse-glimmer-30b` |
-| `nvidia/nemotron-3-super-120b-a12b` |
-| `nvidia/nemotron-3-ultra-550b-a55b` |
-| `nvidia/nemotron-3.5-lightning-30b-a3b` |
-| `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` |
+| Proveedor/Modelo | tok/s (24/10/2026) |
+|------------------|--------------------|
+| `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | 77,3 |
+| `nvidia/nemotron-3.5-super-vl-120b-a12b` | 50,7 |
+| `minimaxai/minimax-m3.1-flash` | 49,5 |
+| `meta/muse-glimmer-30b` | 41,8 |
+| `nvidia/nemotron-3.5-lightning-30b-a3b` | 35,6 |
+| `nvidia/nemotron-3.5-bolt-e4b` | 26,8 |
+| `nvidia/nemotron-3-ultra-550b-a55b` | 20,0 |
 
 Detalle completo (ranking y descartados) en el markdown citado.
 

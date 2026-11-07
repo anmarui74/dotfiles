@@ -82,8 +82,23 @@ if (Test-Path -LiteralPath $MemoryFile) {
   $dest  = Join-Path $MemoryBackup ("mcp-memory-backup-{0}.jsonl" -f $stamp)
   Copy-Item -LiteralPath $MemoryFile -Destination $dest -Force
   Write-Ok "Grafo de memoria copiado: $dest"
+  # Copia viva del grafo (se restaura a la ruta activa al reinstalar)
+  Copy-Item -LiteralPath $MemoryFile -Destination (Join-Path $MemoryBackup "memory.jsonl") -Force
+  Write-Ok "Grafo actualizado: $(Join-Path $MemoryBackup 'memory.jsonl')"
 } else {
   Write-Warn2 "No existe el grafo de memoria en $MemoryFile (aun no se ha usado OpenCode con el MCP memory)."
+}
+
+# --- 1b) Credenciales de proveedores (auth.json) --------------------------
+# Sin este fichero los agentes en la nube (NVIDIA nvapi-*, OpenCode GO sk-*)
+# no funcionan tras reinstalar. NO se copia a dotfiles (contiene claves).
+$AuthSrc = Join-Path $env:USERPROFILE ".local\share\opencode\auth.json"
+$AuthDst = Join-Path $BackupRoot "auth.json"
+if (Test-Path -LiteralPath $AuthSrc) {
+  Copy-Item -LiteralPath $AuthSrc -Destination $AuthDst -Force
+  Write-Ok "Credenciales de proveedores copiadas: $AuthDst"
+} else {
+  Write-Warn2 "No existe $AuthSrc (sin credenciales de proveedores en el respaldo)."
 }
 
 # Retencion

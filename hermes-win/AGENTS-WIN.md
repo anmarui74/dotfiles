@@ -86,8 +86,7 @@ Nunca tocar `D:\Linux\Documentos\dotfiles\hermes\` (sin `hermes-win`): esa es la
 | `skins\`, `tui-widgets\`, `desktop-plugins\`, `pets\` (si existen) | ficheros `*.lock`, `*.pid`, `*.sock`, `__pycache__` |
 | Credenciales: `.env`, `auth.json` y las de Google (`google_token.json`, `google_client_secret.json`, `gmail-app-password.txt`) en `credenciales\` (ACL restringida); `.env` y `auth.json` también en `sesion-hermes\` | `shared\` en dotfiles (sí va al ZIP: es el token del Portal Nous) |
 
-`scripts\` es el código propio del perfil (puentes de los cronjobs y enviadores de correo): sin él, una
-restauración deja los trabajos programados sin programa que ejecutar. Va al ZIP y a `sesion-hermes\`.
+`scripts\` es el código propio del perfil (puentes de los cronjobs y enviadores de correo): sin él, una restauración deja los trabajos programados sin programa que ejecutar. Va al ZIP y a `sesion-hermes\`.
 
 El ZIP pesa unos pocos MB (frente a los ~3 GB del directorio completo).
 
@@ -95,10 +94,7 @@ El ZIP pesa unos pocos MB (frente a los ~3 GB del directorio completo).
 
 ## Credenciales y claves de API
 
-- Las claves viven en `%LOCALAPPDATA%\hermes\.env` y los tokens OAuth en `auth.json`. Los de Google
-  (token de Gmail, cliente OAuth y contraseña de aplicación del plan B) están sueltos en la raíz del
-  perfil (`google_token.json`, `google_client_secret.json`, `gmail-app-password.txt`): el backup los mete
-  en `credenciales\` y el saneado de dotfiles los deja fuera por estar en esa carpeta.
+- Las claves viven en `%LOCALAPPDATA%\hermes\.env` y los tokens OAuth en `auth.json`. Los de Google (token de Gmail, cliente OAuth y contraseña de aplicación del plan B) están sueltos en la raíz del perfil (`google_token.json`, `google_client_secret.json`, `gmail-app-password.txt`): el backup los mete en `credenciales\` y el saneado de dotfiles los deja fuera por estar en esa carpeta.
 - **SÍ van** en el ZIP y en `sesion-hermes\`: son la copia de restauración. Por eso esas dos rutas llevan la herencia NTFS quitada y solo el usuario `evo01` con control total (`icacls <ruta> /inheritance:r /grant:r "USUARIO:(OI)(CI)F"`), equivalente al 0600/0700 de Linux.
 - **NUNCA** deben estar en `D:\Linux\Documentos\dotfiles\`. Esa es la frontera real.
 - Antes de dar por buena la copia saneada, `backup-hermes.ps1` ejecuta un escaneo en **dos fases**:

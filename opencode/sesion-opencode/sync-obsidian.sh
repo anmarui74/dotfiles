@@ -65,6 +65,8 @@ M = {
     "10-onlyoffice-ia-opencode-go.md": "💻 10 OnlyOffice IA con OpenCode Go.md",
     "11-qwen-flash-next-local.md": "💻 11 Qwen3.8-Flash-Next local.md",
     "12-historial-migracion-v2.md": "💻 12 Historial de migración V2.md",
+    "13-acceso-movil-servicios.md": "💻 13 Acceso desde el móvil y servicios.md",
+    "14-historico-cortes-gpu.md": "💻 14 Histórico de cortes de GPU.md",
     "hardware-info.md": "💻 Hardware del equipo.md",
     "README-hardware.md": "💻 README hardware.md",
     "notas-opencode-go.md": "💻 Notas OpenCode Go.md",

@@ -128,6 +128,10 @@ extra_archivos = [
     ('systemd sync-obsidian.service', 'SYNCOBS-SERVEOF', '/home/antonio/.config/systemd/user/sync-obsidian.service'),
     ('systemd sync-obsidian.path', 'SYNCOBS-PATHEOF', '/home/antonio/.config/systemd/user/sync-obsidian.path'),
     ('systemd opencode-go-proxy.service', 'GOUNITEOF', '/home/antonio/.config/systemd/user/opencode-go-proxy.service'),
+    ('systemd opencode-serve.service', 'OCSERVEEOF', '/home/antonio/.config/systemd/user/opencode-serve.service'),
+    ('systemd opencode-serve drop-in 10-esperar-red.conf', 'OCSERVEDROPINEOF', '/home/antonio/.config/systemd/user/opencode-serve.service.d/10-esperar-red.conf'),
+    ('systemd lmstudio-proxy.service', 'LMPROXYUNITEOF', '/home/antonio/.config/systemd/user/lmstudio-proxy.service'),
+    ('systemd qwen-model-load.service', 'QWENLOADEOF', '/home/antonio/.config/systemd/user/qwen-model-load.service'),
 ]
 
 ok = 0

@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 🔧 Utilidades | 26/07/2026 · rev. 23/10/2026 | Antonio |
+| 🔧 Utilidades | 26/07/2026 · rev. 07/11/2026 | Antonio |
 
 > Variables de entorno, sincronización, systemd y scripts
 
@@ -109,7 +109,8 @@ El `locucionero` es un filtro que elimina los emojis del texto antes de pasarlo 
 
 ```
 - .env contiene variables sensibles (cargar con set -a; source .env; set +a)
-- init-opencode.sh verifica todo tras reinicio
+- init-opencode.sh verifica todo tras reinicio (manual; desde el 25/10/2026 solo la unidad
+  `opencode-serve` arranca sola al encender, y LM Studio **nunca** arranca por defecto)
 - Backups del grafo de memoria en Config/opencode/backups/
 - Los backups se conservan 30 días
 ```
@@ -267,7 +268,43 @@ WantedBy=default.target
 
 **Propósito:** Arranca LM Studio, carga el modelo con 80K de contexto e inicia el proxy al iniciar sesión.
 
-> ⚠️ **Estado actual: DESHABILITADO.** La carga del modelo ocurre automáticamente al abrir `opencode` u `ocv` (vía `start-opencode-server.sh`), no al iniciar sesión. No es necesario habilitarlo.
+> ⚠️ **Estado actual (rev. 25/10/2026): DESHABILITADO.** Ya no hay carga de LM Studio al
+> arranque. **LM Studio solo se levanta bajo petición** de Antonio: `LMSTUDIO=1 ocv`,
+> `ocv-local` o `bash ~/.config/opencode/start-lmstudio.sh` (idempotente, para Strata si
+> está en pie). No es necesario habilitar `init-opencode.service`.
+
+### 🔌 Unidades de usuario (estado verificado el 25/10/2026)
+
+Solo las unidades de OpenCode con `enabled` y los timers de mantenimiento arrancan con el equipo
+(`Linger=yes`, sin login gráfico). **LM Studio está deshabilitado a propósito.**
+
+| Unidad | Habilitada | Estado real | Función |
+|--------|-----------|-------------|---------|
+| `opencode-serve.service` | ✅ | ✅ activa | Servidor de OpenCode V2 (TUI, web y API en `:49374`) |
+| `opencode-go-proxy.service` | ✅ | ✅ activa | Proxy `:4002` para el plugin IA de ONLYOFFICE |
+| `lm-studio-app.service` | ❌ disabled | ⏹️ parada | App/daemon de LM Studio. **No arranca por defecto** |
+| `lmstudio-proxy.service` | ❌ disabled | ⏹️ parada | Proxy `:4001`. Ya no lleva `Wants=lm-studio-app.service` |
+| `lm-studio-gui.service` | ❌ static | ⏹️ parada | LM Studio **con ventana** (sirve el API en `:1234`); se lanza a mano |
+| `qwen-model-load.service` | ❌ disabled | ⏹️ parada | El 9B. Sale sin hacer nada si LM Studio no está o si Strata ocupa la VRAM; reintenta ante `ETXTBSY` |
+| `lm-studio-watchdog.timer` + `.service` | ❌ disabled | ⏹️ parado | Sin LM Studio permanente no hay nada que vigilar |
+| `sync-obsidian.path` + `.service` | ✅ (path) | ✅ esperando | Espeja los manuales en el vault al guardarlos |
+| `opencode-sync.timer` + `.service` | ✅ (timer) | ✅ cada 30 min | Sync + backup automático |
+| `check-nvidia-whitelist.timer` | ✅ (timer) | ✅ días 1 y 16 | Verifica el whitelist NVIDIA |
+| `check-mega-pr.timer` | ✅ (timer) | ✅ diario | Estado del PR de MEGAsync |
+| `strata.service` | ❌ disabled | ⏹️ parado (bajo demanda) | Strata `:8090` (~52 GB de RAM). **Lo arranca el lanzador** `ocv`/`opencode` |
+| `qwen-flash-next.service` | ❌ disabled | ⏹️ parado | llama.cpp `:1919` (~40 GB). Respaldo manual (`qwen-flash`) |
+| `init-opencode.service` | ❌ disabled | ⏹️ parado | Arranque antiguo (sustituido por `opencode-serve` + el lanzador) |
+
+- **Acceso desde el móvil:** `/usr/bin/opencode pair --url http://192.168.31.112:49374` (usar la
+  ruta directa: el lanzador `~/.local/bin/opencode` reenvía argumentos `"$@"`).
+- **Strata y llama.cpp** no se habilitan a propósito por RAM (~52 GB y ~40 GB). Desde el
+  25/10/2026 Strata **se arranca solo** al abrir `ocv`/`opencode`
+  (ver [`11-qwen-flash-next-local.md`](11-qwen-flash-next-local.md#arranque-automático-al-abrir-opencodeocv-25102026)).
+- ⚠️ **Conflicto de VRAM:** el 9B y Strata no caben juntos (Strata usa 14.440 de 16.376 MiB y
+  deja ~90 MB; el 9B falla con `unable to allocate CUDA0 buffer`). Por eso `ocv`/`opencode` no
+  tocan LM Studio y `start-lmstudio.sh` para Strata antes de cargar el 9B
+  (`LMSTUDIO_KEEP_STRATA=1` para impedirlo).
+- 📖 Manual completo: `13-acceso-movil-servicios.md`.
 
 ### `opencode-sync.service`
 
@@ -489,10 +526,11 @@ Recolecta 13 secciones (más `meta`): OS, CPU, RAM, placa base, GPU NVIDIA/AMD, 
 
 - `bash -n` (sintaxis)
 - `shellcheck` (sin errores reales; SC2016 en heredocs = OK)
-- **46 heredocs embebidos** comparados uno a uno contra los archivos activos
+- **51 heredocs embebidos** comparados uno a uno contra los archivos activos
   (incluye `timeline-completo` y `speak` de `~/.local/bin/`, los plugins de
-  `plugins/`, los **10** servicios/timers systemd —incl. `sync-obsidian.service`,
-  `sync-obsidian.path` y `check-mega-pr.service`/`.timer`— y los manuales de hardware
+  `plugins/`, los **12** ficheros systemd —11 unidades y el drop-in
+  `opencode-serve.service.d/10-esperar-red.conf`—, incl. `sync-obsidian.service`,
+  `sync-obsidian.path` y `check-mega-pr.service`/`.timer`, y los manuales de hardware
   `documentacion/hardware-info.md` y `documentacion/README-hardware.md`)
 - Estructura completa de pasos (1-19 + sub-pasos `4b`, `14b`, `15b`)
 - Comandos necesarios presentes en el sistema
@@ -743,7 +781,7 @@ Estos comandos implementan una **metodología de desarrollo** completa con fases
 ├── start-lmstudio.sh          # Arranque rápido LM Studio (servidor + modelo + proxy)
 ├── start-lmstudio-server.sh   # Solo servidor LM Studio + proxy (sin cargar modelo)
 ├── setup-lmstudio-models.sh   # Verificar modelos
-├── start-opencode-server.sh    # Lanzador OpenCode/OCV (carga LM Studio salvo SKIP_LMSTUDIO)
+├── start-opencode-server.sh    # Lanzador OpenCode/OCV (arranca Strata; LM Studio solo con LMSTUDIO=1)
 ├── sync-opencode.sh           # Sincronización
 ├── sync-obsidian.sh           # Espejo de los manuales en el vault de Obsidian
 ├── bootstrap-ocv.sh           # Instalador completo desde limpio
@@ -778,6 +816,8 @@ Estos comandos implementan una **metodología de desarrollo** completa con fases
 │
 ├── prompts/
 │   └── read-agents.txt
+│
+├── documentacion/             # Manuales de configuración (19 .md; se espejan en Obsidian)
 │
 ├── commands/
 │   ├── common-ground.md

@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 🛟 Recuperación | 05/09/2026 · rev. 22/10/2026 | Antonio |
+| 🛟 Recuperación | 05/09/2026 · rev. 07/11/2026 | Antonio |
 
 > Procedimiento paso a paso para restaurar OpenCode desde un backup o una
 > reinstalación desde limpio, recuperar el grafo de memoria y re-sincronizar
@@ -246,8 +246,9 @@ bash ~/Config/opencode/backup-opencode.sh
 
 | # | Comprobación | Comando |
 |---|--------------|---------|
-| 1 | Servidor LM Studio en puerto 1234 | `curl -s http://localhost:1234/v1/models | head` |
-| 2 | Proxy en puerto 4001 | `curl -s http://localhost:4001/v1/models | head` |
+| 1 | Motor principal Strata en 8090 | `curl -s http://127.0.0.1:8090/v1/models | head` |
+| 1b | LM Studio en 1234 (**solo si** se ha pedido con `LMSTUDIO=1 ocv`/`ocv-local`) | `curl -s http://localhost:1234/v1/models | head` |
+| 2 | Proxy del 9B en 4001 (solo con LM Studio levantado) | `curl -s http://localhost:4001/v1/models | head` |
 | 3 | Dashboard de métricas en 4200 | `curl -s http://localhost:4200/api/metrics` |
 | 4 | Grafo de memoria cargado | `wc -l ~/.config/opencode/data/memory/memory.jsonl` |
 | 5 | PWAs en el Escritorio | `ls /home/antonio/Escritorio/chrome-*.desktop` |
@@ -268,6 +269,17 @@ bash ~/Config/opencode/backup-opencode.sh
 | El dashboard no muestra datos | `ENABLE_METRICS=false` o proxy viejo | Verificar `.env` y que `lmstudio-proxy.py` sea la versión con métricas |
 | TUI no muestra historial completo | Límite hardcodeado (~6 peticiones, PR #26861) | Usar `timeline-completo` |
 | Modelo de OpenCode Go requiere opt-in | Migración a hosting en China | Activar toggle en https://opencode.ai/workspace/wrk_01KWNJZHA9QS258DM0M2KY8PNZ/go |
+| `/mnt/seagate` no monta y `hermes-renumerar` falla cada minuto | El volumen NTFS está «scheduled for check» (`volume is dirty`): el montaje del arranque falla en bucle hasta `start-limit-hit` y el automount queda muerto | `chkdsk /f` desde Windows con Linux apagado. ✅ **Resuelto el 25/10/2026:** `Volume Flags = 0x0000`, `force` retirado del fstab y monta limpio. El servicio lleva `ExecCondition`: si el disco no está, queda *skipped* en vez de *failed* |
+
+---
+
+> 📌 **Caso real (25/10/2026, cerrado):** el Seagate dejó de montar tras una corrupción de `$MFT`
+> (`$MFTMirr does not match $MFT (record 3)`) y quedó marcado `VOLUME_MUST_CHECK`. SMART del
+> disco: ✅ PASSED (hardware sano). `ntfsfix` corrigió la MFT y se añadió `force` al `fstab` como
+> parche; Antonio ejecutó el `chkdsk /f` en Windows y el **25/10 a las 13:16** se verificó
+> `Volume Flags = 0x0000`, se retiró `force` y el disco monta y escribe con normalidad.
+> El timer `hermes-renumerar.timer` (cada minuto) dependía del disco y marcaba `failed` en cada
+> pasada: ahora `ExecCondition` lo salta limpiamente.
 
 ---
 

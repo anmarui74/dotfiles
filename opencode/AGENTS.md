@@ -118,7 +118,7 @@ contradicción: esa prohibición es solo para consultas sueltas. Dos vías de es
    ```
    (lscpu, lspci, lsusb, nvidia-smi, sensors, lsblk, dmidecode, iw, xrandr, free,
    /proc… → `data/hardware/index.json`. Usa `pkexec` para `dmidecode`.)
-2. **Informe del sistema** (`~/informe-sistema.md`), volcado completo con `inxi`,
+2. **Informe del sistema** (`~/Documentos/informe-sistema.md`), volcado completo con `inxi`,
    `dmidecode`, `smartctl`, `nvidia-smi`, `btrfs` y `sensors`. Procedimiento en
    `documentacion/09-informe-sistema.md`.
 
@@ -201,8 +201,8 @@ Antes de declarar que algo "falta", "está roto" o "es un problema crítico":
 
 # PROCEDIMIENTOS TÉCNICOS
 
-## 🆕 OpenCode V2 (2.0.x): lo que cambia de facto
-V2 (2.1.3) usa sintaxis canónica (`providers`, `agents`, `permissions`, `mcp.servers`, `policies`)
+## 🆕 OpenCode V2 (2.2.x): lo que cambia de facto
+V2 (2.2.5, pacman a 07/11/2026) usa sintaxis canónica (`providers`, `agents`, `permissions`, `mcp.servers`, `policies`)
 y **fusiona** la config global con la del perfil (`OPENCODE_CONFIG`).
 - Claves V1 que ya **no hacen nada**: `lsp` (V2 no ejecuta LSP), `instructions` y
   `provider.nvidia.whitelist` (la aplica el plugin `plugins/nvidia-filter`).
@@ -226,7 +226,7 @@ y **fusiona** la config global con la del perfil (`OPENCODE_CONFIG`).
     `cli.json`, `plugins/`, scripts, `AGENTS.md`, `.env`, etc.)
   - ~~`respaldo-config/`~~ → **eliminado el 09/08/2026** (obsoleto; ya no existe)
   - `legacy/` → scripts y carpetas obsoletos
-  - En la raíz solo viven: `AGENTS.md`, `backup-opencode.sh`, `bootstrap-ocv.sh`, `sync-opencode.sh`
+  - En la raíz solo viven: `AGENTS.md`, `backup-opencode.sh`, `bootstrap-ocv.sh`, `sync-opencode.sh`, `sync-obsidian.sh`
     y el enlace simbólico `setup-opencode-completo.sh` → `sesion-opencode/setup-opencode-completo.sh`
   - ⚠️ **Nunca** debe haber archivos de configuración (`opencode*.json`, `cli.json`) en la
     **raíz** de `~/Config/opencode/`. Según la wiki de OpenCode
@@ -375,7 +375,11 @@ set -a; source /home/antonio/.config/opencode/.env; set +a
 
 ## Inicialización (tras reinicio del sistema)
 El servicio systemd `init-opencode.service` está DESHABILITADO.
-Al abrir `opencode` u `ocv` se carga LM Studio + modelo + proxy automáticamente.
+Desde el 25/10/2026, al encender el equipo arranca sola (sin login gráfico, vía
+`Linger=yes`) la unidad `opencode-serve`: servidor de OpenCode V2 (TUI, web y API).
+**LM Studio NO arranca nunca por defecto**: ni al encender, ni al abrir `ocv`, ni
+por el proxy. Solo se levanta cuando Antonio lo pide (`LMSTUDIO=1 ocv`, `ocv-local`
+o `bash ~/.config/opencode/start-lmstudio.sh`).
 Para verificar componentes manualmente:
 ```bash
 bash /home/antonio/.config/opencode/init-opencode.sh
@@ -476,21 +480,63 @@ Los vigilantes `check-timeline-fix`, `check-fix` (#39164), `check-key-l-issue` y
 ## Chrome debug (si no está corriendo)
 nohup /opt/google/chrome/google-chrome --user-data-dir="/tmp/chrome-debug-profile" "--profile-directory=DebugProfile" --remote-debugging-port=9222 "--remote-allow-origins=*" about:blank > /dev/null 2>&1 &
 
-## Carga automática al abrir opencode/ocv
-Al ejecutar `opencode` u `ocv`, el lanzador
-`start-opencode-server.sh` carga automáticamente:
-- Servidor LM Studio (puerto 1234)
-- Modelo Qwen3.8-9B Q6_K con 80k de contexto
-- Proxy en puerto 4001 con métricas de tokens/s
+## Carga de motores al abrir opencode/ocv
+Al ejecutar `opencode` u `ocv`, el lanzador `start-opencode-server.sh` prepara el
+motor local ANTES de abrir la TUI. **LM Studio no se arranca nunca por defecto**
+(política del 25/10/2026): solo Strata.
 
-`start-lmstudio.sh` verifica primero si el modelo ya está cargado en VRAM con
-`lms ps`. Si está cargado, se omite el `unload/load` para evitar abrir la GUI de
-LM Studio y recargas innecesarias. Solo se inicia el servidor si no responde y se
-asegura el proxy.
+| Perfil | Strata (:8090) | LM Studio (:1234) | Modelo 9B |
+|--------|----------------|-------------------|-----------|
+| `ocv`, `opencode` | ✅ Se arranca si no responde | ❌ **no se toca** | ❌ |
+| `LMSTUDIO=1 ocv` | ❌ no se arranca | ✅ bajo petición | ✅ se carga |
+| `ocv-local`, `opencode-local` | ❌ `SKIP_STRATA=1` | ✅ bajo petición | ✅ se carga |
+| `ocv-cloud`, `opencode-cloud` | ❌ (perfil nube) | ❌ no se toca | ❌ |
+
+⚠️ **Nunca se cargan los dos motores a la vez**: con Strata en pie solo quedan
+**~90 MiB libres de VRAM** (Strata usa 14.440 de 16.376 MiB), así que el 9B
+falla con `error loading model: unable to allocate CUDA0 buffer`. Por eso pedir
+LM Studio (`LMSTUDIO=1 ocv`, `ocv-local`) desactiva Strata en ese arranque.
+Para forzar Strata en un perfil que lo omite: `STRATA_FORZAR=1 ocv-local`.
+Para saltarlo puntualmente: `SKIP_STRATA=1 ocv`.
+
+Si el endpoint `http://127.0.0.1:8090/v1/models` no responde, el lanzador ejecuta
+`systemctl --user start strata` y espera hasta 90 s a que abra el puerto 8090
+(avisa si hay menos de 15 GB de RAM libre). Así el modelo `strata/…` de OpenCode
+siempre está disponible al abrir la TUI.
+
+`start-lmstudio.sh` (arranque manual) comprueba primero si el modelo ya está
+cargado en VRAM con `lms ps`. Si está, se omite el `unload/load`. Si Strata sigue
+en pie, lo **para automáticamente** para liberar VRAM (`LMSTUDIO_KEEP_STRATA=1`
+para impedirlo). Solo inicia el servidor si no responde y asegura el proxy.
 
 El servicio systemd `init-opencode.service` está DESHABILITADO
-(no carga el modelo al iniciar sesión). La carga ocurre solo
-al abrir opencode/ocv.
+(no carga el modelo al iniciar sesión).
+
+### 🔌 Servicios de usuario (política del 25/10/2026)
+De OpenCode arrancan con el equipo (con `Linger=yes`, sin login gráfico) **dos**
+unidades, más el espejo de manuales:
+- `opencode-serve.service` → servidor de OpenCode V2 (TUI, web y API en `:49374`).
+- `opencode-go-proxy.service` → proxy `:4002` del plugin IA de ONLYOFFICE.
+- `sync-obsidian.path` → espeja los manuales en el vault de Obsidian al guardarlos.
+
+También quedan habilitados los timers de mantenimiento (`opencode-sync.timer`,
+`check-nvidia-whitelist.timer`, `check-mega-pr.timer`). Las unidades `hermes-*` y
+`mimocode-sync.*` son de otros proyectos, no de OpenCode.
+
+**Deshabilitadas a propósito** (LM Studio solo bajo petición):
+- `lm-studio-app.service` → la app/daemon de LM Studio en modo servicio.
+- `lmstudio-proxy.service` → proxy del 4001. Ya no lleva `Wants=lm-studio-app.service`,
+  así que arrancarlo no arrastra la app. `start-lmstudio.sh` lo levanta si se pide.
+- `qwen-model-load.service` → el 9B. Ya no lleva `Requires=lm-studio-app.service`,
+  sale sin hacer nada si LM Studio no está o si Strata ocupa la VRAM, y reintenta
+  ante `ETXTBSY` del binario `lms`.
+- `lm-studio-watchdog.timer` → sin LM Studio permanente no hay nada que vigilar.
+
+Se arrancan a mano con `systemctl --user start lm-studio-app` o, mejor, con
+`bash ~/.config/opencode/start-lmstudio.sh`.
+Acceso desde el móvil: `/usr/bin/opencode pair --url http://192.168.31.112:49374`
+(usar la ruta directa: el lanzador `~/.local/bin/opencode` ignora argumentos).
+Manual: `documentacion/13-acceso-movil-servicios.md`.
 
 ## Perfiles por lanzador (sin copias)
 Cada comando usa SU archivo de config vía `OPENCODE_CONFIG`. **Nada se copia
@@ -498,8 +544,9 @@ nunca sobre `opencode.json`**, que es solo el perfil por defecto.
 
 | Comando | Archivo de config | LM Studio (VRAM) |
 |---------|-------------------|------------------|
-| `ocv`, `opencode` | `opencode.json` | ✅ Carga modelo (todos los agentes y MCPs activos) |
-| `ocv-local`, `opencode-local` | `opencode-local.json` | ✅ Carga modelo (todos los agentes, MCPs esenciales) |
+| `ocv`, `opencode` | `opencode.json` | ❌ **no se arranca** (solo Strata) |
+| `LMSTUDIO=1 ocv` | `opencode.json` | ✅ Bajo petición (todos los agentes y MCPs activos) |
+| `ocv-local`, `opencode-local` | `opencode-local.json` | ✅ Bajo petición (todos los agentes, MCPs esenciales) |
 | `ocv-cloud`, `opencode-cloud` | `opencode-cloud.json` | ❌ NO carga modelo (`SKIP_LMSTUDIO=1`) |
 
 - 🧬 **Herencia (11/09/2026):** OpenCode **fusiona** las configs (global `opencode.json`
@@ -530,7 +577,7 @@ Resumen de la metodología (en orden, obligatorio):
 4. **Tool calling (OBLIGATORIO para OpenCode):** petición con `tools: [get_current_time]` + `tool_choice: auto`; exigir `tool_calls` reales en la respuesta. Sin tools = inutilizable en OpenCode.
 5. **Reintentos:** los 429/500/503/timeout se reintentan con más margen antes de decidir.
 
-Whitelist actual (rev. 24/10/2026, pasada completa): **6 modelos** operativos en los 3 perfiles. Ese día salieron `nemotron-3-super-120b-a12b` (HTTP 404), `openai/gpt-oss-20b` (8 tok/s, bajo el mínimo) y `nemotron-3-nano-omni` (503 intermitente); entró `nemotron-3.5-bolt-e4b` (53,9 tok/s). Los retirados devuelven **410 Gone** (end of life) y se eliminan del whitelist. Detalle completo (ranking y descartados) en el markdown citado.
+Whitelist actual (rev. **07/11/2026**): **5 modelos** operativos, con la misma lista en los 3 perfiles. Ese día el check retiró `meta/llama-3.2-11b-vision-instruct` (**HTTP 410 Gone**, fin de vida el 05/11/2026) y dejó como candidato a revisión manual `mistralai/mistral-large-4-1t-a52b` (21,4 tok/s + tool calling OK). El 24/10/2026 salieron `nemotron-3-super-120b-a12b` (HTTP 404), `openai/gpt-oss-20b` (8 tok/s, bajo el mínimo) y `nemotron-3-nano-omni` (503 intermitente); entró `nemotron-3.5-bolt-e4b` (53,9 tok/s). Los retirados devuelven **410 Gone** (end of life) y se eliminan del whitelist. Detalle completo (ranking y descartados) en el markdown citado.
 
 **Modelos de los agentes:** `cloud` (predeterminado), `build`, `plan` y `multimodal` usan el predefinido de OpenCode Go (`opencode-go/deepseek-v4.1-flash`, admite texto + imagen); `local` usa `local/qwen3.8-9b`; `nvidia` usa `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` (Nemotron 3.5 Super VL 120B A12B: **multimodal** texto+imagen, tool calling nativo, ~95 tok/s; desde el 24/10/2026, antes Ultra 550B A55B).
 
@@ -569,6 +616,29 @@ ngram-mod`, mmap perezoso).
   agente `flashnext`, capacidades `text`+`image`) y `~/.hermes/config.yaml` (alias y
   `providers.flashnext`). Los perfiles local/cloud heredan el proveedor de la base.
 - **Manual completo:** `~/Config/qwen-flash-next/LEEME.md`
+
+### 🏆 Motor principal desde el 25/10/2026: **Strata** en `:8090`
+Tras una prueba A/B real (misma tarea de agente en OpenCode, dos bugs y 4 tests), Strata gana
+y pasa a ser el motor por defecto de Qwen3.8-Flash-Next. llama.cpp se queda como respaldo.
+- **Servicio:** `strata.service` (usuario, `oneshot`, **no habilitado**: ocupa ~52 GB de RAM).
+  Arrancar con `systemctl --user start strata` o `strata launch --preset iq3xxs-64k`.
+- **Modelo:** `qwen3.8-flash-next-iq3_xxs` (IQ3_XXS de ISTA-DASLab), 64K, **visión on** (reader CPU).
+- **Endpoint OpenAI/Anthropic:** `http://127.0.0.1:8090/v1` (el 8080 está ocupado por otro servicio).
+- **Cifras medidas (25/10/2026):** turno de agente **21,2 s vs 89,5 s** de llama.cpp (×4,2);
+  decode 80-95 tok/s (vs 28-33); prefill de 26K **2.694 tok/s** (vs 358); VRAM 15,6/16 GB;
+  RAM 52 GB usada (13,5 disponibles).
+- **OpenCode:** provider `strata` + agente `strata`
+  (`strata/qwen3.8-flash-next-iq3_xxs`). `flashnext` sigue disponible como respaldo.
+- **Hermes** (replicado el 25/10/2026, verificado con turno real y tool calling):
+  alias `strata` (→ `strata/qwen3.8-flash-next-iq3_xxs`, `base_url` `:8090`) + `providers.strata`
+  con ventana 65 536 y `capabilities` visión+herramientas. Uso: `hermes -m strata` o `/model strata`.
+  El alias es local de Linux: la exportación `alias-modelos.json` del dual boot no lo lleva.
+- **Instalación:** `~/.local/share/strata` (instalador con SHA-256 + feed firmado, sin root).
+- ⚠️ El selector de la **app de escritorio** NO lista proveedores custom (`providers` con
+  `package`+`settings`), ni siquiera autenticados en `auth.json`. La **TUI** sí los muestra y
+  funcionan (verificado 25/10/2026). Bug abierto: anomalyco/opencode#50726 (custom provider
+  models missing from /models dialog). Para el modelo local: TUI o `opencode run --model strata/…`.
+- **Manual:** `documentacion/11-qwen-flash-next-local.md` § Strata.
 
 ## Iniciar LM Studio manualmente
 ```bash

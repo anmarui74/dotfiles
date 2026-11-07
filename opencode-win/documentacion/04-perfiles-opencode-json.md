@@ -76,7 +76,7 @@ Cada perfil se activa con **su propia función de PowerShell** vía `OPENCODE_CO
     "local":    { "description": "Agente local - Qwen 3.8 Q6_K optimizado (80k contexto)", "mode": "primary", "model": "local/qwen3.8-9b" },
     "cloud":    { "description": "Agente cloud predeterminado - DeepSeek V4.1 Flash vía OpenCode Go", "mode": "primary", "model": "opencode-go/deepseek-v4.1-flash",
                   "permissions": [ { "action": "subagent", "resource": "*", "effect": "allow" } ] },
-    "nvidia":   { "description": "Agente NVIDIA - Nemotron 3 Ultra 550B (A55B)", "mode": "all", "model": "nvidia/nvidia/nemotron-3-ultra-550b-a55b" },
+    "nvidia":   { "description": "Agente NVIDIA - Nemotron 3.5 Super VL 120B (A12B)", "mode": "all", "model": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b" },
     "multimodal": { "description": "Agente multimodal - MiMo-V2.6-Flash (OpenCode Go)", "mode": "all", "model": "opencode-go/mimo-v2.6-flash",
                     "system": "Eres un asistente multimodal experto. Analiza imagenes, screenshots y documentos junto con el texto." }
   },
@@ -84,12 +84,12 @@ Cada perfil se activa con **su propia función de PowerShell** vía `OPENCODE_CO
     "nvidia": {
       "whitelist": [
         "meta/muse-glimmer-30b",
-        "meta/llama-3.2-11b-vision-instruct",
-        "openai/gpt-oss-20b",
+        "minimaxai/minimax-m3.1-flash",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
         "nvidia/nemotron-3-ultra-550b-a55b",
-        "nvidia/nemotron-3-super-120b-a12b",
+        "nvidia/nemotron-3.5-bolt-e4b",
         "nvidia/nemotron-3.5-lightning-30b-a3b",
-        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+        "nvidia/nemotron-3.5-super-vl-120b-a12b"
       ],
       "settings": { "timeout": 600000, "chunkTimeout": 60000 },
       "body": { "temperature": 1, "top_p": 0.95 }
@@ -295,7 +295,7 @@ function ocv {
 | `plan` | `opencode-go/deepseek-v4.1-flash` | primary | Planificación; lee `prompts/read-agents.txt` |
 | `local` | `local/qwen3.8-9b` | primary | Qwen 3.8 Q6_K en LM Studio (proxy 4001) |
 | `cloud` | `opencode-go/deepseek-v4.1-flash` | primary | Predeterminado; delegación a subagentes permitida |
-| `nvidia` | `nvidia/nvidia/nemotron-3-ultra-550b-a55b` | all | NVIDIA Nemotron 3 Ultra 550B (A55B), tool calling nativo vía NIM |
+| `nvidia` | `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` | all | NVIDIA Nemotron 3.5 Super VL 120B (A12B), tool calling nativo vía NIM |
 | `multimodal` | `opencode-go/mimo-v2.6-flash` | all | MiMo-V2.6-Flash (OpenCode Go), omnimodal |
 
 - `mode: "all"` → usable como **primario** (ciclo de agente) y como **subagente** delegado.
@@ -324,22 +324,24 @@ function ocv {
 1. **Catálogo:** `GET /v1/models` — el catálogo `models.dev` de OpenCode está **desactualizado** para NVIDIA (lista modelos retirados).
 2. **HTTP 200 real:** `POST /chat/completions` a cada candidato. Los listados sin endpoint de chat desplegado devuelven **404** → descartar.
 3. **Velocidad:** generación real de ~180 tokens (no limitar a 5), exigir **≥ ~10 tok/s**.
-4. **Tool calling (obligatorio):** petición con `tools: [get_current_time]` + `tool_choice: auto`; exigir `tool_calls` reales.
+4. **Tool calling (obligatorio):** petición con `tools: [get_current_time]` + `tool_choice: auto` y un **prompt imperativo** («usa la herramienta, no respondas de memoria»); exigir `tool_calls` reales. Un prompt genérico da falsos negativos.
 5. **Reintentos:** los 429/500/503/timeout se reintentan con más margen antes de decidir.
 
-**Whitelist actual (7 modelos):**
+**Whitelist actual (7 modelos, rev. 24/10/2026):**
 
-| # | Modelo |
-|---|--------|
-| 1 | `meta/muse-glimmer-30b` |
-| 2 | `meta/llama-3.2-11b-vision-instruct` |
-| 3 | `openai/gpt-oss-20b` |
-| 4 | `nvidia/nemotron-3-ultra-550b-a55b` |
-| 5 | `nvidia/nemotron-3-super-120b-a12b` |
-| 6 | `nvidia/nemotron-3.5-lightning-30b-a3b` |
-| 7 | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` |
+| # | Modelo | tok/s | Tool calling |
+|---|--------|-------|--------------|
+| 1 | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | 77,3 | ✅ |
+| 2 | `nvidia/nemotron-3.5-super-vl-120b-a12b` (predeterminado) | 50,7 | ✅ |
+| 3 | `minimaxai/minimax-m3.1-flash` | 49,5 | ✅ |
+| 4 | `meta/muse-glimmer-30b` | 41,8 | ✅ |
+| 5 | `nvidia/nemotron-3.5-lightning-30b-a3b` | 35,6 | ✅ |
+| 6 | `nvidia/nemotron-3.5-bolt-e4b` | 26,8 | ✅ |
+| 7 | `nvidia/nemotron-3-ultra-550b-a55b` | 20,0 | ✅ |
 
-> 🔴 Retirado del whitelist: `minimaxai/minimax-m3` (**HTTP 410 Gone**, end of life el 09/09/2026; verificado el 10/10/2026).
+> 🗑️ Eliminados el 24/10/2026: `nvidia/nemotron-3-super-120b-a12b` (**HTTP 404**, fuera del catálogo), `meta/llama-3.2-11b-vision-instruct` (**4,2 tok/s**, por debajo del mínimo) y `openai/gpt-oss-20b` (**timeout >60 s**). 🌟 Añadidos el 24/10/2026: `nvidia/nemotron-3.5-super-vl-120b-a12b`, `minimaxai/minimax-m3.1-flash` y `nvidia/nemotron-3.5-bolt-e4b`. 🔴 Retirado antes: `minimaxai/minimax-m3` (**HTTP 410 Gone**, end of life el 09/09/2026; verificado el 10/10/2026).
+
+> ⏱️ Descartados en la revisión del 24/10/2026 por lentitud o timeout: `z-ai/glm-5.3-flash` (0,2 tok/s), `google/gemma-4-31b-it` (0,1 tok/s), `stepfun-ai/step-5-preview` (29,3 tok/s pero ~52 s de arranque en frío), `deepseek-ai/deepseek-v4.1-flash`, `z-ai/glm-5.3`, `google/diffusiongemma-26b-a4b-it` y `meta/llama-3.2-90b-vision-instruct` (timeout ≥60 s). Con 404: `moonshotai/kimi-k2.6`, `nvidia/nemotron-nano-3-30b-a3b`, `nvidia/cosmos-reason2-8b`, `nvidia/llama-3.1-nemotron-ultra-253b-v1`.
 
 > 🔎 El detalle del ranking (velocidades, descartados, retirados 410) está en la sección homónima del manual de Linux y en el grafo de memoria (entidad «Proveedor NVIDIA en OpenCode»).
 

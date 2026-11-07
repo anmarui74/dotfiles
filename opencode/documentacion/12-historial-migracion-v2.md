@@ -3,7 +3,7 @@ Cronología técnica de la migración V1 → V2, vigilantes retirados y decision
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo (archivo histórico) | 24/10/2026 · rev. 24/10/2026 | Antonio |
+| ✅ Activo (archivo histórico) | 24/10/2026 · rev. 07/11/2026 | Antonio |
 
 > Este documento nace el 24/10/2026 al adelgazar `AGENTS.md` (731 → ~450 líneas):
 > la cronología se movió aquí para no inyectarla en cada petición. `AGENTS.md`
@@ -21,7 +21,7 @@ Cronología técnica de la migración V1 → V2, vigilantes retirados y decision
 
 ## Migración V1 → V2
 
-Antonio migró el **16/09/2026** de OpenCode V1 (1.18.x) a **V2** (2.1.3 a fecha 24/10/2026). Cambios que afectaron a esta configuración:
+Antonio migró el **16/09/2026** de OpenCode V1 (1.18.x) a **V2** (2.2.5 a fecha 07/11/2026). Cambios que afectaron a esta configuración:
 
 | Tema | Antes (V1) | Ahora (V2) |
 |---|---|---|
@@ -44,6 +44,12 @@ Antonio migró el **16/09/2026** de OpenCode V1 (1.18.x) a **V2** (2.1.3 a fecha
 - **22/10/2026 · provider local.** En V2 el id `lmstudio` **no resuelve** (choca con el builtin). Se usa el provider propio `local` (`@opencode/ai/providers/openai-compatible`, `baseURL` = proxy `http://localhost:4001/v1`) con el modelo `qwen3.8-9b`.
 - **NVIDIA whitelist (permanente).** La clave `providers.nvidia.whitelist` está **ignorada** por V2: no tiene equivalente. La aplica el plugin `plugins/nvidia-filter/index.ts` (`ctx.model.transform`), que lee la lista de `opencode.json`. `check-nvidia-whitelist.sh` sigue siendo la fuente de verdad.
 - **Ollama retirado.** Se usa LM Studio (ver `02-configuracion-lmstudio.md`).
+- **07/11/2026 · configuración anti-cuelgue.** `opencode.json` (base común) pasa a declarar
+  `compaction` (`auto: true`, `buffer: "40%"`), `tool_output` (400 líneas / 8 KiB) y
+  `experimental.background_compaction`. Así las sesiones largas compactan en ~600k con la
+  ventana de 1M, las salidas de herramientas no inflan el contexto y el resumen se escribe
+  en segundo plano. Además el paquete sube a **`opencode 2.2.5-1`** por pacman.
+  Detalle en `04-perfiles-opencode-json.md`.
 
 ---
 
@@ -69,7 +75,7 @@ Se rehizo la lista desde cero con datos reales: HTTP 200, generación de ~200 to
 velocidad (mínimo 10 tok/s) y tool calling con `tool_choice: auto`. Los casos dudosos se
 **reintentaron** (3 mediciones) antes de decidir.
 
-**Quedan 6 modelos:** `nemotron-3.5-super-vl-120b-a12b` (93,8 tok/s, el agente),
+**A esa fecha quedan 6 modelos:** `nemotron-3.5-super-vl-120b-a12b` (93,8 tok/s, el agente),
 `nemotron-3.5-lightning-30b-a3b` (81,1), `nemotron-3.5-bolt-e4b` (53,9, nuevo),
 `llama-3.2-11b-vision-instruct` (39,4), `nemotron-3-ultra-550b-a55b` (35,0) y
 `muse-glimmer-30b` (11,1).
@@ -83,6 +89,23 @@ velocidad (mínimo 10 tok/s) y tool calling con `tool_choice: auto`. Los casos d
 > 🔎 Lección: un modelo puede **degradarse sin retirarse**. El check quincenal solo comprobaba
 > HTTP 200 de los modelos existentes, así que una caída de 34 → 8 tok/s pasaba desapercibida.
 > Candidata a mejora: que el check mida también velocidad de los ya presentes.
+
+### 07/11/2026 · fin de vida de `llama-3.2-11b-vision-instruct`
+
+El chequeo quincenal retiró `meta/llama-3.2-11b-vision-instruct`: desde el **05/11/2026** la API
+devuelve **HTTP 410 Gone** («reached its end of life»). Se eliminó del whitelist de los 3 perfiles,
+que quedó en **5 modelos**:
+
+| Modelo | Velocidad (24/10/2026) |
+|---|---|
+| `nvidia/nemotron-3.5-super-vl-120b-a12b` | 93,8 tok/s |
+| `nvidia/nemotron-3.5-lightning-30b-a3b` | 81,1 tok/s |
+| `nvidia/nemotron-3.5-bolt-e4b` | 53,9 tok/s |
+| `nvidia/nemotron-3-ultra-550b-a55b` | 35,0 tok/s |
+| `meta/muse-glimmer-30b` | 11,1 tok/s |
+
+> 🧪 **Candidato pendiente (revisión manual):** `mistralai/mistral-large-4-1t-a52b`, que pasó la
+> metodología (21,4 tok/s + tool calling real). No se añade solo, según la regla establecida.
 
 ---
 

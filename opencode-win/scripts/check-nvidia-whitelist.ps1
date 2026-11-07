@@ -57,7 +57,7 @@ $PERFILES     = @(
 )
 $MIN_TOK_PER_SEC = 10
 $GEN_TOKENS      = 200
-$MAX_NUEVOS      = 10
+$MAX_NUEVOS      = 25
 $TIMEOUT_SEG     = 60
 $RETRY_SEG       = 5
 
@@ -68,7 +68,8 @@ function Write-Log {
     param([string]$Msg)
     $linea = '[{0}] {1}' -f (Get-Date -Format 'dd/MM/yyyy HH:mm:ss'), $Msg
     Add-Content -LiteralPath $LOG_FILE -Value $linea -Encoding UTF8
-    Write-Output $linea
+    # Write-Host (no Write-Output): evita contaminar el valor de retorno de las funciones
+    Write-Host $linea
 }
 
 function Get-FechaISO {
@@ -131,7 +132,17 @@ function Get-WhitelistActual {
         if (-not (Test-Path $p)) { continue }
         try {
             $cfg = ConvertFrom-JsonC $p
-            $w = $cfg.provider.nvidia.whitelist
+            # Esquema V2: providers.nvidia.whitelist (se mantiene el fallback V1).
+            # Se comprueba la existencia con PSObject.Properties para no fallar bajo
+            # StrictMode cuando el perfil no define el bloque (p. ej. opencode-local.json).
+            $w = $null
+            if ($null -ne $cfg.PSObject.Properties['providers'] -and
+                $null -ne $cfg.providers.PSObject.Properties['nvidia']) {
+                $w = $cfg.providers.nvidia.whitelist
+            } elseif ($null -ne $cfg.PSObject.Properties['provider'] -and
+                      $null -ne $cfg.provider.PSObject.Properties['nvidia']) {
+                $w = $cfg.provider.nvidia.whitelist
+            }
             if ($null -ne $w) { $wl += @($w) }
         } catch {
             Write-Log "⚠️ No se pudo leer el whitelist de $p ($($_.Exception.Message))"
@@ -220,45 +231,79 @@ function Invoke-ChatTest {
 # ------------------------------------------------------------
 function Test-NuevoModelo {
     param([string]$Model)
-    $payload = @{
+    # 1) Velocidad: generacion real de ~200 tokens SIN tools (medicion limpia)
+    $pVel = @{
         model = $Model
         messages = @(
             @{ role = 'user'; content = 'Escribe un texto de unas 180 palabras sobre la historia de la informatica.' }
         )
         max_tokens = $GEN_TOKENS
+    }
+    $rv = Invoke-ChatTest -Model $Model -Payload $pVel
+    if ($rv.Codigo -ne 200) {
+        $motivo = switch ($rv.Codigo) {
+            410 { 'HTTP 410 Gone (end of life)' }
+            404 { 'HTTP 404 sin endpoint de chat' }
+            429 { 'HTTP 429 rate limit' }
+            default { "HTTP $($rv.Codigo)" }
+        }
+        return @{ OK = $false; Detalle = $motivo }
+    }
+    $tps = 0
+    if ($rv.Segundos -gt 0 -and $rv.Tokens -gt 0) {
+        $tps = [math]::Round($rv.Tokens / $rv.Segundos, 1)
+    }
+    if ($tps -lt $MIN_TOK_PER_SEC) {
+        return @{ OK = $false; Detalle = "solo $tps tok/s (minimo $MIN_TOK_PER_SEC)" }
+    }
+
+    # 2) Tool calling con prompt IMPERATIVO: con tool_choice 'auto' y un prompt
+    #    generico (p. ej. 'escribe un texto') el modelo puede decidir NO llamar a
+    #    la herramienta y dar un falso negativo. Se pide explicitamente usarla.
+    $pTool = @{
+        model = $Model
+        messages = @(
+            @{ role = 'user'; content = 'Necesito saber la hora exacta ahora mismo. Usa la herramienta get_current_time; no respondas de memoria.' }
+        )
+        max_tokens = 120
         tools = @(
             @{
                 type = 'function'
                 function = @{
                     name = 'get_current_time'
-                    description = 'Devuelve la hora actual'
+                    description = 'Devuelve la hora actual del sistema'
                     parameters = @{ type = 'object'; properties = @{} }
                 }
             }
         )
         tool_choice = 'auto'
     }
-    $r = Invoke-ChatTest -Model $Model -Payload $payload
-    if ($r.Codigo -ne 200) {
-        $motivo = switch ($r.Codigo) {
-            410 { 'HTTP 410 Gone (end of life)' }
-            404 { 'HTTP 404 sin endpoint de chat' }
-            429 { 'HTTP 429 rate limit' }
-            default { "HTTP $($r.Codigo)" }
-        }
-        return @{ OK = $false; Detalle = $motivo }
+    $rt = Invoke-ChatTest -Model $Model -Payload $pTool
+    if ($rt.Codigo -ne 200) {
+        return @{ OK = $false; Detalle = "test de tools HTTP $($rt.Codigo)" }
     }
-    $tps = 0
-    if ($r.Segundos -gt 0 -and $r.Tokens -gt 0) {
-        $tps = [math]::Round($r.Tokens / $r.Segundos, 1)
-    }
-    if ($tps -lt $MIN_TOK_PER_SEC) {
-        return @{ OK = $false; Detalle = "solo $tps tok/s (minimo $MIN_TOK_PER_SEC)" }
-    }
-    if (-not $r.ToolCalls) {
+    if (-not $rt.ToolCalls) {
         return @{ OK = $false; Detalle = 'sin tool calling (inutilizable en OpenCode)' }
     }
     return @{ OK = $true; Detalle = "$tps tok/s, tool calling OK" }
+}
+
+# ------------------------------------------------------------
+# 7. Descartar por nombre los modelos que no son de chat
+#    (embeddings, guardrails, parseo, deteccion de video, etc.):
+#    en el catalogo aparecen pero su endpoint no es /chat/completions o
+#    no sirven como agente.
+# ------------------------------------------------------------
+function Test-EsModeloChat {
+    param([string]$Model)
+    $noChat = @(
+        'embed', 'embedqa', 'nvclip', 'neva', 'vila', 'deplot', 'kosmos', 'parse',
+        'reward', 'guard', 'safety', 'topic-control', 'detector', 'calibration',
+        'rerank', 'nemoretriever', 'riva-translate', 'diffusiongemma'
+    )
+    $m = $Model.ToLowerInvariant()
+    foreach ($pat in $noChat) { if ($m.Contains($pat)) { return $false } }
+    return $true
 }
 
 # ------------------------------------------------------------
@@ -347,12 +392,18 @@ foreach ($model in $currentWl) {
 # --- Fase 2: modelos NUEVOS en el catalogo ---
 Write-Output ''
 Write-Log '🔎 Fase 2: buscando modelos nuevos en el catalogo...'
-$vistosMasWl = @($vistos + $currentWl | Sort-Object -Unique)
-$nuevos = @($catalogModelos | Where-Object { $_ -notin $vistosMasWl } | Select-Object -First $MAX_NUEVOS)
+$descartadosPrevios = @()
+if ($null -ne $estado.descartados) { $descartadosPrevios = @($estado.descartados.PSObject.Properties.Name) }
+$nuevos = @($catalogModelos | Where-Object {
+    $_ -notin $currentWl -and
+    $_ -notin $descartadosPrevios -and
+    (Test-EsModeloChat $_)
+} | Select-Object -First $MAX_NUEVOS)
 
+$candidatos = @()
+$descartadosNuevos = @{}
 if ($nuevos.Count -gt 0) {
     Write-Log "🆕 Modelos nuevos detectados (probando hasta $MAX_NUEVOS): $($nuevos.Count)"
-    $candidatos = @()
     foreach ($model in $nuevos) {
         Write-Log "🧪 Probando modelo nuevo: $model"
         $v = Test-NuevoModelo -Model $model
@@ -361,7 +412,9 @@ if ($nuevos.Count -gt 0) {
             $candidatos += $model
         } else {
             Write-Log "❌ $model descartado: $($v.Detalle)"
+            $descartadosNuevos[$model] = $v.Detalle
         }
+        Start-Sleep -Milliseconds 400
     }
 } else {
     Write-Log 'ℹ️ Sin modelos nuevos en el catalogo.'
@@ -390,6 +443,20 @@ $estadoObj = @{
     modelos_vistos   = @($catalogModelos | Sort-Object -Unique)
     descartados      = @{}
     retirados        = @{}
+}
+# Se conservan los descartados/retirados de ejecuciones anteriores (no se pierden)
+if ($null -ne $estado.descartados) {
+    foreach ($pr in $estado.descartados.PSObject.Properties) {
+        $estadoObj.descartados[$pr.Name] = $pr.Value
+    }
+}
+foreach ($k in $descartadosNuevos.Keys) {
+    $estadoObj.descartados[$k] = @{ fecha = $hoy; motivo = $descartadosNuevos[$k] }
+}
+if ($null -ne $estado.retirados) {
+    foreach ($pr in $estado.retirados.PSObject.Properties) {
+        $estadoObj.retirados[$pr.Name] = $pr.Value
+    }
 }
 foreach ($m in $retirados) {
     $estadoObj.retirados[$m] = @{ fecha = $hoy; http = 410 }

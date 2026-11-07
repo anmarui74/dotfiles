@@ -1,0 +1,12 @@
+[Unit]
+Description=Renumera el orden de las sesiones de Hermes (display_order) para el dual boot
+# El script vive en el disco compartido: sin esto el timer puede dispararse antes de que el NTFS
+# esté montado y la pasada falla en silencio (mismo caso que la unidad de import, 29/09/2026).
+RequiresMountsFor=/mnt/seagate
+[Service]
+Type=oneshot
+# 25/10/2026: si el volumen NTFS está marcado "dirty" el montaje falla y el script no existe.
+# ExecCondition hace que el servicio quede "skipped" (no "failed") en ese caso, sin llenar el
+# journal cada minuto. Para arreglar la causa: chkdsk /f desde Windows (ver NOTA-PARA-WINDOWS.md).
+ExecCondition=/usr/bin/test -f /mnt/seagate/HermesSync/scripts/fusionar-mensajes.py
+ExecStart=/usr/bin/python3 /mnt/seagate/HermesSync/scripts/fusionar-mensajes.py --aplicar --sin-orientacion

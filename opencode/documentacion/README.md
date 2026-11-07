@@ -3,10 +3,12 @@ Guía completa del sistema de voz, modelos y herramientas.
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Índice de documentación | 26/07/2026 · rev. 22/10/2026 | Antonio |
+| ✅ Índice de documentación | 26/07/2026 · rev. 07/11/2026 | Antonio |
 
 > 📁 Índice de todos los manuales de configuración de OpenCode
 > (`~/.config/opencode/documentacion/`).
+>
+> 📌 Versiones instaladas (07/11/2026): `opencode 2.2.5-1` (pacman) · `strata 0.2.4.2`.
 
 ---
 
@@ -34,11 +36,13 @@ Guía completa del sistema de voz, modelos y herramientas.
 | 05 | [Configuración adicional](05-configuracion-adicional.md) | ⚙️ `.env` · sync · systemd · scripts · estructura |
 | 06 | [AGENTS.md al detalle](06-agents-md.md) | 📜 Reglas de comportamiento de OpenCode |
 | 07 | [Playbook de Recuperación](07-playbook-recuperacion.md) | 🛟 Restaurar OpenCode · grafo de memoria · reinstalación desde limpio |
-| 08 | [Incidencia GPU Xid 79](08-incidencia-gpu-xid79.md) | 💥 GPU caída del bus PCIe (22/09/2026) |
+| 08 | [Incidencia GPU Xid 79](08-incidencia-gpu-xid79.md) | 💥 GPU caída del bus PCIe (22/09/2026) · detalle técnico del fallo |
+| 14 | [Histórico de cortes de GPU](14-historico-cortes-gpu.md) | 🧾 Todos los cortes registrados (Linux + Windows) y hasta dónde llegan los datos |
 | 09 | [Informe del sistema — procedimiento](09-informe-sistema.md) | 📝 Generar informe del equipo con `pkexec` (inxi, SMART, btrfs, sensores) |
 | 10 | [OnlyOffice IA con OpenCode Go](10-onlyoffice-ia-opencode-go.md) | 🤖 Proxy 4002 · `x-opencode-session` · plugin IA de ONLYOFFICE |
-| 11 | [Qwen3.8-Flash-Next local con llama.cpp](11-qwen-flash-next-local.md) | 🚀 MoE 125B/A6B en `:1919` · offload VRAM+RAM+NVMe · visión · flags óptimos |
+| 11 | [Qwen3.8-Flash-Next local (Strata + llama.cpp)](11-qwen-flash-next-local.md) | 🚀 MoE 125B/A6B · **Strata en `:8090`** (principal) · llama.cpp en `:1919` (respaldo) · visión |
 | 12 | [Historial de migración a V2 y decisiones retiradas](12-historial-migracion-v2.md) | 🕓 Cronología V1→V2 · vigilantes retirados · decisión de skills (50 → 4) |
+| 13 | [Acceso desde el móvil y servicios de arranque](13-acceso-movil-servicios.md) | 📱 `opencode pair` · web en `:49374` · ufw · unidades systemd de arranque (serve, proxy, modelo, watchdog) |
 
 ### Notas y hardware
 
@@ -62,7 +66,7 @@ Flujo de **voz → texto → IA → respuesta**:
 | 1️⃣ | 🎤 **Tú (Antonio)** | Hablas o escribes |
 | 2️⃣ | **STT** — `sox` + `whisper-cpp` | Audio capturado y transcrito en **GPU** |
 | 3️⃣ | **TUI de OpenCode** | Teclado + comandos `/stt-*` |
-| 4️⃣ | **OpenCode** | Agentes: `cloud`/`build`/`plan` **deepseek-v4.1-flash** + `local` Qwen 3.8 + `nvidia` Nemotron 3.5 Super VL 120B + `multimodal` MiMo V2.5 · 5 MCP · 4 skills activas |
+| 4️⃣ | **OpenCode** | Agentes: `cloud`/`build`/`plan` **deepseek-v4.1-flash** + `local` Qwen 3.8-9B + `nvidia` Nemotron 3.5 Super VL 120B + `multimodal` MiMo V2.5 + `strata`/`flashnext` (motor local grande) · 5 MCP · 4 skills activas |
 | 5️⃣ | **TTS** — `Kokoro GPU` → `paplay` + **Pantalla** | 🔊 Audio por voz · 📄 Texto en pantalla |
 
 ---
@@ -71,19 +75,27 @@ Flujo de **voz → texto → IA → respuesta**:
 
 | Servicio | Endpoint | Uso |
 |----------|----------|-----|
-| **LM Studio** | `http://localhost:1234` | Modelo local `qwen3.8-9b` (80K contexto) |
+| **Strata** 🏆 | `http://127.0.0.1:8090` | Motor principal: `qwen3.8-flash-next-iq3_xxs` (64K, visión). Lo arranca `ocv`/`opencode` |
+| **LM Studio** | `http://localhost:1234` | Modelo local `qwen3.8-9b` (80K contexto) — perfil `ocv-local` |
 | **Proxy OpenCode ↔ LM Studio** | `http://localhost:4001` | Intermediario con métricas (tokens/s) |
+| **llama.cpp (Qwen-Flash-Next)** | `http://127.0.0.1:1919` | Respaldo del motor grande (`qwen-flash-next.service`, manual) |
 | **OpenCode Go (cloud)** | `https://opencode.ai` | Agentes `cloud` + `build` + `plan`: `deepseek-v4.1-flash`; `multimodal`: `mimo-v2.5` |
 | **NVIDIA NIM (cloud)** | `https://integrate.api.nvidia.com/v1` | Agente `nvidia`: Nemotron 3.5 Super VL 120B A12B (~95 tok/s, multimodal texto+imagen) |
+| **OpenCode Go proxy** | `http://localhost:4002` | Plugin IA de ONLYOFFICE (`opencode-go-proxy.service`) |
+| **OpenCode V2 server** | `http://127.0.0.1:49374` | TUI/web/API y `opencode pair` (`opencode-serve.service`) |
 | **Ollama** _(en desuso)_ | `http://localhost:11434` | Modelos `llama3.1`, `gemma4`, `deepseek-r1`, `qwen3.5` (LiteLLM) |
 
 **Secuencia de arranque:**
 
 ```text
 start-opencode-server.sh
-  └─ start-lmstudio.sh → lms server start + load modelo + proxy(4001)
-       └─ exec /usr/bin/opencode
+  ├─ ¿responde Strata (:8090)?  ── no ─→ systemctl --user start strata (espera ≤90 s)
+  ├─ LM Studio: lms server start + proxy(4001)   [sin cargar el 9B si hay Strata]
+  └─ exec /usr/bin/opencode
 ```
+
+> ⚠️ **Un motor cada vez:** Strata ocupa 14,6 de 16 GB de VRAM, así que el 9B no cabe a la vez.
+> `ocv`/`opencode` → Strata · `ocv-local` → 9B (`SKIP_STRATA=1`).
 
 ---
 
@@ -143,6 +155,11 @@ Las 18 anteriores (`chaos-engineer`, `csharp-developer`, `dotnet-core-expert`,
 # Inicializar todo (LM Studio + proxy)
 bash ~/.config/opencode/init-opencode.sh
 
+# Motor local grande (Strata, :8090) — el lanzador lo arranca solo
+systemctl --user start strata            # arrancar a mano
+systemctl --user stop strata             # liberar 52 GB de RAM
+curl -s http://127.0.0.1:8090/v1/models  # comprobar
+
 # Lanzar OpenCode
 bash ~/.config/opencode/start-opencode-server.sh   # lanzador real (o directamente: ocv)
 
@@ -180,6 +197,11 @@ set -a; source ~/.config/opencode/.env; set +a
 > 💾 **Backup:** el automático (`opencode-sync.timer`, cada 30 min) hace exactamente
 > lo mismo que el manual: ejecuta `backup-opencode.sh`, que verifica el setup
 > (`check-setup-completo.sh`) antes de generar el tarball.
+>
+> ⚠️ **Si `opencode-sync.service` sale `failed`, el backup NO se está generando.** La causa
+> habitual es que un archivo activo no coincide con su heredoc en
+> `setup-opencode-completo.sh` (`AGENTS.md`, scripts…). Motivo exacto en
+> `data/setup-check.log` y `data/sync.log`; comprobación manual: `bash ~/.config/opencode/sync-opencode.sh`.
 
 ---
 

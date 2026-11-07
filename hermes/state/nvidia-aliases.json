@@ -3,9 +3,8 @@
     "nemotron-super-vl": "nvidia/nemotron-3.5-super-vl-120b-a12b",
     "lightning": "nvidia/nemotron-3.5-lightning-30b-a3b",
     "bolt": "nvidia/nemotron-3.5-bolt-e4b",
-    "vision": "meta/llama-3.2-11b-vision-instruct",
     "nvidia": "nvidia/nemotron-3-ultra-550b-a55b",
     "glimmer": "meta/muse-glimmer-30b"
   },
-  "actualizado": "2026-10-24T17:51:08"
+  "actualizado": "2026-11-07T15:20:09"
 }

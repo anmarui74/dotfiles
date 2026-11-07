@@ -90,7 +90,7 @@ Flujo de **voz → texto → IA → respuesta** (STT/TTS **implementado en Windo
 | **Proxy OpenCode ↔ LM Studio** | `http://localhost:4001` | `lmstudio-proxy.py` — intermediario con métricas (tokens/s) |
 | **Servidor TTS (Kokoro)** | `http://127.0.0.1:4210` | `kokoro-server.py` — TTS persistente (modelo cargado en GPU) |
 | **OpenCode Go (cloud)** | `https://opencode.ai` | Agentes `cloud` + `build`: `deepseek-v4.1-flash` |
-| **NVIDIA NIM (cloud)** | `https://integrate.api.nvidia.com/v1` | Agente `nvidia`: Nemotron 3 Ultra 550B (whitelist de 7 modelos) |
+| **NVIDIA NIM (cloud)** | `https://integrate.api.nvidia.com/v1` | Agente `nvidia`: Nemotron 3.5 Super VL 120B (whitelist de 7 modelos) |
 | **Ollama** _(en desuso)_ | `http://localhost:11434` | Solo Linux; en Windows se instalaría con `winget install Ollama.Ollama` |
 
 **Secuencia de arranque (`ocv`):**

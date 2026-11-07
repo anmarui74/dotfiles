@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 🌟 Proveedor principal | 26/07/2026 · rev. 10/10/2026 | Antonio |
+| ✅ Activo · motor del perfil `local` (9B), bajo petición | 26/07/2026 · rev. 07/11/2026 | Antonio |
 
 > Servidor de inferencia principal con proxy en puerto 4001
 
@@ -26,7 +26,7 @@
 
 ## Descripción general
 
-**LM Studio** es el servidor de inferencia **principal** y **activo** en la configuración de OpenCode. Proporciona el modelo `qwen3.8-9b` con 80K de contexto. Se ejecuta como servidor local en el puerto `1234` y se accede a través de un proxy en el puerto `4001`.
+**LM Studio** es el motor del **perfil `local`** (no el principal: desde el 25/10/2026 el motor por defecto de `ocv`/`opencode` es **Strata**, en `:8090`). Proporciona el modelo `qwen3.8-9b` con 80K de contexto y **solo se levanta bajo petición** de Antonio. Se ejecuta como servidor local en el puerto `1234` y se accede a través de un proxy en el puerto `4001`.
 
 ### Arquitectura
 
@@ -86,10 +86,14 @@ if not any(m.get('role') == 'user' for m in body.get('messages', [])):
 
 Script **completo** de inicialización y verificación (al iniciar sesión vía systemd). Realiza 5 pasos:
 
-> ⚠️ **Estado actual (18/08/2026): el servicio `init-opencode.service` está DESHABILITADO.**
-> La carga de LM Studio + modelo + proxy ocurre automáticamente al abrir `opencode` u `ocv`
-> (vía `start-opencode-server.sh`), no al iniciar sesión. `init-opencode.sh` se usa como
-> comprobación manual (`bash ~/.config/opencode/init-opencode.sh`).
+> ⚠️ **Estado actual (rev. 25/10/2026): el servicio `init-opencode.service` sigue DESHABILITADO.**
+> Desde el 25/10/2026 solo arranca sola (con `Linger=yes`, sin login gráfico) la unidad
+> `opencode-serve` (servidor de OpenCode). **LM Studio NO arranca por defecto**: ni al
+> encender, ni al abrir `opencode`/`ocv`, ni por el proxy. Se levanta solo cuando Antonio
+> lo pide: `LMSTUDIO=1 ocv`, `ocv-local` o `bash ~/.config/opencode/start-lmstudio.sh`
+> (idempotente). `init-opencode.sh` se usa como comprobación manual
+> (`bash ~/.config/opencode/init-opencode.sh`).
+> 📖 Detalle de las unidades: `13-acceso-movil-servicios.md`.
 
 ### Paso 1: Servidor LM Studio
 
@@ -169,15 +173,32 @@ setsid python3 lmstudio-proxy.py 4001 > /tmp/lms-proxy.log 2>&1 &
 
 ### Archivo: `~/.config/opencode/start-opencode-server.sh`
 
-Script **lanzador real** que ejecuta `opencode`/`ocv` (el binario `~/.local/bin/opencode` es un enlace simbólico a este script):
+Script **lanzador real** que ejecuta `opencode`/`ocv` (el binario `~/.local/bin/opencode` es un enlace simbólico a este script). Rev. **07/11/2026**:
 
-1. Verifica si `SKIP_LMSTUDIO` está definido (perfil cloud): si NO, carga LM Studio + modelo + proxy
-2. Ejecuta `start-lmstudio.sh` (servidor + modelo + proxy) o `start-lmstudio-server.sh` si no existe
-3. Ejecuta OpenCode con `exec "${REAL_OPENCODE}" "$@"` (binario real en `/usr/bin/opencode`)
+1. **LM Studio:** **nunca por defecto**. Solo se toca con `LMSTUDIO=1`, o en el perfil del 9B
+   (`ocv-local`/`opencode-local`, que llevan `SKIP_STRATA=1`) → carga servidor + modelo 9B + proxy.
+   En el perfil cloud (`SKIP_LMSTUDIO=1`) no se toca nada.
+2. **Strata** (motor principal): si el perfil lo permite, `asegurar_strata` pide
+   `http://127.0.0.1:8090/v1/models`; si no responde, `lms unload --all` (si había modelos
+   cargados) + `systemctl --user start strata` y espera hasta 90 s al puerto.
+3. Ejecuta `exec "${REAL_OPENCODE}" "$@"` (binario real en `/usr/bin/opencode`).
 
-Útil para lanzar OpenCode desde terminal con acceso directo, cargando todo el stack local automáticamente.
+| Variable | Efecto |
+|----------|--------|
+| `LMSTUDIO=1` | Arranca LM Studio bajo petición (servidor + 9B + proxy); **desactiva Strata** |
+| `SKIP_LMSTUDIO=1` | No toca LM Studio ni carga modelo local (perfil cloud) |
+| `SKIP_STRATA=1` | No arranca Strata (perfil del 9B: `ocv-local`, `opencode-local`) |
+| `STRATA_FORZAR=1` | Arranca Strata aunque venga `SKIP_STRATA`/`SKIP_LMSTUDIO` |
 
 > ⚠️ **Nota:** existe también `start-opencode.sh` (interactivo, solo verifica el servidor LM Studio sin cargar modelo ni proxy), pero el **lanzador real** que se usa es `start-opencode-server.sh` (el symlink `~/.local/bin/opencode` apunta a este).
+
+### Vigilante del servidor: `lm-studio-watchdog.timer`
+
+`~/.local/bin/lm-studio-watchdog` comprueba **cada 5 min** que el servidor `:1234` responde
+(anti «servidor mudo»), con `OnBootSec=3min` y `Nice=10` (~14 ms de CPU por pasada). Está
+**deshabilitado** (`disabled`) desde el 25/10/2026: sin LM Studio permanente no hay nada que
+vigilar. Se puede arrancar a mano junto con LM Studio. Pertenece al entorno de Hermes, pero
+afecta directamente al agente `local` de OpenCode.
 
 ---
 
@@ -273,29 +294,45 @@ systemctl --user start init-opencode.service
 ```
 
 > ⚠️ **Actualmente está DESHABILITADO** (`systemctl --user is-enabled` → `disabled`):
-> la carga se hace al abrir `opencode`/`ocv` vía `start-opencode-server.sh`.
+> la carga de LM Studio al arranque ya no existe. **LM Studio solo se levanta bajo
+> petición** (`LMSTUDIO=1 ocv`, `ocv-local` o `start-lmstudio.sh`); las unidades
+> `lmstudio-proxy` y `qwen-model-load` están deshabilitadas a propósito.
 
 ---
 
 ## Flujo completo de arranque
 
 ```
-1. Abrir opencode / ocv / ocv-local / ocv-cloud (o terminal)
+1. Abrir opencode / ocv   →  motor local: SOLO Strata
    ↓
 2. start-opencode-server.sh (lanzador real)
    ↓
-3. start-lmstudio.sh (salvo SKIP_LMSTUDIO=1 en perfil cloud):
-   ├── 3.1. lms server start (puerto 1234)
-   ├── 3.2. lms unload + lms load qwen3.8-9b -c 81920
-   └── 3.3. lmstudio-proxy.py (puerto 4001)
+3. LM Studio NO se toca (por defecto)
    ↓
-4. exec /usr/bin/opencode (con la config del perfil elegido)
+4. Strata: systemctl --user start strata → http://127.0.0.1:8090/v1
    ↓
-5. OpenCode → http://localhost:4001/v1 → Proxy → http://localhost:1234/v1 → Modelo
+5. exec /usr/bin/opencode (con la config del perfil elegido)
 ```
 
-> El servicio systemd `init-opencode.service` (arranque al iniciar sesión) está
-> **DESHABILITADO** desde el 18/08/2026: la carga ocurre al abrir OpenCode.
+Rama bajo petición (`LMSTUDIO=1 ocv` u `ocv-local`):
+
+```
+1. start-lmstudio.sh
+   ├── 1.0. si Strata responde en :8090 → systemctl --user stop strata
+   ├── 1.1. lms server start (puerto 1234)
+   ├── 1.2. lms unload + lms load qwen3.8-9b -c 81920
+   └── 1.3. lmstudio-proxy.service (puerto 4001)
+   ↓
+2. exec /usr/bin/opencode
+   ↓
+3. OpenCode → http://localhost:4001/v1 → Proxy → http://localhost:1234/v1 → Modelo
+```
+
+> El servicio systemd `init-opencode.service` (arranque al iniciar sesión) sigue
+> **DESHABILITADO**. Al encender el equipo (`Linger=yes`) arrancan `opencode-serve` y
+> `opencode-go-proxy`, nunca LM Studio.
+> **LM Studio no arranca nunca por defecto**: es una decisión de Antonio del 25/10/2026.
+> 📖 `13-acceso-movil-servicios.md`.
 
 ---
 

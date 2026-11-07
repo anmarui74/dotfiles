@@ -285,7 +285,18 @@ if (-not $HermesHome) {
                   elseif ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'hermes' }
                   else { '' }
 }
+# --- Guarda HERMES_HOME (26/10/2026, pedida desde Linux el 23-24/10) ----------------------------
+# El respaldo solo tiene sentido para el perfil principal. Si HERMES_HOME apunta a un perfil
+# (~/.hermes/profiles/<perfil>), se aborta con rc=3 en vez de dejar un ZIP/tarball con la
+# configuracion de ese perfil dentro (le paso a Linux el 24/10 y el tarball quedo inservible).
+if ($HermesHome -and ($HermesHome -match '[\\/]profiles[\\/]')) {
+    Write-Host "ABORTA: HERMES_HOME apunta a un perfil ($HermesHome). El respaldo es solo del perfil principal." -ForegroundColor Red
+    exit 3
+}
+# ------------------------------------------------------------------------------------------------
 if (-not $HermesHome -or -not (Test-Path $HermesHome)) { Abortar "no existe el directorio activo de Hermes: $HermesHome" }
+
+
 
 New-Item -ItemType Directory -Force -Path $Base, $BackupDir, $SesionDir | Out-Null
 $script:LogFile = Join-Path $Base 'sync.log'

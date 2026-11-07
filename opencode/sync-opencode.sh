@@ -53,9 +53,14 @@ done
 # Los scripts que viven en la RAÍZ del respaldo deben reflejar los activos. Sin esto,
 # `bash ~/Config/opencode/backup-opencode.sh` (la vía manual) ejecuta una versión ANTIGUA
 # del script y deshace cambios recientes (p. ej. el chmod 600 del tarball).
-for s in backup-opencode.sh sync-opencode.sh; do
+# La copia va por temporal + mv: si no, al copiarse sync-opencode.sh a sí mismo mientras
+# bash lo está leyendo, el intérprete tropieza con el fichero a medio reescribir
+# («error de sintaxis cerca del elemento inesperado»).
+for s in backup-opencode.sh sync-opencode.sh sync-obsidian.sh; do
     if [ -f "$CONFIG_ACTIVO/$s" ]; then
-        cp -p "$CONFIG_ACTIVO/$s" "$CONFIG_BACKUP/$s" 2>/dev/null || true
+        if cp -p "$CONFIG_ACTIVO/$s" "$CONFIG_BACKUP/.$s.tmp" 2>/dev/null; then
+            mv -f "$CONFIG_BACKUP/.$s.tmp" "$CONFIG_BACKUP/$s" 2>/dev/null || rm -f "$CONFIG_BACKUP/.$s.tmp"
+        fi
     fi
 done
 

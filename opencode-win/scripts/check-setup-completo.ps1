@@ -50,11 +50,25 @@ foreach ($f in @("AGENTS.md", "README.md")) {
   if (Test-Path -LiteralPath (Join-Path $BackupRoot $f)) { OK "Fichero: $f" }
   else { ERR2 "Falta el fichero: $f" }
 }
+# Credenciales de proveedores (NVIDIA / OpenCode GO): imprescindibles tras reinstalar
+if (Test-Path -LiteralPath (Join-Path $BackupRoot "auth.json")) { OK "auth.json (credenciales)" }
+else { ERR2 "Falta auth.json en la raiz del respaldo (credenciales de proveedores)" }
 
 # Ficheros clave de config
-foreach ($f in @("opencode.jsonc", "opencode-local.json", "opencode-cloud.json", "tui.json", "cli.json", "AGENTS.md", "README.md", "lmstudio-proxy.py", "start-lmstudio.ps1")) {
+foreach ($f in @("opencode.jsonc", "opencode-local.json", "opencode-cloud.json", "tui.json", "cli.json", "AGENTS.md", "README.md", "lmstudio-proxy.py", "start-lmstudio.ps1", ".env", ".gitignore")) {
   $p = Join-Path $BackupRoot "config\$f"
   if (Test-Path -LiteralPath $p) { OK "config: $f" } else { ERR2 "Falta en config: $f" }
+}
+
+# Lanzadores .cmd y sus dependencias (Hermes: hvoz/nvidia y adaptadores STT/TTS)
+foreach ($f in @(
+    "ocv.cmd", "ocv-local.cmd", "ocv-cloud.cmd", "ocv-status.cmd", "timeline-completo.cmd",
+    "hw_query.cmd", "hvoz.cmd", "backup-hermes.cmd", "hermes-auditoria-win.cmd",
+    "hermes-voz.py", "hermes-whisper-stt.py", "hermes-kokoro-tts.py",
+    "hermes-backup", "hvoz", "nvidia.bat"
+  )) {
+  $p = Join-Path $BackupRoot "bin\$f"
+  if (Test-Path -LiteralPath $p) { OK "bin: $f" } else { ERR2 "Falta en bin: $f" }
 }
 
 # Plugin de voz (con entrada V2 tui.js) y stack de voz (scripts)

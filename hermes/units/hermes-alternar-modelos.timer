@@ -1,0 +1,10 @@
+[Unit]
+Description=Alterna el modelo primario de Hermes segun la salud de mimo y deepseek
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=10min
+Unit=hermes-alternar-modelos.service
+
+[Install]
+WantedBy=default.target

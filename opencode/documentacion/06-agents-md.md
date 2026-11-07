@@ -2,9 +2,12 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 📜 Reglas del sistema | 26/07/2026 · rev. 24/10/2026 | Antonio |
+| 📜 Reglas del sistema | 26/07/2026 · rev. 07/11/2026 | Antonio |
 
 > Instrucciones del sistema que OpenCode carga al inicio de cada sesión
+>
+> 📌 Este manual cita las secciones de `AGENTS.md` **por su título**, no por número de línea:
+> el archivo cambia a menudo y los números quedaban desfasados.
 
 ---
 
@@ -61,7 +64,7 @@ El archivo se organiza en **5 bloques** (el contenido ha crecido con la migraci�
    └── Verificar hechos antes de afirmar
 
 2. PROCEDIMIENTOS TÉCNICOS
-   ├── OpenCode V2 (2.0.x): cambios importantes (config, plugins TUI, voz, sintaxis, LSP…)
+   ├── OpenCode V2 (2.2.x): cambios importantes (config, plugins TUI, voz, sintaxis, LSP…)
    ├── Sincronización con Config/opencode (estructura + fidelidad de manuales)
    └── Atención a setup-opencode-completo.sh
 
@@ -106,7 +109,7 @@ El AGENTS.md documenta esta estructura y exige mantener la raíz limpia. Además
 
 ## Sección 1: REGLAS OBLIGATORIAS
 
-### 🚫 Git: nunca commit ni push (líneas 3-6) — OBLIGATORIO
+### 🚫 Git: nunca commit ni push — OBLIGATORIO
 
 ```
 ## 🚫 Git: NUNCA hacer commit ni push (SOLO Antonio)
@@ -119,7 +122,7 @@ El AGENTS.md documenta esta estructura y exige mantener la raíz limpia. Además
 Razón: el repositorio de dotfiles es de Antonio y publica secretos potenciales; el agente prepara y
 verifica, pero la publicación la decide él. Al terminar un cambio, deja los archivos listos y le avisa.
 
-### Usuario (líneas 8-10)
+### Usuario
 
 ```
 - Se llama Antonio
@@ -128,7 +131,7 @@ verifica, pero la publicación la decide él. Al terminar un cambio, deja los ar
 
 Razón: El asistente debe saber a quién se dirige. Antonio es de Pechina, un pueblo de Almería. Esto permite personalizar respuestas (ej. el tiempo en su ubicación).
 
-### Idioma (líneas 12-15)
+### Idioma
 
 ```
 - Responde SIEMPRE en español
@@ -142,7 +145,7 @@ Razón: OpenCode a veces cambia al inglés espontáneamente. Esta regla **fuerza
 - "Coche" vs. "carro"
 - "Vale" vs. "ok"
 
-### Formato (líneas 17-25)
+### Formato
 
 ```
 - SÍ usamos emoji en pantalla (✈️ 🌤️ 😊)
@@ -186,7 +189,7 @@ Razón: AEMET es la fuente oficial española. El `api_key` se carga del `.env`
 ISO-8859-15 (hay que convertir con `iconv -f ISO-8859-15 -t UTF-8`). Si AEMET no responde,
 se usa wttr.in como respaldo.
 
-### 💻 Consultar hardware (líneas 99-134) — IMPORTANTE
+### 💻 Consultar hardware — IMPORTANTE
 
 ```
 Cuando Antonio pregunte sobre su hardware, LEE el archivo:
@@ -208,7 +211,7 @@ Consulta rápida desde terminal:
 source ~/.config/opencode/hardware-query.sh && hw_query <campo>
 ```
 
-### 🔧 Uso de herramientas (líneas 136-143) — OBLIGATORIO
+### 🔧 Uso de herramientas — OBLIGATORIO
 
 ```
 Cuando tengas que hacer una tarea que requiera una herramienta, USA LA HERRAMIENTA directamente.
@@ -239,13 +242,13 @@ Razón: `sudo` pide la contraseña por terminal, pero el agente se ejecuta en un
 
 ## Sección 2: PROCEDIMIENTOS TÉCNICOS
 
-### OpenCode V2 (2.0.x) — resumen operativo
+### OpenCode V2 (2.2.x) — resumen operativo
 
 > 🕓 **24/10/2026:** la cronología completa de la migración V1→V2 (fechas, PRs, issues y
 > decisiones) se movió a `12-historial-migracion-v2.md` para no inyectarla en cada petición.
 > En `AGENTS.md` queda solo el resumen que cambia el día a día.
 
-AGENTS.md documenta lo esencial de **V2 (2.1.3)**:
+AGENTS.md documenta lo esencial de **V2 (2.2.5)**:
 
 - Config TUI: `tui.json` → **`cli.json`**; los plugins TUI V1 no funcionan (los nuevos van en `plugins/<nombre>/tui.tsx`).
 - Ciclo de agentes primarios: **`Shift+Tab`** (ya no `Tab`); fallback `Ctrl+X → A`.
@@ -306,7 +309,7 @@ Este script es el **instalador completo embebido**. Contiene toda la configuraci
 
 ## Sección 3: PERSISTENCIA DE DATOS Y RECUPERACIÓN
 
-### Variables de entorno (líneas 458-462)
+### Variables de entorno
 
 ```bash
 set -a; source /home/antonio/.config/opencode/.env; set +a
@@ -315,7 +318,7 @@ set -a; source /home/antonio/.config/opencode/.env; set +a
 - Usa `set -a` para exportar automáticamente todas las variables
 - El `.env` contiene credenciales y rutas sensibles
 
-### Inicialización tras reinicio (líneas 464-476)
+### Inicialización tras reinicio
 
 ```bash
 bash /home/antonio/.config/opencode/init-opencode.sh
@@ -328,7 +331,7 @@ Verifica:
 4. **PWAs** en el Escritorio
 5. **Variables de entorno** (.env)
 
-### Backup del grafo de memoria (líneas 478-494)
+### Backup del grafo de memoria
 
 ```
 Directorio: /home/antonio/Config/opencode/backups/
@@ -338,7 +341,7 @@ Retención:  30 días
 
 El grafo de memoria es un archivo **JSONL** (una línea JSON por entidad) que contiene todas las entidades, observaciones y relaciones que el asistente ha aprendido.
 
-### Recuperación del grafo (líneas 496-510)
+### Recuperación del grafo
 
 Si el grafo se pierde o corrompe:
 
@@ -351,7 +354,7 @@ cp /home/antonio/Config/opencode/backups/mcp-memory-backup-*.jsonl \
    /home/antonio/.config/opencode/data/memory/memory.jsonl
 ```
 
-### Recordatorio MCP memory (líneas 512-521) — IMPORTANTE
+### Recordatorio MCP memory — IMPORTANTE
 
 Al usar `memory_add_observations` o `memory_delete_observations`, **CADA observación**
 del array DEBE incluir el campo `entityName` junto a `contents`. Si falta `entityName`,
@@ -367,7 +370,7 @@ el MCP devuelve error `-32602` (Input validation error). Formato correcto:
 > de omitir `entityName` al usar las herramientas de memoria. Mismo formato para
 > `memory_create_relations` (cada relación necesita `from`, `to`, `relationType`).
 
-### Timeline completo (líneas 523-537)
+### Timeline completo
 
 La TUI de OpenCode (Ctrl+X G) solo muestra las últimas ~6 peticiones (límite hardcodeado;
 el PR #26861 se cerró sin mergear el 10/10/2026, así que `timeline-completo` sigue siendo
@@ -387,7 +390,7 @@ de Antonio están guardadas ahí aunque la TUI no las muestre.
 
 El vigilante `check-timeline-fix.sh` + su timer se **retiraron el 12/10/2026**: el PR #26861 quedó cerrado sin mergear el **10/10/2026**. `timeline-completo` sigue siendo necesario.
 
-### Directorios de datos (líneas 568-573)
+### Directorios de datos
 
 | Directorio | Contenido |
 |------------|-----------|
@@ -402,7 +405,7 @@ El vigilante `check-timeline-fix.sh` + su timer se **retiraron el 12/10/2026**: 
 
 Esta sección está pensada principalmente para cuando se usa **DeepSeek** u otros modelos que puedan necesitar instrucciones más detalladas para tareas específicas.
 
-### PWAs - Abrir (líneas 579-582)
+### PWAs - Abrir
 
 ```
 1. Leer /home/antonio/Escritorio
@@ -412,7 +415,7 @@ Esta sección está pensada principalmente para cuando se usa **DeepSeek** u otr
 
 Las PWAs (Progressive Web Apps) se instalan como accesos directos en el Escritorio con nombres como `chrome-<app-id>-Profile_2.desktop`. La línea `Exec=` contiene el comando completo para lanzarlas.
 
-### PWAs - Cerrar (líneas 584-586)
+### PWAs - Cerrar
 
 ```bash
 # Cerrar una PWA específica
@@ -424,7 +427,7 @@ pkill -f "chrome.*remote-debugging-port"
 
 Usa el puerto de depuración remota (9222) para comunicarse con Chrome.
 
-### Chrome debug (líneas 588-589)
+### Chrome debug
 
 ```bash
 nohup /opt/google/chrome/google-chrome \
@@ -437,26 +440,34 @@ nohup /opt/google/chrome/google-chrome \
 
 Lanza Chrome en modo depuración con un perfil temporal, necesario para controlar PWAs remotamente.
 
-### Carga automática al abrir opencode/ocv (líneas 591-605)
+### Carga automática al abrir opencode/ocv
 
-Al ejecutar `opencode` u `ocv`, el lanzador `start-opencode-server.sh` carga automáticamente:
+Al ejecutar `opencode` u `ocv`, el lanzador `start-opencode-server.sh` **prepara el motor local** antes de abrir la TUI:
 
-1. **Servidor LM Studio** (puerto 1234)
-2. **Modelo Qwen3.8-9B Q6_K** con 80K de contexto
-3. **Proxy** en puerto 4001 con métricas de tokens/s
+| Perfil | Strata (`:8090`) | LM Studio | Modelo 9B |
+|--------|------------------|-----------|-----------|
+| `ocv`, `opencode` | ✅ se arranca si no responde | servidor + proxy | ❌ no se carga |
+| `ocv-local`, `opencode-local` | ❌ `SKIP_STRATA=1` | servidor + proxy | ✅ se carga |
+| `ocv-cloud`, `opencode-cloud` | ❌ (perfil nube) | no se toca | ❌ |
 
-El servicio systemd `init-opencode.service` está **DESHABILITADO** (no carga el modelo al iniciar sesión). La carga ocurre solo al abrir `opencode`/`ocv`.
+⚠️ Nunca se cargan los dos motores a la vez: con Strata en pie solo quedan ~394 MiB libres de
+VRAM (usa 14.652 de 16.376 MiB). Si el endpoint `http://127.0.0.1:8090/v1/models` no responde,
+el lanzador ejecuta `systemctl --user start strata` y espera hasta 90 s al puerto 8090.
+Variables de escape: `SKIP_STRATA=1` (saltar) y `STRATA_FORZAR=1` (forzar).
 
-> 📌 **Perfil cloud:** `ocv-cloud`/`opencode-cloud` exporta `SKIP_LMSTUDIO=1`, por lo que `start-opencode-server.sh` NO carga el modelo local en VRAM.
+El servicio systemd `init-opencode.service` está **DESHABILITADO** (no carga el modelo al iniciar sesión).
 
-### Perfiles por lanzador (líneas 607-629)
+> 📌 **Perfil cloud:** `ocv-cloud`/`opencode-cloud` exporta `SKIP_LMSTUDIO=1`, por lo que
+> `start-opencode-server.sh` NO toca LM Studio **ni arranca Strata**.
+
+### Perfiles por lanzador
 
 Cada comando usa **SU archivo de config** vía `OPENCODE_CONFIG`. Nada se copia nunca sobre `opencode.json`:
 
-| Comando | Archivo de config | LM Studio (VRAM) |
-|---------|-------------------|------------------|
-| `ocv`, `opencode` | `opencode.json` | ✅ Carga modelo (todos los agentes y MCPs) |
-| `ocv-local`, `opencode-local` | `opencode-local.json` | ✅ Carga modelo (MCPs esenciales) |
+| Comando | Archivo de config | Motor local |
+|---------|-------------------|-------------|
+| `ocv`, `opencode` | `opencode.json` | 🏆 Strata `:8090` (auto) · 9B no |
+| `ocv-local`, `opencode-local` | `opencode-local.json` | Qwen3.8-9B en LM Studio (`SKIP_STRATA=1`) |
 | `ocv-cloud`, `opencode-cloud` | `opencode-cloud.json` | ❌ NO carga modelo (`SKIP_LMSTUDIO=1`) |
 
 En cloud: agente local desactivado (`agents.local.disabled`), el agente oculto `title` apunta a la nube (`agents.title.model` = `opencode-go/deepseek-v4.1-flash`) y los providers LM Studio/local están bloqueados con `policies` (`action: provider.use` → `effect: deny`). El antiguo `switch-mcp-profile.sh` está **ELIMINADO** desde el 18/08/2026.
@@ -468,14 +479,14 @@ catálogo real vía `GET /v1/models` (el catálogo `models.dev` está desactuali
 → velocidad (≥ 10 tok/s) → **tool calling obligatorio** → reintentos de 429/500/503. Detalle
 completo en [04-perfiles-opencode-json.md](04-perfiles-opencode-json.md) y en el grafo de memoria.
 
-### Iniciar LM Studio manualmente (líneas 667-671)
+### Iniciar LM Studio manualmente
 
 ```bash
 bash /home/antonio/.config/opencode/start-lmstudio.sh      # servidor + modelo + proxy
 bash /home/antonio/.config/opencode/start-lmstudio-server.sh  # solo servidor + proxy
 ```
 
-### Liberar VRAM (líneas 673-677)
+### Liberar VRAM
 
 Si el modelo se satura, usar:
 

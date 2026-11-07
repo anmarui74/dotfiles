@@ -14303,3 +14303,1582 @@
 [23/10/2026 22:12:07]    🗂️  1 duplicados del mismo día eliminados
 [23/10/2026 22:12:07] 
 [23/10/2026 22:12:07] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[23/10/2026 22:12:07]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[23/10/2026 22:12:07]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[23/10/2026 22:12:07] 
+[23/10/2026 22:12:07] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[23/10/2026 22:12:08]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[23/10/2026 22:12:08]    ✅ Copia en dotfiles de la home replicada libre de claves
+[23/10/2026 22:12:08] 
+[23/10/2026 22:12:08] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[23/10/2026 22:12:08]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[23/10/2026 22:12:08] 
+[23/10/2026 22:12:08] ✅ Backup completado.
+[23/10/2026 22:12:08]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261023-221201.zip
+[23/10/2026 22:12:08]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[23/10/2026 22:12:08]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[23/10/2026 22:12:08]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[24/10/2026 21:00:04] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[24/10/2026 21:00:05] === Backup Hermes Agent (Windows) - 24/10/2026 21:00 ===
+[24/10/2026 21:00:05] 🔍 Verificando setup (check-setup-win.ps1)...
+[24/10/2026 21:00:06] ✅ Setup verificado. Continuando backup...
+[24/10/2026 21:00:06] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[24/10/2026 21:00:06]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[24/10/2026 21:00:06]    ✅ scripts\ copiado a sesion-hermes\scripts
+[24/10/2026 21:00:06] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[24/10/2026 21:00:06]    ✅ 3 documento(s) en documentos\
+[24/10/2026 21:00:06] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[24/10/2026 21:00:07]    ✅ shared\ (auth del Portal Nous) incluido
+[24/10/2026 21:00:07]    ✅ kanban.db incluido (copia consistente)
+[24/10/2026 21:00:07]    ✅ credenciales\.env incluido
+[24/10/2026 21:00:07]    ✅ credenciales\auth.json incluido
+[24/10/2026 21:00:07]    ✅ credenciales\google_token.json incluido
+[24/10/2026 21:00:07]    ✅ credenciales\google_client_secret.json incluido
+[24/10/2026 21:00:07]    ✅ credenciales\gmail-app-password.txt incluido
+[24/10/2026 21:00:08]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[24/10/2026 21:00:08] 
+[24/10/2026 21:00:08] 📦 Creando ZIP...
+[24/10/2026 21:00:11]    ✅ ZIP creado (12.17 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-210005.zip
+[24/10/2026 21:00:11] 
+[24/10/2026 21:00:11] 🧹 Aplicando retención (30 días)...
+[24/10/2026 21:00:11]    🗑️  0 zips antiguos eliminados
+[24/10/2026 21:00:11]    🗂️  0 duplicados del mismo día eliminados
+[24/10/2026 21:00:11] 
+[24/10/2026 21:00:11] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[24/10/2026 21:00:11]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[24/10/2026 21:00:12]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[24/10/2026 21:00:12] 
+[24/10/2026 21:00:12] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[24/10/2026 21:00:16]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[24/10/2026 21:00:17]    ✅ Copia en dotfiles de la home replicada libre de claves
+[24/10/2026 21:00:17] 
+[24/10/2026 21:00:17] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[24/10/2026 21:00:17]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[24/10/2026 21:00:17] 
+[24/10/2026 21:00:17] ✅ Backup completado.
+[24/10/2026 21:00:17]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-210005.zip
+[24/10/2026 21:00:17]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[24/10/2026 21:00:17]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[24/10/2026 21:00:17]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[24/10/2026 21:00:17] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-210005.zip
+[24/10/2026 21:00:17] ─────────────────────────────────────
+[24/10/2026 21:04:28] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[24/10/2026 21:04:29] === Backup Hermes Agent (Windows) - 24/10/2026 21:04 ===
+[24/10/2026 21:04:29] 🔍 Verificando setup (check-setup-win.ps1)...
+[24/10/2026 21:04:30] ✅ Setup verificado. Continuando backup...
+[24/10/2026 21:04:30] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[24/10/2026 21:04:30]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[24/10/2026 21:04:30]    ✅ scripts\ copiado a sesion-hermes\scripts
+[24/10/2026 21:04:30] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[24/10/2026 21:04:30]    ✅ 3 documento(s) en documentos\
+[24/10/2026 21:04:30] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[24/10/2026 21:04:31]    ✅ shared\ (auth del Portal Nous) incluido
+[24/10/2026 21:04:31]    ✅ kanban.db incluido (copia consistente)
+[24/10/2026 21:04:31]    ✅ credenciales\.env incluido
+[24/10/2026 21:04:31]    ✅ credenciales\auth.json incluido
+[24/10/2026 21:04:31]    ✅ credenciales\google_token.json incluido
+[24/10/2026 21:04:31]    ✅ credenciales\google_client_secret.json incluido
+[24/10/2026 21:04:31]    ✅ credenciales\gmail-app-password.txt incluido
+[24/10/2026 21:04:33]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[24/10/2026 21:04:33] 
+[24/10/2026 21:04:33] 📦 Creando ZIP...
+[24/10/2026 21:04:37]    ✅ ZIP creado (12.17 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-210429.zip
+[24/10/2026 21:04:37] 
+[24/10/2026 21:04:37] 🧹 Aplicando retención (30 días)...
+[24/10/2026 21:04:37]    🗑️  0 zips antiguos eliminados
+[24/10/2026 21:04:37]    🗂️  1 duplicados del mismo día eliminados
+[24/10/2026 21:04:37] 
+[24/10/2026 21:04:37] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[24/10/2026 21:04:37]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[24/10/2026 21:04:37]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[24/10/2026 21:04:37] 
+[24/10/2026 21:04:37] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[24/10/2026 21:04:38]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[24/10/2026 21:04:39]    ✅ Copia en dotfiles de la home replicada libre de claves
+[24/10/2026 21:04:39] 
+[24/10/2026 21:04:39] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[24/10/2026 21:04:39]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[24/10/2026 21:04:39] 
+[24/10/2026 21:04:39] ✅ Backup completado.
+[24/10/2026 21:04:39]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-210429.zip
+[24/10/2026 21:04:39]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[24/10/2026 21:04:39]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[24/10/2026 21:04:39]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[24/10/2026 21:04:39] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-210429.zip
+[24/10/2026 21:04:39] ─────────────────────────────────────
+[24/10/2026 21:07:37] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[24/10/2026 21:07:38] === Backup Hermes Agent (Windows) - 24/10/2026 21:07 ===
+[24/10/2026 21:07:38] 🔍 Verificando setup (check-setup-win.ps1)...
+[24/10/2026 21:07:39] ✅ Setup verificado. Continuando backup...
+[24/10/2026 21:07:39] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[24/10/2026 21:07:39]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[24/10/2026 21:07:39]    ✅ scripts\ copiado a sesion-hermes\scripts
+[24/10/2026 21:07:39] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[24/10/2026 21:07:39]    ✅ 3 documento(s) en documentos\
+[24/10/2026 21:07:39] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[24/10/2026 21:07:40]    ✅ shared\ (auth del Portal Nous) incluido
+[24/10/2026 21:07:40]    ✅ kanban.db incluido (copia consistente)
+[24/10/2026 21:07:40]    ✅ credenciales\.env incluido
+[24/10/2026 21:07:40]    ✅ credenciales\auth.json incluido
+[24/10/2026 21:07:40]    ✅ credenciales\google_token.json incluido
+[24/10/2026 21:07:40]    ✅ credenciales\google_client_secret.json incluido
+[24/10/2026 21:07:40]    ✅ credenciales\gmail-app-password.txt incluido
+[24/10/2026 21:07:41]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[24/10/2026 21:07:41] 
+[24/10/2026 21:07:41] 📦 Creando ZIP...
+[24/10/2026 21:07:44]    ✅ ZIP creado (12.17 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-210738.zip
+[24/10/2026 21:07:45] 
+[24/10/2026 21:07:45] 🧹 Aplicando retención (30 días)...
+[24/10/2026 21:07:45]    🗑️  0 zips antiguos eliminados
+[24/10/2026 21:07:45]    🗂️  1 duplicados del mismo día eliminados
+[24/10/2026 21:07:45] 
+[24/10/2026 21:07:45] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[24/10/2026 21:07:45]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[24/10/2026 21:07:45]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[24/10/2026 21:07:45] 
+[24/10/2026 21:07:45] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[24/10/2026 21:07:45]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[24/10/2026 21:07:46]    ✅ Copia en dotfiles de la home replicada libre de claves
+[24/10/2026 21:07:46] 
+[24/10/2026 21:07:46] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[24/10/2026 21:07:46]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[24/10/2026 21:07:46] 
+[24/10/2026 21:07:46] ✅ Backup completado.
+[24/10/2026 21:07:46]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-210738.zip
+[24/10/2026 21:07:46]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[24/10/2026 21:07:46]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[24/10/2026 21:07:46]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[24/10/2026 21:07:46] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-210738.zip
+[24/10/2026 21:07:46] ─────────────────────────────────────
+[24/10/2026 21:15:22] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[24/10/2026 21:15:23] === Backup Hermes Agent (Windows) - 24/10/2026 21:15 ===
+[24/10/2026 21:15:23] 🔍 Verificando setup (check-setup-win.ps1)...
+[24/10/2026 21:15:24] ✅ Setup verificado. Continuando backup...
+[24/10/2026 21:15:24] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[24/10/2026 21:15:24]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[24/10/2026 21:15:24]    ✅ scripts\ copiado a sesion-hermes\scripts
+[24/10/2026 21:15:24] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[24/10/2026 21:15:24]    ✅ 3 documento(s) en documentos\
+[24/10/2026 21:15:24] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\profiles\nvidia\...
+[24/10/2026 21:15:25]    ✅ shared\ (auth del Portal Nous) incluido
+[24/10/2026 21:15:25]    ✅ kanban.db incluido (copia consistente)
+[24/10/2026 21:15:25]    ✅ credenciales\.env incluido
+[24/10/2026 21:15:25]    ✅ credenciales\auth.json incluido
+[24/10/2026 21:15:25]    ✅ credenciales\google_token.json incluido
+[24/10/2026 21:15:25]    ✅ credenciales\google_client_secret.json incluido
+[24/10/2026 21:15:25]    ✅ credenciales\gmail-app-password.txt incluido
+[24/10/2026 21:15:26]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[24/10/2026 21:15:26] 
+[24/10/2026 21:15:26] 📦 Creando ZIP...
+[24/10/2026 21:15:31]    ✅ ZIP creado (12.14 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-211523.zip
+[24/10/2026 21:15:31] 
+[24/10/2026 21:15:31] 🧹 Aplicando retención (30 días)...
+[24/10/2026 21:15:31]    🗑️  0 zips antiguos eliminados
+[24/10/2026 21:15:31]    🗂️  1 duplicados del mismo día eliminados
+[24/10/2026 21:15:31] 
+[24/10/2026 21:15:31] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[24/10/2026 21:15:31]    🔎 Escaneo: 8 patrones + 4 valores reales de credenciales
+[24/10/2026 21:15:31]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[24/10/2026 21:15:31] 
+[24/10/2026 21:15:31] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[24/10/2026 21:15:31]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[24/10/2026 21:15:32]    ✅ Copia en dotfiles de la home replicada libre de claves
+[24/10/2026 21:15:32] 
+[24/10/2026 21:15:32] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[24/10/2026 21:15:33]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[24/10/2026 21:15:33] 
+[24/10/2026 21:15:33] ✅ Backup completado.
+[24/10/2026 21:15:33]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-211523.zip
+[24/10/2026 21:15:33]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[24/10/2026 21:15:33]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[24/10/2026 21:15:33]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[24/10/2026 21:15:33] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-211523.zip
+[24/10/2026 21:15:33] ─────────────────────────────────────
+[24/10/2026 21:16:02] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[24/10/2026 21:16:03] === Backup Hermes Agent (Windows) - 24/10/2026 21:16 ===
+[24/10/2026 21:16:03] 🔍 Verificando setup (check-setup-win.ps1)...
+[24/10/2026 21:16:04] ✅ Setup verificado. Continuando backup...
+[24/10/2026 21:16:04] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[24/10/2026 21:16:04]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[24/10/2026 21:16:04]    ✅ scripts\ copiado a sesion-hermes\scripts
+[24/10/2026 21:16:04] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[24/10/2026 21:16:04]    ✅ 3 documento(s) en documentos\
+[24/10/2026 21:16:04] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[24/10/2026 21:16:05]    ✅ shared\ (auth del Portal Nous) incluido
+[24/10/2026 21:16:05]    ✅ kanban.db incluido (copia consistente)
+[24/10/2026 21:16:05]    ✅ credenciales\.env incluido
+[24/10/2026 21:16:05]    ✅ credenciales\auth.json incluido
+[24/10/2026 21:16:05]    ✅ credenciales\google_token.json incluido
+[24/10/2026 21:16:05]    ✅ credenciales\google_client_secret.json incluido
+[24/10/2026 21:16:05]    ✅ credenciales\gmail-app-password.txt incluido
+[24/10/2026 21:16:07]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[24/10/2026 21:16:07] 
+[24/10/2026 21:16:07] 📦 Creando ZIP...
+[24/10/2026 21:16:11]    ✅ ZIP creado (12.17 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-211603.zip
+[24/10/2026 21:16:11] 
+[24/10/2026 21:16:11] 🧹 Aplicando retención (30 días)...
+[24/10/2026 21:16:11]    🗑️  0 zips antiguos eliminados
+[24/10/2026 21:16:11]    🗂️  1 duplicados del mismo día eliminados
+[24/10/2026 21:16:11] 
+[24/10/2026 21:16:11] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[24/10/2026 21:16:11]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[24/10/2026 21:16:12]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[24/10/2026 21:16:12] 
+[24/10/2026 21:16:12] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[24/10/2026 21:16:12]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[24/10/2026 21:16:13]    ✅ Copia en dotfiles de la home replicada libre de claves
+[24/10/2026 21:16:13] 
+[24/10/2026 21:16:13] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[24/10/2026 21:16:13]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[24/10/2026 21:16:13] 
+[24/10/2026 21:16:13] ✅ Backup completado.
+[24/10/2026 21:16:13]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-211603.zip
+[24/10/2026 21:16:13]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[24/10/2026 21:16:13]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[24/10/2026 21:16:13]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[24/10/2026 21:16:13] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-211603.zip
+[24/10/2026 21:16:13] ─────────────────────────────────────
+[24/10/2026 21:16:42] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[24/10/2026 21:16:43] === Backup Hermes Agent (Windows) - 24/10/2026 21:16 ===
+[24/10/2026 21:16:43] 🔍 Verificando setup (check-setup-win.ps1)...
+[24/10/2026 21:16:44] ✅ Setup verificado. Continuando backup...
+[24/10/2026 21:16:44] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[24/10/2026 21:16:44]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[24/10/2026 21:16:44]    ✅ scripts\ copiado a sesion-hermes\scripts
+[24/10/2026 21:16:44] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[24/10/2026 21:16:44]    ✅ 3 documento(s) en documentos\
+[24/10/2026 21:16:44] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[24/10/2026 21:16:44]    ✅ shared\ (auth del Portal Nous) incluido
+[24/10/2026 21:16:45]    ✅ kanban.db incluido (copia consistente)
+[24/10/2026 21:16:45]    ✅ credenciales\.env incluido
+[24/10/2026 21:16:45]    ✅ credenciales\auth.json incluido
+[24/10/2026 21:16:45]    ✅ credenciales\google_token.json incluido
+[24/10/2026 21:16:45]    ✅ credenciales\google_client_secret.json incluido
+[24/10/2026 21:16:45]    ✅ credenciales\gmail-app-password.txt incluido
+[24/10/2026 21:16:46]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[24/10/2026 21:16:46] 
+[24/10/2026 21:16:46] 📦 Creando ZIP...
+[24/10/2026 21:16:50]    ✅ ZIP creado (12.17 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-211643.zip
+[24/10/2026 21:16:50] 
+[24/10/2026 21:16:50] 🧹 Aplicando retención (30 días)...
+[24/10/2026 21:16:50]    🗑️  0 zips antiguos eliminados
+[24/10/2026 21:16:50]    🗂️  1 duplicados del mismo día eliminados
+[24/10/2026 21:16:50] 
+[24/10/2026 21:16:50] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[24/10/2026 21:16:51]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[24/10/2026 21:16:51]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[24/10/2026 21:16:51] 
+[24/10/2026 21:16:51] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[24/10/2026 21:16:51]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[24/10/2026 21:16:52]    ✅ Copia en dotfiles de la home replicada libre de claves
+[24/10/2026 21:16:52] 
+[24/10/2026 21:16:52] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[24/10/2026 21:16:52]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[24/10/2026 21:16:52] 
+[24/10/2026 21:16:52] ✅ Backup completado.
+[24/10/2026 21:16:52]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-211643.zip
+[24/10/2026 21:16:52]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[24/10/2026 21:16:52]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[24/10/2026 21:16:52]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[24/10/2026 21:16:52] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-211643.zip
+[24/10/2026 21:16:52] ─────────────────────────────────────
+[24/10/2026 21:17:48] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[24/10/2026 21:17:49] === Backup Hermes Agent (Windows) - 24/10/2026 21:17 ===
+[24/10/2026 21:17:49] 🔍 Verificando setup (check-setup-win.ps1)...
+[24/10/2026 21:17:50] ✅ Setup verificado. Continuando backup...
+[24/10/2026 21:17:50] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[24/10/2026 21:17:50]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[24/10/2026 21:17:50]    ✅ scripts\ copiado a sesion-hermes\scripts
+[24/10/2026 21:17:50] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[24/10/2026 21:17:50]    ✅ 3 documento(s) en documentos\
+[24/10/2026 21:17:50] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\profiles\nvidia\...
+[24/10/2026 21:17:51]    ✅ shared\ (auth del Portal Nous) incluido
+[24/10/2026 21:17:51]    ✅ kanban.db incluido (copia consistente)
+[24/10/2026 21:17:51]    ✅ credenciales\.env incluido
+[24/10/2026 21:17:51]    ✅ credenciales\auth.json incluido
+[24/10/2026 21:17:51]    ✅ credenciales\google_token.json incluido
+[24/10/2026 21:17:51]    ✅ credenciales\google_client_secret.json incluido
+[24/10/2026 21:17:51]    ✅ credenciales\gmail-app-password.txt incluido
+[24/10/2026 21:17:52]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[24/10/2026 21:17:52] 
+[24/10/2026 21:17:52] 📦 Creando ZIP...
+[24/10/2026 21:17:56]    ✅ ZIP creado (12.14 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-211749.zip
+[24/10/2026 21:17:56] 
+[24/10/2026 21:17:56] 🧹 Aplicando retención (30 días)...
+[24/10/2026 21:17:56]    🗑️  0 zips antiguos eliminados
+[24/10/2026 21:17:56]    🗂️  1 duplicados del mismo día eliminados
+[24/10/2026 21:17:56] 
+[24/10/2026 21:17:56] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[24/10/2026 21:17:57]    🔎 Escaneo: 8 patrones + 4 valores reales de credenciales
+[24/10/2026 21:17:57]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[24/10/2026 21:17:57] 
+[24/10/2026 21:17:57] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[24/10/2026 21:17:57]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[24/10/2026 21:17:58]    ✅ Copia en dotfiles de la home replicada libre de claves
+[24/10/2026 21:17:58] 
+[24/10/2026 21:17:58] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[24/10/2026 21:17:58]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[24/10/2026 21:17:58] 
+[24/10/2026 21:17:58] ✅ Backup completado.
+[24/10/2026 21:17:58]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-211749.zip
+[24/10/2026 21:17:58]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[24/10/2026 21:17:58]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[24/10/2026 21:17:58]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[24/10/2026 21:17:58] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-211749.zip
+[24/10/2026 21:17:58] ─────────────────────────────────────
+[24/10/2026 21:18:57] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[24/10/2026 21:18:58] === Backup Hermes Agent (Windows) - 24/10/2026 21:18 ===
+[24/10/2026 21:18:58] 🔍 Verificando setup (check-setup-win.ps1)...
+[24/10/2026 21:18:59] ✅ Setup verificado. Continuando backup...
+[24/10/2026 21:18:59] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[24/10/2026 21:18:59]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[24/10/2026 21:18:59]    ✅ scripts\ copiado a sesion-hermes\scripts
+[24/10/2026 21:18:59] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[24/10/2026 21:18:59]    ✅ 3 documento(s) en documentos\
+[24/10/2026 21:18:59] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\profiles\nvidia\...
+[24/10/2026 21:19:00]    ✅ shared\ (auth del Portal Nous) incluido
+[24/10/2026 21:19:00]    ✅ kanban.db incluido (copia consistente)
+[24/10/2026 21:19:00]    ✅ credenciales\.env incluido
+[24/10/2026 21:19:00]    ✅ credenciales\auth.json incluido
+[24/10/2026 21:19:00]    ✅ credenciales\google_token.json incluido
+[24/10/2026 21:19:00]    ✅ credenciales\google_client_secret.json incluido
+[24/10/2026 21:19:00]    ✅ credenciales\gmail-app-password.txt incluido
+[24/10/2026 21:19:01]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[24/10/2026 21:19:01] 
+[24/10/2026 21:19:01] 📦 Creando ZIP...
+[24/10/2026 21:19:05]    ✅ ZIP creado (12.14 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-211858.zip
+[24/10/2026 21:19:05] 
+[24/10/2026 21:19:05] 🧹 Aplicando retención (30 días)...
+[24/10/2026 21:19:05]    🗑️  0 zips antiguos eliminados
+[24/10/2026 21:19:06]    🗂️  1 duplicados del mismo día eliminados
+[24/10/2026 21:19:06] 
+[24/10/2026 21:19:06] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[24/10/2026 21:19:06]    🔎 Escaneo: 8 patrones + 4 valores reales de credenciales
+[24/10/2026 21:19:06]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[24/10/2026 21:19:06] 
+[24/10/2026 21:19:06] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[24/10/2026 21:19:06]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[24/10/2026 21:19:07]    ✅ Copia en dotfiles de la home replicada libre de claves
+[24/10/2026 21:19:07] 
+[24/10/2026 21:19:07] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[24/10/2026 21:19:07]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[24/10/2026 21:19:07] 
+[24/10/2026 21:19:07] ✅ Backup completado.
+[24/10/2026 21:19:07]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-211858.zip
+[24/10/2026 21:19:07]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[24/10/2026 21:19:07]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[24/10/2026 21:19:07]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[24/10/2026 21:19:07] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-211858.zip
+[24/10/2026 21:19:07] ─────────────────────────────────────
+[24/10/2026 21:21:35] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[24/10/2026 21:21:36] === Backup Hermes Agent (Windows) - 24/10/2026 21:21 ===
+[24/10/2026 21:21:36] 🔍 Verificando setup (check-setup-win.ps1)...
+[24/10/2026 21:21:37] ✅ Setup verificado. Continuando backup...
+[24/10/2026 21:21:37] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[24/10/2026 21:21:37]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[24/10/2026 21:21:37]    ✅ scripts\ copiado a sesion-hermes\scripts
+[24/10/2026 21:21:37] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[24/10/2026 21:21:37]    ✅ 3 documento(s) en documentos\
+[24/10/2026 21:21:37] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\profiles\nvidia\...
+[24/10/2026 21:21:37]    ✅ shared\ (auth del Portal Nous) incluido
+[24/10/2026 21:21:38]    ✅ kanban.db incluido (copia consistente)
+[24/10/2026 21:21:38]    ✅ credenciales\.env incluido
+[24/10/2026 21:21:38]    ✅ credenciales\auth.json incluido
+[24/10/2026 21:21:38]    ✅ credenciales\google_token.json incluido
+[24/10/2026 21:21:38]    ✅ credenciales\google_client_secret.json incluido
+[24/10/2026 21:21:38]    ✅ credenciales\gmail-app-password.txt incluido
+[24/10/2026 21:21:39]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[24/10/2026 21:21:39] 
+[24/10/2026 21:21:39] 📦 Creando ZIP...
+[24/10/2026 21:21:43]    ✅ ZIP creado (12.14 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-212136.zip
+[24/10/2026 21:21:43] 
+[24/10/2026 21:21:43] 🧹 Aplicando retención (30 días)...
+[24/10/2026 21:21:43]    🗑️  0 zips antiguos eliminados
+[24/10/2026 21:21:43]    🗂️  1 duplicados del mismo día eliminados
+[24/10/2026 21:21:43] 
+[24/10/2026 21:21:43] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[24/10/2026 21:21:44]    🔎 Escaneo: 8 patrones + 4 valores reales de credenciales
+[24/10/2026 21:21:44]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[24/10/2026 21:21:44] 
+[24/10/2026 21:21:44] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[24/10/2026 21:21:44]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[24/10/2026 21:21:45]    ✅ Copia en dotfiles de la home replicada libre de claves
+[24/10/2026 21:21:45] 
+[24/10/2026 21:21:45] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[24/10/2026 21:21:45]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[24/10/2026 21:21:45] 
+[24/10/2026 21:21:45] ✅ Backup completado.
+[24/10/2026 21:21:45]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-212136.zip
+[24/10/2026 21:21:45]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[24/10/2026 21:21:45]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[24/10/2026 21:21:45]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[24/10/2026 21:21:45] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-212136.zip
+[24/10/2026 21:21:45] ─────────────────────────────────────
+[24/10/2026 21:27:36] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[24/10/2026 21:27:37] === Backup Hermes Agent (Windows) - 24/10/2026 21:27 ===
+[24/10/2026 21:27:37] 🔍 Verificando setup (check-setup-win.ps1)...
+[24/10/2026 21:27:38] ✅ Setup verificado. Continuando backup...
+[24/10/2026 21:27:38] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[24/10/2026 21:27:38]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[24/10/2026 21:27:38]    ✅ scripts\ copiado a sesion-hermes\scripts
+[24/10/2026 21:27:38] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[24/10/2026 21:27:38]    ✅ 3 documento(s) en documentos\
+[24/10/2026 21:27:38] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\profiles\nvidia\...
+[24/10/2026 21:27:39]    ✅ shared\ (auth del Portal Nous) incluido
+[24/10/2026 21:27:39]    ✅ kanban.db incluido (copia consistente)
+[24/10/2026 21:27:39]    ✅ credenciales\.env incluido
+[24/10/2026 21:27:39]    ✅ credenciales\auth.json incluido
+[24/10/2026 21:27:39]    ✅ credenciales\google_token.json incluido
+[24/10/2026 21:27:39]    ✅ credenciales\google_client_secret.json incluido
+[24/10/2026 21:27:39]    ✅ credenciales\gmail-app-password.txt incluido
+[24/10/2026 21:27:40]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[24/10/2026 21:27:40] 
+[24/10/2026 21:27:40] 📦 Creando ZIP...
+[24/10/2026 21:27:44]    ✅ ZIP creado (12.14 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-212737.zip
+[24/10/2026 21:27:44] 
+[24/10/2026 21:27:44] 🧹 Aplicando retención (30 días)...
+[24/10/2026 21:27:44]    🗑️  0 zips antiguos eliminados
+[24/10/2026 21:27:44]    🗂️  1 duplicados del mismo día eliminados
+[24/10/2026 21:27:44] 
+[24/10/2026 21:27:44] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[24/10/2026 21:27:44]    🔎 Escaneo: 8 patrones + 4 valores reales de credenciales
+[24/10/2026 21:27:45]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[24/10/2026 21:27:45] 
+[24/10/2026 21:27:45] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[24/10/2026 21:27:45]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[24/10/2026 21:27:46]    ✅ Copia en dotfiles de la home replicada libre de claves
+[24/10/2026 21:27:46] 
+[24/10/2026 21:27:46] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[24/10/2026 21:27:46]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[24/10/2026 21:27:46] 
+[24/10/2026 21:27:46] ✅ Backup completado.
+[24/10/2026 21:27:46]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-212737.zip
+[24/10/2026 21:27:46]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[24/10/2026 21:27:46]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[24/10/2026 21:27:46]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[24/10/2026 21:27:46] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-212737.zip
+[24/10/2026 21:27:46] ─────────────────────────────────────
+[24/10/2026 21:28:51] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[24/10/2026 21:28:51] === Backup Hermes Agent (Windows) - 24/10/2026 21:28 ===
+[24/10/2026 21:28:51] 🔍 Verificando setup (check-setup-win.ps1)...
+[24/10/2026 21:28:52] ✅ Setup verificado. Continuando backup...
+[24/10/2026 21:28:52] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[24/10/2026 21:28:52]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[24/10/2026 21:28:52]    ✅ scripts\ copiado a sesion-hermes\scripts
+[24/10/2026 21:28:52] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[24/10/2026 21:28:52]    ✅ 3 documento(s) en documentos\
+[24/10/2026 21:28:52] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\profiles\nvidia\...
+[24/10/2026 21:28:53]    ✅ shared\ (auth del Portal Nous) incluido
+[24/10/2026 21:28:53]    ✅ kanban.db incluido (copia consistente)
+[24/10/2026 21:28:53]    ✅ credenciales\.env incluido
+[24/10/2026 21:28:53]    ✅ credenciales\auth.json incluido
+[24/10/2026 21:28:53]    ✅ credenciales\google_token.json incluido
+[24/10/2026 21:28:53]    ✅ credenciales\google_client_secret.json incluido
+[24/10/2026 21:28:53]    ✅ credenciales\gmail-app-password.txt incluido
+[24/10/2026 21:28:54]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[24/10/2026 21:28:54] 
+[24/10/2026 21:28:54] 📦 Creando ZIP...
+[24/10/2026 21:28:56]    ✅ ZIP creado (12.14 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-212851.zip
+[24/10/2026 21:28:57] 
+[24/10/2026 21:28:57] 🧹 Aplicando retención (30 días)...
+[24/10/2026 21:28:57]    🗑️  0 zips antiguos eliminados
+[24/10/2026 21:28:57]    🗂️  1 duplicados del mismo día eliminados
+[24/10/2026 21:28:57] 
+[24/10/2026 21:28:57] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[24/10/2026 21:28:57]    🔎 Escaneo: 8 patrones + 4 valores reales de credenciales
+[24/10/2026 21:28:57]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[24/10/2026 21:28:57] 
+[24/10/2026 21:28:57] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[24/10/2026 21:28:57]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[24/10/2026 21:28:58]    ✅ Copia en dotfiles de la home replicada libre de claves
+[24/10/2026 21:28:58] 
+[24/10/2026 21:28:58] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[24/10/2026 21:28:58]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[24/10/2026 21:28:58] 
+[24/10/2026 21:28:58] ✅ Backup completado.
+[24/10/2026 21:28:58]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-212851.zip
+[24/10/2026 21:28:58]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[24/10/2026 21:28:58]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[24/10/2026 21:28:58]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[24/10/2026 21:28:58] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-212851.zip
+[24/10/2026 21:28:58] ─────────────────────────────────────
+[24/10/2026 21:32:57] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[24/10/2026 21:32:58] === Backup Hermes Agent (Windows) - 24/10/2026 21:32 ===
+[24/10/2026 21:32:58] 🔍 Verificando setup (check-setup-win.ps1)...
+[24/10/2026 21:32:59] ✅ Setup verificado. Continuando backup...
+[24/10/2026 21:32:59] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[24/10/2026 21:32:59]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[24/10/2026 21:32:59]    ✅ scripts\ copiado a sesion-hermes\scripts
+[24/10/2026 21:32:59] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[24/10/2026 21:32:59]    ✅ 3 documento(s) en documentos\
+[24/10/2026 21:32:59] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\profiles\nvidia\...
+[24/10/2026 21:32:59]    ✅ shared\ (auth del Portal Nous) incluido
+[24/10/2026 21:32:59]    ✅ kanban.db incluido (copia consistente)
+[24/10/2026 21:32:59]    ✅ credenciales\.env incluido
+[24/10/2026 21:32:59]    ✅ credenciales\auth.json incluido
+[24/10/2026 21:32:59]    ✅ credenciales\google_token.json incluido
+[24/10/2026 21:32:59]    ✅ credenciales\google_client_secret.json incluido
+[24/10/2026 21:32:59]    ✅ credenciales\gmail-app-password.txt incluido
+[24/10/2026 21:33:00]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[24/10/2026 21:33:00] 
+[24/10/2026 21:33:00] 📦 Creando ZIP...
+[24/10/2026 21:33:03]    ✅ ZIP creado (12.14 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-213258.zip
+[24/10/2026 21:33:03] 
+[24/10/2026 21:33:03] 🧹 Aplicando retención (30 días)...
+[24/10/2026 21:33:03]    🗑️  0 zips antiguos eliminados
+[24/10/2026 21:33:03]    🗂️  1 duplicados del mismo día eliminados
+[24/10/2026 21:33:03] 
+[24/10/2026 21:33:03] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[24/10/2026 21:33:03]    🔎 Escaneo: 8 patrones + 4 valores reales de credenciales
+[24/10/2026 21:33:04]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[24/10/2026 21:33:04] 
+[24/10/2026 21:33:04] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[24/10/2026 21:33:04]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[24/10/2026 21:33:05]    ✅ Copia en dotfiles de la home replicada libre de claves
+[24/10/2026 21:33:05] 
+[24/10/2026 21:33:05] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[24/10/2026 21:33:05]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[24/10/2026 21:33:05] 
+[24/10/2026 21:33:05] ✅ Backup completado.
+[24/10/2026 21:33:05]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-213258.zip
+[24/10/2026 21:33:05]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[24/10/2026 21:33:05]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[24/10/2026 21:33:05]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[24/10/2026 21:33:05] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-213258.zip
+[24/10/2026 21:33:05] ─────────────────────────────────────
+[24/10/2026 21:35:15] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[24/10/2026 21:35:16] === Backup Hermes Agent (Windows) - 24/10/2026 21:35 ===
+[24/10/2026 21:35:16] 🔍 Verificando setup (check-setup-win.ps1)...
+[24/10/2026 21:35:17] ✅ Setup verificado. Continuando backup...
+[24/10/2026 21:35:17] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[24/10/2026 21:35:17]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[24/10/2026 21:35:17]    ✅ scripts\ copiado a sesion-hermes\scripts
+[24/10/2026 21:35:17] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[24/10/2026 21:35:17]    ✅ 3 documento(s) en documentos\
+[24/10/2026 21:35:17] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\profiles\nvidia\...
+[24/10/2026 21:35:18]    ✅ shared\ (auth del Portal Nous) incluido
+[24/10/2026 21:35:18]    ✅ kanban.db incluido (copia consistente)
+[24/10/2026 21:35:18]    ✅ credenciales\.env incluido
+[24/10/2026 21:35:18]    ✅ credenciales\auth.json incluido
+[24/10/2026 21:35:18]    ✅ credenciales\google_token.json incluido
+[24/10/2026 21:35:18]    ✅ credenciales\google_client_secret.json incluido
+[24/10/2026 21:35:18]    ✅ credenciales\gmail-app-password.txt incluido
+[24/10/2026 21:35:19]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[24/10/2026 21:35:19] 
+[24/10/2026 21:35:19] 📦 Creando ZIP...
+[24/10/2026 21:35:22]    ✅ ZIP creado (12.14 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-213516.zip
+[24/10/2026 21:35:22] 
+[24/10/2026 21:35:22] 🧹 Aplicando retención (30 días)...
+[24/10/2026 21:35:22]    🗑️  0 zips antiguos eliminados
+[24/10/2026 21:35:22]    🗂️  1 duplicados del mismo día eliminados
+[24/10/2026 21:35:22] 
+[24/10/2026 21:35:22] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[24/10/2026 21:35:22]    🔎 Escaneo: 8 patrones + 4 valores reales de credenciales
+[24/10/2026 21:35:22]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[24/10/2026 21:35:22] 
+[24/10/2026 21:35:22] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[24/10/2026 21:35:22]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[24/10/2026 21:35:23]    ✅ Copia en dotfiles de la home replicada libre de claves
+[24/10/2026 21:35:23] 
+[24/10/2026 21:35:23] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[24/10/2026 21:35:23]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[24/10/2026 21:35:23] 
+[24/10/2026 21:35:23] ✅ Backup completado.
+[24/10/2026 21:35:23]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-213516.zip
+[24/10/2026 21:35:23]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[24/10/2026 21:35:23]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[24/10/2026 21:35:23]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[24/10/2026 21:35:23] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-213516.zip
+[24/10/2026 21:35:23] ─────────────────────────────────────
+[24/10/2026 21:37:24] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[24/10/2026 21:37:25] === Backup Hermes Agent (Windows) - 24/10/2026 21:37 ===
+[24/10/2026 21:37:25] 🔍 Verificando setup (check-setup-win.ps1)...
+[24/10/2026 21:37:26] ✅ Setup verificado. Continuando backup...
+[24/10/2026 21:37:26] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[24/10/2026 21:37:26]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[24/10/2026 21:37:26]    ✅ scripts\ copiado a sesion-hermes\scripts
+[24/10/2026 21:37:26] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[24/10/2026 21:37:26]    ✅ 3 documento(s) en documentos\
+[24/10/2026 21:37:26] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\profiles\nvidia\...
+[24/10/2026 21:37:26]    ✅ shared\ (auth del Portal Nous) incluido
+[24/10/2026 21:37:27]    ✅ kanban.db incluido (copia consistente)
+[24/10/2026 21:37:27]    ✅ credenciales\.env incluido
+[24/10/2026 21:37:27]    ✅ credenciales\auth.json incluido
+[24/10/2026 21:37:27]    ✅ credenciales\google_token.json incluido
+[24/10/2026 21:37:27]    ✅ credenciales\google_client_secret.json incluido
+[24/10/2026 21:37:27]    ✅ credenciales\gmail-app-password.txt incluido
+[24/10/2026 21:37:28]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[24/10/2026 21:37:28] 
+[24/10/2026 21:37:28] 📦 Creando ZIP...
+[24/10/2026 21:37:30]    ✅ ZIP creado (12.14 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-213725.zip
+[24/10/2026 21:37:31] 
+[24/10/2026 21:37:31] 🧹 Aplicando retención (30 días)...
+[24/10/2026 21:37:31]    🗑️  0 zips antiguos eliminados
+[24/10/2026 21:37:31]    🗂️  1 duplicados del mismo día eliminados
+[24/10/2026 21:37:31] 
+[24/10/2026 21:37:31] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[24/10/2026 21:37:31]    🔎 Escaneo: 8 patrones + 4 valores reales de credenciales
+[24/10/2026 21:37:31]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[24/10/2026 21:37:31] 
+[24/10/2026 21:37:31] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[24/10/2026 21:37:31]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[24/10/2026 21:37:32]    ✅ Copia en dotfiles de la home replicada libre de claves
+[24/10/2026 21:37:32] 
+[24/10/2026 21:37:32] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[24/10/2026 21:37:32]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[24/10/2026 21:37:32] 
+[24/10/2026 21:37:32] ✅ Backup completado.
+[24/10/2026 21:37:32]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-213725.zip
+[24/10/2026 21:37:32]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[24/10/2026 21:37:32]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[24/10/2026 21:37:32]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[24/10/2026 21:37:32] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-213725.zip
+[24/10/2026 21:37:32] ─────────────────────────────────────
+[24/10/2026 21:41:10] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[24/10/2026 21:41:11] === Backup Hermes Agent (Windows) - 24/10/2026 21:41 ===
+[24/10/2026 21:41:11] 🔍 Verificando setup (check-setup-win.ps1)...
+[24/10/2026 21:41:12] ✅ Setup verificado. Continuando backup...
+[24/10/2026 21:41:12] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[24/10/2026 21:41:12]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[24/10/2026 21:41:12]    ✅ scripts\ copiado a sesion-hermes\scripts
+[24/10/2026 21:41:12] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[24/10/2026 21:41:12]    ✅ 3 documento(s) en documentos\
+[24/10/2026 21:41:12] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\profiles\nvidia\...
+[24/10/2026 21:41:13]    ✅ shared\ (auth del Portal Nous) incluido
+[24/10/2026 21:41:13]    ✅ kanban.db incluido (copia consistente)
+[24/10/2026 21:41:13]    ✅ credenciales\.env incluido
+[24/10/2026 21:41:13]    ✅ credenciales\auth.json incluido
+[24/10/2026 21:41:13]    ✅ credenciales\google_token.json incluido
+[24/10/2026 21:41:13]    ✅ credenciales\google_client_secret.json incluido
+[24/10/2026 21:41:13]    ✅ credenciales\gmail-app-password.txt incluido
+[24/10/2026 21:41:14]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[24/10/2026 21:41:14] 
+[24/10/2026 21:41:14] 📦 Creando ZIP...
+[24/10/2026 21:41:17]    ✅ ZIP creado (12.14 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-214111.zip
+[24/10/2026 21:41:17] 
+[24/10/2026 21:41:17] 🧹 Aplicando retención (30 días)...
+[24/10/2026 21:41:17]    🗑️  0 zips antiguos eliminados
+[24/10/2026 21:41:17]    🗂️  1 duplicados del mismo día eliminados
+[24/10/2026 21:41:17] 
+[24/10/2026 21:41:17] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[24/10/2026 21:41:17]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[24/10/2026 21:41:18]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[24/10/2026 21:41:18] 
+[24/10/2026 21:41:18] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[24/10/2026 21:41:18]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[24/10/2026 21:41:19]    ✅ Copia en dotfiles de la home replicada libre de claves
+[24/10/2026 21:41:19] 
+[24/10/2026 21:41:19] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[24/10/2026 21:41:19]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[24/10/2026 21:41:19] 
+[24/10/2026 21:41:19] ✅ Backup completado.
+[24/10/2026 21:41:19]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-214111.zip
+[24/10/2026 21:41:19]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[24/10/2026 21:41:19]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[24/10/2026 21:41:19]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[24/10/2026 21:41:19] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-214111.zip
+[24/10/2026 21:41:19] ─────────────────────────────────────
+[24/10/2026 21:42:38] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[24/10/2026 21:42:39] === Backup Hermes Agent (Windows) - 24/10/2026 21:42 ===
+[24/10/2026 21:42:39] 🔍 Verificando setup (check-setup-win.ps1)...
+[24/10/2026 21:42:39] ✅ Setup verificado. Continuando backup...
+[24/10/2026 21:42:40] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[24/10/2026 21:42:40]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[24/10/2026 21:42:40]    ✅ scripts\ copiado a sesion-hermes\scripts
+[24/10/2026 21:42:40] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[24/10/2026 21:42:40]    ✅ 3 documento(s) en documentos\
+[24/10/2026 21:42:40] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\profiles\nvidia\...
+[24/10/2026 21:42:40]    ✅ shared\ (auth del Portal Nous) incluido
+[24/10/2026 21:42:40]    ✅ kanban.db incluido (copia consistente)
+[24/10/2026 21:42:40]    ✅ credenciales\.env incluido
+[24/10/2026 21:42:40]    ✅ credenciales\auth.json incluido
+[24/10/2026 21:42:40]    ✅ credenciales\google_token.json incluido
+[24/10/2026 21:42:40]    ✅ credenciales\google_client_secret.json incluido
+[24/10/2026 21:42:40]    ✅ credenciales\gmail-app-password.txt incluido
+[24/10/2026 21:42:41]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[24/10/2026 21:42:41] 
+[24/10/2026 21:42:41] 📦 Creando ZIP...
+[24/10/2026 21:42:44]    ✅ ZIP creado (12.14 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-214239.zip
+[24/10/2026 21:42:44] 
+[24/10/2026 21:42:44] 🧹 Aplicando retención (30 días)...
+[24/10/2026 21:42:44]    🗑️  0 zips antiguos eliminados
+[24/10/2026 21:42:44]    🗂️  1 duplicados del mismo día eliminados
+[24/10/2026 21:42:44] 
+[24/10/2026 21:42:44] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[24/10/2026 21:42:44]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[24/10/2026 21:42:45]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[24/10/2026 21:42:45] 
+[24/10/2026 21:42:45] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[24/10/2026 21:42:45]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[24/10/2026 21:42:46]    ✅ Copia en dotfiles de la home replicada libre de claves
+[24/10/2026 21:42:46] 
+[24/10/2026 21:42:46] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[24/10/2026 21:42:46]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[24/10/2026 21:42:46] 
+[24/10/2026 21:42:46] ✅ Backup completado.
+[24/10/2026 21:42:46]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-214239.zip
+[24/10/2026 21:42:46]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[24/10/2026 21:42:46]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[24/10/2026 21:42:46]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[24/10/2026 21:42:46] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-214239.zip
+[24/10/2026 21:42:46] ─────────────────────────────────────
+[24/10/2026 21:46:02] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[24/10/2026 21:46:03] === Backup Hermes Agent (Windows) - 24/10/2026 21:46 ===
+[24/10/2026 21:46:03] 🔍 Verificando setup (check-setup-win.ps1)...
+[24/10/2026 21:46:04] ✅ Setup verificado. Continuando backup...
+[24/10/2026 21:46:04] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[24/10/2026 21:46:04]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[24/10/2026 21:46:04]    ✅ scripts\ copiado a sesion-hermes\scripts
+[24/10/2026 21:46:04] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[24/10/2026 21:46:04]    ✅ 3 documento(s) en documentos\
+[24/10/2026 21:46:04] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[24/10/2026 21:46:05]    ✅ shared\ (auth del Portal Nous) incluido
+[24/10/2026 21:46:05]    ✅ kanban.db incluido (copia consistente)
+[24/10/2026 21:46:05]    ✅ credenciales\.env incluido
+[24/10/2026 21:46:05]    ✅ credenciales\auth.json incluido
+[24/10/2026 21:46:05]    ✅ credenciales\google_token.json incluido
+[24/10/2026 21:46:05]    ✅ credenciales\google_client_secret.json incluido
+[24/10/2026 21:46:05]    ✅ credenciales\gmail-app-password.txt incluido
+[24/10/2026 21:46:06]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[24/10/2026 21:46:06] 
+[24/10/2026 21:46:06] 📦 Creando ZIP...
+[24/10/2026 21:46:09]    ✅ ZIP creado (12.17 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-214603.zip
+[24/10/2026 21:46:10] 
+[24/10/2026 21:46:10] 🧹 Aplicando retención (30 días)...
+[24/10/2026 21:46:10]    🗑️  0 zips antiguos eliminados
+[24/10/2026 21:46:10]    🗂️  1 duplicados del mismo día eliminados
+[24/10/2026 21:46:10] 
+[24/10/2026 21:46:10] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[24/10/2026 21:46:10]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[24/10/2026 21:46:10]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[24/10/2026 21:46:10] 
+[24/10/2026 21:46:10] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[24/10/2026 21:46:11]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[24/10/2026 21:46:12]    ✅ Copia en dotfiles de la home replicada libre de claves
+[24/10/2026 21:46:12] 
+[24/10/2026 21:46:12] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[24/10/2026 21:46:12]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[24/10/2026 21:46:12] 
+[24/10/2026 21:46:12] ✅ Backup completado.
+[24/10/2026 21:46:12]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-214603.zip
+[24/10/2026 21:46:12]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[24/10/2026 21:46:12]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[24/10/2026 21:46:12]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[24/10/2026 21:46:12] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-214603.zip
+[24/10/2026 21:46:12] ─────────────────────────────────────
+[24/10/2026 21:47:18] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[24/10/2026 21:47:19] === Backup Hermes Agent (Windows) - 24/10/2026 21:47 ===
+[24/10/2026 21:47:19] 🔍 Verificando setup (check-setup-win.ps1)...
+[24/10/2026 21:47:20] ✅ Setup verificado. Continuando backup...
+[24/10/2026 21:47:20] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[24/10/2026 21:47:20]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[24/10/2026 21:47:20]    ✅ scripts\ copiado a sesion-hermes\scripts
+[24/10/2026 21:47:20] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[24/10/2026 21:47:20]    ✅ 3 documento(s) en documentos\
+[24/10/2026 21:47:20] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[24/10/2026 21:47:21]    ✅ shared\ (auth del Portal Nous) incluido
+[24/10/2026 21:47:21]    ✅ kanban.db incluido (copia consistente)
+[24/10/2026 21:47:21]    ✅ credenciales\.env incluido
+[24/10/2026 21:47:21]    ✅ credenciales\auth.json incluido
+[24/10/2026 21:47:21]    ✅ credenciales\google_token.json incluido
+[24/10/2026 21:47:21]    ✅ credenciales\google_client_secret.json incluido
+[24/10/2026 21:47:21]    ✅ credenciales\gmail-app-password.txt incluido
+[24/10/2026 21:47:22]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[24/10/2026 21:47:22] 
+[24/10/2026 21:47:22] 📦 Creando ZIP...
+[24/10/2026 21:47:25]    ✅ ZIP creado (12.17 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-214719.zip
+[24/10/2026 21:47:25] 
+[24/10/2026 21:47:25] 🧹 Aplicando retención (30 días)...
+[24/10/2026 21:47:25]    🗑️  0 zips antiguos eliminados
+[24/10/2026 21:47:25]    🗂️  1 duplicados del mismo día eliminados
+[24/10/2026 21:47:25] 
+[24/10/2026 21:47:25] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[24/10/2026 21:47:25]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[24/10/2026 21:47:25]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[24/10/2026 21:47:25] 
+[24/10/2026 21:47:25] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[24/10/2026 21:47:25]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[24/10/2026 21:47:26]    ✅ Copia en dotfiles de la home replicada libre de claves
+[24/10/2026 21:47:26] 
+[24/10/2026 21:47:26] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[24/10/2026 21:47:26]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[24/10/2026 21:47:26] 
+[24/10/2026 21:47:26] ✅ Backup completado.
+[24/10/2026 21:47:26]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-214719.zip
+[24/10/2026 21:47:26]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[24/10/2026 21:47:26]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[24/10/2026 21:47:26]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[24/10/2026 21:47:26] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-214719.zip
+[24/10/2026 21:47:26] ─────────────────────────────────────
+[24/10/2026 21:51:37] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[24/10/2026 21:51:37] === Backup Hermes Agent (Windows) - 24/10/2026 21:51 ===
+[24/10/2026 21:51:37] 🔍 Verificando setup (check-setup-win.ps1)...
+[24/10/2026 21:51:38] ✅ Setup verificado. Continuando backup...
+[24/10/2026 21:51:38] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[24/10/2026 21:51:39]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[24/10/2026 21:51:39]    ✅ scripts\ copiado a sesion-hermes\scripts
+[24/10/2026 21:51:39] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[24/10/2026 21:51:39]    ✅ 3 documento(s) en documentos\
+[24/10/2026 21:51:39] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[24/10/2026 21:51:39]    ✅ shared\ (auth del Portal Nous) incluido
+[24/10/2026 21:51:39]    ✅ kanban.db incluido (copia consistente)
+[24/10/2026 21:51:39]    ✅ credenciales\.env incluido
+[24/10/2026 21:51:39]    ✅ credenciales\auth.json incluido
+[24/10/2026 21:51:39]    ✅ credenciales\google_token.json incluido
+[24/10/2026 21:51:40]    ✅ credenciales\google_client_secret.json incluido
+[24/10/2026 21:51:40]    ✅ credenciales\gmail-app-password.txt incluido
+[24/10/2026 21:51:41]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[24/10/2026 21:51:41] 
+[24/10/2026 21:51:41] 📦 Creando ZIP...
+[24/10/2026 21:51:44]    ✅ ZIP creado (12.18 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-215137.zip
+[24/10/2026 21:51:44] 
+[24/10/2026 21:51:44] 🧹 Aplicando retención (30 días)...
+[24/10/2026 21:51:44]    🗑️  0 zips antiguos eliminados
+[24/10/2026 21:51:44]    🗂️  1 duplicados del mismo día eliminados
+[24/10/2026 21:51:44] 
+[24/10/2026 21:51:44] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[24/10/2026 21:51:45]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[24/10/2026 21:51:45]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[24/10/2026 21:51:45] 
+[24/10/2026 21:51:45] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[24/10/2026 21:51:45]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[24/10/2026 21:51:46]    ✅ Copia en dotfiles de la home replicada libre de claves
+[24/10/2026 21:51:46] 
+[24/10/2026 21:51:46] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[24/10/2026 21:51:46]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[24/10/2026 21:51:46] 
+[24/10/2026 21:51:46] ✅ Backup completado.
+[24/10/2026 21:51:46]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-215137.zip
+[24/10/2026 21:51:46]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[24/10/2026 21:51:46]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[24/10/2026 21:51:46]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[24/10/2026 21:51:47] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-215137.zip
+[24/10/2026 21:51:47] ─────────────────────────────────────
+[24/10/2026 21:53:39] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[24/10/2026 21:53:39] === Backup Hermes Agent (Windows) - 24/10/2026 21:53 ===
+[24/10/2026 21:53:39] 🔍 Verificando setup (check-setup-win.ps1)...
+[24/10/2026 21:53:40] ✅ Setup verificado. Continuando backup...
+[24/10/2026 21:53:41] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[24/10/2026 21:53:41]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[24/10/2026 21:53:41]    ✅ scripts\ copiado a sesion-hermes\scripts
+[24/10/2026 21:53:41] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[24/10/2026 21:53:41]    ✅ 3 documento(s) en documentos\
+[24/10/2026 21:53:41] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[24/10/2026 21:53:41]    ✅ shared\ (auth del Portal Nous) incluido
+[24/10/2026 21:53:41]    ✅ kanban.db incluido (copia consistente)
+[24/10/2026 21:53:41]    ✅ credenciales\.env incluido
+[24/10/2026 21:53:42]    ✅ credenciales\auth.json incluido
+[24/10/2026 21:53:42]    ✅ credenciales\google_token.json incluido
+[24/10/2026 21:53:42]    ✅ credenciales\google_client_secret.json incluido
+[24/10/2026 21:53:42]    ✅ credenciales\gmail-app-password.txt incluido
+[24/10/2026 21:53:43]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[24/10/2026 21:53:43] 
+[24/10/2026 21:53:43] 📦 Creando ZIP...
+[24/10/2026 21:53:45]    ✅ ZIP creado (12.18 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-215339.zip
+[24/10/2026 21:53:46] 
+[24/10/2026 21:53:46] 🧹 Aplicando retención (30 días)...
+[24/10/2026 21:53:46]    🗑️  0 zips antiguos eliminados
+[24/10/2026 21:53:46]    🗂️  1 duplicados del mismo día eliminados
+[24/10/2026 21:53:46] 
+[24/10/2026 21:53:46] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[24/10/2026 21:53:46]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[24/10/2026 21:53:46]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[24/10/2026 21:53:46] 
+[24/10/2026 21:53:46] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[24/10/2026 21:53:46]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[24/10/2026 21:53:47]    ✅ Copia en dotfiles de la home replicada libre de claves
+[24/10/2026 21:53:47] 
+[24/10/2026 21:53:47] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[24/10/2026 21:53:47]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[24/10/2026 21:53:47] 
+[24/10/2026 21:53:47] ✅ Backup completado.
+[24/10/2026 21:53:47]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-215339.zip
+[24/10/2026 21:53:47]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[24/10/2026 21:53:47]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[24/10/2026 21:53:47]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[24/10/2026 21:53:47] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261024-215339.zip
+[24/10/2026 21:53:47] ─────────────────────────────────────
+[26/10/2026 16:16:02] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[26/10/2026 16:16:03] === Backup Hermes Agent (Windows) - 26/10/2026 16:16 ===
+[26/10/2026 16:16:03] 🔍 Verificando setup (check-setup-win.ps1)...
+[26/10/2026 16:16:04] ✅ Setup verificado. Continuando backup...
+[26/10/2026 16:16:04] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[26/10/2026 16:16:04]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[26/10/2026 16:16:04]    ✅ scripts\ copiado a sesion-hermes\scripts
+[26/10/2026 16:16:04] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[26/10/2026 16:16:04]    ✅ 3 documento(s) en documentos\
+[26/10/2026 16:16:04] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[26/10/2026 16:16:05]    ✅ shared\ (auth del Portal Nous) incluido
+[26/10/2026 16:16:05]    ✅ kanban.db incluido (copia consistente)
+[26/10/2026 16:16:05]    ✅ credenciales\.env incluido
+[26/10/2026 16:16:05]    ✅ credenciales\auth.json incluido
+[26/10/2026 16:16:05]    ✅ credenciales\google_token.json incluido
+[26/10/2026 16:16:05]    ✅ credenciales\google_client_secret.json incluido
+[26/10/2026 16:16:05]    ✅ credenciales\gmail-app-password.txt incluido
+[26/10/2026 16:16:09]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[26/10/2026 16:16:10] 
+[26/10/2026 16:16:10] 📦 Creando ZIP...
+[26/10/2026 16:16:14]    ✅ ZIP creado (12.18 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-161603.zip
+[26/10/2026 16:16:14] 
+[26/10/2026 16:16:14] 🧹 Aplicando retención (30 días)...
+[26/10/2026 16:16:14]    🗑️  0 zips antiguos eliminados
+[26/10/2026 16:16:14]    🗂️  0 duplicados del mismo día eliminados
+[26/10/2026 16:16:14] 
+[26/10/2026 16:16:14] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[26/10/2026 16:16:15]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[26/10/2026 16:16:16]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[26/10/2026 16:16:16] 
+[26/10/2026 16:16:16] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[26/10/2026 16:16:20]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[26/10/2026 16:16:21]    ✅ Copia en dotfiles de la home replicada libre de claves
+[26/10/2026 16:16:21] 
+[26/10/2026 16:16:21] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[26/10/2026 16:16:22]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[26/10/2026 16:16:22] 
+[26/10/2026 16:16:22] ✅ Backup completado.
+[26/10/2026 16:16:22]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-161603.zip
+[26/10/2026 16:16:22]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[26/10/2026 16:16:22]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[26/10/2026 16:16:22]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[26/10/2026 16:16:22] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-161603.zip
+[26/10/2026 16:16:22] ─────────────────────────────────────
+[26/10/2026 16:20:28] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[26/10/2026 16:20:29] === Backup Hermes Agent (Windows) - 26/10/2026 16:20 ===
+[26/10/2026 16:20:29] 🔍 Verificando setup (check-setup-win.ps1)...
+[26/10/2026 16:20:30] ✅ Setup verificado. Continuando backup...
+[26/10/2026 16:20:30] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[26/10/2026 16:20:30]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[26/10/2026 16:20:30]    ✅ scripts\ copiado a sesion-hermes\scripts
+[26/10/2026 16:20:30] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[26/10/2026 16:20:30]    ✅ 3 documento(s) en documentos\
+[26/10/2026 16:20:30] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[26/10/2026 16:20:30]    ✅ shared\ (auth del Portal Nous) incluido
+[26/10/2026 16:20:31]    ✅ kanban.db incluido (copia consistente)
+[26/10/2026 16:20:31]    ✅ credenciales\.env incluido
+[26/10/2026 16:20:31]    ✅ credenciales\auth.json incluido
+[26/10/2026 16:20:31]    ✅ credenciales\google_token.json incluido
+[26/10/2026 16:20:31]    ✅ credenciales\google_client_secret.json incluido
+[26/10/2026 16:20:31]    ✅ credenciales\gmail-app-password.txt incluido
+[26/10/2026 16:20:32]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[26/10/2026 16:20:32] 
+[26/10/2026 16:20:32] 📦 Creando ZIP...
+[26/10/2026 16:20:35]    ✅ ZIP creado (12.18 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-162029.zip
+[26/10/2026 16:20:35] 
+[26/10/2026 16:20:35] 🧹 Aplicando retención (30 días)...
+[26/10/2026 16:20:35]    🗑️  0 zips antiguos eliminados
+[26/10/2026 16:20:35]    🗂️  1 duplicados del mismo día eliminados
+[26/10/2026 16:20:35] 
+[26/10/2026 16:20:35] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[26/10/2026 16:20:35]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[26/10/2026 16:20:35]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[26/10/2026 16:20:35] 
+[26/10/2026 16:20:35] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[26/10/2026 16:20:36]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[26/10/2026 16:20:37]    ✅ Copia en dotfiles de la home replicada libre de claves
+[26/10/2026 16:20:37] 
+[26/10/2026 16:20:37] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[26/10/2026 16:20:37]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[26/10/2026 16:20:37] 
+[26/10/2026 16:20:37] ✅ Backup completado.
+[26/10/2026 16:20:37]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-162029.zip
+[26/10/2026 16:20:37]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[26/10/2026 16:20:37]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[26/10/2026 16:20:37]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[26/10/2026 16:20:37] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-162029.zip
+[26/10/2026 16:20:37] ─────────────────────────────────────
+[26/10/2026 16:25:01] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[26/10/2026 16:25:01] === Backup Hermes Agent (Windows) - 26/10/2026 16:25 ===
+[26/10/2026 16:25:01] 🔍 Verificando setup (check-setup-win.ps1)...
+[26/10/2026 16:25:02] ✅ Setup verificado. Continuando backup...
+[26/10/2026 16:25:02] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[26/10/2026 16:25:02]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[26/10/2026 16:25:02]    ✅ scripts\ copiado a sesion-hermes\scripts
+[26/10/2026 16:25:02] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[26/10/2026 16:25:02]    ✅ 3 documento(s) en documentos\
+[26/10/2026 16:25:02] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[26/10/2026 16:25:03]    ✅ shared\ (auth del Portal Nous) incluido
+[26/10/2026 16:25:03]    ✅ kanban.db incluido (copia consistente)
+[26/10/2026 16:25:03]    ✅ credenciales\.env incluido
+[26/10/2026 16:25:03]    ✅ credenciales\auth.json incluido
+[26/10/2026 16:25:03]    ✅ credenciales\google_token.json incluido
+[26/10/2026 16:25:03]    ✅ credenciales\google_client_secret.json incluido
+[26/10/2026 16:25:03]    ✅ credenciales\gmail-app-password.txt incluido
+[26/10/2026 16:25:05]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[26/10/2026 16:25:05] 
+[26/10/2026 16:25:05] 📦 Creando ZIP...
+[26/10/2026 16:25:07]    ✅ ZIP creado (12.18 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-162501.zip
+[26/10/2026 16:25:07] 
+[26/10/2026 16:25:07] 🧹 Aplicando retención (30 días)...
+[26/10/2026 16:25:07]    🗑️  0 zips antiguos eliminados
+[26/10/2026 16:25:07]    🗂️  1 duplicados del mismo día eliminados
+[26/10/2026 16:25:07] 
+[26/10/2026 16:25:07] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[26/10/2026 16:25:07]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[26/10/2026 16:25:08]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[26/10/2026 16:25:08] 
+[26/10/2026 16:25:08] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[26/10/2026 16:25:08]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[26/10/2026 16:25:09]    ✅ Copia en dotfiles de la home replicada libre de claves
+[26/10/2026 16:25:09] 
+[26/10/2026 16:25:09] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[26/10/2026 16:25:09]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[26/10/2026 16:25:09] 
+[26/10/2026 16:25:09] ✅ Backup completado.
+[26/10/2026 16:25:09]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-162501.zip
+[26/10/2026 16:25:09]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[26/10/2026 16:25:09]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[26/10/2026 16:25:09]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[26/10/2026 16:25:09] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-162501.zip
+[26/10/2026 16:25:09] ─────────────────────────────────────
+[26/10/2026 16:28:13] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[26/10/2026 16:28:14] === Backup Hermes Agent (Windows) - 26/10/2026 16:28 ===
+[26/10/2026 16:28:14] 🔍 Verificando setup (check-setup-win.ps1)...
+[26/10/2026 16:28:15] ✅ Setup verificado. Continuando backup...
+[26/10/2026 16:28:15] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[26/10/2026 16:28:15]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[26/10/2026 16:28:15]    ✅ scripts\ copiado a sesion-hermes\scripts
+[26/10/2026 16:28:15] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[26/10/2026 16:28:15]    ✅ 3 documento(s) en documentos\
+[26/10/2026 16:28:15] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[26/10/2026 16:28:16]    ✅ shared\ (auth del Portal Nous) incluido
+[26/10/2026 16:28:17]    ✅ kanban.db incluido (copia consistente)
+[26/10/2026 16:28:17]    ✅ credenciales\.env incluido
+[26/10/2026 16:28:17]    ✅ credenciales\auth.json incluido
+[26/10/2026 16:28:17]    ✅ credenciales\google_token.json incluido
+[26/10/2026 16:28:17]    ✅ credenciales\google_client_secret.json incluido
+[26/10/2026 16:28:17]    ✅ credenciales\gmail-app-password.txt incluido
+[26/10/2026 16:28:18]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[26/10/2026 16:28:18] 
+[26/10/2026 16:28:18] 📦 Creando ZIP...
+[26/10/2026 16:28:21]    ✅ ZIP creado (12.18 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-162814.zip
+[26/10/2026 16:28:21] 
+[26/10/2026 16:28:21] 🧹 Aplicando retención (30 días)...
+[26/10/2026 16:28:21]    🗑️  0 zips antiguos eliminados
+[26/10/2026 16:28:21]    🗂️  1 duplicados del mismo día eliminados
+[26/10/2026 16:28:21] 
+[26/10/2026 16:28:21] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[26/10/2026 16:28:21]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[26/10/2026 16:28:21]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[26/10/2026 16:28:21] 
+[26/10/2026 16:28:21] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[26/10/2026 16:28:22]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[26/10/2026 16:28:22]    ✅ Copia en dotfiles de la home replicada libre de claves
+[26/10/2026 16:28:22] 
+[26/10/2026 16:28:23] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[26/10/2026 16:28:23]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[26/10/2026 16:28:23] 
+[26/10/2026 16:28:23] ✅ Backup completado.
+[26/10/2026 16:28:23]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-162814.zip
+[26/10/2026 16:28:23]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[26/10/2026 16:28:23]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[26/10/2026 16:28:23]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[26/10/2026 16:28:23] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-162814.zip
+[26/10/2026 16:28:23] ─────────────────────────────────────
+[26/10/2026 16:28:53] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[26/10/2026 16:28:53] === Backup Hermes Agent (Windows) - 26/10/2026 16:28 ===
+[26/10/2026 16:28:53] 🔍 Verificando setup (check-setup-win.ps1)...
+[26/10/2026 16:28:54] ✅ Setup verificado. Continuando backup...
+[26/10/2026 16:28:54] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[26/10/2026 16:28:54]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[26/10/2026 16:28:54]    ✅ scripts\ copiado a sesion-hermes\scripts
+[26/10/2026 16:28:54] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[26/10/2026 16:28:54]    ✅ 3 documento(s) en documentos\
+[26/10/2026 16:28:54] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[26/10/2026 16:28:55]    ✅ shared\ (auth del Portal Nous) incluido
+[26/10/2026 16:28:55]    ✅ kanban.db incluido (copia consistente)
+[26/10/2026 16:28:55]    ✅ credenciales\.env incluido
+[26/10/2026 16:28:55]    ✅ credenciales\auth.json incluido
+[26/10/2026 16:28:55]    ✅ credenciales\google_token.json incluido
+[26/10/2026 16:28:55]    ✅ credenciales\google_client_secret.json incluido
+[26/10/2026 16:28:55]    ✅ credenciales\gmail-app-password.txt incluido
+[26/10/2026 16:28:57]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[26/10/2026 16:28:57] 
+[26/10/2026 16:28:57] 📦 Creando ZIP...
+[26/10/2026 16:28:59]    ✅ ZIP creado (12.18 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-162853.zip
+[26/10/2026 16:28:59] 
+[26/10/2026 16:28:59] 🧹 Aplicando retención (30 días)...
+[26/10/2026 16:28:59]    🗑️  0 zips antiguos eliminados
+[26/10/2026 16:28:59]    🗂️  1 duplicados del mismo día eliminados
+[26/10/2026 16:28:59] 
+[26/10/2026 16:28:59] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[26/10/2026 16:28:59]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[26/10/2026 16:29:00]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[26/10/2026 16:29:00] 
+[26/10/2026 16:29:00] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[26/10/2026 16:29:00]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[26/10/2026 16:29:01]    ✅ Copia en dotfiles de la home replicada libre de claves
+[26/10/2026 16:29:01] 
+[26/10/2026 16:29:01] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[26/10/2026 16:29:01]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[26/10/2026 16:29:01] 
+[26/10/2026 16:29:01] ✅ Backup completado.
+[26/10/2026 16:29:01]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-162853.zip
+[26/10/2026 16:29:01]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[26/10/2026 16:29:01]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[26/10/2026 16:29:01]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[26/10/2026 16:29:01] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-162853.zip
+[26/10/2026 16:29:01] ─────────────────────────────────────
+[26/10/2026 16:29:05] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[26/10/2026 16:29:06] === Backup Hermes Agent (Windows) - 26/10/2026 16:29 ===
+[26/10/2026 16:29:06] 🔍 Verificando setup (check-setup-win.ps1)...
+[26/10/2026 16:29:07] ✅ Setup verificado. Continuando backup...
+[26/10/2026 16:29:07] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[26/10/2026 16:29:07]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[26/10/2026 16:29:07]    ✅ scripts\ copiado a sesion-hermes\scripts
+[26/10/2026 16:29:07] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[26/10/2026 16:29:07]    ✅ 3 documento(s) en documentos\
+[26/10/2026 16:29:07] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[26/10/2026 16:29:07]    ✅ shared\ (auth del Portal Nous) incluido
+[26/10/2026 16:29:08]    ✅ kanban.db incluido (copia consistente)
+[26/10/2026 16:29:08]    ✅ credenciales\.env incluido
+[26/10/2026 16:29:08]    ✅ credenciales\auth.json incluido
+[26/10/2026 16:29:08]    ✅ credenciales\google_token.json incluido
+[26/10/2026 16:29:08]    ✅ credenciales\google_client_secret.json incluido
+[26/10/2026 16:29:08]    ✅ credenciales\gmail-app-password.txt incluido
+[26/10/2026 16:29:09]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[26/10/2026 16:29:09] 
+[26/10/2026 16:29:09] 📦 Creando ZIP...
+[26/10/2026 16:29:11]    ✅ ZIP creado (12.18 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-162906.zip
+[26/10/2026 16:29:12] 
+[26/10/2026 16:29:12] 🧹 Aplicando retención (30 días)...
+[26/10/2026 16:29:12]    🗑️  0 zips antiguos eliminados
+[26/10/2026 16:29:12]    🗂️  1 duplicados del mismo día eliminados
+[26/10/2026 16:29:12] 
+[26/10/2026 16:29:12] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[26/10/2026 16:29:12]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[26/10/2026 16:29:12]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[26/10/2026 16:29:12] 
+[26/10/2026 16:29:12] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[26/10/2026 16:29:12]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[26/10/2026 16:29:13]    ✅ Copia en dotfiles de la home replicada libre de claves
+[26/10/2026 16:29:13] 
+[26/10/2026 16:29:13] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[26/10/2026 16:29:13]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[26/10/2026 16:29:13] 
+[26/10/2026 16:29:13] ✅ Backup completado.
+[26/10/2026 16:29:13]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-162906.zip
+[26/10/2026 16:29:13]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[26/10/2026 16:29:13]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[26/10/2026 16:29:13]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[26/10/2026 16:29:13] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-162906.zip
+[26/10/2026 16:29:13] ─────────────────────────────────────
+[26/10/2026 16:32:22] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[26/10/2026 16:32:22] === Backup Hermes Agent (Windows) - 26/10/2026 16:32 ===
+[26/10/2026 16:32:22] 🔍 Verificando setup (check-setup-win.ps1)...
+[26/10/2026 16:32:23] ✅ Setup verificado. Continuando backup...
+[26/10/2026 16:32:23] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[26/10/2026 16:32:23]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[26/10/2026 16:32:23]    ✅ scripts\ copiado a sesion-hermes\scripts
+[26/10/2026 16:32:23] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[26/10/2026 16:32:23]    ✅ 3 documento(s) en documentos\
+[26/10/2026 16:32:23] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[26/10/2026 16:32:25]    ✅ shared\ (auth del Portal Nous) incluido
+[26/10/2026 16:32:26]    ✅ kanban.db incluido (copia consistente)
+[26/10/2026 16:32:26]    ✅ credenciales\.env incluido
+[26/10/2026 16:32:26]    ✅ credenciales\auth.json incluido
+[26/10/2026 16:32:26]    ✅ credenciales\google_token.json incluido
+[26/10/2026 16:32:26]    ✅ credenciales\google_client_secret.json incluido
+[26/10/2026 16:32:26]    ✅ credenciales\gmail-app-password.txt incluido
+[26/10/2026 16:32:27]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[26/10/2026 16:32:27] 
+[26/10/2026 16:32:27] 📦 Creando ZIP...
+[26/10/2026 16:32:30]    ✅ ZIP creado (12.18 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-163222.zip
+[26/10/2026 16:32:30] 
+[26/10/2026 16:32:30] 🧹 Aplicando retención (30 días)...
+[26/10/2026 16:32:30]    🗑️  0 zips antiguos eliminados
+[26/10/2026 16:32:30]    🗂️  1 duplicados del mismo día eliminados
+[26/10/2026 16:32:30] 
+[26/10/2026 16:32:30] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[26/10/2026 16:32:30]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[26/10/2026 16:32:30]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[26/10/2026 16:32:30] 
+[26/10/2026 16:32:30] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[26/10/2026 16:32:30]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[26/10/2026 16:32:31]    ✅ Copia en dotfiles de la home replicada libre de claves
+[26/10/2026 16:32:31] 
+[26/10/2026 16:32:31] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[26/10/2026 16:32:31]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[26/10/2026 16:32:31] 
+[26/10/2026 16:32:31] ✅ Backup completado.
+[26/10/2026 16:32:31]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-163222.zip
+[26/10/2026 16:32:31]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[26/10/2026 16:32:31]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[26/10/2026 16:32:31]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[26/10/2026 16:32:31] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-163222.zip
+[26/10/2026 16:32:31] ─────────────────────────────────────
+[26/10/2026 16:39:05] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[26/10/2026 16:39:06] === Backup Hermes Agent (Windows) - 26/10/2026 16:39 ===
+[26/10/2026 16:39:06] 🔍 Verificando setup (check-setup-win.ps1)...
+[26/10/2026 16:39:07] ✅ Setup verificado. Continuando backup...
+[26/10/2026 16:39:07] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[26/10/2026 16:39:07]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[26/10/2026 16:39:07]    ✅ scripts\ copiado a sesion-hermes\scripts
+[26/10/2026 16:39:07] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[26/10/2026 16:39:07]    ✅ 3 documento(s) en documentos\
+[26/10/2026 16:39:07] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[26/10/2026 16:39:09]    ✅ shared\ (auth del Portal Nous) incluido
+[26/10/2026 16:39:09]    ✅ kanban.db incluido (copia consistente)
+[26/10/2026 16:39:09]    ✅ credenciales\.env incluido
+[26/10/2026 16:39:09]    ✅ credenciales\auth.json incluido
+[26/10/2026 16:39:09]    ✅ credenciales\google_token.json incluido
+[26/10/2026 16:39:09]    ✅ credenciales\google_client_secret.json incluido
+[26/10/2026 16:39:10]    ✅ credenciales\gmail-app-password.txt incluido
+[26/10/2026 16:39:11]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[26/10/2026 16:39:11] 
+[26/10/2026 16:39:11] 📦 Creando ZIP...
+[26/10/2026 16:39:13]    ✅ ZIP creado (12.18 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-163906.zip
+[26/10/2026 16:39:14] 
+[26/10/2026 16:39:14] 🧹 Aplicando retención (30 días)...
+[26/10/2026 16:39:14]    🗑️  0 zips antiguos eliminados
+[26/10/2026 16:39:14]    🗂️  1 duplicados del mismo día eliminados
+[26/10/2026 16:39:14] 
+[26/10/2026 16:39:14] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[26/10/2026 16:39:14]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[26/10/2026 16:39:14]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[26/10/2026 16:39:14] 
+[26/10/2026 16:39:14] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[26/10/2026 16:39:14]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[26/10/2026 16:39:15]    ✅ Copia en dotfiles de la home replicada libre de claves
+[26/10/2026 16:39:15] 
+[26/10/2026 16:39:15] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[26/10/2026 16:39:15]    ✅ Copia publicada al día (2 fichero(s) actualizados, sin credenciales)
+[26/10/2026 16:39:15] 
+[26/10/2026 16:39:15] ✅ Backup completado.
+[26/10/2026 16:39:15]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-163906.zip
+[26/10/2026 16:39:15]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[26/10/2026 16:39:15]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[26/10/2026 16:39:15]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[26/10/2026 16:39:15] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-163906.zip
+[26/10/2026 16:39:15] ─────────────────────────────────────
+[26/10/2026 16:46:02] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[26/10/2026 16:46:03] === Backup Hermes Agent (Windows) - 26/10/2026 16:46 ===
+[26/10/2026 16:46:03] 🔍 Verificando setup (check-setup-win.ps1)...
+[26/10/2026 16:46:03] ✅ Setup verificado. Continuando backup...
+[26/10/2026 16:46:04] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[26/10/2026 16:46:04]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[26/10/2026 16:46:04]    ✅ scripts\ copiado a sesion-hermes\scripts
+[26/10/2026 16:46:04] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[26/10/2026 16:46:04]    ✅ 3 documento(s) en documentos\
+[26/10/2026 16:46:04] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[26/10/2026 16:46:04]    ✅ shared\ (auth del Portal Nous) incluido
+[26/10/2026 16:46:04]    ✅ kanban.db incluido (copia consistente)
+[26/10/2026 16:46:04]    ✅ credenciales\.env incluido
+[26/10/2026 16:46:04]    ✅ credenciales\auth.json incluido
+[26/10/2026 16:46:04]    ✅ credenciales\google_token.json incluido
+[26/10/2026 16:46:04]    ✅ credenciales\google_client_secret.json incluido
+[26/10/2026 16:46:04]    ✅ credenciales\gmail-app-password.txt incluido
+[26/10/2026 16:46:06]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[26/10/2026 16:46:06] 
+[26/10/2026 16:46:06] 📦 Creando ZIP...
+[26/10/2026 16:46:09]    ✅ ZIP creado (12.18 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-164603.zip
+[26/10/2026 16:46:09] 
+[26/10/2026 16:46:09] 🧹 Aplicando retención (30 días)...
+[26/10/2026 16:46:09]    🗑️  0 zips antiguos eliminados
+[26/10/2026 16:46:09]    🗂️  1 duplicados del mismo día eliminados
+[26/10/2026 16:46:09] 
+[26/10/2026 16:46:09] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[26/10/2026 16:46:09]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[26/10/2026 16:46:09]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[26/10/2026 16:46:09] 
+[26/10/2026 16:46:09] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[26/10/2026 16:46:10]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[26/10/2026 16:46:11]    ✅ Copia en dotfiles de la home replicada libre de claves
+[26/10/2026 16:46:11] 
+[26/10/2026 16:46:11] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[26/10/2026 16:46:11]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[26/10/2026 16:46:11] 
+[26/10/2026 16:46:11] ✅ Backup completado.
+[26/10/2026 16:46:11]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-164603.zip
+[26/10/2026 16:46:11]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[26/10/2026 16:46:11]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[26/10/2026 16:46:11]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[26/10/2026 16:46:11] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-164603.zip
+[26/10/2026 16:46:11] ─────────────────────────────────────
+[26/10/2026 17:16:02] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[26/10/2026 17:16:03] === Backup Hermes Agent (Windows) - 26/10/2026 17:16 ===
+[26/10/2026 17:16:03] 🔍 Verificando setup (check-setup-win.ps1)...
+[26/10/2026 17:16:04] ✅ Setup verificado. Continuando backup...
+[26/10/2026 17:16:04] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[26/10/2026 17:16:04]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[26/10/2026 17:16:04]    ✅ scripts\ copiado a sesion-hermes\scripts
+[26/10/2026 17:16:04] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[26/10/2026 17:16:04]    ✅ 3 documento(s) en documentos\
+[26/10/2026 17:16:04] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[26/10/2026 17:16:04]    ✅ shared\ (auth del Portal Nous) incluido
+[26/10/2026 17:16:05]    ✅ kanban.db incluido (copia consistente)
+[26/10/2026 17:16:05]    ✅ credenciales\.env incluido
+[26/10/2026 17:16:05]    ✅ credenciales\auth.json incluido
+[26/10/2026 17:16:05]    ✅ credenciales\google_token.json incluido
+[26/10/2026 17:16:05]    ✅ credenciales\google_client_secret.json incluido
+[26/10/2026 17:16:05]    ✅ credenciales\gmail-app-password.txt incluido
+[26/10/2026 17:16:08]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[26/10/2026 17:16:08] 
+[26/10/2026 17:16:08] 📦 Creando ZIP...
+[26/10/2026 17:16:11]    ✅ ZIP creado (12.18 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-171603.zip
+[26/10/2026 17:16:11] 
+[26/10/2026 17:16:11] 🧹 Aplicando retención (30 días)...
+[26/10/2026 17:16:11]    🗑️  0 zips antiguos eliminados
+[26/10/2026 17:16:11]    🗂️  1 duplicados del mismo día eliminados
+[26/10/2026 17:16:11] 
+[26/10/2026 17:16:11] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[26/10/2026 17:16:11]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[26/10/2026 17:16:11]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[26/10/2026 17:16:11] 
+[26/10/2026 17:16:11] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[26/10/2026 17:16:12]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[26/10/2026 17:16:13]    ✅ Copia en dotfiles de la home replicada libre de claves
+[26/10/2026 17:16:13] 
+[26/10/2026 17:16:13] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[26/10/2026 17:16:13]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[26/10/2026 17:16:13] 
+[26/10/2026 17:16:13] ✅ Backup completado.
+[26/10/2026 17:16:13]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-171603.zip
+[26/10/2026 17:16:13]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[26/10/2026 17:16:13]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[26/10/2026 17:16:13]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[26/10/2026 17:16:13] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-171603.zip
+[26/10/2026 17:16:13] ─────────────────────────────────────
+[26/10/2026 17:46:02] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[26/10/2026 17:46:03] === Backup Hermes Agent (Windows) - 26/10/2026 17:46 ===
+[26/10/2026 17:46:03] 🔍 Verificando setup (check-setup-win.ps1)...
+[26/10/2026 17:46:04] ✅ Setup verificado. Continuando backup...
+[26/10/2026 17:46:04] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[26/10/2026 17:46:04]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[26/10/2026 17:46:04]    ✅ scripts\ copiado a sesion-hermes\scripts
+[26/10/2026 17:46:04] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[26/10/2026 17:46:04]    ✅ 3 documento(s) en documentos\
+[26/10/2026 17:46:04] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[26/10/2026 17:46:04]    ✅ shared\ (auth del Portal Nous) incluido
+[26/10/2026 17:46:04]    ✅ kanban.db incluido (copia consistente)
+[26/10/2026 17:46:04]    ✅ credenciales\.env incluido
+[26/10/2026 17:46:04]    ✅ credenciales\auth.json incluido
+[26/10/2026 17:46:04]    ✅ credenciales\google_token.json incluido
+[26/10/2026 17:46:04]    ✅ credenciales\google_client_secret.json incluido
+[26/10/2026 17:46:04]    ✅ credenciales\gmail-app-password.txt incluido
+[26/10/2026 17:46:06]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[26/10/2026 17:46:06] 
+[26/10/2026 17:46:06] 📦 Creando ZIP...
+[26/10/2026 17:46:09]    ✅ ZIP creado (12.18 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-174603.zip
+[26/10/2026 17:46:09] 
+[26/10/2026 17:46:09] 🧹 Aplicando retención (30 días)...
+[26/10/2026 17:46:09]    🗑️  0 zips antiguos eliminados
+[26/10/2026 17:46:09]    🗂️  1 duplicados del mismo día eliminados
+[26/10/2026 17:46:09] 
+[26/10/2026 17:46:09] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[26/10/2026 17:46:09]    🔎 Escaneo: 8 patrones + 9 valores reales de credenciales
+[26/10/2026 17:46:09]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[26/10/2026 17:46:09] 
+[26/10/2026 17:46:09] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[26/10/2026 17:46:10]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[26/10/2026 17:46:11]    ✅ Copia en dotfiles de la home replicada libre de claves
+[26/10/2026 17:46:11] 
+[26/10/2026 17:46:11] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[26/10/2026 17:46:11]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[26/10/2026 17:46:11] 
+[26/10/2026 17:46:11] ✅ Backup completado.
+[26/10/2026 17:46:11]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-174603.zip
+[26/10/2026 17:46:11]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[26/10/2026 17:46:11]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[26/10/2026 17:46:11]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[26/10/2026 17:46:11] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261026-174603.zip
+[26/10/2026 17:46:11] ─────────────────────────────────────
+[31/10/2026 07:12:24] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[31/10/2026 07:12:25] === Backup Hermes Agent (Windows) - 31/10/2026 07:12 ===
+[31/10/2026 07:12:25] 🔍 Verificando setup (check-setup-win.ps1)...
+[31/10/2026 07:12:27] ✅ Setup verificado. Continuando backup...
+[31/10/2026 07:12:27] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[31/10/2026 07:12:27]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[31/10/2026 07:12:27]    ✅ scripts\ copiado a sesion-hermes\scripts
+[31/10/2026 07:12:27] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[31/10/2026 07:12:27]    ✅ 3 documento(s) en documentos\
+[31/10/2026 07:12:27] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[31/10/2026 07:12:28]    ✅ shared\ (auth del Portal Nous) incluido
+[31/10/2026 07:12:28]    ✅ kanban.db incluido (copia consistente)
+[31/10/2026 07:12:28]    ✅ credenciales\.env incluido
+[31/10/2026 07:12:28]    ✅ credenciales\auth.json incluido
+[31/10/2026 07:12:28]    ✅ credenciales\google_token.json incluido
+[31/10/2026 07:12:28]    ✅ credenciales\google_client_secret.json incluido
+[31/10/2026 07:12:28]    ✅ credenciales\gmail-app-password.txt incluido
+[31/10/2026 07:12:29]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[31/10/2026 07:12:29] 
+[31/10/2026 07:12:29] 📦 Creando ZIP...
+[31/10/2026 07:12:32]    ✅ ZIP creado (12.18 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261031-071225.zip
+[31/10/2026 07:12:32] 
+[31/10/2026 07:12:32] 🧹 Aplicando retención (30 días)...
+[31/10/2026 07:12:32]    🗑️  2 zips antiguos eliminados
+[31/10/2026 07:12:32]    🗂️  0 duplicados del mismo día eliminados
+[31/10/2026 07:12:32] 
+[31/10/2026 07:12:32] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[31/10/2026 07:12:32]    🔎 Escaneo: 8 patrones + 5 valores reales de credenciales
+[31/10/2026 07:12:34]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[31/10/2026 07:12:34] 
+[31/10/2026 07:12:34] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[31/10/2026 07:12:39]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[31/10/2026 07:12:40]    ✅ Copia en dotfiles de la home replicada libre de claves
+[31/10/2026 07:12:40] 
+[31/10/2026 07:12:40] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[31/10/2026 07:12:41]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[31/10/2026 07:12:41] 
+[31/10/2026 07:12:41] ✅ Backup completado.
+[31/10/2026 07:12:41]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261031-071225.zip
+[31/10/2026 07:12:41]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[31/10/2026 07:12:41]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[31/10/2026 07:12:41]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[31/10/2026 07:12:41] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261031-071225.zip
+[31/10/2026 07:12:41] ─────────────────────────────────────
+[31/10/2026 07:16:02] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[31/10/2026 07:16:03] === Backup Hermes Agent (Windows) - 31/10/2026 07:16 ===
+[31/10/2026 07:16:03] 🔍 Verificando setup (check-setup-win.ps1)...
+[31/10/2026 07:16:04] ✅ Setup verificado. Continuando backup...
+[31/10/2026 07:16:04] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[31/10/2026 07:16:04]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[31/10/2026 07:16:04]    ✅ scripts\ copiado a sesion-hermes\scripts
+[31/10/2026 07:16:04] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[31/10/2026 07:16:04]    ✅ 3 documento(s) en documentos\
+[31/10/2026 07:16:04] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[31/10/2026 07:16:04]    ✅ shared\ (auth del Portal Nous) incluido
+[31/10/2026 07:16:05]    ✅ kanban.db incluido (copia consistente)
+[31/10/2026 07:16:05]    ✅ credenciales\.env incluido
+[31/10/2026 07:16:05]    ✅ credenciales\auth.json incluido
+[31/10/2026 07:16:05]    ✅ credenciales\google_token.json incluido
+[31/10/2026 07:16:05]    ✅ credenciales\google_client_secret.json incluido
+[31/10/2026 07:16:05]    ✅ credenciales\gmail-app-password.txt incluido
+[31/10/2026 07:16:06]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[31/10/2026 07:16:06] 
+[31/10/2026 07:16:06] 📦 Creando ZIP...
+[31/10/2026 07:16:09]    ✅ ZIP creado (12.18 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261031-071603.zip
+[31/10/2026 07:16:09] 
+[31/10/2026 07:16:09] 🧹 Aplicando retención (30 días)...
+[31/10/2026 07:16:09]    🗑️  0 zips antiguos eliminados
+[31/10/2026 07:16:09]    🗂️  1 duplicados del mismo día eliminados
+[31/10/2026 07:16:09] 
+[31/10/2026 07:16:09] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[31/10/2026 07:16:09]    🔎 Escaneo: 8 patrones + 5 valores reales de credenciales
+[31/10/2026 07:16:10]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[31/10/2026 07:16:10] 
+[31/10/2026 07:16:10] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[31/10/2026 07:16:10]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[31/10/2026 07:16:11]    ✅ Copia en dotfiles de la home replicada libre de claves
+[31/10/2026 07:16:11] 
+[31/10/2026 07:16:11] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[31/10/2026 07:16:11]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[31/10/2026 07:16:11] 
+[31/10/2026 07:16:11] ✅ Backup completado.
+[31/10/2026 07:16:11]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261031-071603.zip
+[31/10/2026 07:16:11]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[31/10/2026 07:16:11]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[31/10/2026 07:16:11]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[31/10/2026 07:16:11] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261031-071603.zip
+[31/10/2026 07:16:11] ─────────────────────────────────────
+[31/10/2026 07:20:16] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[31/10/2026 07:20:18] === Backup Hermes Agent (Windows) - 31/10/2026 07:20 ===
+[31/10/2026 07:20:18] 🔍 Verificando setup (check-setup-win.ps1)...
+[31/10/2026 07:20:19] ✅ Setup verificado. Continuando backup...
+[31/10/2026 07:20:19] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[31/10/2026 07:20:19]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[31/10/2026 07:20:19]    ✅ scripts\ copiado a sesion-hermes\scripts
+[31/10/2026 07:20:19] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[31/10/2026 07:20:19]    ✅ 3 documento(s) en documentos\
+[31/10/2026 07:20:19] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[31/10/2026 07:20:20]    ✅ shared\ (auth del Portal Nous) incluido
+[31/10/2026 07:20:20]    ✅ kanban.db incluido (copia consistente)
+[31/10/2026 07:20:20]    ✅ credenciales\.env incluido
+[31/10/2026 07:20:20]    ✅ credenciales\auth.json incluido
+[31/10/2026 07:20:20]    ✅ credenciales\google_token.json incluido
+[31/10/2026 07:20:20]    ✅ credenciales\google_client_secret.json incluido
+[31/10/2026 07:20:20]    ✅ credenciales\gmail-app-password.txt incluido
+[31/10/2026 07:20:21]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[31/10/2026 07:20:21] 
+[31/10/2026 07:20:21] 📦 Creando ZIP...
+[31/10/2026 07:20:24]    ✅ ZIP creado (12.18 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261031-072018.zip
+[31/10/2026 07:20:24] 
+[31/10/2026 07:20:24] 🧹 Aplicando retención (30 días)...
+[31/10/2026 07:20:24]    🗑️  0 zips antiguos eliminados
+[31/10/2026 07:20:24]    🗂️  1 duplicados del mismo día eliminados
+[31/10/2026 07:20:24] 
+[31/10/2026 07:20:24] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[31/10/2026 07:20:24]    🔎 Escaneo: 8 patrones + 5 valores reales de credenciales
+[31/10/2026 07:20:24]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[31/10/2026 07:20:24] 
+[31/10/2026 07:20:24] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[31/10/2026 07:20:25]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[31/10/2026 07:20:25]    ✅ Copia en dotfiles de la home replicada libre de claves
+[31/10/2026 07:20:25] 
+[31/10/2026 07:20:25] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[31/10/2026 07:20:25]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[31/10/2026 07:20:25] 
+[31/10/2026 07:20:25] ✅ Backup completado.
+[31/10/2026 07:20:25]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261031-072018.zip
+[31/10/2026 07:20:25]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[31/10/2026 07:20:25]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[31/10/2026 07:20:25]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[31/10/2026 07:20:26] ✅ Backup regenerado: ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261031-072018.zip
+[31/10/2026 07:20:26] ─────────────────────────────────────
+[31/10/2026 07:30:13] === Backup Hermes Agent (Windows) - 31/10/2026 07:30 ===
+[31/10/2026 07:30:13] 🔍 Verificando setup (check-setup-win.ps1)...
+[31/10/2026 07:30:15] ✅ Setup verificado. Continuando backup...
+[31/10/2026 07:30:15] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[31/10/2026 07:30:15]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[31/10/2026 07:30:15]    ✅ scripts\ copiado a sesion-hermes\scripts
+[31/10/2026 07:30:15] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[31/10/2026 07:30:15]    ✅ 3 documento(s) en documentos\
+[31/10/2026 07:30:15] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[31/10/2026 07:30:16]    ✅ shared\ (auth del Portal Nous) incluido
+[31/10/2026 07:30:16]    ✅ kanban.db incluido (copia consistente)
+[31/10/2026 07:30:16]    ✅ credenciales\.env incluido
+[31/10/2026 07:30:16]    ✅ credenciales\auth.json incluido
+[31/10/2026 07:30:16]    ✅ credenciales\google_token.json incluido
+[31/10/2026 07:30:16]    ✅ credenciales\google_client_secret.json incluido
+[31/10/2026 07:30:16]    ✅ credenciales\gmail-app-password.txt incluido
+[31/10/2026 07:30:17]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[31/10/2026 07:30:17] 
+[31/10/2026 07:30:17] 📦 Creando ZIP...
+[31/10/2026 07:30:21]    ✅ ZIP creado (12.18 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261031-073013.zip
+[31/10/2026 07:30:21] 
+[31/10/2026 07:30:21] 🧹 Aplicando retención (30 días)...
+[31/10/2026 07:30:21]    🗑️  0 zips antiguos eliminados
+[31/10/2026 07:30:21]    🗂️  1 duplicados del mismo día eliminados
+[31/10/2026 07:30:21] 
+[31/10/2026 07:30:21] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...
+[31/10/2026 07:30:21]    🔎 Escaneo: 8 patrones + 5 valores reales de credenciales
+[31/10/2026 07:30:22]    ✅ Copia en dotfiles libre de claves (patrones + valores reales)
+[31/10/2026 07:30:22] 
+[31/10/2026 07:30:22] 🐧 Replicando en la home de Linux (F:\@home\antonio)...
+[31/10/2026 07:30:26]    ✅ Respaldo replicado: F:\@home\antonio\Config\Hermes-Win
+[31/10/2026 07:30:27]    ✅ Copia en dotfiles de la home replicada libre de claves
+[31/10/2026 07:30:27] 
+[31/10/2026 07:30:27] 📚 Refrescando la copia publicada del esquema (D:\HermesSync\windows\esquema-windows)...
+[31/10/2026 07:30:27]    ✅ Copia publicada al día (0 fichero(s) actualizados, sin credenciales)
+[31/10/2026 07:30:27] 
+[31/10/2026 07:30:27] ✅ Backup completado.
+[31/10/2026 07:30:27]    ZIP: D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261031-073013.zip
+[31/10/2026 07:30:27]    Para restaurar (prueba SIEMPRE en una carpeta temporal):
+[31/10/2026 07:30:27]      1. powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\Hermes-Win\restaurar-hermes.ps1" -Destino "C:\Users\evo01\AppData\Local\Temp\restore-hermes"
+[31/10/2026 07:30:27]      2. o descomprimir el zip y ejecutar restore-win.cmd
+[31/10/2026 07:32:14] 🔄 Sincronizando Hermes (Windows) -> respaldo canónico y ZIP
+[31/10/2026 07:32:15] === Backup Hermes Agent (Windows) - 31/10/2026 07:32 ===
+[31/10/2026 07:32:15] 🔍 Verificando setup (check-setup-win.ps1)...
+[31/10/2026 07:32:16] ✅ Setup verificado. Continuando backup...
+[31/10/2026 07:32:16] 🔄 Refrescando respaldo canónico en sesion-hermes\...
+[31/10/2026 07:32:16]    ✅ extras\bin copiado a sesion-hermes\extras\bin
+[31/10/2026 07:32:16]    ✅ scripts\ copiado a sesion-hermes\scripts
+[31/10/2026 07:32:16] 📚 Refrescando documentos\ (copia de los markdown de configuración)...
+[31/10/2026 07:32:16]    ✅ 3 documento(s) en documentos\
+[31/10/2026 07:32:16] 📦 Copiando configuración desde C:\Users\evo01\AppData\Local\hermes\...
+[31/10/2026 07:32:17]    ✅ shared\ (auth del Portal Nous) incluido
+[31/10/2026 07:32:17]    ✅ kanban.db incluido (copia consistente)
+[31/10/2026 07:32:17]    ✅ credenciales\.env incluido
+[31/10/2026 07:32:17]    ✅ credenciales\auth.json incluido
+[31/10/2026 07:32:17]    ✅ credenciales\google_token.json incluido
+[31/10/2026 07:32:17]    ✅ credenciales\google_client_secret.json incluido
+[31/10/2026 07:32:17]    ✅ credenciales\gmail-app-password.txt incluido
+[31/10/2026 07:32:18]    ✅ restaurar-hermes.ps1 + restore-win.cmd incluidos
+[31/10/2026 07:32:18] 
+[31/10/2026 07:32:18] 📦 Creando ZIP...
+[31/10/2026 07:32:21]    ✅ ZIP creado (12.18 MB): D:\Linux\Config\Hermes-Win\backups\hermes-win-backup-20261031-073215.zip
+[31/10/2026 07:32:21] 
+[31/10/2026 07:32:21] 🧹 Aplicando retención (30 días)...
+[31/10/2026 07:32:21]    🗑️  0 zips antiguos eliminados
+[31/10/2026 07:32:21]    🗂️  1 duplicados del mismo día eliminados
+[31/10/2026 07:32:21] 
+[31/10/2026 07:32:21] 🔐 Sincronizando copia en dotfiles\hermes-win (SIN claves de API)...

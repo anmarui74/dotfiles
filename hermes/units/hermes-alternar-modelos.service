@@ -1,0 +1,11 @@
+[Unit]
+Description=Sondea mimo-v2.6-flash y deepseek-v4.1-flash y deja como primario al que vaya mejor
+# El script toca ~/.hermes/config.yaml, asi que solo tiene sentido con el disco local presente.
+RequiresMountsFor=/home/antonio
+
+[Service]
+Type=oneshot
+# 0 = todo bien / sin cambio necesario; 1 = ninguno responde o fallo.
+# No se marca como failed para no llenar el journal con los 429 esperables
+# del upstream saturado (es exactamente la situacion que busca este watchdog).
+ExecStart=/usr/bin/python3 /home/antonio/.hermes/scripts/alternar-modelos.py

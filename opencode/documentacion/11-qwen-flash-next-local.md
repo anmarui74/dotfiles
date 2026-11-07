@@ -1,9 +1,9 @@
-# 🚀 Qwen3.8-Flash-Next local con llama.cpp
-Modelo MoE de 125B (6B activos) servido en `127.0.0.1:1919` con llama.cpp compilado a mano, con visión activa.
+# 🚀 Qwen3.8-Flash-Next local (Strata · llama.cpp)
+Modelo MoE de 125B (6B activos): **Strata** en `127.0.0.1:8090` (principal) y llama.cpp en `127.0.0.1:1919` (respaldo), con visión activa.
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo | 24/10/2026 · rev. 24/10/2026 | Antonio |
+| ✅ Activo (Strata principal · llama.cpp respaldo) | 24/10/2026 · rev. 25/10/2026 | Antonio |
 
 > Servidor propio (no LM Studio) para el modelo abierto más grande que cabe en este equipo:
 > 3 shards `UD-IQ3_XXS` (82 GB) + `mmproj` de visión, repartidos entre VRAM, RAM y NVMe.
@@ -23,6 +23,7 @@ Modelo MoE de 125B (6B activos) servido en `127.0.0.1:1919` con llama.cpp compil
 10. [Integración con Hermes](#integración-con-hermes)
 11. [Problemas conocidos](#problemas-conocidos)
 12. [Referencias](#referencias)
+13. [Strata: motor principal (medido)](#strata-motor-principal)
 
 ---
 
@@ -362,3 +363,112 @@ hermes config set agent.reasoning_overrides '{"qwen3.8-flash-next": "low"}'
 > 📁 `~/.config/opencode/documentacion/11-qwen-flash-next-local.md` ·
 > respaldo `~/Config/opencode/documentacion/11-qwen-flash-next-local.md` ·
 > operativa completa en `~/Config/qwen-flash-next/LEEME.md`
+
+---
+
+## Strata: motor principal (medido)
+
+Desde el **25/10/2026** este modelo se sirve con **Strata** (`Niko1221/Strata`, MIT) en
+`127.0.0.1:8090`, y llama.cpp queda como respaldo en el 1919. Strata es un motor propio que
+reparte el MoE entre VRAM, RAM y SSD y mantiene una **caché dinámica de expertos en VRAM**.
+
+| Dato | Valor |
+|---|---|
+| Versión | `strata 0.2.4.2` (build 0.1.49.2) |
+| Modelo | `qwen3.8-flash-next-iq3_xxs` — IQ3_XXS de ISTA-DASLab (76 GB) |
+| Contexto | 64K · visión **on** (reader CPU) |
+| API | OpenAI y Anthropic en `http://127.0.0.1:8090` (`/v1`) |
+| Instalación | `~/.local/share/strata` (sin root, SHA-256 + feed firmado) |
+| Preset | `iq3xxs-64k` |
+| Servicio | `strata.service` (usuario, `oneshot`, **no habilitado**: lo arranca el lanzador) |
+
+### Prueba A/B real (misma tarea en OpenCode)
+
+Tarea: arreglar dos bugs en `inventario.py` hasta que pasen 4 tests, sin tocar los tests.
+
+| | llama.cpp | Strata | Ganancia |
+|---|---|---|---|
+| Turno completo | 89,5 s | **21,2 s** | ×4,2 |
+| Decode (200 tok) | 33 tok/s | **80,3 tok/s** | ×2,4 |
+| Decode (prompt 26K) | 28 tok/s | **95,0 tok/s** | ×3,4 |
+| Prefill 26K | 358 tok/s | **2.694 tok/s** | ×7,5 |
+| Resultado | 4/4 tests | 4/4 tests | empate |
+| VRAM | 14,6 GB | 15,6 GB | −1 GB libre |
+| RAM | 39 GB | **52 GB** | más justo |
+
+El coste es RAM: quedan ~13 GB libres, así que con OpenCode + Hermes + navegador conviene no
+abrir más modelos locales a la vez.
+
+### Cómo se usa
+
+```bash
+systemctl --user start strata          # arranca (o `strata launch --preset iq3xxs-64k`)
+systemctl --user stop strata           # para y libera los 52 GB
+curl -s http://127.0.0.1:8090/health   # comprobación
+
+# en OpenCode: provider `strata`, agente `strata`
+/usr/bin/opencode run --model strata/qwen3.8-flash-next-iq3_xxs "…"
+
+# en Hermes (desde el 25/10/2026): alias `strata` + bloque `providers.strata`
+hermes -m strata "…"            # o dentro de la sesión: /model strata
+```
+
+### Arranque automático al abrir `opencode`/`ocv` (25/10/2026)
+
+Antes había que arrancar Strata a mano: si el motor estaba parado, elegir el modelo
+`strata/…` en OpenCode daba error de conexión y no había nada que lo levantara.
+Desde el 25/10/2026 el lanzador `start-opencode-server.sh` lo comprueba:
+
+1. Pregunta a `http://127.0.0.1:8090/v1/models` (timeout 3 s).
+2. Si no responde → `systemctl --user start strata` y espera hasta **90 s** a que abra el puerto.
+3. Avisa si hay menos de 15 GB de RAM libre (el motor necesita ~52 GB).
+
+| Perfil | Strata | LM Studio | Modelo 9B |
+|--------|--------|-----------|-----------|
+| `ocv`, `opencode` | ✅ automático | ❌ **no se toca** | ❌ no se carga |
+| `LMSTUDIO=1 ocv` | ❌ no se arranca | ✅ bajo petición | ✅ se carga |
+| `ocv-local`, `opencode-local` | ❌ `SKIP_STRATA=1` | ✅ bajo petición | ✅ se carga |
+| `ocv-cloud`, `opencode-cloud` | ❌ perfil nube | ❌ no se toca | ❌ |
+
+⚠️ **Un motor cada vez, no los dos.** Con Strata en pie la VRAM queda en **~90 MiB libres**
+(de 16.376 MiB, 14.440 los usa el motor), así que el `qwen3.8-9b` de LM Studio no cabe y
+falla con `error loading model: unable to allocate CUDA0 buffer`. Por eso `ocv`/`opencode`
+**no arrancan LM Studio** (política del 25/10/2026: solo bajo petición) y, al pedirlo con
+`LMSTUDIO=1` u `ocv-local`, `start-lmstudio.sh` para Strata para hacerle sitio.
+
+Variables de escape:
+
+```bash
+SKIP_STRATA=1 ocv        # abrir sin tocar Strata (por ejemplo, para usar el 9B)
+STRATA_FORZAR=1 ocv-local # forzar Strata en el perfil que lo omite
+```
+
+Para volver a llama.cpp basta con arrancar `qwen-flash-next.service` y usar `flashnext/…`
+(no caben los dos a la vez en 64 GB de RAM).
+
+### Limitación conocida: el selector de la app de escritorio
+
+La **app de escritorio** (Electron) no lista en su selector de modelos los proveedores
+*personalizados* definidos en `providers` con `package` + `settings` (OpenAI-compatible), aunque
+estén autenticados en `auth.json`. La **TUI (`opencode` en terminal) sí los muestra y funcionan**,
+igual que la CLI con `--model`. Comprobado el 25/10/2026: el servidor expone el modelo
+(`opencode models`) y la TUI lo usa, pero la app no lo pinta.
+
+Es un **bug abierto en el repo de OpenCode**: issue
+[#50726](https://github.com/anomalyco/opencode/issues/50726) *«desktop: custom provider models
+missing from /models dialog»* (relacionados: #57997, #50650, #57325). No hay nada que configurar
+de nuestro lado: la app no pinta los modelos de proveedores personalizados.
+
+Mientras no se corrija en la app, la vía para el modelo local es la TUI o:
+
+```bash
+/usr/bin/opencode run --model strata/qwen3.8-flash-next-iq3_xxs "…"
+```
+
+### Desinstalar (si alguna vez no convence)
+
+```bash
+strata launch --stop
+systemctl --user disable --now strata.service
+rm -rf ~/.local/share/strata ~/.local/bin/strata ~/.config/systemd/user/strata.service
+```

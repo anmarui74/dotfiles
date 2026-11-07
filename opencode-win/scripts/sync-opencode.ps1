@@ -79,6 +79,8 @@ Copy-Fichero (Join-Path $ORIGEN 'README.md')         (Join-Path $DESTINO 'README
 Copy-Fichero (Join-Path $ORIGEN 'package.json')      (Join-Path $DESTINO 'package.json')
 Copy-Fichero (Join-Path $ORIGEN 'lmstudio-proxy.py') (Join-Path $DESTINO 'lmstudio-proxy.py')
 Copy-Fichero (Join-Path $ORIGEN 'start-lmstudio.ps1') (Join-Path $DESTINO 'start-lmstudio.ps1')
+Copy-Fichero (Join-Path $ORIGEN '.env')              (Join-Path $DESTINO '.env')
+Copy-Fichero (Join-Path $ORIGEN '.gitignore')        (Join-Path $DESTINO '.gitignore')
 
 Write-Output ''
 Write-Output '📂 Carpeta prompts:'
@@ -122,13 +124,22 @@ foreach ($d in @('voice', 'opencode-voice-modified')) {
 }
 
 Write-Output ''
-Write-Output '🖥️  Lanzadores .cmd:'
+Write-Output '🖥️  Lanzadores .cmd (y dependencias de Hermes):'
 $binSrc = Join-Path $env:USERPROFILE '.local\bin'
 $binDst = 'D:\Linux\Config\opencode-win\bin'
+# Sin estos ficheros, hvoz.cmd / nvidia.bat quedan rotos tras restaurar:
+#   hvoz.cmd -> hermes-voz.py (que usa los adaptadores STT/TTS de abajo)
+$binExtras = @(
+  'hermes-voz.py', 'hermes-whisper-stt.py', 'hermes-kokoro-tts.py',
+  'hermes-backup', 'hvoz', 'nvidia.bat'
+)
 if (Test-Path $binSrc) {
   New-Item -ItemType Directory -Path $binDst -Force | Out-Null
   Get-ChildItem -LiteralPath $binSrc -Filter '*.cmd' -ErrorAction SilentlyContinue | ForEach-Object {
     Copy-Fichero $_.FullName (Join-Path $binDst $_.Name)
+  }
+  foreach ($n in $binExtras) {
+    Copy-Fichero (Join-Path $binSrc $n) (Join-Path $binDst $n)
   }
 } else {
   Write-Output '   ⏭️  Omitido (no existe): .local\bin'

@@ -18,10 +18,6 @@ if [ ! -f "$LMSTUDIO" ]; then
 fi
 
 # Descargar y cargar modelos previos para liberar VRAM
-echo "▶️  Descargando modelos previos..."
-"$LMSTUDIO" download --all >/dev/null 2>&1 || true
-
-# Liberar TODOS los modelos cargados
 echo "▶️  Liberando VRAM..."
 "$LMSTUDIO" unload --all >/dev/null 2>&1 || true
 sleep 2
@@ -60,23 +56,32 @@ if [ -n "$MODELS_AFTER" ] && ! echo "$MODELS_AFTER" | grep -q "^$"; then
     echo "   VRAM usada: ${VRAM_USO} MB"
 else
     VRAM_USO=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null || echo "N/A")
-    echo "✅ VRAM libre: ${VRAM_USO} MB / 16376 MB"
+    echo "✅ VRAM sin modelos de LM Studio (usada por el sistema/Strata: ${VRAM_USO} MB / 16376 MB)"
 fi
 
-# Matar proxies zombies y arrancar uno limpio
-echo "▶️  Iniciando proxy en puerto ${PORT_PROXY}..."
-if pgrep -f "lmstudio-proxy" >/dev/null 2>&1; then
-    pkill -f "lmstudio-proxy" 2>/dev/null || true
-    sleep 1
+# Proxy: misma política que start-lmstudio.sh (25/10/2026). Si la unidad de systemd
+# existe se usa ella; matarla con pkill dejaba lmstudio-proxy.service en "failed/inactive".
+if systemctl --user is-active --quiet lmstudio-proxy.service 2>/dev/null; then
+    echo "✅ Proxy gestionado por systemd (lmstudio-proxy.service)"
+elif systemctl --user cat lmstudio-proxy.service >/dev/null 2>&1; then
+    echo "▶️  Arrancando proxy vía systemd..."
+    systemctl --user start lmstudio-proxy.service || true
+    sleep 2
+else
+    echo "▶️  Iniciando proxy en puerto ${PORT_PROXY} (modo compatibilidad)..."
+    if pgrep -f "lmstudio-proxy" >/dev/null 2>&1; then
+        pkill -f "lmstudio-proxy" 2>/dev/null || true
+        sleep 1
+    fi
+    setsid python3 /home/antonio/.config/opencode/lmstudio-proxy.py "$PORT_PROXY" < /dev/null > /tmp/lms-proxy.log 2>&1 &
+    sleep 2
 fi
-
-setsid python3 /home/antonio/.config/opencode/lmstudio-proxy.py "$PORT_PROXY" < /dev/null > /tmp/lms-proxy.log 2>&1 &
-sleep 2
 echo "✅ Proxy activo en http://localhost:${PORT_PROXY}"
 
 echo ""
 echo "════════════════════════════════════════════════════"
 echo "  Servidor listo! Modelo NO cargado en VRAM."
-echo "  Carga automática cuando uses: ocv o opencode"
+echo "  Carga del modelo: bajo peticion (LMSTUDIO=1 ocv, ocv-local"
+echo "                    o bash ~/.config/opencode/start-lmstudio.sh)"
 echo "  API: http://localhost:${PORT_PROXY}/v1/chat/completions"
 echo "════════════════════════════════════════════════════"

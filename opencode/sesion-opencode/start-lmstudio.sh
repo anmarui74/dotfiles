@@ -19,6 +19,24 @@ if [ ! -f "$LMSTUDIO" ]; then
     exit 1
 fi
 
+# Guardia de VRAM (25/10/2026): si Strata está en pie ocupa ~14,4 GB y el 9B no
+# cabe ("unable to allocate CUDA0 buffer"). Como este script se ejecuta a
+# petición de Antonio, se libera Strata automáticamente.
+#   LMSTUDIO_KEEP_STRATA=1  → no lo para (fallará la carga si no cabe)
+if curl -sf -m 3 http://127.0.0.1:8090/v1/models >/dev/null 2>&1; then
+    if [ -n "${LMSTUDIO_KEEP_STRATA:-}" ]; then
+        echo "⚠️  Strata está activo y NO se para (LMSTUDIO_KEEP_STRATA=1): el 9B no cabrá en VRAM."
+    else
+        echo "▶️  Strata está ocupando la VRAM → parando strata.service para hacerle sitio al 9B..."
+        systemctl --user stop strata >/dev/null 2>&1 || true
+        for _ in 1 2 3 4 5 6 7 8 9 10; do
+            curl -sf -m 2 http://127.0.0.1:8090/v1/models >/dev/null 2>&1 || break
+            sleep 1
+        done
+        sleep 2
+    fi
+fi
+
 # Iniciar servidor LM Studio si no está corriendo
 if ! curl -s http://localhost:$PORT_LM/v1/models >/dev/null 2>&1; then
     echo "▶️  Arrancando LM Studio server..."
@@ -52,14 +70,25 @@ echo "✅ Modelo cargado: ${CONTEXTO_REAL:-desconocido} tokens de contexto"
 VRAM_USO=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null || echo "N/A")
 echo "✅ VRAM usado: ${VRAM_USO} MB / 16376 MB"
 
-# Matar proxies zombies y arrancar uno limpio
-if pgrep -f "lmstudio-proxy" >/dev/null 2>&1; then
-    pkill -f "lmstudio-proxy" 2>/dev/null || true
-    sleep 1
+# Proxy: desde el 25/10/2026 lo gestiona la unidad lmstudio-proxy.service.
+# Si la unidad existe, NO se mata ni se duplica (antes este bloque mataba el
+# proxy de systemd y arrancaba otro a mano, chocando por el puerto).
+if systemctl --user is-active --quiet lmstudio-proxy.service 2>/dev/null; then
+    echo "✅ Proxy gestionado por systemd (lmstudio-proxy.service)"
+elif systemctl --user cat lmstudio-proxy.service >/dev/null 2>&1; then
+    echo "▶️  Arrancando proxy vía systemd..."
+    systemctl --user start lmstudio-proxy.service || true
+    sleep 2
+else
+    # Modo compatibilidad: sin unidad systemd, comportamiento antiguo
+    if pgrep -f "lmstudio-proxy" >/dev/null 2>&1; then
+        pkill -f "lmstudio-proxy" 2>/dev/null || true
+        sleep 1
+    fi
+    echo "▶️  Iniciando proxy en puerto ${PORT_PROXY}..."
+    setsid python3 /home/antonio/.config/opencode/lmstudio-proxy.py "$PORT_PROXY" < /dev/null > /tmp/lms-proxy.log 2>&1 &
+    sleep 2
 fi
-echo "▶️  Iniciando proxy en puerto ${PORT_PROXY}..."
-setsid python3 /home/antonio/.config/opencode/lmstudio-proxy.py "$PORT_PROXY" < /dev/null > /tmp/lms-proxy.log 2>&1 &
-sleep 2
 echo "✅ Proxy activo en http://localhost:${PORT_PROXY}"
 
 echo ""
