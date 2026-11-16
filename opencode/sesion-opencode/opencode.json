@@ -61,10 +61,10 @@
       "model": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b"
     },
     "multimodal": {
-      "description": "Agente multimodal - MiMo V2.5 (Xiaomi, 311B MoE, 1M contexto, omnimodal). Usable como primario (Shift+Tab) y como subagente delegado",
+      "description": "Agente multimodal - MiMo V2.6 Flash (Xiaomi, omnimodal texto + imagen + audio + vídeo, 1M de contexto). Usable como primario (Shift+Tab) y como subagente delegado. Actualizado el 16/11/2026 (audio y vídeo confirmados)",
       "mode": "all",
-      "model": "opencode-go/mimo-v2.5",
-      "system": "Eres un asistente multimodal experto. Analiza imágenes, screenshots y documentos junto con el texto. Para contextos largos, resume, extrae key points y responde con referencias precisas."
+      "model": "opencode-go/mimo-v2.6-flash",
+      "system": "Eres un asistente multimodal experto. Analiza imágenes, screenshots, documentos, vídeos (como tiras de fotogramas) y audio (como transcripción) junto con el texto. Para contextos largos, resume, extrae key points y responde con referencias precisas."
     },
     "flashnext": {
       "model": "flashnext/qwen3.8-flash-next"

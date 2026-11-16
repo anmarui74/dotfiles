@@ -218,32 +218,42 @@ function checkAudioSilence(wavPath) {
   }
 }
 
-function transcribe(kv, logger) {
-  const mp = getModelPath(kv);
-  logger?.log("STT", `Local transcription requested model=${mp}`, "debug");
-  if (!fs.existsSync(mp)) {
-    logger?.log("STT", `Whisper model missing: ${mp}`, "error");
-    return Promise.resolve({
-      error: `Model not found: ${getModelName(kv)}. Download from huggingface.co/ggerganov/whisper.cpp`,
-    });
-  }
-  if (!fs.existsSync(WAV_FILE)) {
-    logger?.log("STT", `Recording file missing: ${WAV_FILE}`, "error");
-    return Promise.resolve({ error: "No recording file - sox may have failed to capture audio" });
-  }
-  if (fs.statSync(WAV_FILE).size <= 44) {
-    logger?.log("STT", `Recording file empty: ${WAV_FILE}`, "warn");
-    return Promise.resolve({ error: "Recording is empty - no audio captured" });
-  }
+// Strata (o LM Studio) pueden ocupar toda la VRAM. Si queda poca, whisper.cpp
+// intenta usar Vulkan y muere con GGML_ASSERT("buffer"). En ese caso forzamos
+// CPU con -ng: más lento, pero el dictado nunca falla.
+const VRAM_MINIMA_MIB = 1536;
 
+function vramLibreMiB() {
+  try {
+    const salida = execSync(
+      "nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits",
+      { timeout: 2000, stdio: ["ignore", "pipe", "ignore"] },
+    )
+      .toString()
+      .trim()
+      .split("\n")[0]
+      .trim();
+    const mib = Number(salida);
+    return Number.isFinite(mib) ? mib : null;
+  } catch {
+    return null;
+  }
+}
+
+// La GPU es el modo POR DEFECTO. Solo se usa la CPU cuando la VRAM está ocupada
+// (Strata o LM Studio) o cuando el intento en GPU falla por falta de memoria.
+function ejecutarWhisper(mp, forzarCpu, logger) {
   return new Promise((resolve) => {
-    let stdout = "";
-    let stderr = "";
-    const proc = spawn("whisper-cli", ["-m", mp, "-f", WAV_FILE, "-np", "-nt", "-l", "es"], {
+    const args = ["-m", mp, "-f", WAV_FILE, "-np", "-nt", "-l", "es"];
+    if (forzarCpu) args.push("-ng");
+    logger?.log("STT", `whisper-cli en ${forzarCpu ? "CPU (-ng)" : "GPU (Vulkan)"}`, "debug");
+    const proc = spawn("whisper-cli", args, {
       stdio: ["ignore", "pipe", "pipe"],
     });
     logger?.log("STT", `Started whisper-cli pid=${proc.pid}`, "debug");
 
+    let stdout = "";
+    let stderr = "";
     proc.stdout.on("data", (chunk) => {
       stdout += chunk.toString();
     });
@@ -253,37 +263,78 @@ function transcribe(kv, logger) {
 
     const timer = setTimeout(() => {
       proc.kill("SIGKILL");
-      logger?.log("STT", "whisper-cli timed out after 60s", "error");
-      resolve({ error: "Transcription timed out (60s)" });
-    }, 60000);
+      logger?.log("STT", "whisper-cli timed out after 180s", "error");
+      resolve({ timedOut: true, code: null, stdout, stderr });
+    }, 180000);
 
     proc.on("error", (err) => {
       clearTimeout(timer);
       logger?.log("STT", `whisper-cli error: ${err.message}`, "error");
-      resolve({ error: `Transcription failed: ${err.message}` });
+      resolve({ error: err.message, code: null, stdout, stderr });
     });
 
     proc.on("exit", (code) => {
       clearTimeout(timer);
-      if (code !== 0) {
-        logger?.log("STT", `whisper-cli exited code=${code} stderr=${stderr.trim()}`, "error");
-        resolve({ error: stderr.trim().split("\n").pop() || `whisper-cli exited (code=${code})` });
-        return;
-      }
-      logger?.log("STT", `Local transcription succeeded stdoutChars=${stdout.length}`, "debug");
-      resolve({
-        text: stdout
-          .replace(/\[.*?\]/g, "")
-          .replace(/\(.*?\)/g, "")
-          .replace(/\s+/g, " ")
-          .trim(),
-      });
+      resolve({ code, stdout, stderr });
     });
   });
 }
 
-const STT_SYSTEM_PROMPT = `Eres un normalizador de voz a texto para una CLI de asistente de programación.
+function pareceFalloGpu(stderr) {
+  return /vulkan|OutOfDeviceMemory|OutOfDevice|GGML_ASSERT|CUDA error|failed to initialize whisper context/i.test(
+    stderr || "",
+  );
+}
 
+async function transcribe(kv, logger) {
+  const mp = getModelPath(kv);
+  logger?.log("STT", `Local transcription requested model=${mp}`, "debug");
+  if (!fs.existsSync(mp)) {
+    logger?.log("STT", `Whisper model missing: ${mp}`, "error");
+    return {
+      error: `Model not found: ${getModelName(kv)}. Download from huggingface.co/ggerganov/whisper.cpp`,
+    };
+  }
+  if (!fs.existsSync(WAV_FILE)) {
+    logger?.log("STT", `Recording file missing: ${WAV_FILE}`, "error");
+    return { error: "No recording file - sox may have failed to capture audio" };
+  }
+  if (fs.statSync(WAV_FILE).size <= 44) {
+    logger?.log("STT", `Recording file empty: ${WAV_FILE}`, "warn");
+    return { error: "Recording is empty - no audio captured" };
+  }
+
+  const libre = vramLibreMiB();
+  // Si no hay VRAM suficiente ni siquiera arrancamos en GPU (evita el core dump
+  // de GGML_ASSERT). En cualquier otro caso: GPU primero.
+  let r = await ejecutarWhisper(mp, libre !== null && libre < VRAM_MINIMA_MIB, logger);
+  logger?.log("STT", `VRAM libre=${libre ?? "desconocida"} MiB`, "debug");
+
+  if (r.code !== 0 && pareceFalloGpu(r.stderr)) {
+    logger?.log("STT", "La GPU no pudo inicializar whisper → reintento en CPU", "warn");
+    r = await ejecutarWhisper(mp, true, logger);
+  }
+
+  if (r.timedOut) return { error: "Transcription timed out (180s)" };
+  if (r.error) return { error: `Transcription failed: ${r.error}` };
+  if (r.code !== 0) {
+    logger?.log("STT", `whisper-cli exited code=${r.code} stderr=${(r.stderr || "").trim()}`, "error");
+    return {
+      error: (r.stderr || "").trim().split("\n").pop() || `whisper-cli exited (code=${r.code})`,
+    };
+  }
+
+  logger?.log("STT", `Local transcription succeeded stdoutChars=${r.stdout.length}`, "debug");
+  return {
+    text: r.stdout
+      .replace(/\[.*?\]/g, "")
+      .replace(/\(.*?\)/g, "")
+      .replace(/\s+/g, " ")
+      .trim(),
+  };
+}
+
+const STT_SYSTEM_PROMPT = `Eres un normalizador de voz a texto para una CLI de asistente de programación.
 El usuario habla en ESPAÑOL. Limpia la transcripción en bruto de whisper y devuélvela SIEMPRE en español (a menos que el usuario dicte código o términos técnicos en inglés, que se mantienen tal cual). Reglas:
 - Corrige puntuación, mayúsculas y gramática en español
 - Elimina muletillas (eh, um, esto, o sea, bueno, etc.)
@@ -459,8 +510,29 @@ async function doTranscribePipeline(
       return;
     }
 
-    await appendTranscription(client, result.text, submit, api);
-    logger?.log("STT", `Pipeline completed chars=${result.text.length}`, "debug");
+    // Normalización con el LLM (Strata por defecto, ver cli.json). Si no
+    // responde, se usa la transcripción cruda: el dictado nunca se pierde.
+    let texto = result.text;
+    let normalizado = false;
+    try {
+      const titulo = await getActiveSessionTitle(client);
+      const norm = await normalizeTranscription(complete, result.text, titulo, systemPrompt, logger);
+      if (norm?.text) {
+        texto = norm.text.trim();
+        normalizado = true;
+      } else if (norm?.error) {
+        logger?.log("STT", `Normalización omitida: ${norm.error}`, "warn");
+      }
+    } catch (err) {
+      logger?.log("STT", `Normalización fallida: ${err.message}`, "warn");
+    }
+
+    await appendTranscription(client, texto, submit, api);
+    logger?.log(
+      "STT",
+      `Pipeline completed chars=${texto.length} normalizado=${normalizado}`,
+      "debug",
+    );
     toast(submit ? "Transcription submitted" : "Transcription added to prompt", "success");
   } catch (err) {
     logger?.log("STT", `Pipeline error: ${err.message}`, "error");

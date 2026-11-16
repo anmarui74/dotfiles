@@ -3,9 +3,9 @@ Perfiles global, local y cloud, agentes, MCPs y proveedores en OpenCode V2
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo (V2 · 3 perfiles · LSP npx) | 10/09/2026 · rev. 10/10/2026 | Antonio |
+| ✅ Activo (V2 · OpenCode 2.3.0 · 3 perfiles) | 10/09/2026 · rev. 16/11/2026 | Antonio |
 
-> Config activa en `C:\Users\evo01\.config\opencode\`. Los perfiles usan la **sintaxis canónica V2** (`agents`, `providers`, `permissions`, `mcp.servers`) y se activan por lanzador.
+> Config activa en `C:\Users\evo01\.config\opencode\`. Los perfiles usan la **sintaxis canónica V2** (`agents`, `providers`, `permissions`, `mcp.servers`) y se activan por lanzador con `OPENCODE_CONFIG_DIR` + `--standalone`.
 
 ---
 
@@ -29,7 +29,7 @@ Perfiles global, local y cloud, agentes, MCPs y proveedores en OpenCode V2
 
 ## Descripción general
 
-OpenCode fusiona la configuración: primero el archivo indicado por `OPENCODE_CONFIG`. La **app de escritorio (V2)** lee siempre `opencode.jsonc`, que también está en **esquema V2**.
+OpenCode **V2 (2.3.0)** no soporta `OPENCODE_CONFIG`: la configuración se resuelve por **directorios** — `%ProgramData%\opencode` (sistema), `~\.config\opencode` (global) y los `opencode.json(c)` del árbol del proyecto, fusionados por precedencia. Para usar un perfil alternativo se apunta la variable **`OPENCODE_CONFIG_DIR`** al directorio que contiene su `opencode.jsonc` y se arranca el CLI con **`--standalone`** (servidor privado). Sin `--standalone` el proceso se conecta al **servidor en segundo plano** ya arrancado y usa la config de *ese* servidor, ignorando la variable.
 
 Hay **tres archivos** en `C:\Users\evo01\.config\opencode\`, todos en formato V2:
 
@@ -39,15 +39,17 @@ Hay **tres archivos** en `C:\Users\evo01\.config\opencode\`, todos en formato V2
 | `opencode-local.json` | **LOCAL** · agente `local` (Qwen 3.8 en LM Studio) · MCPs esenciales (`fetch`, `filesystem`, `memory`) y `lsp` |
 | `opencode-cloud.json` | **CLOUD estricto** · agente `cloud` · bloquea los providers `lmstudio` y `local`, desactiva el agente local y mantiene `lsp` |
 
-Cada perfil se activa con **su propia función de PowerShell** vía `OPENCODE_CONFIG`.
+Cada perfil se activa con **su propia función de PowerShell**, que prepara un directorio de perfil (`~\.config\opencode-profiles\<perfil>\`) y lo selecciona con `OPENCODE_CONFIG_DIR` + `--standalone`.
 
-| Función | Config | Agente por defecto | LM Studio | MCPs | LSP |
-|---------|--------|--------------------|-----------|------|-----|
-| `ocv` | `opencode.jsonc` | `cloud` | ✅ Carga modelo | Todos (5) | ✅ |
-| `ocv-local` | `opencode-local.json` | `local` (Qwen local) | ✅ Carga modelo | 3 esenciales | ✅ |
-| `ocv-cloud` | `opencode-cloud.json` | `cloud` | ❌ No carga | Todos (5) | ✅ |
+| Función | JSON de origen | Directorio de config | Agente por defecto | LM Studio | MCPs | LSP |
+|---------|----------------|----------------------|--------------------|-----------|------|-----|
+| `ocv` | `opencode.jsonc` | `%USERPROFILE%\.config\opencode` (global) | `cloud` | ✅ Carga modelo | Todos (5) | ✅ |
+| `ocv-local` | `opencode-local.json` | `%USERPROFILE%\.config\opencode-profiles\local` | `local` (Qwen local) | ✅ Carga modelo | 3 esenciales | ✅ |
+| `ocv-cloud` | `opencode-cloud.json` | `%USERPROFILE%\.config\opencode-profiles\cloud` | `cloud` | ❌ No carga | Todos (5) | ✅ |
 
-> 🔄 **Cambio del 03/10/2026:** la V1 de escritorio (winget) se sustituyó por la **app de escritorio V2** (NSIS desde `opencode.ai/download`, instalada en `%LOCALAPPDATA%\Programs\@opencodedesktop`). Al aceptar esquema V2, se unificaron los tres perfiles en V2 y se añadió `lsp` a todos (comando Python corregido a `basedpyright`).
+Cada directorio de perfil contiene su `opencode.jsonc` (copia del JSON canónico, refrescada en cada arranque), `tui.json` y `cli.json` (barra lateral propia y plugin de voz con sus atajos, `Ctrl+Q` incluido), y **junctions** a `plugins\`, `voice\`, `scripts\`, `prompts\`, `data\` y `node_modules\` del directorio global.
+
+> 🔄 **Cambio del 03/10/2026:** la V1 de escritorio (winget) se sustituyó por la **app de escritorio V2** (NSIS desde `opencode.ai/download`, instalada en `%LOCALAPPDATA%\Programs\ai.opencode.desktop`). Al aceptar esquema V2, se unificaron los tres perfiles en V2 y se añadió `lsp` a todos (comando Python corregido a `basedpyright`).
 
 ---
 
@@ -130,9 +132,14 @@ Cada perfil se activa con **su propia función de PowerShell** vía `OPENCODE_CO
     "rust":       { "command": ["npx", "-y", "rust-analyzer"],                         "extensions": [".rs"] },
     "c":          { "command": ["npx", "-y", "clangd"],                                "extensions": [".c", ".h"] },
     "cpp":        { "command": ["npx", "-y", "clangd"],                                "extensions": [".cpp", ".hpp", ".cc", ".cxx"] }
-  }
+  },
+  "compaction":   { "auto": true, "buffer": "40%" },
+  "tool_output":  { "max_lines": 400, "max_bytes": 8192 },
+  "experimental": { "background_compaction": true }
 }
 ```
+
+> 🧠 **Compactación y contexto (ajuste del 07/11/2026):** `compaction.buffer: "40%"` deja libre el 40 % de la ventana antes de compactar; `tool_output.max_lines: 400` / `max_bytes: 8192` frenan el crecimiento del contexto sin perder información (la salida completa queda en disco); `experimental.background_compaction: true` escribe el resumen en segundo plano sin pausar la sesión. Detalle en `nota-para-windows-ajuste-contexto.md`.
 
 ---
 
@@ -170,11 +177,15 @@ Perfil para `ocv` / `ocv-local`. Solo contiene **lo que difiere** de la base: el
     "rust":       { "command": ["npx", "-y", "rust-analyzer"],                         "extensions": [".rs"] },
     "c":          { "command": ["npx", "-y", "clangd"],                                "extensions": [".c", ".h"] },
     "cpp":        { "command": ["npx", "-y", "clangd"],                                "extensions": [".cpp", ".hpp", ".cc", ".cxx"] }
+  },
+  "agents": {
+    "nvidia":     { "model": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b", "mode": "all" },
+    "multimodal": { "model": "opencode-go/mimo-v2.6-flash", "mode": "all" }
   }
 }
 ```
 
-Los agentes, proveedores y permisos se **heredan** de la base (`opencode.jsonc`).
+Los demás agentes, los proveedores y los permisos se **heredan** de la base (`opencode.jsonc`). El perfil local **redeclara** `nvidia` y `multimodal` para que sigan disponibles como subagentes cuando se abre con `ocv-local`.
 
 ---
 
@@ -196,8 +207,10 @@ Perfil para `ocv-cloud`. Bloquea los providers locales y desactiva el agente loc
     ]
   },
   "agents": {
-    "title": { "model": "opencode-go/deepseek-v4.1-flash" },
-    "local": { "description": "Agente local desactivado en perfil cloud", "disabled": true }
+    "title":      { "model": "opencode-go/deepseek-v4.1-flash" },
+    "local":      { "description": "Agente local desactivado en perfil cloud", "disabled": true },
+    "nvidia":     { "model": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b", "mode": "all" },
+    "multimodal": { "model": "opencode-go/mimo-v2.6-flash", "mode": "all" }
   },
   "lsp": {
     "python":     { "command": ["npx", "-y", "basedpyright", "--stdio"],              "extensions": [".py", ".pyw"] },
@@ -215,7 +228,7 @@ Perfil para `ocv-cloud`. Bloquea los providers locales y desactiva el agente loc
 }
 ```
 
-El resto (agentes, proveedores, MCPs) se hereda de la base.
+El resto (proveedores y MCPs) se hereda de la base. Los agentes `nvidia` y `multimodal` se redeclaran igual que en la base para seguir disponibles en modo cloud.
 
 ---
 
@@ -244,7 +257,7 @@ El resto (agentes, proveedores, MCPs) se hereda de la base.
 
 ## Lanzadores (cambio entre perfiles)
 
-Definidos en `C:\Users\evo01\OneDrive\Documentos\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`. Usan `OPENCODE_CONFIG` para cargar el perfil **sin copiar nada**.
+Definidos en `C:\Users\evo01\OneDrive\Documentos\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`. Los perfiles alternativos se cargan con `OPENCODE_CONFIG_DIR` + `--standalone`: **el JSON canónico nunca se copia encima de `opencode.jsonc`**; cada lanzador refresca su propio directorio en `~\.config\opencode-profiles\<perfil>\`.
 
 ```powershell
 # LOCAL: arranca LM Studio + proxy + servidor TTS y abre OpenCode con opencode-local.json
@@ -263,17 +276,38 @@ ocv-status
 Patrón de las funciones:
 
 ```powershell
+# Base: sin override, usa el directorio global ~\.config\opencode
 function ocv {
-    & "$global:OpenCodeConfigDir\start-lmstudio.ps1"   # solo en ocv / ocv-local
-    Start-TtsServerIfNeeded                             # servidor Kokoro persistente
-    $prev = $env:OPENCODE_CONFIG
-    $env:OPENCODE_CONFIG = "$global:OpenCodeConfigDir\opencode.jsonc"
-    try { if ($Rest) { opencode @Rest } else { opencode } }
+    & "$global:OpenCodeConfigDir\start-lmstudio.ps1"
+    Start-TtsServerIfNeeded
+    if ($Rest) { opencode @Rest } else { opencode }
+}
+
+# Perfil alternativo: directorio propio + servidor privado (--standalone)
+function ocv-local {
+    & "$global:OpenCodeConfigDir\start-lmstudio.ps1"
+    Start-TtsServerIfNeeded
+    $dir = Initialize-OcvProfileDir -Name 'local'   # copia el JSON y crea junctions
+    $prev = $env:OPENCODE_CONFIG_DIR
+    $env:OPENCODE_CONFIG_DIR = $dir
+    try { if ($Rest) { opencode --standalone @Rest } else { opencode --standalone } }
     finally {
-        if ($null -eq $prev) { Remove-Item Env:OPENCODE_CONFIG -ErrorAction SilentlyContinue }
-        else { $env:OPENCODE_CONFIG = $prev }
+        if ($null -eq $prev) { Remove-Item Env:OPENCODE_CONFIG_DIR -ErrorAction SilentlyContinue }
+        else { $env:OPENCODE_CONFIG_DIR = $prev }
     }
 }
+```
+
+`Initialize-OcvProfileDir` (función auxiliar del perfil) crea el directorio del perfil si falta, refresca `opencode.jsonc`, `tui.json` y `cli.json`, y crea las **junctions** a `plugins\`, `voice\`, `scripts\`, `prompts\`, `data\` y `node_modules\` del directorio global. Es idempotente: se ejecuta en cada arranque.
+
+Comprobación del perfil realmente activo:
+
+```powershell
+# Directorio de config que usaría el proceso
+opencode debug paths
+
+# Config resuelta del perfil (agente por defecto, modelo, policies)
+opencode --standalone debug config
 ```
 
 - `ocv` y `ocv-local` arrancan **LM Studio** (puerto 1234) + el modelo `qwen3.8-9b` (contexto 80.000) + el **proxy** (puerto 4001).
@@ -383,7 +417,7 @@ Configurados bajo `mcp.servers` (sintaxis V2). En Windows hay **5 MCPs**:
 
 ## LSP
 
-> ✅ **OpenCode V2 2.1.4 sí ejecuta servidores LSP** a través del bloque `lsp` de la configuración.
+> ✅ **OpenCode V2 2.3.0 sí ejecuta servidores LSP** a través del bloque `lsp` de la configuración.
 
 Los tres perfiles (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json`) declaran **11 servidores LSP** lanzados con `npx -y` (bajo demanda, sin instalación global):
 

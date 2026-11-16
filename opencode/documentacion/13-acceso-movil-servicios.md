@@ -142,8 +142,8 @@ Claves del diseño:
   `systemctl --user start qwen-model-load`.
 - `start-lmstudio.sh` y `start-lmstudio-server.sh` siguen **sin matar ni duplicar**
   el proxy: si la unidad existe, la usan.
-- ⚠️ **VRAM:** el 9B y Strata no caben juntos (Strata usa 14.440 de 16.376 MiB y deja
-  ~90 MB). `start-lmstudio.sh` **para Strata automáticamente** para hacerle sitio al
+- ⚠️ **VRAM:** el 9B y Strata no caben juntos (Strata usa ~15,6 GB de 16 y deja
+  ~400 MB). `start-lmstudio.sh` **para Strata automáticamente** para hacerle sitio al
   9B (`LMSTUDIO_KEEP_STRATA=1` para impedirlo).
 
 ```bash
@@ -175,7 +175,7 @@ pkexec ufw status | grep 49374
 | El enlace abre pero no carga | ufw bloqueando el 49374 (falta la regla de la LAN) |
 | El enlace da error/expirado | Caducó (5 min) o ya se usó: generar otro con `pair` |
 | Pide emparejar antes de 30 días | Cambio de contraseña, datos del sitio borrados o navegador distinto |
-| El agente local no responde | Es lo normal: LM Studio no arranca solo. Arráncalo con `LMSTUDIO=1 ocv`, `ocv-local` o `start-lmstudio.sh` |
+| El agente local no responde | Es lo normal: ningún motor arranca solo. Strata: `ocv-local` o `STRATA=1 ocv`. El 9B: `LMSTUDIO=1 ocv` |
 
 ---
 

@@ -10,8 +10,9 @@
     {
       "package": "/home/antonio/.config/opencode/opencode-voice-modified",
       "options": {
-        "endpoint": "http://localhost:4001/v1",
-        "model": "qwen3.8-9b"
+        "endpoint": "http://127.0.0.1:8090/v1",
+        "model": "qwen3.8-flash-next-iq3_xxs",
+        "chatTemplateKwargs": { "enable_thinking": false }
       }
     },
     "-opencode.sidebar.context",

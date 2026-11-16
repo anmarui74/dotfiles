@@ -3,7 +3,7 @@ Modelo MoE de 125B (6B activos): **Strata** en `127.0.0.1:8090` (principal) y ll
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo (Strata principal · llama.cpp respaldo) | 24/10/2026 · rev. 25/10/2026 | Antonio |
+| ✅ Activo (Strata principal · llama.cpp respaldo) | 24/10/2026 · rev. 16/11/2026 | Antonio |
 
 > Servidor propio (no LM Studio) para el modelo abierto más grande que cabe en este equipo:
 > 3 shards `UD-IQ3_XXS` (82 GB) + `mmproj` de visión, repartidos entre VRAM, RAM y NVMe.
@@ -413,34 +413,38 @@ curl -s http://127.0.0.1:8090/health   # comprobación
 hermes -m strata "…"            # o dentro de la sesión: /model strata
 ```
 
-### Arranque automático al abrir `opencode`/`ocv` (25/10/2026)
+### Arranque bajo petición (16/11/2026)
 
 Antes había que arrancar Strata a mano: si el motor estaba parado, elegir el modelo
 `strata/…` en OpenCode daba error de conexión y no había nada que lo levantara.
-Desde el 25/10/2026 el lanzador `start-opencode-server.sh` lo comprueba:
+Desde el 16/11/2026 el perfil local (`ocv-local`/`opencode-local`) lo pide con `STRATA=1`,
+y el lanzador `start-opencode-server.sh` solo lo comprueba/arranca cuando se le pide:
 
 1. Pregunta a `http://127.0.0.1:8090/v1/models` (timeout 3 s).
 2. Si no responde → `systemctl --user start strata` y espera hasta **90 s** a que abra el puerto.
 3. Avisa si hay menos de 15 GB de RAM libre (el motor necesita ~52 GB).
 
-| Perfil | Strata | LM Studio | Modelo 9B |
+| Comando | Strata | LM Studio | Modelo 9B |
 |--------|--------|-----------|-----------|
-| `ocv`, `opencode` | ✅ automático | ❌ **no se toca** | ❌ no se carga |
+| `ocv`, `opencode` | ❌ **no se arranca** | ❌ **no se toca** | ❌ no se carga |
+| `STRATA=1 ocv` | ✅ bajo petición | ❌ no se toca | ❌ |
 | `LMSTUDIO=1 ocv` | ❌ no se arranca | ✅ bajo petición | ✅ se carga |
-| `ocv-local`, `opencode-local` | ❌ `SKIP_STRATA=1` | ✅ bajo petición | ✅ se carga |
+| `ocv-local`, `opencode-local` | ✅ **Strata** (perfil local) | ❌ no se toca | ❌ |
 | `ocv-cloud`, `opencode-cloud` | ❌ perfil nube | ❌ no se toca | ❌ |
 
-⚠️ **Un motor cada vez, no los dos.** Con Strata en pie la VRAM queda en **~90 MiB libres**
-(de 16.376 MiB, 14.440 los usa el motor), así que el `qwen3.8-9b` de LM Studio no cabe y
-falla con `error loading model: unable to allocate CUDA0 buffer`. Por eso `ocv`/`opencode`
-**no arrancan LM Studio** (política del 25/10/2026: solo bajo petición) y, al pedirlo con
-`LMSTUDIO=1` u `ocv-local`, `start-lmstudio.sh` para Strata para hacerle sitio.
+⚠️ **Un motor cada vez, no los dos.** Con Strata en pie la VRAM queda en **~400 MiB libres**
+(de 16 GB, ~15,6 los usa el motor), así que el `qwen3.8-9b` de LM Studio no cabe y
+falla con `error loading model: unable to allocate CUDA0 buffer`. Desde el **16/11/2026
+ningún motor se arranca solo**: `ocv`/`opencode` abren la TUI sin cargar nada, y Strata se
+pide con `STRATA=1` (y `ocv-local` ya lo hace). Al pedir LM Studio (`LMSTUDIO=1`),
+`start-lmstudio.sh` para Strata para hacerle sitio.
 
 Variables de escape:
 
 ```bash
-SKIP_STRATA=1 ocv        # abrir sin tocar Strata (por ejemplo, para usar el 9B)
-STRATA_FORZAR=1 ocv-local # forzar Strata en el perfil que lo omite
+STRATA=1 ocv              # arrancar Strata bajo petición
+SKIP_STRATA=1 ocv         # abrir sin tocar Strata (el 9B se pide con LMSTUDIO=1)
+STRATA=1 ocv-local        # forzar Strata en el perfil que lo omite
 ```
 
 Para volver a llama.cpp basta con arrancar `qwen-flash-next.service` y usar `flashnext/…`

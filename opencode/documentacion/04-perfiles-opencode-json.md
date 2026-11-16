@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 📁 Perfiles | 26/07/2026 · rev. 07/11/2026 | Antonio |
+| 📁 Perfiles | 26/07/2026 · rev. 16/11/2026 | Antonio |
 
 > Perfiles local / cloud / activo, MCPs y proveedores
 
@@ -38,14 +38,14 @@ Los tres archivos están en `~/.config/opencode/`. Cada perfil se activa con **s
 | Lanzador | Config | Agente local | MCPs | Motor local (VRAM) |
 |----------|--------|--------------|------|--------------------|
 | `ocv` / `opencode` | `opencode.json` | ✅ activo (primario) | Todos | 🏆 **Strata** (`:8090`), auto-arrancado · el 9B **no** se carga |
-| `ocv-local` / `opencode-local` | `opencode-local.json` | ✅ activo (primario) | Esenciales | Qwen3.8-9B en LM Studio (`SKIP_STRATA=1`) |
+| `ocv-local` / `opencode-local` | `opencode-local.json` | ✅ activo (primario) | Esenciales | **Strata** `:8090` (perfil local) |
 | `ocv-cloud` / `opencode-cloud` | `opencode-cloud.json` | ❌ desactivado | Todos | ❌ No carga modelo (`SKIP_LMSTUDIO=1`) |
 
-> ⚠️ **Un motor cada vez (25/10/2026):** con Strata en pie la VRAM queda en ~394 MiB libres
-> (usa 14,6 de 16 GB), así que el 9B de LM Studio no cabe. Por eso `ocv`/`opencode` dejan
-> LM Studio en servidor+proxy y pone el modelo Strata; y `ocv-local`/`opencode-local` invierten
-> los papeles con `SKIP_STRATA=1`. Detalle en
-> [`11-qwen-flash-next-local.md`](11-qwen-flash-next-local.md#arranque-automático-al-abrir-opencodeocv-25102026).
+> ⚠️ **Un motor cada vez (16/11/2026):** con Strata en pie la VRAM queda en ~400 MiB libres
+> (usa ~15,6 de 16 GB), así que el 9B de LM Studio no cabe. `ocv`/`opencode` no cargan nada;
+> `ocv-local`/`opencode-local` usan **Strata** (perfil local) y el 9B se pide con `LMSTUDIO=1`.
+> Detalle en
+> [`11-qwen-flash-next-local.md`](11-qwen-flash-next-local.md#arranque-bajo-petición-16112026).
 
 ### 🧬 Herencia: el perfil activo es la base (11/09/2026)
 
@@ -123,9 +123,9 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
       "model": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b"
     },
     "multimodal": {
-      "description": "Agente multimodal - MiMo V2.5 (Xiaomi, 311B MoE, 1M contexto, omnimodal). Usable como primario (Shift+Tab) y como subagente delegado",
+      "description": "Agente multimodal - MiMo V2.6 Flash (Xiaomi, omnimodal texto + imagen, 1M de contexto). Usable como primario (Shift+Tab) y como subagente delegado. Actualizado el 07/11/2026 (antes MiMo V2.5)",
       "mode": "all",
-      "model": "opencode-go/mimo-v2.5",
+      "model": "opencode-go/mimo-v2.6-flash",
       "system": "Eres un asistente multimodal experto. Analiza imágenes, screenshots y documentos junto con el texto. Para contextos largos, resume, extrae key points y responde con referencias precisas."
     },
     "flashnext": { "model": "flashnext/qwen3.8-flash-next" },
@@ -324,7 +324,7 @@ Diferencias respecto a `opencode.json` (por defecto):
 | **Agente local** | ✅ activo (primario) | ✅ activo (primario) | ❌ desactivado |
 | **Modelo cloud** | ✅ OpenCode Go (deepseek-v4.1-flash) | ✅ OpenCode Go (deepseek-v4.1-flash) | ✅ OpenCode Go (deepseek-v4.1-flash) |
 | **Agente NVIDIA** | ✅ primario/subagente Nemotron 3.5 Super VL 120B | ✅ primario/subagente Nemotron 3.5 Super VL 120B | ✅ primario/subagente Nemotron 3.5 Super VL 120B |
-| **Agente multimodal** | ✅ primario/subagente MiMo V2.5 (`opencode-go/mimo-v2.5`) | ✅ primario/subagente (heredado de global) | ✅ primario/subagente (heredado de global) |
+| **Agente multimodal** | ✅ primario/subagente MiMo V2.6 Flash (`opencode-go/mimo-v2.6-flash`) | ✅ primario/subagente (heredado de global) | ✅ primario/subagente (heredado de global) |
 | **Agentes Flash-Next/Strata** | ✅ `flashnext` + `strata` heredados | ✅ heredados (requieren el servidor local encendido) | ⚠️ heredados (requieren el servidor local encendido; **no** están denegados todavía) |
 | **context7** | ✅ | ❌ | ✅ |
 | **filesystem** | ✅ | ✅ | ✅ |
@@ -332,7 +332,7 @@ Diferencias respecto a `opencode.json` (por defecto):
 | **fetch** | ✅ | ✅ | ✅ |
 | **sequential_thinking** | ✅ | ❌ | ✅ |
 | **LSPs** | ❌ (V2 no los ejecuta; bloque `lsp` retirado) | — | — |
-| **Motor local (VRAM)** | 🏆 Strata `:8090` (auto) · 9B **no** | ✅ 9B en LM Studio (`SKIP_STRATA=1`) | ❌ No carga |
+| **Motor local (VRAM)** | ❌ ninguno por defecto (`STRATA=1` para Strata) | ✅ Strata `:8090` (perfil local) | ❌ No carga |
 | **Uso típico** | Uso general con todo activo | Tareas locales sin internet (9B) | Todo en la nube, sin ocupar VRAM |
 
 ### ¿Cuándo usar cada perfil?
@@ -340,7 +340,7 @@ Diferencias respecto a `opencode.json` (por defecto):
 | Perfil | Cuándo usarlo |
 |--------|--------------|
 | **`opencode.json` (defecto)** | Uso general: todos los agentes y MCPs disponibles, con **Strata** levantado automáticamente para el modelo local grande. |
-| **Local** | Cuando trabajes offline o quieras el **Qwen3.8-9B** de LM Studio (strata se omite con `SKIP_STRATA=1`). Menos MCPs activos (context7 y sequential_thinking desactivados). |
+| **Local** | Cuando trabajes offline con **Strata** (`:8090`, modelo local por defecto). Menos MCPs activos (context7 y sequential_thinking desactivados). |
 | **Cloud** | Cuando necesites toda la potencia (documentación, razonamiento estructurado y modelos en la nube) sin ocupar VRAM con el modelo local. |
 
 ---
@@ -439,7 +439,7 @@ Define agentes (personas/modos del asistente):
 - **local:** Agente local, usa el modelo Qwen 3.8 Q6_K vía LM Studio (puerto 4001). Es **primario** en el perfil activo y en el perfil local; **desactivado** (`disabled: true`) en el perfil cloud
 - **cloud:** Agente principal del perfil activo, usa **OpenCode Go** (`opencode-go/deepseek-v4.1-flash`). Desde el **09/09/2026** tiene la regla `{ "action": "subagent", "resource": "*", "effect": "allow" }`, lo que le permite **delegar automáticamente** a los subagentes (nvidia, multimodal, general, explore)
 - **nvidia:** `mode: all` (primario y subagente), usa por defecto **NVIDIA Nemotron 3.5 Super VL 120B A12B** (`nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b`) desde el **24/10/2026** (antes Nemotron 3 Ultra 550B A55B). Multimodal (texto + imagen), tool calling nativo y ~95 tok/s. DeepSeek lo invoca automáticamente para código pesado
-- **multimodal:** `mode: all` (solo en `opencode.json`; heredado por fusión en local y cloud), usa **MiMo V2.5** (`opencode-go/mimo-v2.5`, Xiaomi, 311B MoE, 1M contexto, omnimodal) con prompt optimizado para imagen + texto y recuperación de contexto largo. (Antes usaba `opencode-go/deepseek-v4.1-flash#multimodal`.)
+- **multimodal:** `mode: all` (solo en `opencode.json`; heredado por fusión en local y cloud), usa **MiMo V2.6 Flash** (`opencode-go/mimo-v2.6-flash`, Xiaomi, omnimodal, 1M de contexto) desde el 07/11/2026 (antes MiMo V2.5) con prompt optimizado para imagen + texto y recuperación de contexto largo. (Antes usaba `opencode-go/deepseek-v4.1-flash#multimodal`.)
 - **flashnext:** agente local para **Qwen3.8-Flash-Next 125B MoE** servido con **llama.cpp** (`flashnext/qwen3.8-flash-next`, puerto 1919). Solo define `model`; requiere el servidor local encendido. Heredado por fusión en local y cloud
 - **strata:** ídem servido con **Strata** (`strata/qwen3.8-flash-next-iq3_xxs`, puerto 8090): **motor principal desde el 25/10/2026** (A/B real: turno de agente 21,2 s vs 89,5 s de llama.cpp). Solo define `model`. 📄 Manual: `11-qwen-flash-next-local.md`
 

@@ -3,13 +3,24 @@
   Backup del grafo de memoria de OpenCode + sincronizacion de la config activa.
 
 .DESCRIPTION
+  Flujo completo de backup (un solo comando):
+  0. Verifica el setup (instalador, estructura, scripts, comandos) -> aborta si falla.
+  0b. Verifica que los manuales Markdown reflejen la configuracion real
+      (check-documentacion.ps1).
   1. Copia el grafo de memoria (memory.jsonl) a data\memory\mcp-memory-backup-<fecha>.jsonl
-     en D:\Linux\Config\opencode-win (retencion de 30 dias).
-  2. Ejecuta sync-opencode.ps1 para sincronizar la config activa con el backup.
-  3. Es idempotente y seguro: no borra nada salvo backups antiguos (retencion).
+     en D:\Linux\Config\opencode-win (retencion de 30 dias) y auth.json.
+  2. Ejecuta sync-opencode.ps1 para sincronizar la config activa con el backup
+     y espejar los manuales al vault de Obsidian (aplica + comprueba).
+  2b. Verifica que el respaldo sea identico a la config activa (hash a hash).
+  3. Vuelca la config saneada (sin claves) a los dotfiles.
+  4. Publica un espejo en F: (particion Linux).
+  Es idempotente y seguro: no borra nada salvo backups antiguos (retencion).
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File backup-opencode.ps1
+
+.EXAMPLE
+  powershell -ExecutionPolicy Bypass -File backup-opencode.ps1 -EstrictoDocumentacion
 #>
 [CmdletBinding()]
 param(
@@ -18,7 +29,9 @@ param(
   [string]$DestinoFConfig   = "F:\@home\antonio\Config\opencode-win",
   [string]$DestinoFDotfiles = "F:\@home\antonio\Documentos\dotfiles\opencode-win",
   [string]$UnidadF = "F:",
-  [switch]$SinF
+  [switch]$SinF,
+  [switch]$SinDocs,
+  [switch]$EstrictoDocumentacion
 )
 
 $ErrorActionPreference = "Continue"
@@ -27,6 +40,7 @@ $MemoryFile   = Join-Path $env:USERPROFILE ".config\opencode\data\memory\memory.
 $MemoryBackup = Join-Path $BackupRoot "data\memory"
 $SyncScript   = Join-Path $BackupRoot "scripts\sync-opencode.ps1"
 $CheckScript  = Join-Path $BackupRoot "scripts\check-setup-completo.ps1"
+$DocScript    = Join-Path $BackupRoot "scripts\check-documentacion.ps1"
 
 function Write-Step($msg, $color = "Cyan") { Write-Host $msg -ForegroundColor $color }
 function Write-Ok($msg)  { Write-Host "🟢 $msg" -ForegroundColor Green }
@@ -72,6 +86,25 @@ if (Test-Path -LiteralPath $CheckScript) {
   }
 } else {
   Write-Warn2 "No se encontro check-setup-completo.ps1 (se continua sin verificar)."
+}
+
+# --- 0b) Documentacion vs configuracion real ------------------------------
+if ($SinDocs) {
+  Write-Step "Verificacion de la documentacion omitida (-SinDocs)."
+} elseif (Test-Path -LiteralPath $DocScript) {
+  Write-Step "Verificando que los manuales reflejen la configuracion real..."
+  $docArgs = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$DocScript`"", "-BackupRoot", "`"$BackupRoot`"")
+  if ($EstrictoDocumentacion) { $docArgs += "-Estricto" }
+  & powershell.exe @docArgs
+  if ($LASTEXITCODE -ne 0) {
+    if ($EstrictoDocumentacion) {
+      Write-Warn2 "check-documentacion.ps1 detecto desfases -> BACKUP ABORTADO."
+      exit 1
+    }
+    Write-Warn2 "Desfases de documentacion detectados (corregir antes de publicar; el backup continua)."
+  }
+} else {
+  Write-Warn2 "No se encontro check-documentacion.ps1 (se continua sin verificar los manuales)."
 }
 
 # --- 1) Grafo de memoria --------------------------------------------------
@@ -120,6 +153,18 @@ if (Test-Path -LiteralPath $SyncScript) {
   }
 } else {
   Write-Warn2 "No se encontro sync-opencode.ps1 en $SyncScript"
+}
+
+# --- 2b) Verificacion post-sync: activo == respaldo -----------------------
+if (Test-Path -LiteralPath $CheckScript) {
+  Write-Step "Verificando que el respaldo sea identico a la config activa..."
+  & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $CheckScript -BackupRoot $BackupRoot -CompararActivo
+  if ($LASTEXITCODE -ne 0) {
+    Write-Warn2 "El respaldo no coincide con la config activa -> BACKUP ABORTADO."
+    exit 1
+  }
+} else {
+  Write-Warn2 "No se encontro check-setup-completo.ps1 (sin verificacion post-sync)."
 }
 
 # --- 3) Copia saneada a dotfiles (espejo, sin claves API) ------------------

@@ -9,6 +9,13 @@
 #  3. TODOS los heredocs embebidos == archivos activos (uno a uno)
 #  4. Contiene la estructura completa de pasos (1-19 + sub-pasos)
 #  5. Los comandos que usa existen en el sistema
+#  6. Los manuales no llevan más de 120 días sin revisar (aviso)
+#  7. COBERTURA: todo fichero desplegable activo aparece en el instalador
+#     (si falta uno, una instalación desde limpio lo perdería en silencio)
+#
+# NOTA: la comparación SHA256 activo == respaldo NO se hace aquí, porque este
+# script corre ANTES de la copia (un cambio recién guardado daría un falso
+# error). Esa comparación la hace backup-completo.sh en su paso 4/5.
 #
 # Este script se ejecuta AUTOMÁTICAMENTE desde backup-opencode.sh.
 # Si falla algún punto, el backup se ABORTA (no se genera tarball).
@@ -101,6 +108,9 @@ archivos = {
     'opencode-go-proxy.py': 'GO_PROXYEOF',
     'data/onlyoffice-ai/inject-go-provider.py': 'INJECTGOEOF',
     'backup-opencode.sh': 'BKUEOF', 'bootstrap-ocv.sh': 'BOOTEOF',
+    'backup-completo.sh': 'BACKUPCOMPLETOEOF',
+    'check-documentacion.py': 'CHECKDOCEOF',
+    'check-setup-completo.sh': 'CHECK-SETUP_SHEOF',
     'settings.lmstudio.json': 'LMSETEOF',
     'package.json': 'ROOTPKGEOF',
     'documentacion/hardware-info.md': 'HWINFOEOF',
@@ -111,6 +121,9 @@ archivos = {
 extra_archivos = [
     ('timeline-completo', 'TIMELINE_SHEOF', '/home/antonio/.local/bin/timeline-completo'),
     ('speak', 'SPEAKEOF', '/home/antonio/.local/bin/speak'),
+    ('speak-kokoro-gpu', 'SPEAKKOKOROEOF', '/home/antonio/.local/bin/speak-kokoro-gpu'),
+    ('ver-video', 'VERVIDEOEOF', '/home/antonio/.local/bin/ver-video'),
+    ('configurar-perfiles-zsh.sh', 'PERFILESZSH', '/home/antonio/.config/opencode/configurar-perfiles-zsh.sh'),
     ('package.json (plugin voz)', 'PLUGPKG', '/home/antonio/.config/opencode/opencode-voice-modified/package.json'),
     ('plugin voz index.js', 'PLUGINJS', '/home/antonio/.config/opencode/opencode-voice-modified/index.js'),
     ('plugin voz lib/stt.js', 'STTJS', '/home/antonio/.config/opencode/opencode-voice-modified/lib/stt.js'),
@@ -237,6 +250,57 @@ if [ -n "$VIEJOS" ]; then
     WARNINGS=$((WARNINGS+1))
 else
     log "✅ Manuales con revisión reciente (≤120 días)"
+fi
+
+# ─── 8. Cobertura del instalador ───
+# Todo fichero desplegable de la config activa (scripts, JSON, AGENTS.md, .env,
+# plugins y los manuales que el setup embebe) debe aparecer en el instalador.
+# Si falta uno, una instalación desde limpio lo perdería SIN AVISAR.
+COB_RESULT=$(python3 - "$SETUP" "$ACTIVO" << 'PYEOF'
+import glob, os, sys
+
+setup_path, activo = sys.argv[1], sys.argv[2]
+setup = open(setup_path, encoding="utf-8", errors="replace").read()
+
+ficheros = []
+for f in sorted(os.listdir(activo)):
+    ruta = os.path.join(activo, f)
+    if not os.path.isfile(ruta):
+        continue
+    if ".bak" in f or f in ("package-lock.json", "service.json"):
+        continue
+    if f.endswith((".sh", ".py", ".js", ".json")) or f in ("AGENTS.md", ".env"):
+        ficheros.append(f)
+
+for f in sorted(glob.glob(os.path.join(activo, "plugins", "**", "*"), recursive=True)):
+    if os.path.isfile(f):
+        ficheros.append(os.path.relpath(f, activo))
+
+for f in ("documentacion/hardware-info.md", "documentacion/README-hardware.md"):
+    ficheros.append(f)
+
+falta = [f for f in ficheros if f not in setup]
+print(f"TOTAL:{len(ficheros)}")
+print(f"OK:{len(ficheros) - len(falta)}")
+for f in falta:
+    print(f"FALTA:{f}")
+PYEOF
+)
+
+COB_TOTAL=$(echo "$COB_RESULT" | grep '^TOTAL:' | cut -d: -f2)
+COB_OK=$(echo "$COB_RESULT" | grep '^OK:' | cut -d: -f2)
+COB_FALTAN=$(echo "$COB_RESULT" | grep '^FALTA:' | sed 's/^FALTA://')
+
+if [ -n "$COB_FALTAN" ]; then
+    log "❌ ERROR: ficheros desplegables que NO están en el instalador:"
+    echo "$COB_FALTAN" | while IFS= read -r f; do log "   · $f"; done
+    log "   Añádelos al setup-opencode-completo.sh (heredoc + chmod) antes del backup."
+    ERRORS=$((ERRORS+1))
+elif [ -z "$COB_OK" ]; then
+    log "❌ ERROR: la comprobación de cobertura falló (python)"
+    ERRORS=$((ERRORS+1))
+else
+    log "✅ Cobertura del instalador: ${COB_OK}/${COB_TOTAL:-0} ficheros desplegables incluidos"
 fi
 
 # ─── Resultado final ───

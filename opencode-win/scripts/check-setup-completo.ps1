@@ -17,7 +17,8 @@
 #>
 [CmdletBinding()]
 param(
-  [string]$BackupRoot = "D:\Linux\Config\opencode-win"
+  [string]$BackupRoot = "D:\Linux\Config\opencode-win",
+  [switch]$CompararActivo
 )
 
 $ErrorActionPreference = "Continue"
@@ -90,6 +91,103 @@ foreach ($f in @(
 $sidebar = Join-Path $BackupRoot "config\plugins\antonio.sidebar-mimo\tui.tsx"
 if (Test-Path -LiteralPath $sidebar) { OK "plugin sidebar: antonio.sidebar-mimo" }
 else { ERR2 "Falta el plugin de barra lateral en config\plugins\antonio.sidebar-mimo\tui.tsx" }
+
+# --- 2b) Cobertura del instalador ------------------------------------------
+# Todo fichero activo desplegable (salvo los de ejecucion) debe estar cubierto
+# por el instalador; si no, una reinstalacion desde limpio lo perderia.
+$ConfigRoot = Join-Path $env:USERPROFILE ".config\opencode"
+if (Test-Path -LiteralPath $ConfigRoot) {
+  $instTxt = [System.IO.File]::ReadAllText($inst, [System.Text.Encoding]::UTF8)
+  $runtime = @('node_modules', 'data', 'opencode.db', 'service.json')
+  foreach ($f in (Get-ChildItem -LiteralPath $ConfigRoot -File -ErrorAction SilentlyContinue)) {
+    if ($runtime -contains $f.Name) { continue }
+    if ($instTxt.IndexOf($f.Name, [System.StringComparison]::Ordinal) -lt 0) {
+      ERR2 "El instalador no despliega el fichero activo: $($f.Name)"
+    } else {
+      OK "instalador cubre: $($f.Name)"
+    }
+  }
+  foreach ($d in @('voice', 'opencode-voice-modified', 'plugins', 'prompts', 'scripts')) {
+    if ($instTxt.IndexOf('"' + $d + '"', [System.StringComparison]::Ordinal) -lt 0 -and
+        $instTxt.IndexOf($d + '\', [System.StringComparison]::Ordinal) -lt 0) {
+      WARN2 "El instalador no menciona la carpeta: $d"
+    } else {
+      OK "instalador cubre la carpeta: $d"
+    }
+  }
+} else {
+  ERR2 "No existe la configuracion activa: $ConfigRoot"
+}
+
+# --- 2c) Comparacion activo vs respaldo (post-sync, -CompararActivo) -------
+# Tras sincronizar, el respaldo debe ser identico a la config activa. Se
+# compara por hash: config\, scripts\, perfil\, bin\ y los espejos de la raiz.
+if ($CompararActivo -and (Test-Path -LiteralPath $ConfigRoot)) {
+  $script:cmpOk  = 0
+  $script:cmpDif = 0
+
+  function Test-Par([string]$Origen, [string]$Destino) {
+    if (-not (Test-Path -LiteralPath $Origen)) { return }
+    if (-not (Test-Path -LiteralPath $Destino)) {
+      ERR2 "Falta en el respaldo: $Destino"
+      $script:cmpDif++
+      return
+    }
+    $h1 = (Get-FileHash -LiteralPath $Origen -Algorithm SHA256).Hash
+    $h2 = (Get-FileHash -LiteralPath $Destino -Algorithm SHA256).Hash
+    if ($h1 -ne $h2) {
+      ERR2 "Desfase activo/respaldo: $Destino"
+      $script:cmpDif++
+    } else {
+      $script:cmpOk++
+    }
+  }
+
+  $activos = Get-ChildItem -LiteralPath $ConfigRoot -Recurse -File -ErrorAction SilentlyContinue |
+    Where-Object {
+      $_.FullName -notmatch '\\node_modules\\' -and
+      $_.FullName -notmatch '\\voice\\venv\\' -and
+      $_.FullName -notmatch '\\__pycache__\\' -and
+      $_.FullName -notmatch '\\data\\(?!memory\\)' -and
+      $_.Name -notin @('opencode.db', 'service.json') -and
+      $_.Name -notlike '*.bak*' -and
+      $_.Name -notlike '*.log' -and
+      $_.Name -notlike '*.pyc'
+    }
+  foreach ($f in $activos) {
+    $rel = $f.FullName.Substring($ConfigRoot.Length).TrimStart('\')
+    if ($rel -like 'scripts\*') {
+      Test-Par $f.FullName (Join-Path $BackupRoot $rel)
+    } elseif ($rel -eq 'data\memory\memory.jsonl') {
+      Test-Par $f.FullName (Join-Path $BackupRoot 'config\data\memory\memory.jsonl')
+    } else {
+      Test-Par $f.FullName (Join-Path $BackupRoot ('config\' + $rel))
+    }
+  }
+
+  # Perfil de PowerShell
+  $profAct = Join-Path $env:USERPROFILE 'OneDrive\Documentos\WindowsPowerShell\Microsoft.PowerShell_profile.ps1'
+  Test-Par $profAct (Join-Path $BackupRoot 'perfil\Microsoft.PowerShell_profile.ps1')
+
+  # Lanzadores .cmd y dependencias de Hermes
+  $binAct = Join-Path $env:USERPROFILE '.local\bin'
+  $binExtras = @('hermes-voz.py', 'hermes-whisper-stt.py', 'hermes-kokoro-tts.py', 'hermes-backup', 'hvoz', 'nvidia.bat')
+  if (Test-Path -LiteralPath $binAct) {
+    foreach ($f in (Get-ChildItem -LiteralPath $binAct -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -like '*.cmd' -or $binExtras -contains $_.Name })) {
+      Test-Par $f.FullName (Join-Path $BackupRoot ('bin\' + $f.Name))
+    }
+  }
+
+  # Espejos planos de la raiz del esquema
+  Test-Par (Join-Path $ConfigRoot 'AGENTS.md') (Join-Path $BackupRoot 'AGENTS.md')
+  Test-Par (Join-Path $ConfigRoot 'README.md') (Join-Path $BackupRoot 'README.md')
+
+  if ($script:cmpDif -eq 0) {
+    OK "activo == respaldo ($($script:cmpOk) ficheros identicos)"
+  } else {
+    ERR2 "activo != respaldo: $($script:cmpDif) fichero(s) con desfase o ausentes"
+  }
+}
 
 # --- 3) Parseo de todos los .ps1 ------------------------------------------
 $ps1 = Get-ChildItem $BackupRoot -Recurse -Filter "*.ps1" -File -ErrorAction SilentlyContinue

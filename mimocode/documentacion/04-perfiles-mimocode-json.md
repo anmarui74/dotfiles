@@ -3,7 +3,7 @@ Perfiles global, local y cloud, MCPs y plugin de voz.
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo | 10/09/2026 · rev. 10/10/2026 | Antonio |
+| ✅ Activo | 10/09/2026 · rev. 16/11/2026 | Antonio |
 
 > Perfiles global / local / cloud, MCPs y plugin de voz
 
@@ -61,7 +61,7 @@ Perfil por defecto para `mimo`. Incluye `model` principal, `model_groups.lite` (
   "share": "manual",
   "autoupdate": "notify",
   "agent":    { /* 8 agentes — ver sección «Agentes» */ },
-  "provider": { /* opencode-go, nvidia (whitelist 7), lmstudio */ },
+  "provider": { /* opencode-go, nvidia (whitelist 6), lmstudio */ },
   "mcp":      { /* context7, filesystem, memory, fetch, sequential_thinking */ }
 }
 ```
@@ -135,7 +135,7 @@ Los **8 agentes** están replicados en los 3 perfiles a partir de la configuraci
 | `plan` | (def.) | `opencode-go/deepseek-v4.1-flash` | igual | igual |
 | `local` | `primary` | `lmstudio/models-qwen3.8-9b` | `lmstudio/models-qwen3.8-9b` | 🔴 `disable: true` |
 | `cloud` | `primary` | `opencode-go/mimo-v2.6-flash` | `opencode-go/mimo-v2.6-flash` | `opencode-go/mimo-v2.6-flash` |
-|| `nvidia` | `all` | `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` | igual | igual |
+| `nvidia` | `all` | `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` | igual | igual |
 | `multimodal` | `all` | `opencode-go/mimo-v2.5` | igual | igual |
 | `compose` | `primary` | `nvidia/meta/muse-glimmer-30b` | igual | igual |
 

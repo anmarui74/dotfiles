@@ -7,16 +7,19 @@
 # Por eso el lanzador carga UNO u OTRO, nunca los dos (pediría RAM/VRAM a la vez y el
 # 9B acabaría en CPU o directamente fallando).
 #
-# POLÍTICA (25/10/2026): LM Studio NO arranca nunca por defecto. `ocv` y `opencode`
-# solo levantan Strata. LM Studio se carga únicamente bajo petición explícita:
-#   LMSTUDIO=1 ocv        → LM Studio + modelo + proxy (y NO Strata)
-#   ocv-local             → perfil del 9B (equivale a pedirlo)
+# POLÍTICA (16/11/2026): NINGÚN motor local se arranca sin petición explícita.
+# `ocv` y `opencode` abren la TUI sin cargar modelos (0 GB de VRAM y 0 GB de RAM extra).
+# Bajo petición:
+#   STRATA=1 ocv          → Strata + Qwen3.8-Flash-Next (:8090)
+#   LMSTUDIO=1 ocv        → LM Studio + modelo + proxy
+#   ocv-local             → perfil local, con Strata por defecto (STRATA=1)
 #
 # Variables de control:
+#   STRATA=1         → arranca Strata bajo petición
 #   LMSTUDIO=1       → arranca LM Studio bajo petición (desactiva Strata)
 #   SKIP_LMSTUDIO=1  → no toca LM Studio (perfiles cloud / pruebas)
 #   SKIP_STRATA=1    → no arranca Strata (perfil del 9B: ocv-local)
-#   STRATA_FORZAR=1  → arranca Strata aunque venga SKIP_STRATA/SKIP_LMSTUDIO
+#   STRATA_FORZAR=1  → alias de STRATA=1 (compatibilidad)
 set -e
 
 # Colores para output
@@ -54,16 +57,17 @@ liberar_lmstudio() {
     "$lms" unload --all >/dev/null 2>&1 || aviso "No se pudo descargar el modelo de LM Studio."
 }
 
-# ¿Este perfil lleva Strata? El perfil cloud no (gasta 52 GB para un proveedor que allí
-# no se usa) y el perfil del 9B tampoco (SKIP_STRATA=1).
+# ¿Arrancar Strata? Solo si se pide EXPLÍCITAMENTE (política 16/11/2026).
 strata_habilitado() {
-    if [ -n "$STRATA_FORZAR" ]; then
-        return 0
+    # Sin petición explícita no se carga nada.
+    if [ -z "$STRATA" ] && [ -z "$STRATA_FORZAR" ]; then
+        return 1
     fi
+    # SKIP siempre gana.
+    [ -n "$SKIP_STRATA" ] && return 1
     # Si se ha pedido LM Studio, Strata NO se arranca: no caben los dos.
     [ -n "$LMSTUDIO" ] && return 1
-    [ -n "$SKIP_STRATA" ] && return 1
-    [ -n "$SKIP_LMSTUDIO" ] && return 1
+    # El perfil cloud no lleva motor local.
     case "${OPENCODE_CONFIG:-}" in
         *cloud*) return 1 ;;
     esac
@@ -106,25 +110,25 @@ asegurar_strata() {
     return 1
 }
 
-# 1. LM Studio: NUNCA por defecto (política 25/10/2026). Solo bajo petición explícita:
-#    LMSTUDIO=1, o el perfil del 9B (ocv-local/opencode-local usan SKIP_STRATA=1).
+# 1. LM Studio: NUNCA por defecto. Solo bajo petición explícita con LMSTUDIO=1
+#    (el perfil local ya no lo pide: `ocv-local` usa Strata).
 if [ -n "$SKIP_LMSTUDIO" ]; then
     aviso "Perfil cloud: NO se toca LM Studio ni se carga modelo local en VRAM."
-elif [ -n "$LMSTUDIO" ] || [ -n "$SKIP_STRATA" ]; then
+elif [ -n "$LMSTUDIO" ]; then
     info "LM Studio solicitado: cargando servidor + modelo Qwen3.8-9B + proxy..."
     bash "$LMS_SCRIPT" || {
         error "Falló al cargar LM Studio + modelo."
         exit 1
     }
 else
-    info "LM Studio no se arranca por defecto (solo bajo petición: LMSTUDIO=1 ocv, ocv-local o start-lmstudio.sh)."
+    info "LM Studio no se arranca por defecto (solo bajo petición: LMSTUDIO=1 ocv o start-lmstudio.sh)."
 fi
 
-# 2. Strata (motor principal local)
+# 2. Strata (motor local, solo bajo petición explícita)
 if strata_habilitado; then
     asegurar_strata || true
 else
-    aviso "Strata no se arranca en este perfil (SKIP_STRATA=1 o perfil cloud). Forzar: STRATA_FORZAR=1"
+    aviso "Strata no se arranca (sin petición explícita). Para cargarlo: STRATA=1 ocv"
 fi
 
 # 3. Ejecutar OpenCode (binario real)

@@ -3,7 +3,7 @@ Instrucciones, procedimientos y recuperación del setup de OpenCode en este equi
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo | 23/10/2026 · rev. 23/10/2026 | Antonio |
+| ✅ Activo | 23/10/2026 · rev. 16/11/2026 | Antonio |
 
 > Documento que OpenCode carga al inicio de cada sesión en Windows. Las reglas de formato de
 > manuales, los procedimientos de backup y la recuperación del grafo están aquí.
@@ -253,6 +253,7 @@ Antes de declarar que algo "falta", "está roto" o "es un problema crítico":
      - `D:\Linux\Config\opencode-win\scripts\backup-opencode.ps1` → copia de seguridad
   3. Si el cambio afecta al proceso de instalación/restauración, modifica los scripts para reflejarlo.
 - Ejecuta `powershell -ExecutionPolicy Bypass -File D:\Linux\Config\opencode-win\scripts\backup-opencode.ps1` para regenerar la copia de seguridad.
+- **Flujo completo (un solo comando)**: `backup-opencode.ps1` ejecuta en orden: verificación del setup (`check-setup-completo.ps1`), verificación de que los manuales reflejen la configuración real (`check-documentacion.ps1`), copia del grafo de memoria + `auth.json`, sincronización de la config + espejo de Obsidian (`sync-opencode.ps1`), verificación hash a hash activo==respaldo (`check-setup-completo.ps1 -CompararActivo`), copia saneada a dotfiles y espejo en `F:`. Los desfases de documentación se informan en `data\documentacion-check.log` (con `-EstrictoDocumentacion` abortan el backup; con `-SinDocs` se omite la comprobación).
 - **Copia a dotfiles sin claves API**: `backup-opencode.ps1` copia automáticamente la configuración saneada desde `D:\Linux\Config\opencode-win\config` a `D:\Linux\Documentos\dotfiles\opencode-win` excluyendo `.env`, `auth.json`, `credenciales/` y `backups/`. Esa copia es la que se puede versionar en git sin riesgo.
 - **Verificación de Obsidian (bloqueante)**: `sync-opencode.ps1` espeja los manuales al vault (`C:\Users\evo01\MEGA\Obsidian\Obsidian\armarui74\OpenCode-win`) y después ejecuta `sync-obsidian.ps1 -Check`. Si queda **cualquier desfase**, el script sale con código 1 y `backup-opencode.ps1` **aborta el backup** (`sync-opencode.ps1 devolvio errores -> BACKUP ABORTADO`).
   - 🔎 El volcado es **plano**: el contenido de `config\` va directo a la raíz de `dotfiles\opencode-win\` (p. ej. `config\cli.json` → `dotfiles\opencode-win\cli.json`), junto a `bin\`, `scripts\`, `perfil\`, etc. **No** hay subcarpeta `config\` en dotfiles (se limpió el residuo antiguo el 24/09/2026).
@@ -264,7 +265,7 @@ Antes de declarar que algo "falta", "está roto" o "es un problema crítico":
 ---
 
 ## ⚙️ Atención al instalador Windows (instalar-opencode-win.ps1) (IMPORTANTE)
-El script `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` es el INSTALADOR COMPLETO desde cero. Contiene toda la configuración embebida. Por tanto:
+El script `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` es el INSTALADOR COMPLETO desde cero. **No embebe la configuración**: la copia desde su propia carpeta (`config\`, `perfil\`, `scripts\` y `bin\`), que es la fuente única de verdad. Por tanto:
 - **ÚNICA copia en disco**: vive SOLO en `D:\Linux\Config\opencode-win\`. NO debe existir una copia en `C:\Users\evo01\.config\opencode\`.
 - **Acceso directo**: en Windows no se usa enlace simbólico; si se quiere a mano, un acceso directo `.lnk` es suficiente (sin duplicar el script).
 - **No hay `sync-opencode.sh` ni timer systemd**: la sincronización automática sería una **tarea programada de Windows** (pendiente) o manual.
@@ -279,11 +280,11 @@ El script `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` es el INSTALA
   ### ✅ CHECKLIST OBLIGATORIO del punto 1 (revisar el setup POR COMPLETO):
   - [ ] Sintaxis del instalador (parseo con `[System.Management.Automation.Language.Parser]::ParseFile(...)`)
   - [ ] `PSScriptAnalyzer` del instalador (sin warnings/errors reales)
-  - [ ] TODOS los here-strings/bloques embebidos == archivos activos, comparando UNO A UNO (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json`, `cli.json`, `AGENTS.md`, `.env`, y TODOS los scripts: perfil, proxy, voz (speak/kokoro-server/tts-server), backup, timeline, checks, hardware-query) — no solo los JSON
+  - [ ] TODOS los archivos de `config\`, `perfil\`, `scripts\` y `bin\` == archivos activos, comparando UNO A UNO (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json`, `cli.json`, `AGENTS.md`, `.env`, y TODOS los scripts: perfil, proxy, voz (speak/kokoro-server/tts-server), backup, timeline, checks, hardware-query) — no solo los JSON
   - [ ] Comandos usados existen en el sistema (`winget`, `npm`, `python`, `lms.exe`, `node`, etc.)
   - [ ] Estructura completa del instalador (todos los pasos, sin saltos ni duplicados)
 
-  ### ⚡ VERIFICACIÓN AUTOMÁTICA: El script `D:\Linux\Config\opencode-win\scripts\check-setup-completo.ps1` realiza la verificación automática (parseo de sintaxis, `PSScriptAnalyzer` y comparación de archivos). Puede ejecutarse manualmente o integrarse en `backup-opencode.ps1` para abortar el backup si algo no cuadra.
+  ### ⚡ VERIFICACIÓN AUTOMÁTICA: El script `D:\Linux\Config\opencode-win\scripts\check-setup-completo.ps1` realiza la verificación automática (parseo de sintaxis, `PSScriptAnalyzer`, cobertura de los ficheros activos y comparación hash a hash activo/respaldo). Puede ejecutarse manualmente o integrarse en `backup-opencode.ps1` para abortar el backup si algo no cuadra. La coherencia de los manuales se comprueba con `scripts\check-documentacion.ps1`.
 - Al RESTAURAR, el instalador coloca la configuración en `C:\Users\evo01\.config\opencode\` (config activa).
 
 ---
@@ -434,19 +435,26 @@ En Windows **no hay systemd** (`init-opencode.service` no existe): la carga ocur
 ---
 
 ## 🎛️ Perfiles por lanzador (Windows)
-Cada comando usa SU archivo de config vía `OPENCODE_CONFIG`. **Nada se copia nunca sobre `opencode.jsonc`**, que es el perfil global/base por defecto.
+OpenCode **V2 (2.3.0+)** **ignora `OPENCODE_CONFIG`**. El perfil se elige apuntando **`OPENCODE_CONFIG_DIR`** al directorio que contiene su `opencode.jsonc` y arrancando el CLI con **`--standalone`** (servidor privado). Sin `--standalone` el proceso se conecta al **servidor en segundo plano** ya arrancado y usa la config de ese servidor, ignorando la variable. **Nada se copia nunca sobre `opencode.jsonc`** (el global/base).
 
-| Comando | Archivo de config | LM Studio (VRAM) |
-|---------|-------------------|------------------|
-| `ocv` | `opencode.jsonc` (global/base) | ✅ Carga modelo |
-| `ocv-local` | `opencode-local.json` | ✅ Carga modelo (MCPs esenciales) |
-| `ocv-cloud` | `opencode-cloud.json` | ❌ NO carga modelo (providers locales bloqueados) |
-| `ocv-status` | — | Muestra el estado de los componentes |
-| `tts-server` | — | Gestiona el servidor TTS persistente (Kokoro) |
+| Comando | Directorio de config | JSON de origen | LM Studio (VRAM) |
+|---------|----------------------|----------------|------------------|
+| `ocv` | `~\.config\opencode` (global) | `opencode.jsonc` | ✅ Carga modelo |
+| `ocv-local` | `~\.config\opencode-profiles\local` | `opencode-local.json` | ✅ Carga modelo (MCPs esenciales) |
+| `ocv-cloud` | `~\.config\opencode-profiles\cloud` | `opencode-cloud.json` | ❌ NO carga modelo (providers locales bloqueados) |
+| `ocv-status` | — | — | Muestra el estado de los componentes |
+| `tts-server` | — | — | Gestiona el servidor TTS persistente (Kokoro) |
 
 - Los tres lanzadores arrancan el **servidor TTS** (`Start-TtsServerIfNeeded`).
 - En cloud, el agente local está **desactivado** (`agents.local.disabled`) y los providers `lmstudio`/`local` están **bloqueados** (`experimental.policies`, `action: provider.use`).
-- En Windows hay **TRES archivos**: `opencode.jsonc` (global/base), `opencode-local.json` (local) y `opencode-cloud.json` (cloud estricto).
+- En Windows hay **TRES archivos** canónicos: `opencode.jsonc` (global/base), `opencode-local.json` (local) y `opencode-cloud.json` (cloud estricto).
+- `Initialize-OcvProfileDir` (función auxiliar del perfil) prepara cada directorio en cada arranque: copia el JSON como `opencode.jsonc`, refresca `tui.json` y `cli.json` (barra lateral propia + plugin de voz con sus atajos, `Ctrl+Q` incluido) y crea **junctions** a `plugins\`, `voice\`, `scripts\`, `prompts\`, `data\` y `node_modules\` del directorio global.
+- Comprobación del perfil realmente activo:
+  ```powershell
+  opencode debug paths                    # directorio de config del proceso
+  opencode --standalone debug config      # config resuelta (default_agent, modelo, policies)
+  opencode plugin list                    # plugins cargados (barra lateral + voz)
+  ```
 
 ---
 
@@ -554,7 +562,7 @@ Resumen del setup de OpenCode en Windows:
 - **`ocv`** → arranca LM Studio + proxy 4001 + servidor TTS y abre OpenCode con `opencode.jsonc` (global/base V2).
 - **`ocv-local`** → igual, pero con `opencode-local.json` (agente local + MCPs esenciales).
 - **`ocv-cloud`** → OpenCode con `opencode-cloud.json` (providers locales bloqueados, sin LM Studio).
-- **App de escritorio V2** → instalada en `%LOCALAPPDATA%\Programs\@opencodedesktop` (ya no usa winget; la V1 quedó desinstalada).
+- **App de escritorio V2** → instalada en `%LOCALAPPDATA%\Programs\ai.opencode.desktop` (ya no usa winget; la V1 quedó desinstalada).
 - **`ocv-status`** → muestra el estado de los componentes (LM Studio, modelo, proxy y servidor TTS).
 - **`tts-server`** → gestiona el servidor TTS persistente (`status`/`start`/`stop`/`restart`).
 
@@ -562,7 +570,7 @@ Resumen del setup de OpenCode en Windows:
 - `opencode.jsonc` → **V2 global/base** (`ocv`): `permissions`, `agents`, `providers`, `mcp`, `lsp`; agente `cloud` por defecto.
 - `opencode-local.json` → **V2 local** (`ocv-local`): agente `local` (Qwen 3.8 vía LM Studio, puerto 4001), MCP esenciales (`fetch`, `filesystem`, `memory`) y `lsp`.
 - `opencode-cloud.json` → **V2 cloud estricto** (`ocv-cloud`): bloquea providers locales, desactiva el agente local y mantiene `lsp`.
-- Selección mediante la variable de entorno `OPENCODE_CONFIG`, fijada por las funciones del perfil.
+- Selección con **`OPENCODE_CONFIG_DIR` + `--standalone`** (ver «Perfiles por lanzador»); `OPENCODE_CONFIG` está obsoleto en V2 y se ignora.
 - La **app de escritorio V2** (NSIS desde `opencode.ai/download`) lee `opencode.jsonc` y acepta el esquema V2.
 
 ### Servidor TTS (Kokoro)
@@ -579,7 +587,8 @@ Resumen del setup de OpenCode en Windows:
 ### Herramientas
 - Python: `C:\Python314\python.exe` (3.14.7)
 - Node: `C:\Program Files\nodejs\node.exe` · npm 11.19.0
-- OpenCode V2 instalado global por npm (paquete `@opencode/cli`, comandos `opencode` y `opencode2`)
+- OpenCode V2 instalado global por npm (paquete `@opencode/cli` **2.3.0**, comandos `opencode` y `opencode2`; binario `cli-windows-x64` con AVX2)
+- App de escritorio V2: **2.3.0** en `%LOCALAPPDATA%\Programs\ai.opencode.desktop` (instalada el 16/11/2026 desde `opencode-desktop-2.3.0-win-x64.exe` en modo silencioso `/S`, sustituyendo a la 2.2.6)
 
 ### MCPs configurados
 `context7` (remote), `filesystem` (npx `server-filesystem`, base `C:/Users/evo01`), `memory` (npx `server-memory` con `MEMORY_FILE_PATH`), `fetch` (npx `mcp-fetch-server`), `sequential_thinking` (npx `server-sequential-thinking`).
@@ -599,7 +608,7 @@ Resumen del setup de OpenCode en Windows:
 - ¿Respuesta en español?
 - ¿Fecha/hora en formato España?
 - ¿Decimales con coma?
-- Si pregunta por el tiempo: ¿he usado wttr.in?
+- Si pregunta por el tiempo: ¿he usado AEMET (o wttr.in de respaldo)?
 - ¿He usado la herramienta directamente en vez de describir lo que haría?
 
 ---

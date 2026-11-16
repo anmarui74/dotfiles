@@ -7,7 +7,7 @@
 # Schema version of this file. The installers copy it to seed config.yaml, and
 # `hermes update` uses it to know which one-time migrations the file already
 # has. Hermes manages it: do not copy it into another config.
-_config_version: 51
+_config_version: 53
 
 # =============================================================================
 # Database Configuration
@@ -117,10 +117,12 @@ model:
     nvidia: nvidia/nvidia/nemotron-3-ultra-550b-a55b
     glimmer: nvidia/meta/muse-glimmer-30b
     lightning: nvidia/nvidia/nemotron-3.5-lightning-30b-a3b
-    vision: nvidia/meta/llama-3.2-11b-vision-instruct
+    vision: nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b
     local-qwen35: lmstudio/qwen3.5-9b
     local-gemma: lmstudio/google/gemma-4-e4b
-    multimodal: opencode-go/mimo-v2.5
+    multimodal: opencode-go/mimo-v2.6-flash
+    nemotron-super-vl: nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b
+    bolt: nvidia/nvidia/nemotron-3.5-bolt-e4b
 kanban:
   review_dispatch: true
 
@@ -309,31 +311,6 @@ browser:
   # Let an authenticated browser extension register as the controller for an
   # existing Hermes session. Disabled by default. Local API registration also
   # requires the API server bearer key to be configured.
-  extension_control:
-    enabled: false
-
-  # Maximum characters of snapshot content before truncate-and-store.
-  # Increase for long pages (for example, documentation or financial reports),
-  # or decrease to reduce context usage. Minimum: 1000; default: 15000
-  # (same per-page budget as web_extract).
-  # snapshot_threshold: 15000
-
-  # JavaScript evaluation guardrails (both default false). restrict_evaluate
-  # opts into a denylist that blocks sensitive primitives (cookies, storage,
-  # clipboard, network, form values) in browser_console(expression=...) — use
-  # it when the agent drives a logged-in profile. allow_unsafe_evaluate is the
-  # legacy override that switches the denylist back off even when restrict is on.
-  # restrict_evaluate: false
-  # allow_unsafe_evaluate: false
-
-# =============================================================================
-# Tool Loop Guardrails
-# =============================================================================
-# Soft warnings are enabled by default. They append guidance to repeated failed
-# or non-progressing tool results but still let the tool execute. Hard stops stay
-# opt-in for interactive CLI/TUI/Desktop/ACP sessions, but default on for unattended
-# gateway/cron sessions where nobody is present to interrupt a model that
-# ignores loop warnings.
 tool_loop_guardrails:
   warnings_enabled: true
   hard_stop_enabled: false
@@ -1042,6 +1019,7 @@ agent:
   # The active selection is stored in display.personality (never here, and
   # never in agent.system_prompt — that field is your manual system prompt).
   personalities: {}
+  api_max_retries: 1
   #   mentor: "You are a supportive mentor. Guide, don't lecture."
   #   reviewer:
   #     system_prompt: "You are a meticulous code reviewer."
@@ -1051,6 +1029,7 @@ agent:
 # =============================================================================
 # Gateway Lifecycle
 # =============================================================================
+  auto_recovery_cycles: 2
 gateway:
   signal_interrupt_grace_timeout: 1
   delivery_ledger: true
@@ -2078,10 +2057,12 @@ onboarding:
     busy_input_prompt: true
     tool_progress_prompt: true
 fallback_providers:
+  - provider: opencode-go
+    model: mimo-v2.6-flash
   - provider: nvidia
     model: nvidia/nemotron-3-ultra-550b-a55b
-  - provider: lmstudio
-    model: qwen3.8-9b
+  - provider: nvidia
+    model: meta/muse-glimmer-30b
 tts:
   edge:
     voice: es-ES-XimenaNeural
@@ -2155,10 +2136,17 @@ _left_core_installed:
 auxiliary:
   vision:
     provider: opencode-go
-    model: deepseek-v4.1-flash
+    model: mimo-v2.6-flash
     timeout: 240
   approval:
     timeout: 120
+    model: glm-5.3-flash
+  compression:
+    model: glm-5.3-flash
+  mcp:
+    model: glm-5.3-flash
+  title_generation:
+    model: glm-5.3-flash
 providers:
   opencode-go:
     stale_timeout_seconds: 300

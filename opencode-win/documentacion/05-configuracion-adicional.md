@@ -4,7 +4,7 @@ Adaptación del manual Linux al setup **Windows** de OpenCode (config activa en 
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Utilidades | 10/09/2026 · rev. 24/09/2026 | Antonio |
+| ✅ Utilidades | 10/09/2026 · rev. 07/11/2026 | Antonio |
 
 > AGENTS.md, variables de entorno, sincronización, Programador de tareas y scripts
 
@@ -26,7 +26,7 @@ Adaptación del manual Linux al setup **Windows** de OpenCode (config activa en 
 
 ### Archivo: `C:\Users\evo01\.config\opencode\AGENTS.md`
 
-Es el archivo de **instrucciones del sistema** que OpenCode carga al inicio de cada sesión (referenciado en la clave `instructions` de ambos perfiles JSON). Contiene **todas las reglas de comportamiento** que el modelo debe seguir.
+Es el archivo de **instrucciones del sistema** que OpenCode carga **automáticamente** al inicio de cada sesión (no hace falta declararlo en la clave `instructions` de los perfiles). Contiene **todas las reglas de comportamiento** que el modelo debe seguir.
 
 ### Secciones principales
 
@@ -61,19 +61,19 @@ El `locucionero` es un filtro que elimina los emojis del texto antes de pasarlo 
 #### 🌤️ Consultar el tiempo
 
 ```
-- Usar wttr.in con formato JSON
-- URL: https://wttr.in/{ciudad}?format=j1&m&lang=es
-- Si wttr.in no responde, NO reintentar
+- Usar la API oficial de AEMET OpenData (predeterminada), municipio de Pechina (04074)
+- AEMET_API_KEY en C:\Users\evo01\.config\opencode\.env
+- Datos en ISO-8859-15: decodificar con Python o Git Bash
+- Respaldo si AEMET falla: https://wttr.in/Pechina?format=j1&m&lang=es
 ```
 
 #### 💻 Consultar hardware
 
 ```
-- Leer C:\Users\evo01\.config\opencode\data\hardware\index.json
-- NO ejecutar comandos de detección
+- Windows: cmdlets CIM/PS nativos (Get-CimInstance Win32_Processor, Win32_VideoController...)
+- O el script scripts\hardware-query.ps1 (función hw_query del perfil)
+- NO existe data\hardware\index.json en Windows (es del setup Linux)
 ```
-
-> ⚠️ **No aplica en Windows:** los comandos de detección de Linux (inxi, lspci, dmidecode) no existen; en Windows se usarían `wmic`/`Get-CimInstance` si se regenera el índice. De momento solo se lee el JSON si existe.
 
 #### 🔧 Uso de herramientas
 
@@ -86,8 +86,9 @@ El `locucionero` es un filtro que elimina los emojis del texto antes de pasarlo 
 #### 🛠️ Elevación de privilegios
 
 ```
-- NUNCA uses sudo (requiere contraseña)
-- Elevación por UAC (ventana gráfica de administrador)
+- No existen sudo ni pkexec en Windows
+- Elevación por UAC: Start-Process ... -Verb RunAs (agente) o "Ejecutar como administrador" (Antonio)
+- El instalador se auto-eleva si no tiene privilegios
 ```
 
 > ⚠️ **No aplica en Windows:** no hay sudo ni pkexec. La elevación de privilegios se hace por **UAC**: el instalador `instalar-opencode-win.ps1` se auto-eleva a administrador con `Start-Process -Verb RunAs`.
@@ -117,6 +118,7 @@ El `locucionero` es un filtro que elimina los emojis del texto antes de pasarlo 
 - ¿Respuesta en español?
 - ¿Fecha/hora en formato España?
 - ¿Decimales con coma?
+- Si pregunta por el tiempo: ¿he usado AEMET (o wttr.in de respaldo)?
 - ¿He usado la herramienta directamente?
 ```
 
@@ -124,37 +126,62 @@ El `locucionero` es un filtro que elimina los emojis del texto antes de pasarlo 
 
 ## `.env`
 
-> ⚠️ **No aplica en Windows tal cual.** En Linux el archivo `.env` se cargaba con `set -a; source /home/antonio/.config/opencode/.env; set +a` y contenía variables sensibles. En Windows **no se usa `.env`**: las variables de entorno necesarias se definen **a nivel de usuario** (Panel de control → Variables de entorno, o `[Environment]::SetEnvironmentVariable(...,"User")`) o las fijan los scripts directamente.
+**Archivo:** `C:\Users\evo01\.config\opencode\.env` (se despliega con el instalador y se respalda en `D:\Linux\Config\opencode-win\config\.env`).
 
-### Variables relevantes para Windows
+En Windows **no se carga automáticamente**: la sesión lo lee con el helper de AGENTS.md (`Get-Content ... | ForEach-Object { Set-Item "Env:$($matches[1])" ... }`) o el programa concreto lee la variable de su entorno. En Windows no existe `set -a; source ...; set +a` (es de Bash).
 
-| Variable | Valor | Propósito |
-|----------|-------|-----------|
-| `MEMORY_FILE_PATH` | `C:\Users\evo01\.config\opencode\data\memory\memory.jsonl` | **Ruta del archivo del grafo que usa el servidor MCP memory** (vía `environment` en los 2 perfiles JSON) |
-| `MEMORY_DATA_DIR` | `C:\Users\evo01\.config\opencode\data\memory` | Directorio del grafo de memoria persistente |
-| `PROXY_PORT` | `4001` | Puerto del proxy de LM Studio (variable del propio `lmstudio-proxy.py`) |
-| `LMSTUDIO_UPSTREAM` | `http://127.0.0.1:1234` | Upstream de LM Studio del proxy (variable del `lmstudio-proxy.py`) |
-| `ENABLE_METRICS` | `true` | Activa métricas de tokens/s en el proxy (por defecto en `lmstudio-proxy.py`) |
-| `METRICS_EXPORT_PATH` | `<dir>/data/metrics.json` | Ruta de exportación de métricas del proxy (por defecto, junto al script) |
-| `HARDWARE_INDEX_PATH` | `C:\Users\evo01\.config\opencode\data\hardware\index.json` | Ruta al índice de hardware |
+### Variables relevantes
 
-> 📍 **Nota Windows:** en el perfil local `opencode-local.json`, la variable `MEMORY_FILE_PATH` del MCP `memory` apunta a `C:/Users/evo01/.config/opencode/data/memory/memory.jsonl`. La ruta de respaldo del grafo vive en la copia de seguridad `D:\Linux\Config\opencode-win\data\memory\`.
+| Variable | Valor / uso |
+|----------|-------------|
+| `AEMET_API_KEY` | Clave de AEMET OpenData (predicción del tiempo de Pechina, 04074) |
+| `MEMORY_FILE_PATH` | `C:\Users\evo01\.config\opencode\data\memory\memory.jsonl` — la inyecta el perfil JSON en el MCP `memory` |
+| `MEMORY_DATA_DIR` | `C:\Users\evo01\.config\opencode\data\memory` |
+| `PROXY_PORT` / `PROXY_HOST` | `4001` / `127.0.0.1` (proxy `lmstudio-proxy.py`) |
+| `LMSTUDIO_UPSTREAM` | `http://127.0.0.1:1234` (upstream del proxy) |
+| `ENABLE_METRICS` | `true` — métricas de tokens/s (valor por defecto del proxy) |
+| `METRICS_EXPORT_PATH` | `data\metrics.json` (por defecto, junto al script) |
+| `KOKORO_TTS_PORT` | `4210` (servidor TTS; si no se define, 4210) |
+| `LOG_RETENTION_DAYS` | `30` (retención de backups del grafo) |
 
-> ⚠️ **No aplica en Windows:** en Linux se usaban `set -a; source .env; set +a` para cargar el `.env`. En Windows las variables del proxy (`PROXY_PORT`, `LMSTUDIO_UPSTREAM`, `ENABLE_METRICS`, `METRICS_EXPORT_PATH`) se leen directamente de las variables de entorno del sistema o usan sus valores por defecto dentro del propio `lmstudio-proxy.py`.
+> 📍 `MEMORY_FILE_PATH` del MCP `memory` está fijada en los perfiles JSON (`opencode.jsonc` y `opencode-local.json`) con ruta Windows; el `.env` conserva además variables heredadas del setup Linux (rutas `/home/antonio/...`) que **no aplican** en Windows.
 
 ---
 
 ## `sync-opencode.ps1`
 
-En Windows el script equivalente es `D:\Linux\Config\opencode-win\scripts\sync-opencode.ps1`, que sincroniza la config activa (`C:\Users\evo01\.config\opencode\`) con el respaldo (`D:\Linux\Config\opencode-win\`). Además, `scripts\backup-opencode.ps1` regenera la copia de seguridad y vuelca una copia saneada a `D:\Linux\Documentos\dotfiles\opencode-win`. Al terminar, publica un **espejo** del respaldo y de los dotfiles en la partición Linux `F:` (`F:\@home\antonio\Config\opencode-win` y `F:\@home\antonio\Documentos\dotfiles\opencode-win`).
+En Windows el script equivalente es `D:\Linux\Config\opencode-win\scripts\sync-opencode.ps1`, que sincroniza la config activa (`C:\Users\evo01\.config\opencode\`) con el respaldo (`D:\Linux\Config\opencode-win\`), **espeja los manuales al vault de Obsidian** (aplica y comprueba) y copia el perfil de PowerShell. Además, `scripts\backup-opencode.ps1` es el **orquestador del flujo completo** (ver «Flujo de backup» más abajo) y vuelca una copia saneada a `D:\Linux\Documentos\dotfiles\opencode-win`. Al terminar, publica un **espejo** del respaldo y de los dotfiles en la partición Linux `F:` (`F:\@home\antonio\Config\opencode-win` y `F:\@home\antonio\Documentos\dotfiles\opencode-win`).
+
+### 🔁 Flujo de backup (un solo comando)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File D:\Linux\Config\opencode-win\scripts\backup-opencode.ps1
+```
+
+Pasos que ejecuta, en orden:
+
+| # | Paso | Script |
+|---|------|--------|
+| 0 | Verifica el setup: sintaxis y `PSScriptAnalyzer` del instalador, estructura, cobertura de ficheros activos, scripts y comandos | `check-setup-completo.ps1` |
+| 0b | Verifica que los manuales Markdown reflejen la configuración real (modelos, agentes, whitelist, MCPs, LSP, versiones, deps) | `check-documentacion.ps1` |
+| 1 | Copia el grafo de memoria (con fecha + copia viva), `auth.json` y aplica retención de 30 días | `backup-opencode.ps1` |
+| 2 | Sincroniza la config activa con el respaldo y espeja a Obsidian (aplica + comprueba) | `sync-opencode.ps1` + `sync-obsidian.ps1` |
+| 2b | Verifica hash a hash que el respaldo es idéntico a la config activa | `check-setup-completo.ps1 -CompararActivo` |
+| 3 | Copia saneada a dotfiles (sin `.env`, `auth.json` ni claves) | `backup-opencode.ps1` |
+| 4 | Publica espejo en `F:` | `backup-opencode.ps1` |
+
+> ⚠️ Los desfases de documentación se **informan** y quedan en `data\documentacion-check.log`; con `-EstrictoDocumentacion` el backup **aborta** hasta que se corrijan. Se puede omitir la comprobación con `-SinDocs`.
 
 ### ¿Qué hace el instalador en Windows?
 
 El instalador `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` despliega todo desde las subcarpetas `config\` y `perfil\`:
 
-1. Copia los archivos de `config\` (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json`, `cli.json`, `AGENTS.md`, `package.json`, `prompts\`, `lmstudio-proxy.py`, `start-lmstudio.ps1`, `voice\`, `opencode-voice-modified\`, `plugins\`, `scripts\`) a `C:\Users\evo01\.config\opencode\`
-2. Copia `perfil\Microsoft.PowerShell_profile.ps1` al perfil de PowerShell de usuario
-3. Crea las tareas programadas (backup diario + whitelist NVIDIA) si se pasa `-WithTasks`
+1. Copia los archivos de `config\` (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json`, `tui.json`, `cli.json`, `AGENTS.md`, `README.md`, `package.json`, `package-lock.json`, `prompts\`, `lmstudio-proxy.py`, `start-lmstudio.ps1`, `.env`, `.gitignore`, `voice\`, `opencode-voice-modified\`, `plugins\`, `scripts\`) a `C:\Users\evo01\.config\opencode\`
+2. Copia `data\memory\memory.jsonl` (grafo) y las credenciales `auth.json` a `.local\share\opencode\`
+3. Ejecuta `npm install` en la carpeta de config (dependencias de los plugins V2)
+4. Copia `perfil\Microsoft.PowerShell_profile.ps1` al perfil de PowerShell de usuario
+5. Copia los lanzadores `bin\*.cmd` y sus dependencias (Hermes) a `.local\bin` y añade la carpeta al `PATH`
+6. Crea las tareas programadas (backup diario + whitelist NVIDIA) si se pasa `-WithTasks`
 
 > ⚠️ **Consejo:** al hacer una copia de seguridad manual de la config, conviene pausar las tareas programadas del Programador de tareas para evitar que copien archivos a mitad de proceso (equivalente al `systemctl --user stop opencode-sync.timer` de Linux).
 
@@ -186,7 +213,7 @@ Esto comprueba:
 El instalador `instalar-opencode-win.ps1`, si se lanza con `-WithTasks`, crea una **tarea programada diaria** para el backup:
 
 ```powershell
-$action  = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File `"C:\Users\evo01\.config\opencode\backup-opencode.ps1`""
+$action  = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File `"D:\Linux\Config\opencode-win\scripts\backup-opencode.ps1`""
 $trigger = New-ScheduledTaskTrigger -Daily -At 20:00
 Register-ScheduledTask -TaskName "OpenCode-Backup" -Action $action -Trigger $trigger -Force
 ```
@@ -214,7 +241,7 @@ Enable-ScheduledTask  -TaskName "OpenCode-Backup"
 Unregister-ScheduledTask -TaskName "OpenCode-Backup" -Confirm:$false
 
 # Crear una tarea manualmente con schtasks (alternativa)
-schtasks /create /tn "OpenCode-Backup" /tr "powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\evo01\.config\opencode\backup-opencode.ps1" /sc daily /st 20:00
+schtasks /create /tn "OpenCode-Backup" /tr "powershell -NoProfile -ExecutionPolicy Bypass -File D:\Linux\Config\opencode-win\scripts\backup-opencode.ps1" /sc daily /st 20:00
 ```
 
 > 📍 La elevación de privilegios para crear tareas que requieran administrador se hace por **UAC**.
@@ -295,8 +322,9 @@ Scripts PowerShell desplegados en `scripts\`:
 |--------|---------|
 | `hardware-query.ps1` | Consulta de hardware (CPU, GPU, RAM, disco, red). Función `hw_query` del perfil |
 | `check-nvidia-whitelist.ps1` | Verifica el whitelist NVIDIA (HTTP 200 + tool calling) |
-| `check-setup-completo.ps1` | Verifica la coherencia del setup |
-| `backup-opencode.ps1` | Genera la copia de seguridad (+ copia saneada a dotfiles) |
+| `check-setup-completo.ps1` | Verifica la coherencia del setup (sintaxis, `PSScriptAnalyzer`, estructura, cobertura y hash activo/respaldo) |
+| `check-documentacion.ps1` | Verifica que los manuales Markdown reflejen la configuración real (modelos, agentes, whitelist, MCPs, LSP, versiones, deps) |
+| `backup-opencode.ps1` | **Orquestador del backup completo**: verificación + grafo + `auth.json` + sync + Obsidian + dotfiles + `F:` |
 | `sync-opencode.ps1` | Sincroniza la config activa con el respaldo |
 | `setup-voz.ps1` | Instala el stack de voz (STT + TTS) |
 | `ocv-status.ps1` | Estado de los componentes |
@@ -330,9 +358,12 @@ Este prompt se asigna a los agentes `build` y `plan` en el perfil base (`opencod
 ├── opencode-local.json         # Perfil LOCAL (LM Studio + agente local, MCPs esenciales)
 ├── opencode-cloud.json         # Perfil CLOUD (bloquea providers locales)
 ├── cli.json                    # Config del CLI/TUI (V2): tema, plugins, keybinds
+├── tui.json                    # Config V1 residual (sidebar nativo desactivado)
+├── .env                        # Variables locales (AEMET_API_KEY, proxy, retención)
+├── .gitignore                  # Exclusiones de git
 ├── AGENTS.md                   # Instrucciones del sistema
 ├── README.md                   # Índice de la config
-├── package.json                # Dependencias npm (@opencode-ai/plugin)
+├── package.json                # Dependencias npm (@opencode/plugin, @opencode/theme, @opentui/*, solid-js)
 ├── package-lock.json           # Lock de npm
 │
 ├── start-lmstudio.ps1          # Arranca LM Studio + modelo + proxy (idempotente)
@@ -377,9 +408,13 @@ opencode-win\
 │   ├── opencode-local.json
 │   ├── opencode-cloud.json
 │   ├── cli.json
+│   ├── tui.json
+│   ├── .env
+│   ├── .gitignore
 │   ├── AGENTS.md
 │   ├── README.md
 │   ├── package.json
+│   ├── package-lock.json
 │   ├── start-lmstudio.ps1
 │   ├── lmstudio-proxy.py
 │   ├── voice\                       # Stack de voz (sin venv)

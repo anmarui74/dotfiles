@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario | 🖥️ Equipo |
 |-----------|----------|------------|-----------|
-| ✅ activo · rev. 10/10/2026 | 29/09/2026 | Antonio | PC-ANTONIO (Windows 11) |
+| ✅ activo · rev. 08/11/2026 | 29/09/2026 | Antonio | PC-ANTONIO (Windows 11) |
 
 > Réplica en Windows del esquema de `~/Config/hermes/` de Linux: respaldo canónico, ZIP con `restore-win.cmd` dentro, credenciales con permisos restringidos, retención de 30 días y copia saneada (sin claves) en dotfiles. Origen: `D:\HermesSync\PARA-WINDOWS-backup.md`. ⚠️ En Windows hay **dos paquetes de respaldo activos**; ver «Respaldo rápido» al final del apartado Procedimientos para no confundirlos.
 
@@ -111,6 +111,22 @@ powershell -ExecutionPolicy Bypass -File D:\Linux\Config\Hermes-Win\backup-herme
 ```
 Antes de copiar nada ejecuta `check-setup-win.ps1`; si el esquema no está correcto, el backup se **aborta** para no guardar un setup defectuoso.
 
+### Backup completo: `backup-completo-win.ps1` (lo que hay que lanzar cuando Antonio pide «un backup»)
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File D:\Linux\Config\Hermes-Win\backup-completo-win.ps1
+hermes-backup-completo          # el mismo, desde cualquier carpeta
+```
+
+Encadena en una sola pasada todo lo que se hacía a mano y sale con código 0/1 (y `-Json` para máquina):
+
+1. **Backup**: llama a `backup-hermes.ps1` (puerta → `sesion-hermes\` → `documentos\` → ZIP → retención → copia saneada → réplica en `F:` → copia publicada). Si el backup falla, no sigue.
+2. **Verificación del paquete**: ZIP de **hoy**, tamaño, `state.db`/`sessions\`/`executions.db` ausentes, credenciales presentes en el ZIP, `config.yaml` del ZIP con el **mismo sha256** que el activo, copia saneada sin ficheros de credenciales **ni patrones de clave**, réplica en la home de Linux, tarea `HermesBackup-Diario` registrada y ficheros de `hermes-win` pendientes de commit (solo avisa: el commit lo hace Antonio).
+3. **Espejo en Obsidian**: notas de la carpeta `Hermes-win` del vault al día (escritas en LF, UTF-8 sin BOM y con línea en blanco inicial), índice `💻 README.md` enlazando las tres notas y sin enlaces rotos, todo el markdown en LF, y comprobación de que `SOUL.md` dice lo mismo que `💻 Identidad de Hermes — SOUL.md`.
+4. **Auditoría**: `hermes-auditoria-manual.ps1` (contraste de este manual y del inventario con la configuración viva).
+
+Opciones: `-Disco D` (fuerza la letra del disco compartido), `-SinEspejo`, `-SinAuditoria`, `-Json`. Hace falta que MEGA esté sincronizado para el paso 3; si no está, avisa y sigue con el resto.
+
 ### Sincronización + backup (lo que corre la tarea programada)
 ```powershell
 powershell -ExecutionPolicy Bypass -File D:\Linux\Config\Hermes-Win\sync-hermes.ps1 -Quiet
@@ -129,7 +145,7 @@ La letra de la partición puede cambiar entre arranques: si `F:` no responde, se
 
 ### Copia publicada del esquema (`HermesSync\windows\esquema-windows`)
 
-El backup refresca además (paso 12) la copia de **referencia** que Linux lee en el disco compartido: solo la lista blanca de scripts y documentos (`AGENTS-WIN.md`, `backup-hermes.ps1`, `sync-hermes.ps1`, `check-setup-win.ps1`, `restaurar-hermes.ps1`, `bootstrap-hermes.ps1`, `registrar-tareas.ps1`, `instalar-desde-cero.ps1`, `hook-backup-hermes.sh`, `commit-parche.txt`, `.gitignore` y `agent-hooks\backup-hermes.sh`), copiando solo lo que cambia. **No** es un espejo del directorio: `sesion-hermes\` y `backups\` nunca van ahí (llevan credenciales). Antes se refrescaba a mano y se quedaba desfasada.
+El backup refresca además (paso 12) la copia de **referencia** que Linux lee en el disco compartido: solo la lista blanca de scripts y documentos (`AGENTS-WIN.md`, `backup-hermes.ps1`, `backup-completo-win.ps1`, `sync-hermes.ps1`, `check-setup-win.ps1`, `restaurar-hermes.ps1`, `bootstrap-hermes.ps1`, `registrar-tareas.ps1`, `instalar-desde-cero.ps1`, `hook-backup-hermes.sh`, `commit-parche.txt`, `.gitignore` y `agent-hooks\backup-hermes.sh`), copiando solo lo que cambia. **No** es un espejo del directorio: `sesion-hermes\` y `backups\` nunca van ahí (llevan credenciales). Antes se refrescaba a mano y se quedaba desfasada.
 
 ### Instalación desde limpio
 
@@ -174,8 +190,9 @@ Historial de updates en este equipo:
 | 30/09/2026 | v0.21.5+4202 → v0.21.5+4708 | 506 | 94f3f170d |
 | 03/10/2026 | v0.21.5+4708 → v0.21.5+6224 | 1516 | bd0affe5e |
 | 10/10/2026 | v0.21.5+7252 → v0.21.6+521 | 2449 | f86276d2eb |
+| 16/11/2026 | v0.22.4+5140 → v0.23.1 | 2604 | 3b42157858 |
 
-> **Estado del 10/10/2026 (tras el update de esa noche)**: versión instalada `v0.21.6+521.gf86276d.dirty` (`main` @ `f86276d2eb`), commit de referencia del parche **`f86276d2eb`**, y `hermes --version` dice **«Up to date»**. El parche Ctrl+Q sobrevivió al update (sigue aplicando limpio en reversa, sin tocar nada) y se regeneró el fichero del parche.
+> **Estado del 16/11/2026**: versión instalada **`v0.23.1`** (`stable` @ `3b4215785882`, 09/11/2026), `hermes --version` dice **«Up to date»**, commit de referencia del parche **`3b42157858`**. Esta vez el parche **no se restauró solo**: el update se lanzó desde dentro de una conversación del gateway y murió al pausarlo (ver «Actualizar desde dentro de una sesión de Hermes»), dejando los cambios locales en `git stash`; se recuperaron con `git apply` del respaldo (`%LOCALAPPDATA%\hermes\backups\parches-tts-antonio-2026-11-16.patch`) y se regeneró el parche para el commit nuevo. Config verificada: `config_check_diagnostics` = 0, config v53, telemetría en `false`, gateway arriba; `test-ctrlq-solo-tts.py` 4/4. App de escritorio **reempaquetada** el 16/11/2026 a las 15:59 (sello `install-stamp.json` en `3b4215785882`, `dirty` por el parche) con una tarea desacoplada que cerró la app, lanzó `hermes desktop --build-only --force-build` (rc=0) y la reabrió.
 
 Flujo probado (03/10/2026, con el parche Ctrl+Q vivo):
 
@@ -205,6 +222,31 @@ Comprobaciones tras un update:
 - **Avisos de config / toolsets**: `validate_platform_toolsets` debe salir a 0 diagnósticos. Pasó con `stt` (desapareció en el update del 30/09) y la lista `cli` se corrigió con `hermes config set platform_toolsets.cli "[...]"`. Validación sin arrancar Hermes: `config_check_diagnostics(load_config(), get_env_value)` con el python del venv del runtime (`installs\<id>\environments\<id>\venv\Scripts\python.exe`); el `python` del PATH no tiene `ruamel`.
 - Desktop: el sello `apps\desktop\build\install-stamp.json` debe traer el commit nuevo y `apps\desktop\release\win-unpacked\Hermes.exe` recién empaquetado.
 - Si se usa computer-use: `hermes computer-use install --upgrade` (pide UAC; el updater lo omite: «Windows cua-driver refresh deferred»).
+- **Si el update se interrumpió antes de la cola** (marcador `source-completion-pending`, como el 16/11/2026): las dependencias pueden estar puestas y seguir faltando los builds y el reempaquetado del escritorio —el sello y `Hermes.exe` conservan el commit viejo—. Comprobarlo en `apps\desktop\build\install-stamp.json` y cerrar la app para `hermes desktop --build-only`; o dejarlo al update automático del arranque (encargo 12).
+
+### Actualizar desde dentro de una sesión de Hermes (Windows)
+
+El updater **no sobrevive a matar a su propio antepasado**. En Windows `hermes update` pausa el gateway por socket y después lo mata (`taskkill`) para liberar los `.pyd` de la venv. Si el comando se lanza desde una herramienta del propio agente —sesión de escritorio, Telegram o cron del gateway— el shell que ejecuta el update es descendiente de ese gateway, así que al pausarlo se corta el turno del agente **y el updater muere** en `waiting up to Ns for graceful exit`. Síntomas (16/11/2026, tres intentos): el log `logs\update-*.log` termina en esa línea, `logs\desktop-update-handoff.log` apunta `marker-op reclaim: removed a dead update marker` y `hermes --version` no cambia. `--no-gateway-restart` **no** lo evita: la pausa de Windows ignora ese flag.
+
+Lanzarlo desacoplado del árbol del gateway —una tarea programada de una sola vez, cuyo padre es el Programador de tareas:
+
+```powershell
+# 1. guion que hace el update y deja log (ASCII, sin BOM)
+@'
+@echo off
+cd /d C:\Users\<usuario>
+"%LOCALAPPDATA%\hermes\bin\hermes.exe" update --yes >> "%LOCALAPPDATA%\hermes\logs\update-manual.log" 2>&1
+echo ==== FIN codigo=%ERRORLEVEL% ==== >> "%LOCALAPPDATA%\hermes\logs\update-manual.log"
+'@ | Set-Content -Encoding ASCII "$env:LOCALAPPDATA\hermes\logs\hermes-update-run.cmd"
+
+# 2. crearla, lanzarla y borrarla al terminar
+schtasks /create /tn "HermesUpdateOneShot" /tr "$env:LOCALAPPDATA\hermes\logs\hermes-update-run.cmd" /sc once /st 23:59 /f
+schtasks /run /tn "HermesUpdateOneShot"
+#    esperar «FIN codigo=0» en el log y después:
+schtasks /delete /tn "HermesUpdateOneShot" /f
+```
+
+La conversación se cae mientras el gateway se reinicia (1-2 min): avisar antes. Verificado el 16/11/2026 (`v0.22.4+5140` → `v0.23.1`, rc=0).
 
 ### Respaldo rápido (segundo paquete, `%LOCALAPPDATA%\hermes\backup`)
 
@@ -388,6 +430,14 @@ Deja copia `.bak-<fecha>` de lo anterior, compara hashes al terminar y comprueba
 
 Antes solo podaba `*-state.db` y `*-resto.zip` con `-Skip 5`, así que los ficheros que crea Linux (`-state.db.gz`, `-resto.tar.gz`) se acumulaban sin límite y las parejas quedaban desalineadas. Mientras la copia local del motor no esté actualizada, el **encargo 17** (`windows/encargos/17-motor-poda-historial.ps1`) la pone al día, valida la sintaxis con el parser y revierte el anterior si el nuevo no compila.
 
+### Avisos del doctor y caches (16/11/2026)
+
+- **Bot de Telegram: dueño único `default`.** El perfil `nvidia` tenía la misma `TELEGRAM_BOT_TOKEN` en su `.env` (aviso «Duplicate platform credential»); se le quitó la línea el 16/11/2026 (respaldo en `backups\avisos-2026-11-16\nvidia.env.bak`). El bot sigue sirviendo desde `default`; si algún día se quiere el perfil `nvidia` en Telegram, la vía documentada es `gateway.profile_routes` + `hermes gateway migrate --multiplex`, nunca duplicar el token.
+- **Caches podados.** `cache\pnpm` y `cache\uv` quedaron fuera de los pruners de Hermes (solo se podan `cache\scratch` y `cache\terminal`) y el doctor avisaba. Se podaron a mano (`pnpm store prune`, `uv cache prune`) y desde ahora los poda la tarea mensual **`HermesMantenimiento`** (día 1, 04:30) → `maintenance\prune-caches.ps1`, log `logs\mantenimiento-cache.log`.
+- **Falso positivo de `cache\pnpm`.** pnpm deja la junction `cache\pnpm\store\v11\projects\<hash>` apuntando al repo; `os.walk` la sigue y el doctor cuenta el repo entero (~9,6 GB) cuando en disco son ~600 MB. El script de mantenimiento quita la junction con `[IO.Directory]::Delete(..., $false)` (borra el enlace, nunca el destino); pnpm la recrea en el siguiente build. **Nunca** usar `rmdir /s` ni `rm -rf` sobre esa ruta.
+- **Avisos que quedan a propósito**: integraciones opcionales sin credenciales (Discord, Nous Portal, Codex, MiniMax, xAI, OpenRouter, Docker, a2a, browser-cdp, connections, feishu, image_gen, video_gen, x_search) y `GITHUB_TOKEN` (no hay `gh` instalado). `hermes doctor --fix` no las toca porque requieren clave o decisión.
+- **Alias de voz**: `hermes-voz.py`/`hvoz.cmd` avisaban como «orphan alias» por el ejemplo `-p otro` del docstring (el detector lee `hermes -p <algo>` y se tragaba las comillas). Ejemplo cambiado a `hermes --profile nvidia`; los alias funcionan igual.
+
 ### Fusión de conversaciones entre los dos sistemas (13/10/2026)
 
 Antonio lo pidió así: «siempre que se inicie Hermes comprueba que todas las conversaciones estén al día». Lo hace un **hook propio**, no un encargo, porque los encargos se ejecutan **una sola vez** (quedan apuntados en `encargos-hechos.json`) y esto tiene que correr en **cada** arranque.
@@ -471,15 +521,19 @@ Los dos arreglos están en `kokoro-server.py` **y** en `kokoro-tts.py` (respaldo
 | `local-qwen35` | `lmstudio/qwen3.5-9b` |
 | `local-gemma` | `lmstudio/google/gemma-4-e4b` |
 | `nvidia` | `nvidia/nvidia/nemotron-3-ultra-550b-a55b` |
-| `nemotron-super` | `nvidia/nvidia/nemotron-3-super-120b-a12b` |
-| `gpt-oss` | `nvidia/openai/gpt-oss-20b` |
 | `glimmer` | `nvidia/meta/muse-glimmer-30b` |
 | `lightning` | `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` |
-| `nano-omni` | `nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` |
-| `vision` | `nvidia/meta/llama-3.2-11b-vision-instruct` |
-| `multimodal` | `opencode-go/mimo-v2.5` |
+| `vision` | `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` |
+| `nemotron-super-vl` | `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` |
+| `bolt` | `nvidia/nvidia/nemotron-3.5-bolt-e4b` |
+| `multimodal` | `opencode-go/mimo-v2.6-flash` |
 
-- Son **los mismos 11 alias que en Linux** (el repertorio de OpenCode se replica aquí).
+- **Reparto de modelos (16/11/2026, replicado del parte de Linux).** Principal sin cambios: `deepseek-v4.1-flash` con `opencode-go`. Lo multimedia va a `auxiliary.vision` → `opencode-go` + `mimo-v2.6-flash`, y `agent.image_input_mode: auto`; con el auxiliar configurado en explícito, `decide_image_input_mode()` devuelve `text`, así que las imágenes se describen con mimo y deepseek solo recibe texto. El alias anterior, `mimo-v2.5`, devolvía **410 ModelDeprecated**; verificado a mano con `hermes -m multimodal -z "ok" --usage-file`: resuelve a `mimo-v2.6-flash`, 1 llamada, 0 fallos.
+- De `mimo-v2.6-*`, solo `flash` y `pro` aceptan audio en `opencode-go`; el flash es el más barato de los que hacen texto+imagen+audio+vídeo. El audio va como bloque `input_audio` con base64 crudo (`format: wav|mp3`): el data URI completo en `data` se ignora en silencio. Y al leer sus respuestas hay que mirar `reasoning`, no solo `content` (con `max_tokens` corto deja `content` vacío).
+
+- Son **10 alias**, los que define `model.aliases` en el `config.yaml` de este equipo (contrastado el 08/11/2026 con el export `HermesSync\windows\alias-modelos.json` de Linux: faltan, sobran y distintos = ninguno). La tabla se audita con `hermes-auditoria-manual.ps1`: si se añade o retira un alias, hay que actualizarla aquí o el auditor sale en rojo.
+- El alias `vision` apuntaba a `nvidia/meta/llama-3.2-11b-vision-instruct`, **retirado por NVIDIA** (la API responde `HTTP 410` y el id ya no está en el catálogo de 84 modelos de la cuenta). Desde el 08/11/2026 apunta al VL vigente, `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b`, probado de punta a punta con `hermes -m vision`.
+- Los alias `nemotron-super`, `gpt-oss` y `nano-omni` que listaba esta tabla **ya no están definidos** en este equipo: `/model <alias>` no los resuelve. Si se recuperan, vuelven a la tabla.
 - El catálogo de NVIDIA lo filtra el plugin `model-providers` con el whitelist de `~/.config/opencode/opencode.json`; los alias NVIDIA se recomponen con `hermes-nvidia-aliases` en Linux, no aquí.
 - Los alias `local-*` apuntan a LM Studio (`http://127.0.0.1:1234`): si el modelo no está descargado, la llamada falla. *(Instantánea 10/10/2026: en Windows solo está `Qwen/Qwen3.8-9B`.)*
 
@@ -533,7 +587,7 @@ El CLI se parchea en local para que **Ctrl+Q corte la locución sin interrumpir 
 |---|---|
 | Parche vivo | `D:\HermesSync\windows\parches\ctrl-q-corta-audio.patch` |
 | Parches históricos por commit | `D:\HermesSync\windows\parches\ctrl-q-<commit>.patch` |
-| Commit de referencia | `D:\Linux\Config\Hermes-Win\commit-parche.txt` → **`f86276d2eb`** (10/10/2026) |
+| Commit de referencia | `D:\Linux\Config\Hermes-Win\commit-parche.txt` → **`3b42157858`** (16/11/2026) |
 
 - El parche **solo aplica en el commit con el que se hizo**; `instalar-desde-cero.ps1` lo detecta y fija el commit si el upstream movió esos ficheros.
 - Tras un `hermes update`, comprobar que sigue describiendo el árbol y regenerarlo (procedimiento en «Actualizar Hermes» de este documento).
@@ -546,6 +600,7 @@ El CLI se parchea en local para que **Ctrl+Q corte la locución sin interrumpir 
 | Pieza | Qué hace |
 |---|---|
 | `backup-hermes.ps1` (+ atajos `backup-hermes.cmd` en cmd/PowerShell y `hermes-backup` en git-bash/zsh) | Respaldo del esquema: ZIP + `sesion-hermes\` + copia saneada + réplica en `F:` + copia publicada |
+| `backup-completo-win.ps1` (atajo `hermes-backup-completo`) | **«Haz un backup» de principio a fin**: backup + verificación del paquete + espejo en Obsidian + auditoría del manual, con código de salida 0/1 |
 | `sync-hermes.ps1` | El mismo backup en modo silencioso; es lo que corre la tarea de 30 min |
 | `check-setup-win.ps1` | Verificación previa; si falla, el backup **aborta** |
 | `restaurar-hermes.ps1` / `bootstrap-hermes.ps1` | Restauración desde ZIP / atajo de restauración |
@@ -559,7 +614,7 @@ El CLI se parchea en local para que **Ctrl+Q corte la locución sin interrumpir 
 | `extras\bin\` | Scripts propios de voz (`hermes-kokoro-tts.py`, `hermes-whisper-stt.py`, `hermes-voz.py`, `hvoz`, `hvoz.cmd`): se copian al respaldo canónico, a la copia saneada de dotfiles y a la copia publicada (`esquema-windows\extras\bin`) |
 | `hermes-auditoria-manual.ps1` | **Auditoría del manual**: lo contrasta con la configuración viva (inventario, tareas, alias, voz, plugins, skills, hooks, cron, parche, copias, espejo y credenciales) |
 | `vigilar-gpu.ps1` | **Vigía de GPU**: registra cada 15 s temperatura, potencia, clocks, VRAM y motivos de *throttling* en `%LOCALAPPDATA%\hermes\diagnostico\gpu-AAAAMMDD.csv`, y marca los instantes en que aparece un volcado nuevo en `LiveKernelReports` (ver §7) |
-| Atajos en `%USERPROFILE%\.local\bin` | `hermes-backup`, `hermes-auditoria-win`, `hvoz`, `ocv` / `ocv-local` / `ocv-cloud` / `ocv-status`, `timeline-completo`, `hw_query` |
+| Atajos en `%USERPROFILE%\.local\bin` | `hermes-backup`, `hermes-backup-completo`, `hermes-auditoria-win`, `hvoz`, `ocv` / `ocv-local` / `ocv-cloud` / `ocv-status`, `timeline-completo`, `hw_query` |
 
 ### Auditoría del manual: `hermes-auditoria-manual`
 
@@ -601,7 +656,7 @@ hermes-auditoria-win          # el mismo atajo, desde cualquier carpeta
 - **Es copia, no original**: el original de cada documento sigue en su ruta de siempre (`AGENTS-WIN.md` y `SISTEMA-WINDOWS.md` en la raíz del esquema; `SOUL.md` en `%LOCALAPPDATA%\hermes\`).
 - La regenera `backup-hermes.ps1` en cada pasada (y por tanto `sync-hermes.ps1`, cada 30 min): no hay que copiar nada a mano. **Nunca se edita ahí.**
 - **Sí viaja a la copia saneada de dotfiles** (como el resto del árbol); **no** va en el ZIP.
-- Lectura cómoda: el espejo del vault de Obsidian, carpeta **`Hermes-win`** (skill `obsidian-espejo-config` para el procedimiento).
+- Lectura cómoda: el espejo del vault de Obsidian, carpeta **`Hermes-win`** (tres notas + índice `💻 README.md`). Lo refresca **automáticamente** `backup-completo-win.ps1` (paso 3) a partir de estos mismos ficheros, en LF y sin BOM; `hermes-auditoria-manual.ps1` comprueba después que no queden desfasadas. El procedimiento manual está en la skill `obsidian-espejo-config` (lado Linux).
 
 ---
 

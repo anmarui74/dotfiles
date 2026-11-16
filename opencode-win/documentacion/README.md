@@ -1,9 +1,9 @@
-﻿# 📚 Documentación de Configuración de OpenCode (Windows)
+# 📚 Documentación de Configuración de OpenCode (Windows)
 Guía completa del sistema de voz, modelos y herramientas en Windows.
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Índice de documentación | 24/09/2026 · rev. 10/10/2026 | Antonio |
+| ✅ Índice de documentación | 24/09/2026 · rev. 16/11/2026 | Antonio |
 
 > 📁 Índice de todos los manuales de configuración de OpenCode **en Windows** (`D:\Linux\Config\opencode-win\documentacion\`). Manuales del lado Linux: `D:\Linux\Config\opencode\documentacion\`.
 
@@ -44,6 +44,8 @@ Guía completa del sistema de voz, modelos y herramientas en Windows.
 | [README-hardware.md](README-hardware.md) | 🖥️ Comandos rápidos de consulta de hardware (PowerShell) |
 | [notas-opencode-go.md](notas-opencode-go.md) | ☁️ Modelos de OpenCode Go alojados en China (opt-in) |
 | [seguimiento-issue-memory.md](seguimiento-issue-memory.md) | 🐛 Seguimiento del issue MCP memory (draft-07 vs 2020-12) |
+| [verificacion-configuracion.md](verificacion-configuracion.md) | ✅ Verificación de los manuales contra la configuración real (07/11/2026) |
+| [nota-para-windows-ajuste-contexto.md](nota-para-windows-ajuste-contexto.md) | 🧠 Ajuste de compactación y contexto (`compaction`, `tool_output`) |
 
 ---
 
@@ -64,7 +66,7 @@ Todos en **esquema V2** (`permissions`, `agents`, `providers`, `mcp`, `lsp`):
 | `ocv-cloud` | `opencode-cloud.json` | ❌ No carga |
 | `ocv-status` | — | Estado de componentes |
 
-> 🖥️ **App de escritorio V2** (2.1.4): instalada desde `opencode.ai/download` (NSIS) en `%LOCALAPPDATA%\Programs\@opencodedesktop`. La V1 de `winget` fue desinstalada. El CLI V2 (`@opencode/cli`) está en **2.1.4**. Los LSP se lanzan con `npx -y` (Python vía `basedpyright`) y **no** aparecen en la barra lateral: corren en segundo plano.
+> 🖥️ **App de escritorio V2** (2.3.0): instalada desde `opencode.ai/download` (NSIS) en `%LOCALAPPDATA%\Programs\ai.opencode.desktop`. La V1 de `winget` fue desinstalada. El CLI V2 (`@opencode/cli`) está en **2.3.0**. Los LSP se lanzan con `npx -y` (Python vía `basedpyright`) y **no** aparecen en la barra lateral: corren en segundo plano.
 
 ---
 
@@ -77,7 +79,7 @@ Flujo de **voz → texto → IA → respuesta** (STT/TTS **implementado en Windo
 | 1️⃣ | 🎤 **Tú (Antonio)** | Hablas o escribes · micrófono por defecto: **TONOR TD510 Air Mic** |
 | 2️⃣ | **STT** ✅ | `ffmpeg` (DirectShow) + **whisper.cpp build CUDA** (`voice\stt.ps1`) |
 | 3️⃣ | **TUI de OpenCode** | Teclado + atajos de voz |
-| 4️⃣ | **OpenCode** | Agentes: `cloud`/`build` **deepseek-v4.1-flash** + `local` Qwen 3.8 + `nvidia` Nemotron 3 Ultra + `multimodal` MiMo-V2.6-Flash · 5 MCP |
+| 4️⃣ | **OpenCode** | Agentes: `cloud`/`build` **deepseek-v4.1-flash** + `local` Qwen 3.8 + `nvidia` Nemotron 3.5 Super VL 120B (`nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b`) + `multimodal` MiMo-V2.6-Flash (`opencode-go/mimo-v2.6-flash`) · 5 MCP |
 | 5️⃣ | **TTS** ✅ | **Kokoro v1.0 ONNX en GPU** con servidor persistente (4210) → `ffplay` (`voice\speak.ps1`, `voice\kokoro-server.py`) |
 
 ---
@@ -99,7 +101,7 @@ Flujo de **voz → texto → IA → respuesta** (STT/TTS **implementado en Windo
 ocv  (función del perfil de PowerShell)
   ├─ start-lmstudio.ps1 → lms server start + load qwen3.8-9b + proxy(4001)
   ├─ Start-TtsServerIfNeeded → kokoro-server.py (4210)
-  └─ opencode  (con OPENCODE_CONFIG=opencode.jsonc)
+  └─ opencode  (perfil base: directorio global ~\.config\opencode)
 ```
 
 ---

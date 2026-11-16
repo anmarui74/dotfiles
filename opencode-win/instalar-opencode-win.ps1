@@ -276,7 +276,7 @@ New-Item -ItemType Directory -Path $TargetConfig -Force | Out-Null
 # Ficheros de texto (con sustitucion de rutas) y binarios
 $textFiles = @(
   "opencode.jsonc", "opencode-local.json", "opencode-cloud.json", "tui.json", "cli.json", "AGENTS.md",
-  "README.md", "package.json", "prompts\read-agents.txt", ".env", ".gitignore"
+  "README.md", "package.json", "package-lock.json", "prompts\read-agents.txt", ".env", ".gitignore"
 )
 foreach ($rel in $textFiles) {
   $s = Join-Path $ConfigSrc $rel

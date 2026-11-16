@@ -10,6 +10,8 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 try { chcp 65001 | Out-Null } catch {}
 
 $global:OpenCodeConfigDir = "C:\Users\evo01\.config\opencode"
+# Directorio de perfiles alternativos (local / cloud). Ver Initialize-OcvProfileDir.
+$global:OpenCodeProfilesDir = "C:\Users\evo01\.config\opencode-profiles"
 
 # ---------------------------------------------------------------------
 #  Servidor TTS persistente (Kokoro). Mantiene el modelo cargado en GPU
@@ -47,6 +49,46 @@ function tts-server {
     & "$global:OpenCodeConfigDir\voice\tts-server.ps1" -Action $Action
 }
 
+# ---------------------------------------------------------------------
+#  Perfiles de configuracion (OpenCode V2)
+#  V2 NO soporta OPENCODE_CONFIG: el perfil activo se elige apuntando
+#  OPENCODE_CONFIG_DIR al directorio que contiene su opencode.jsonc.
+#  Cada perfil vive en %OpenCodeProfilesDir%\<perfil>\ con el JSON del
+#  perfil y enlaces (junctions) a plugins/voice/scripts/... globales.
+#  Requiere --standalone para que el servidor privado use ese directorio.
+# ---------------------------------------------------------------------
+function Initialize-OcvProfileDir {
+    param(
+        [Parameter(Mandatory)]
+        [ValidateSet('local', 'cloud')]
+        [string]$Name
+    )
+    $dir = Join-Path $global:OpenCodeProfilesDir $Name
+    $null = New-Item -ItemType Directory -Path $dir -Force
+
+    foreach ($sub in @('plugins', 'voice', 'scripts', 'prompts', 'data', 'node_modules')) {
+        $src = Join-Path $global:OpenCodeConfigDir $sub
+        $dst = Join-Path $dir $sub
+        if ((Test-Path -LiteralPath $src) -and -not (Test-Path -LiteralPath $dst)) {
+            try { $null = New-Item -ItemType Junction -Path $dst -Target $src -ErrorAction Stop } catch {}
+        }
+    }
+
+    # tui.json (barra lateral propia) y cli.json (plugin de voz con sus atajos,
+    # p. ej. Ctrl+Q = tts-stop) se refrescan en cada arranque.
+    foreach ($file in @('tui.json', 'cli.json')) {
+        $src = Join-Path $global:OpenCodeConfigDir $file
+        if (Test-Path -LiteralPath $src) {
+            Copy-Item -LiteralPath $src -Destination (Join-Path $dir $file) -Force
+        }
+    }
+
+    # El JSON canonico del perfil se refresca en cada arranque.
+    $src = Join-Path $global:OpenCodeConfigDir "opencode-$Name.json"
+    Copy-Item -LiteralPath $src -Destination (Join-Path $dir 'opencode.jsonc') -Force
+    return $dir
+}
+
 function ocv {
     <#
     .SYNOPSIS
@@ -66,15 +108,8 @@ function ocv {
     & "$global:OpenCodeConfigDir\start-lmstudio.ps1"
     Start-TtsServerIfNeeded
 
-    $prev = $env:OPENCODE_CONFIG
-    $env:OPENCODE_CONFIG = "$global:OpenCodeConfigDir\opencode.jsonc"
-    try {
-        if ($Rest) { opencode @Rest } else { opencode }
-    }
-    finally {
-        if ($null -eq $prev) { Remove-Item Env:OPENCODE_CONFIG -ErrorAction SilentlyContinue }
-        else { $env:OPENCODE_CONFIG = $prev }
-    }
+    # Perfil base: sin override, se usa el directorio global (~\.config\opencode).
+    if ($Rest) { opencode @Rest } else { opencode }
 }
 
 function ocv-local {
@@ -96,14 +131,15 @@ function ocv-local {
     & "$global:OpenCodeConfigDir\start-lmstudio.ps1"
     Start-TtsServerIfNeeded
 
-    $prev = $env:OPENCODE_CONFIG
-    $env:OPENCODE_CONFIG = "$global:OpenCodeConfigDir\opencode-local.json"
+    $dir = Initialize-OcvProfileDir -Name 'local'
+    $prev = $env:OPENCODE_CONFIG_DIR
+    $env:OPENCODE_CONFIG_DIR = $dir
     try {
-        if ($Rest) { opencode @Rest } else { opencode }
+        if ($Rest) { opencode --standalone @Rest } else { opencode --standalone }
     }
     finally {
-        if ($null -eq $prev) { Remove-Item Env:OPENCODE_CONFIG -ErrorAction SilentlyContinue }
-        else { $env:OPENCODE_CONFIG = $prev }
+        if ($null -eq $prev) { Remove-Item Env:OPENCODE_CONFIG_DIR -ErrorAction SilentlyContinue }
+        else { $env:OPENCODE_CONFIG_DIR = $prev }
     }
 }
 
@@ -125,14 +161,15 @@ function ocv-cloud {
 
     Start-TtsServerIfNeeded
 
-    $prev = $env:OPENCODE_CONFIG
-    $env:OPENCODE_CONFIG = "$global:OpenCodeConfigDir\opencode-cloud.json"
+    $dir = Initialize-OcvProfileDir -Name 'cloud'
+    $prev = $env:OPENCODE_CONFIG_DIR
+    $env:OPENCODE_CONFIG_DIR = $dir
     try {
-        if ($Rest) { opencode @Rest } else { opencode }
+        if ($Rest) { opencode --standalone @Rest } else { opencode --standalone }
     }
     finally {
-        if ($null -eq $prev) { Remove-Item Env:OPENCODE_CONFIG -ErrorAction SilentlyContinue }
-        else { $env:OPENCODE_CONFIG = $prev }
+        if ($null -eq $prev) { Remove-Item Env:OPENCODE_CONFIG_DIR -ErrorAction SilentlyContinue }
+        else { $env:OPENCODE_CONFIG_DIR = $prev }
     }
 }
 

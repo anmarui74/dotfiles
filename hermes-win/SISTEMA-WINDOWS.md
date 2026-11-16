@@ -67,16 +67,18 @@ Discos físicos (4 + los dos del espejo):
 | Dato | Valor |
 |---|---|
 | **Home** | `%LOCALAPPDATA%\hermes` (`HERMES_HOME`) |
-| **Versión** | `v0.21.6+521.gf86276d.dirty` (`main` @ `f86276d2eb`, 10/10/2026) |
-| **Instalación** | git, en `%LOCALAPPDATA%\hermes\hermes-agent` · **al día** (update aplicado el 10/10/2026) |
+| **Versión** | `v0.23.1` (`stable` @ `3b4215785882`, 09/11/2026) — actualizada el 16/11/2026 |
+| **Instalación** | git, en `%LOCALAPPDATA%\hermes\hermes-agent` · **al día** (update aplicado el 16/11/2026 y app de escritorio reempaquetada) |
 | **Python / Node** | 3.14.7 y 26.7.0 (los del propio Hermes) |
-| **Modelo** | `deepseek-v4.1-flash` · proveedor `opencode-go` · **11 alias** (`local`, `local-qwen35`, `local-gemma`, `nvidia`, `nemotron-super`, `gpt-oss`, `glimmer`, `lightning`, `nano-omni`, `vision`, `multimodal`) |
+| **Modelo** | `deepseek-v4.1-flash` · proveedor `opencode-go` · **10 alias** (`local`, `local-qwen35`, `local-gemma`, `nvidia`, `glimmer`, `lightning`, `vision`, `nemotron-super-vl`, `bolt`, `multimodal`) · multimedia por `auxiliary.vision` = `opencode-go/mimo-v2.6-flash` (`image_input_mode`: `text`) |
 | **Plugins** | `homeassistant` (habilitado) + `model-providers` (filtra el catálogo NVIDIA por el whitelist de OpenCode) |
 | **Voz** | TTS **Kokoro** y STT **whisper.cpp**, ambos por comando (`%USERPROFILE%\.local\bin\hermes-kokoro-tts.py` / `hermes-whisper-stt.py`), idioma `es` |
 | **Hooks** | gateway: `encargos-windows` · shell aprobado: `on_session_end → agent-hooks\backup-hermes.sh` |
-| **Cron** | 2 entradas en `cron\jobs.json`: «Espejo Obsidian al dia (Hermes/OpenCode/MiMoCode)» (`6e92f0fa9876`, lunes 09:00, activo) y «Pendientes del lado Windows (10/10)» (`0252363db327`, de una sola vez, ya ejecutado y deshabilitado) |
+| **Cron** | 4 entradas activas en `cron\jobs.json` (comprobado el 16/11/2026): «Espejo Obsidian al dia (Hermes/OpenCode/MiMoCode)» (`6e92f0fa9876`, lunes 09:00) y las tres de mensajes semanales a la familia (`0c01455a0900` envío, `0c8f1d7ad175` seguimiento RCS, `a16a732a662e` centinela de última hora) |
 | **Aviso de arranque** | `gateway-service\hermes-ready-notify.ps1`, lanzado desde la carpeta Inicio, avisa por Telegram y deja rastro en `logs\ready-notify.log` |
-| **Parche local** | Ctrl+Q (corta la locución sin interrumpir el turno) · commit de referencia `f86276d2eb` |
+| **Mantenimiento** | tarea programada `HermesMantenimiento` (mensual, día 1 a las 04:30) → `maintenance\prune-caches.ps1`: poda `cache\pnpm` y `cache\uv` y quita la junction del store de pnpm que falsea el aviso del doctor; log en `logs\mantenimiento-cache.log` |
+| **Telegram** | bot único del perfil `default`; al perfil `nvidia` se le quitó `TELEGRAM_BOT_TOKEN` el 16/11/2026 (respaldo en `backups\avisos-2026-11-16\`) |
+| **Parche local** | Ctrl+Q (corta la locución sin interrumpir el turno) · commit de referencia `3b42157858` |
 | **computer-use** | `cua-driver-0.21.0-win32-x64` instalado |
 
 ### Memoria y skills
@@ -105,6 +107,7 @@ Discos físicos (4 + los dos del espejo):
 2. **Update: cerrado el 10/10/2026 a las 23:41.** El update de las 18:50 (`v0.21.5+7252` → `v0.21.6+521.gf86276d.dirty`, `main` @ `f86276d2eb`) dejó la cola sin terminar (`source-completion-pending`: dependencias sí, builds y reempaquetado de la app no). Lo cerró el **update automático al iniciar sesión** (encargo 12): `hermes update --yes` rc=0, app de escritorio reempaquetada, parche Ctrl+Q validado y regenerado (corregida su codificación), `hermes doctor` rc=1 solo por avisos de npm/claves, respaldo rc=0 y aviso por Telegram. El marcador ya no existe y `aplicar-ajustes-linux.ps1` dice `[ok] parche Ctrl+Q: aplicado`.
 3. **Inicio rápido**: estaba **activado** (`HiberbootEnabled=1`) hasta el 10/10/2026 a las 17:18, cuando el encargo 06 lo desactivó (con UAC) tras el NTFS sucio del SEAGATE. Ya en **0**.
 4. **`documentos\` no existía** en el esquema de Windows (el de Linux sí lo tiene): añadido el 10/10/2026, lo regenera el backup.
+5. **Update del 16/11/2026 (`v0.22.4+5140` → `v0.23.1`, `stable` @ `3b4215785882`).** Tres intentos en línea desde una conversación del agente murieron en `waiting up to Ns for graceful exit`: el updater mata al gateway que es su propio antepasado. Se resolvió con una **tarea programada de una sola vez** (`schtasks`), desacoplada del árbol del gateway; rc=0. Los parches locales quedaron en `git stash` y se recuperaron con `git apply` del respaldo, regenerando el parche para el commit nuevo. Verificado después: `config_check_diagnostics` = 0, config v53, telemetría `false`, gateway arriba, `test-ctrlq-solo-tts.py` 4/4 correcto. App de escritorio **reempaquetada** el 16/11/2026 a las 15:59 (misma tarea desacoplada: cerró la app, `desktop --build-only --force-build` rc=0, reabierta).
 
 ---
 

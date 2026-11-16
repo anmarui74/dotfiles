@@ -2,11 +2,11 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Proveedor principal local | 10/09/2026 · rev. 10/09/2026 | Antonio |
+| ✅ Proveedor principal local | 10/09/2026 · rev. 16/11/2026 | Antonio |
 
 > Servidor de inferencia local con proxy en puerto 4001 · equivalente Windows del setup Linux
 
-> ⚠️ **OpenCode V2 2.0.16**: configuración CLI via cli.json, \tui.json obsoleto.
+> ⚠️ **OpenCode V2 2.3.0**: configuración CLI via cli.json (copiado a cada directorio de perfil), `tui.json` obsoleto.
 
 ---
 
@@ -37,7 +37,7 @@ OpenCode → http://localhost:4001/v1 (proxy) → http://localhost:1234/v1 (LM S
 
 - **Puerto LM Studio (1234):** API directa del servidor
 - **Puerto Proxy (4001):** `lmstudio-proxy.py` — reenvía peticiones y mide tokens/s
-- **Provider en OpenCode:** `lmstudio/qwen3.8-9b` con baseURL `http://localhost:4001/v1`
+- **Provider en OpenCode:** `local/qwen3.8-9b` (provider propio `local`, baseURL `http://localhost:4001/v1`)
 
 El modelo es de **razonamiento** ("thinking"): genera `reasoning_content` antes del contenido final. El tool calling funciona nativamente.
 
@@ -100,13 +100,13 @@ En Windows no hay scripts `.sh` ni symlinks: los lanzadores son **funciones del 
 
 | Comando | Qué hace |
 |---------|----------|
-| `ocv` | Ejecuta `start-lmstudio.ps1` + servidor TTS y abre OpenCode con `OPENCODE_CONFIG=opencode.jsonc` (global/base) |
-| `ocv-local` | Igual, pero con `opencode-local.json` (agente `local`, solo MCPs `fetch`, `filesystem`, `memory`) |
-| `ocv-cloud` | Abre OpenCode con `opencode-cloud.json` (agente `cloud`, providers locales bloqueados, sin LM Studio) |
+| `ocv` | Ejecuta `start-lmstudio.ps1` + servidor TTS y abre OpenCode con el directorio global (`~\.config\opencode`, perfil base) |
+| `ocv-local` | Igual, pero con el perfil `local` (`opencode-local.json` → `~\.config\opencode-profiles\local`, agente `local`, MCPs `fetch`, `filesystem`, `memory`) |
+| `ocv-cloud` | Abre OpenCode con el perfil `cloud` (`opencode-cloud.json` → `~\.config\opencode-profiles\cloud`, agente `cloud`, providers locales bloqueados, sin LM Studio) |
 | `ocv-status` | Muestra estado del servidor (1234), modelo en VRAM, proxy (4001) y servidor TTS (4210) |
 | `tts-server` | Gestiona el servidor TTS persistente (`status`/`start`/`stop`/`restart`) |
 
-`ocv` restaura la variable `OPENCODE_CONFIG` al salir, para no dejar la sesión "pegada" al perfil local.
+Con OpenCode **V2** el perfil se selecciona con **`OPENCODE_CONFIG_DIR`** (directorio que contiene `opencode.jsonc`) y hay que lanzar el CLI con **`--standalone`** para que use un servidor privado; la variable `OPENCODE_CONFIG` ya **no** se tiene en cuenta. Las funciones guardan y restauran `OPENCODE_CONFIG_DIR` al salir, para no dejar la sesión "pegada" a un perfil.
 
 > ⚠️ **No aplica en Windows:** `start-opencode-server.sh`, `start-opencode.sh` y el
 
@@ -134,24 +134,25 @@ lms load qwen3.8-9b --gpu max -c 80000 -y
 
 ## Variables de entorno
 
-No hay variables específicas de LM Studio: el proxy y el modelo se configuran en `opencode-local.json`:
+El proxy y el modelo se configuran en el bloque `providers.local` de `opencode.jsonc` (los perfiles local y cloud lo heredan). La API key se toma de `LMSTUDIO_API_KEY` (el proxy no la exige: usa `apiKey: "lm-studio"`):
 
 ```json
-"lmstudio": {
-  "npm": "@ai-sdk/openai-compatible",
-  "name": "LM Studio (local, proxy 4001)",
-  "options": { "baseURL": "http://127.0.0.1:4001/v1" },
+"local": {
+  "name": "LM Studio (Qwen 3.8)",
+  "env": [ "LMSTUDIO_API_KEY" ],
+  "package": "@opencode/ai/providers/openai-compatible",
+  "settings": { "baseURL": "http://localhost:4001/v1", "apiKey": "lm-studio" },
   "models": {
     "qwen3.8-9b": {
-      "name": "Qwen3.8-9B Q6_K (local)",
-      "reasoning": true,
-      "tool_call": true,
-      "temperature": true,
-      "limit": { "context": 80000, "output": 32000 }
+      "name": "Qwen 3.8 - Tool Calling Excellence",
+      "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
+      "limit": { "context": 81920, "output": 8192 }
     }
   }
 }
 ```
+
+> 💡 En V2 el id `lmstudio` no resuelve (choca con el builtin); por eso el provider propio se llama `local`.
 
 ---
 
@@ -182,9 +183,9 @@ powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\opencode-win\instalar-
    │        ├── lms server start (puerto 1234)
    │        ├── lms load qwen3.8-9b --gpu max -c 80000
    │        └── lmstudio-proxy.py (puerto 4001, oculto)
-   └── 2.2. $env:OPENCODE_CONFIG = opencode-local.json
+   └── 2.2. perfil base: directorio global (~\.config\opencode)
    ↓
-3. opencode (con el perfil local y el agente 'local')
+3. opencode (perfil global/base, agente por defecto 'cloud')
    ↓
 4. OpenCode → http://localhost:4001/v1 → Proxy → http://localhost:1234/v1 → Modelo
 ```
@@ -196,11 +197,11 @@ powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\opencode-win\instalar-
 | Propiedad | Valor |
 |-----------|-------|
 | **Modelo** | `qwen3.8-9b` (Qwen 3.8 - 9B parámetros, Q6_K, 7,04 GB) |
-| **Contexto** | 80.000 tokens |
-| **Output máximo** | 32.000 tokens (config) |
+| **Contexto** | 80.000 tokens cargados (`lms load -c 80000`; límite declarado en el provider: 81.920) |
+| **Output máximo** | 8.192 tokens (config) |
 | **Razonamiento** | ✅ Sí (`reasoning_content`) |
 | **Tool calling** | ✅ Sí |
-| **Provider SDK** | `@ai-sdk/openai-compatible` |
+| **Provider SDK** | `@opencode/ai/providers/openai-compatible` |
 | **Servidor** | LM Studio (puerto 1234) |
 | **Proxy** | Python (puerto 4001) |
 | **Velocidad medida** | ~100-120 tok/s en RTX 4070 Ti SUPER |

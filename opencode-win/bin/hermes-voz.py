@@ -21,7 +21,7 @@ via es inyectar `/voice on` en la consola del proceso como si se tecleara:
 Uso:
   python hermes-voz.py                 # lanza `hermes` en esta consola
   python hermes-voz.py --text "/voice on"
-  python hermes-voz.py --cmd "hermes -p otro"
+  python hermes-voz.py --cmd "hermes --profile nvidia"
   python hermes-voz.py --nueva-consola  # para pruebas sin TTY propio
 
 Variables: HV_CMD (comando), HV_WAIT (segundos de espera del prompt),

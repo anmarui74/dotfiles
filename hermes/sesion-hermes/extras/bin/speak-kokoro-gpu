@@ -1,9 +1,11 @@
 #!/home/antonio/.local/share/tts-local/venv313/bin/python3
-"""speak-kokoro-gpu: locucion local con Kokoro v1.0 usando GPU (CUDA).
+"""speak-kokoro-gpu: locucion local con Kokoro v1.0. GPU (CUDA) por defecto.
 
 Misma interfaz que speak. Elige la voz ef_dora (Dora, femenina) por defecto.
-Fuerza el provider CUDAExecutionProvider (sin TensorRT) en la RTX 4070 Ti
-SUPER: ~3,7x mas rapido que CPU en textos largos (RTF ~0,038).
+Usa CUDAExecutionProvider (sin TensorRT) en la RTX 4070 Ti SUPER: ~3,7x mas
+rapido que CPU en textos largos (RTF ~0,038). Si la VRAM esta ocupada por
+Strata/LM Studio, usa CPU automaticamente (sigue siendo mas rapido que tiempo
+real: ~1,3 s para 4 s de audio).
 
 Uso:
     echo "Hola Antonio" | speak-kokoro-gpu
@@ -13,7 +15,33 @@ Se pueden elegir otras voces de Kokoro v1.0 en espanol via env:
     VOZ=em_alex speak-kokoro-gpu < texto
 """
 import os
-os.environ.setdefault("ONNX_PROVIDER", "CUDAExecutionProvider")
+import subprocess
+
+
+def _elegir_provider():
+    """GPU (CUDA) por defecto; CPU solo si no hay VRAM suficiente.
+
+    Con Strata activo quedan ~300 MiB libres: el arranque en CUDA falla
+    (BFCArena: Failed to allocate memory), así que se empieza en CPU. En cuanto
+    haya VRAM libre (Strata/LM Studio parados) se usa CUDA automáticamente.
+    Se puede forzar con ONNX_PROVIDER=CPUExecutionProvider o CUDAExecutionProvider.
+    """
+    if os.environ.get("ONNX_PROVIDER"):
+        return os.environ["ONNX_PROVIDER"]
+    try:
+        salida = subprocess.run(
+            ["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
+            capture_output=True, text=True, timeout=2,
+        ).stdout.strip().splitlines()
+        libre = int(salida[0].strip()) if salida else None
+    except Exception:
+        libre = None
+    if libre is not None and libre < 1536:
+        return "CPUExecutionProvider"
+    return "CUDAExecutionProvider"
+
+
+os.environ.setdefault("ONNX_PROVIDER", _elegir_provider())
 os.environ.setdefault("CUDA_MODULE_LOADING", "LAZY")
 os.environ.setdefault("ORT_LOGGING_LEVEL", "3")
 
@@ -95,7 +123,17 @@ def speak_block(text):
         sf.write(fname, audio, sr)
         _current = subprocess.Popen(["paplay", fname],
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        _current.wait()
+        # Si el sink no consume (p. ej. SPDIF sin señal), paplay se queda colgado
+        # para siempre y el proceso se acumula en RAM/VRAM. Limite generoso:
+        # 3x la duracion del audio + 30 s.
+        duracion = len(audio) / float(sr)
+        limite = max(60.0, duracion * 3 + 30)
+        try:
+            _current.wait(timeout=limite)
+        except subprocess.TimeoutExpired:
+            sys.stderr.write(f"KOKORO: paplay sin consumo tras {limite:.0f}s; se cancela\n")
+            _current.kill()
+            _current.wait()
         _current = None
     except Exception as e:
         sys.stderr.write(f"KOKORO ERR: {e}\n")
@@ -134,7 +172,13 @@ def main():
 
     global ENGINE
     cfg = EspeakConfig(lib_path="/usr/lib/libespeak-ng.so", data_path="/usr/share/espeak-ng-data")
-    ENGINE = Kokoro(KOKO_MODEL, KOKO_VOICES, espeak_config=cfg)
+    try:
+        ENGINE = Kokoro(KOKO_MODEL, KOKO_VOICES, espeak_config=cfg)
+    except Exception as e:
+        # GPU primero; si falla (VRAM ocupada por Strata/LM Studio), CPU.
+        os.environ["ONNX_PROVIDER"] = "CPUExecutionProvider"
+        sys.stderr.write(f"KOKORO: GPU no disponible ({e}); reintentando en CPU\n")
+        ENGINE = Kokoro(KOKO_MODEL, KOKO_VOICES, espeak_config=cfg)
 
     for block in split_blocks(lines):
         speak_block(block)

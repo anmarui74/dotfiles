@@ -4,7 +4,7 @@ Configuración activa de OpenCode en Windows: agentes, perfiles, proveedores, MC
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo | 10/09/2026 · rev. 24/09/2026 | Antonio |
+| ✅ Activo | 10/09/2026 · rev. 07/11/2026 | Antonio |
 
 > 📁 Esta carpeta es la **configuración activa** que usa OpenCode: `C:\Users\evo01\.config\opencode\`. El **backup** + **instalador** están en `D:\Linux\Config\opencode-win\` y la **documentación completa** en `D:\Linux\Config\opencode-win\documentacion\`.
 
@@ -38,12 +38,14 @@ Configuración activa de OpenCode en Windows: agentes, perfiles, proveedores, MC
 | `AGENTS.md` | 📜 Reglas de comportamiento de OpenCode (el archivo que el agente lee como instrucciones) |
 | `lmstudio-proxy.py` | 🔀 Proxy OpenAI-compatible en el **puerto 4001** → LM Studio (1234). Mide tokens/s |
 | `start-lmstudio.ps1` | 🚀 Arranque portable e idempotente: servidor + modelo + proxy |
-| `package.json` | 📦 Dependencia `@opencode-ai/plugin` (para plugins/TUI) |
+| `package.json` | 📦 Dependencias de los plugins V2: `@opencode/plugin`, `@opencode/theme`, `@opentui/core`, `@opentui/solid`, `solid-js` |
+| `package-lock.json` | 🔒 Lock de npm (versiones exactas de las dependencias de los plugins) |
+| `.env` | 🔐 Variables locales (`AEMET_API_KEY`, métricas del proxy, `LOG_RETENTION_DAYS`) |
 | `prompts\read-agents.txt` | 🧩 Prompt que usan los agentes `build` y `plan` |
 | `scripts\` | 🛠️ Utilidades portadas: `timeline-completo`, `hardware-query`, `check-nvidia-whitelist`, `sync-opencode`, `backup-opencode`, `setup-voz` |
 | `voice\` | 🎤 Voz: `stt.ps1` (whisper.cpp **CUDA**), `speak.ps1` (TTS), `kokoro-tts.py` (Kokoro GPU modo frío), `kokoro-server.py` (**servidor TTS persistente**, puerto 4210), `tts-server.ps1` (gestión) |
 | `opencode-voice-modified\` | 🗣️ Plugin de voz de OpenCode (portado a Windows), registrado en `cli.json` |
-| `lsp` (en los perfiles) | ✅ **11 servidores LSP** (`npx -y`): Python `basedpyright`, TypeScript, JSON, YAML, Bash/Zsh, Markdown, Go, Rust, C/C++. **OpenCode V2 sí los ejecuta** (2.0.26) |
+| `lsp` (en los perfiles) | ✅ **11 servidores LSP** (`npx -y`): Python `basedpyright`, TypeScript, JSON, YAML, Bash/Zsh, Markdown, Go, Rust, C/C++. **OpenCode V2 sí los ejecuta** (2.2.6) |
 | `data\memory\memory.jsonl` | 🧠 Grafo de memoria persistente del MCP `memory` (`MEMORY_FILE_PATH`) |
 | `data\metrics.json` | 📊 Métricas del proxy local (últimas 500 peticiones + media de tokens/s) |
 | `AGENTS.md` · `README.md` | 📚 Reglas e índice (este documento) |
@@ -93,8 +95,8 @@ hw_query gpu                    # consulta la GPU
                                     │
    OpenCode ──► http://localhost:4001/v1 ──► http://localhost:1234/v1 ──► Qwen3.8-9B
         │
-        ├──► OpenCode Go (cloud)  ·  deepseek-v4.1-flash
-        └──► NVIDIA NIM (cloud)   ·  Nemotron 3 Super / MiMo V2.5
+        ├──► OpenCode Go (cloud)  ·  deepseek-v4.1-flash / mimo-v2.6-flash
+        └──► NVIDIA NIM (cloud)   ·  Nemotron 3.5 Super VL 120B
 ```
 
 | Servicio | Endpoint | Uso |
@@ -109,7 +111,7 @@ hw_query gpu                    # consulta la GPU
 
 ## Perfiles de configuración
 
-En Windows hay **tres** perfiles, y se seleccionan con la variable de entorno `OPENCODE_CONFIG`:
+En Windows hay **tres** perfiles. Con OpenCode **V2** se seleccionan con la variable de entorno **`OPENCODE_CONFIG_DIR`** (directorio que contiene el `opencode.jsonc` del perfil) y arrancando el CLI con **`--standalone`**: `OPENCODE_CONFIG` ya **no** se soporta.
 
 | Perfil | Archivo | MCPs | Proveedor local | Agente por defecto | Lanzador |
 |--------|---------|------|-----------------|--------------------|----------|
@@ -117,7 +119,7 @@ En Windows hay **tres** perfiles, y se seleccionan con la variable de entorno `O
 | **Local** | `opencode-local.json` | `fetch`, `filesystem`, `memory` | `local` (proxy 4001) | `local` | `ocv-local` |
 | **Cloud estricto** | `opencode-cloud.json` | Todos (5) | (bloqueado) | `cloud` | `ocv-cloud` |
 
-> `opencode.jsonc` es la **base común** (agentes, proveedores, MCPs); `opencode-local.json` y `opencode-cloud.json` contienen **solo lo que difiere**. Estructura **idéntica a la de Linux** (un perfil por lanzador).
+> `opencode.jsonc` es la **base común** (agentes, proveedores, MCPs); `opencode-local.json` y `opencode-cloud.json` contienen **solo lo que difiere**. Cada lanzador alternativo prepara su directorio en `%USERPROFILE%\.config\opencode-profiles\<perfil>\` (con `opencode.jsonc`, `tui.json`, `cli.json` y junctions a `plugins\`, `voice\`, `scripts\`, `prompts\`, `data\` y `node_modules\`) y arranca `opencode --standalone` con `OPENCODE_CONFIG_DIR` apuntando ahí.
 
 ---
 
@@ -126,8 +128,8 @@ En Windows hay **tres** perfiles, y se seleccionan con la variable de entorno `O
 | Proveedor | Tipo | Modelo destacado |
 |-----------|------|------------------|
 | `local` | Local (proxy 4001) | `qwen3.8-9b` (Q6_K, 80K, tool calling + razonamiento) |
-| `opencode-go` | Cloud | `deepseek-v4.1-flash` · `mimo-v2.5` (multimodal) |
-| `nvidia` | Cloud (NIM) | `nemotron-3-super-120b-a12b`, `muse-glimmer-30b` (whitelist de 8) |
+| `opencode-go` | Cloud | `deepseek-v4.1-flash` · `mimo-v2.6-flash` (multimodal) |
+| `nvidia` | Cloud (NIM) | `nemotron-3.5-super-vl-120b-a12b` (whitelist de 7) |
 
 | Agente | Modo | Modelo |
 |--------|------|--------|
@@ -136,8 +138,8 @@ En Windows hay **tres** perfiles, y se seleccionan con la variable de entorno `O
 | `cloud` | primary | `opencode-go/deepseek-v4.1-flash` |
 | `build` | primary | `opencode-go/deepseek-v4.1-flash` |
 | `plan` | primary | `opencode-go/deepseek-v4.1-flash` |
-| `nvidia` | all | `nvidia/nvidia/nemotron-3-super-120b-a12b` |
-| `multimodal` | all | `opencode-go/mimo-v2.5` |
+| `nvidia` | all | `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` |
+| `multimodal` | all | `opencode-go/mimo-v2.6-flash` |
 
 ---
 
@@ -182,7 +184,7 @@ En `cli.json` se **desactivan** los bloques nativos `opencode.sidebar.context` y
 
 ### ✅ LSP en OpenCode V2
 
-> ✅ **OpenCode V2 (2.0.26) sí ejecuta servidores LSP** a través del bloque `lsp`. Se lanzan con `npx -y` (bajo demanda, sin instalación global) y corren en segundo plano: **no aparecen** en la barra lateral MiMo y se activan al abrir archivos de la extensión correspondiente.
+> ✅ **OpenCode V2 (2.3.0) sí ejecuta servidores LSP** a través del bloque `lsp`. Se lanzan con `npx -y` (bajo demanda, sin instalación global) y corren en segundo plano: **no aparecen** en la barra lateral MiMo y se activan al abrir archivos de la extensión correspondiente.
 
 Los **tres perfiles** (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json`) declaran los **mismos 11 servidores**:
 
@@ -228,6 +230,8 @@ Toda la documentación está en **`D:\Linux\Config\opencode-win\documentacion\`*
 | 🗂️ Espejar manuales a Obsidian | `powershell -File "D:\Linux\Config\opencode-win\scripts\sync-obsidian.ps1"` |
 
 El instalador instala Node.js, Python, LM Studio, OpenCode, despliega esta configuración, el perfil, el proxy y el modelo, y verifica todo (probado: 9/9 OK).
+
+> 🔁 **Un solo comando para todo el backup:** `backup-opencode.ps1` ejecuta el flujo completo en orden — verifica el setup, verifica que estos manuales reflejen la configuración real (`check-documentacion.ps1`), copia el grafo de memoria y `auth.json`, sincroniza la config, espeja a Obsidian (aplica + comprueba), verifica que el respaldo sea idéntico a la config activa, vuelca la copia saneada a dotfiles y publica en `F:`.
 
 ---
 

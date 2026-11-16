@@ -1,0 +1,151 @@
+# 🗄️ Backup completo y verificación de manuales
+Un solo comando que encadena setup, manuales, sync, hash, espejo y tarball
+
+| ⚙️ Estado | 📅 Fecha | 👤 Usuario |
+|-----------|----------|------------|
+| ✅ Activo | 07/11/2026 · rev. 07/11/2026 | Antonio |
+
+> Nace del encargo del OpenCode de Windows (07/11/2026): replicar en Linux el backup
+> orquestado y el verificador de documentación que ya funcionaban allí.
+
+---
+
+## 📑 Índice
+
+1. [Comando único](#comando-único)
+2. [Qué hace cada paso](#qué-hace-cada-paso)
+3. [Verificador de manuales](#verificador-de-manuales)
+4. [Comparación activo == respaldo](#comparación-activo--respaldo)
+5. [Cobertura del instalador](#cobertura-del-instalador)
+6. [Códigos de salida y opciones](#códigos-de-salida-y-opciones)
+7. [Qué NO cambia](#qué-no-cambia)
+
+---
+
+## Comando único
+
+```bash
+bash ~/.config/opencode/backup-completo.sh
+```
+
+Sustituye a la secuencia manual «backup + sync + espejo + comprobar». Si un paso
+falla, aborta y **no** se queda con un backup a medias. El resultado se registra en
+`~/.config/opencode/data/backup-completo.log`.
+
+| Pieza | Ruta |
+|-------|------|
+| Orquestador | `~/.config/opencode/backup-completo.sh` |
+| Verificador de manuales | `~/.config/opencode/check-documentacion.py` |
+| Verificación del setup | `~/.config/opencode/check-setup-completo.sh` |
+| Empaquetado (lo sigue usando el orquestador) | `~/.config/opencode/backup-opencode.sh` |
+| Registro | `~/.config/opencode/data/backup-completo.log` |
+
+---
+
+## Qué hace cada paso
+
+| # | Paso | Quién lo ejecuta | Si falla |
+|---|------|------------------|----------|
+| 1 | Verificación del setup (sintaxis, shellcheck, heredocs, estructura, comandos, antigüedad, cobertura) | `check-setup-completo.sh` | Aborta |
+| 2 | Verificación de los manuales (datos derivados de los JSON + plantilla) | `check-documentacion.py` | Aborta solo con `--estricto`; si no, avisa y sigue (rc 2) |
+| 3 | Sync a `~/Config/opencode/`, espejo de Obsidian, tarball y copia saneada en dotfiles | `sync-opencode.sh` → `backup-opencode.sh` | Aborta |
+| 4 | Comparación SHA256 activo == respaldo | Python embebido | Aborta |
+| 5 | Comprobación bloqueante del vault de Obsidian | `sync-obsidian.sh --check` | Aborta (avisa si el vault no está montado) |
+
+> ⚠️ El paso 3 llama a `sync-opencode.sh`, que ya llamaba a `backup-opencode.sh`.
+> Por eso el orquestador **no** se ha metido dentro de ninguno de los dos: se
+> llamarían en bucle. La cadena es siempre `backup-completo.sh → sync → backup`.
+
+---
+
+## Verificador de manuales
+
+`check-documentacion.py` **deriva los datos de la configuración real** (no de valores
+fijos) y exige que aparezcan en los manuales:
+
+| Dato | Origen | Dónde debe aparecer |
+|------|--------|---------------------|
+| Modelo raíz | `opencode.json` → `model` | `README.md` y manual 04 |
+| Modelo de cada agente | `opencode.json` → `agents.*.model` | Manual 04 |
+| Tamaño del whitelist NVIDIA | `providers.nvidia.whitelist` | `AGENTS.md` y manual 04 |
+| Nº de servidores MCP | `mcp.servers` | `README.md` |
+| LSP (V2 no los ejecuta) | `lsp` | `AGENTS.md` y manual 04 |
+| Versión del CLI | `/usr/bin/opencode --version` | `README.md` y manual 12 |
+| Dependencias npm | `package.json` (`{}`) | Manual 04 |
+
+También valida la **plantilla obligatoria** de los manuales numerados y del README:
+H1 en la primera línea, tabla `| ⚙️ Estado | 📅 Fecha | 👤 Usuario |` e índice.
+
+- **Por defecto avisa** (rc 0) y deja constancia en `data/documentacion-check.log`.
+- Con **`--estricto`** sale con rc 1 si hay cualquier desfase.
+- Con **`--sin-docs`** no comprueba nada.
+
+Ejemplo de ejecución manual:
+
+```bash
+python3 ~/.config/opencode/check-documentacion.py --estricto
+```
+
+---
+
+## Comparación activo == respaldo
+
+Recorre la config activa y exige el **mismo SHA256** en su copia de
+`~/Config/opencode/`:
+
+- `AGENTS.md` → `~/Config/opencode/AGENTS.md`
+- `documentacion/*.md` → `~/Config/opencode/documentacion/`
+- `data/memory/memory.jsonl` → `~/Config/opencode/data/memory/`
+- el resto → `~/Config/opencode/sesion-opencode/`
+
+Se excluyen `*.bak*`, `*.log`, `*.pyc`, `*.tar.gz`, `package.json`,
+`package-lock.json`, `service.json`, `setup-opencode-completo.sh`, los directorios
+`backups/`, `sesion-opencode/`, `node_modules/`, `__pycache__/`, `models/`, `build/`,
+`.git/` y todo `data/` salvo el grafo de memoria.
+
+Si un fichero falta o difiere, el backup **aborta** y lista las rutas.
+
+---
+
+## Cobertura del instalador
+
+`check-setup-completo.sh` añade una comprobación nueva (07/11/2026): todo fichero
+desplegable de la config activa (scripts `*.sh`/`*.py`/`*.js`, JSON, `AGENTS.md`,
+`.env`, plugins y los dos manuales que embebe el setup) debe aparecer en
+`setup-opencode-completo.sh`. Así una instalación desde limpio no pierde un script
+nuevo en silencio.
+
+> 💡 Si editas un fichero embebido (`opencode.json`, `AGENTS.md`, `sync-obsidian.sh`,
+> `check-setup-completo.sh`, `backup-completo.sh`, `check-documentacion.py`…), actualiza
+> también su heredoc en el setup: `check-setup-completo.sh` te dirá cuál difiere y
+> abortará el backup hasta que vuelvan a coincidir.
+
+---
+
+## Códigos de salida y opciones
+
+| Código | Significado |
+|--------|-------------|
+| `0` | Todo correcto |
+| `1` | Fallo: algún paso ha abortado |
+| `2` | Terminado, pero con avisos (manuales desfasados sin `--estricto`, vault sin montar) |
+
+| Opción | Efecto |
+|--------|--------|
+| `--estricto` | Aborta si `check-documentacion.py` encuentra desfases |
+| `--sin-docs` | Omite la verificación de manuales |
+| `--sin-espejo` | Omite la comprobación del vault (útil si MEGA no está montado) |
+
+---
+
+## Qué NO cambia
+
+- `backup-opencode.sh` sigue siendo el que genera el tarball y la copia saneada en
+  dotfiles; el orquestador se apoya en él.
+- `sync-opencode.sh` y `sync-obsidian.sh` mantienen su funcionamiento y sus timers
+  (cada 30 minutos y al guardar un manual).
+- El `backup-opencode.sh` que se ejecuta cada 30 minutos por el timer **no** incluye
+  la verificación de manuales: eso es solo del comando completo.
+
+> 📁 `~/.config/opencode/backup-completo.sh` · `~/.config/opencode/check-documentacion.py` ·
+> 🗂️ Vault: `OpenCode/💻 15 Backup completo y verificación de manuales.md`

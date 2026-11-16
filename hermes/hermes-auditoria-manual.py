@@ -87,10 +87,23 @@ else:
 cfg = f"{HERMES}/config.yaml"
 aliases = {}
 if os.path.isfile(cfg):
-    bloque = re.search(r"^  aliases:\n((?:    \S+:\s*\S+\n)+)", open(cfg, encoding="utf-8").read(), re.M)
-    if bloque:
-        aliases = dict(re.findall(r"^    ([a-z0-9-]+):\s*(\S+)$", bloque.group(1), re.M))
-tabla = dict(re.findall(r"^\|\s*`([a-z0-9-]+)`\s*\|\s*`([^`]+)`", MAN, re.M))
+    # Leer el bloque model.aliases por indentación, no con un regex de bloque cerrado:
+    # un alias multilínea (p. ej. flashnext/strata) cortaba la captura y los alias
+    # posteriores (vision) desaparecían del recuento. Solo cuentan los de valor simple.
+    lineas = open(cfg, encoding="utf-8").read().splitlines()
+    ini = next((i for i, l in enumerate(lineas) if l == "  aliases:"), None)
+    if ini is not None:
+        for l in lineas[ini + 1:]:
+            if l.strip() and (len(l) - len(l.lstrip())) <= 2:
+                break
+            m = re.match(r"^    ([a-z0-9_.\-]+):\s*(\S.*)$", l)
+            if m:
+                aliases[m.group(1)] = m.group(2).strip()
+    if not aliases:
+        aviso("el bloque  aliases:  de config.yaml no tiene entradas de valor simple")
+else:
+    aviso("no encuentro config.yaml")
+tabla = dict(re.findall(r"^\|\s*`([a-z0-9\-]+)`\s*\|\s*`([^`]+)`", MAN, re.M))
 if aliases:
     check(len(aliases) == len(tabla), f"alias: manual {len(tabla)} vs config {len(aliases)}")
     for k, v in aliases.items():

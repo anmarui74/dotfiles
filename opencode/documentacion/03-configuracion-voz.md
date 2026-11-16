@@ -2,9 +2,9 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 🗣️ Sistema de voz | 08/09/2026 · rev. 07/11/2026 | Antonio |
+| 🗣️ Sistema de voz | 08/09/2026 · rev. 16/11/2026 | Antonio |
 
-> Flujo completo: sox + whisper (STT) → OpenCode → Kokoro v1.0 GPU (TTS local)
+> Flujo completo: sox + whisper (STT) → OpenCode → Kokoro v1.0 GPU (TTS local). GPU por defecto; CPU como red de seguridad cuando Strata ocupa la VRAM.
 
 ---
 
@@ -31,8 +31,8 @@ El sistema de voz permite **hablarle a OpenCode** (STT) y que OpenCode **te resp
 
 - **Plugin TUI:** `opencode-voice-modified` (carpeta local)
 - **STT:** `sox` (grabar) + `whisper-cpp` (transcribir) + LLM (normalizar)
-- **TTS:** `Kokoro v1.0` (ONNX, GPU CUDA) vía `speak-kokoro-gpu` + `paplay` (reproducir)
-- **Normalización:** LLM local (Qwen 3.8) para limpiar transcripciones
+- **TTS:** `Kokoro v1.0` (ONNX, CUDA por defecto) vía `speak-kokoro-gpu` + `paplay` (reproducir)
+- **Normalización:** LLM local (`qwen3.8-flash-next-iq3_xxs` en Strata `:8090`) para limpiar transcripciones
 
 > **Cambio de motor TTS (08/09/2026):** el plugin pasó de `edge-tts` (nube Microsoft) a **Kokoro v1.0 en local con GPU** (voz `ef_dora`). Kokoro da voz mucho más natural y no depende de internet; el arranque de la voz es ~1-2 s en vez de 4-6 s. Detalle del benchmark en [la sección TTS](#tts-text-to-speech).
 
@@ -152,8 +152,8 @@ export default {
 | Componente | Herramienta | Propósito |
 |------------|-------------|-----------|
 | Grabación | `sox` | Captura audio del micrófono |
-| Transcripción | `whisper-cli` (whisper-cpp) | Convierte audio a texto |
-| Normalización | LLM (Qwen 3.8) | Limpia y corrige el texto transcrito |
+| Transcripción | `whisper-cli` (whisper-cpp) | Convierte audio a texto (GPU por defecto) |
+| Normalización | Strata (`qwen3.8-flash-next-iq3_xxs`) | Limpia y corrige el texto transcrito |
 
 ### Flujo detallado STT
 
@@ -191,13 +191,13 @@ async function doTranscribePipeline(...) {
 }
 ```
 
-#### 3. Normalización por LLM (implementada, no conectada)
+#### 3. Normalización por LLM (activa desde el 16/11/2026)
 
-> ⚠️ **Estado real comprobado el 07/11/2026:** `lib/stt.js` define
-> `normalizeTranscription(complete, rawText, …)`, pero `doTranscribePipeline()` **no la
-> llama**: llama a `transcribe(kv, logger)` y añade el texto crudo de whisper. La
-> normalización por LLM **no está activa**. `cli.json` sigue pasando `endpoint`/`model`
-> (Qwen 3.8 en el proxy `:4001`) para cuando se vuelva a conectar.
+> ✅ **Estado real comprobado el 16/11/2026:** `doTranscribePipeline()` llama a
+> `normalizeTranscription()` después de `transcribe()`, usando el endpoint de `cli.json`
+> (**Strata `:8090`**, modelo `qwen3.8-flash-next-iq3_xxs`, `enable_thinking: false`).
+> Si el LLM no responde, se usa la transcripción cruda de whisper: el dictado nunca se
+> pierde. Probado con el prompt real del plugin (texto sucio → frase limpia en 16 tokens).
 
 El plugin incluye un **system prompt** específico para normalizar transcripciones:
 
@@ -245,13 +245,22 @@ await client.tui.submitPrompt();
 
 El **modelo por defecto** es `large-v3-turbo-q5_0` (**548 MB** en disco). El español se fuerza con `-l es` en la llamada del plugin (`stt.js`).
 
-### ⚡ Whisper con GPU (CUDA) — verificado
+### ⚡ Whisper: GPU por defecto, CPU como respaldo
 
-El build local de whisper.cpp (`~/.local/share/whisper-cpp/bin/`) está **compilado con CUDA** y usa la GPU **por defecto** (en v1.9.1 no existe `-ngl`; el flag es `-ng`/`--no-gpu`, desactivado por defecto). Verificado con audio real:
+El build local de whisper.cpp (`~/.local/share/whisper-cpp/bin/`) está **compilado con CUDA** y usa la GPU **por defecto** (`-ng`/`--no-gpu` solo se añade cuando hace falta).
 
-- Transcripción en GPU: **~1,1 GB de VRAM** extra durante la transcripción.
-- Rendimiento: **15x real-time** (11 s de voz → 0,76 s).
-- No requiere ninguna flag especial: el build CUDA detecta la GPU automáticamente.
+| Situación | Modo | Rendimiento |
+|---|---|---|
+| VRAM libre ≥ 1,5 GiB | **GPU (Vulkan/CUDA)** | ~15× tiempo real (11 s de voz → 0,76 s) |
+| VRAM libre < 1,5 GiB (Strata o LM Studio cargados) | **CPU (`-ng`)** | ~2,3× tiempo real (5 s de voz → 11,5 s) |
+| La GPU falla al iniciar (`GGML_ASSERT`, OOM) | **Reintento automático en CPU** | ídem |
+
+- `lib/stt.js` consulta `nvidia-smi` (VRAM libre) antes de lanzar `whisper-cli`. Si no hay
+  hueco, arranca en CPU para evitar el `core dump` de `GGML_ASSERT("buffer")`.
+- Si el intento en GPU falla por memoria, se **reintenta solo en CPU**.
+- Timeout ampliado a **180 s** (antes 60 s: un dictado de 30 s en CPU lo superaba).
+- Con Strata activo la GPU está a tope (14,4/16 GB): el dictado usa CPU. Al parar Strata
+  vuelve a GPU sin tocar nada.
 
 ---
 
@@ -269,7 +278,7 @@ El TTS usa el script local `~/.local/bin/speak-kokoro-gpu` (Kokoro v1.0 con GPU)
 | Ubicación | `~/.local/share/kokoro/` |
 | Voz en español | `ef_dora` (femenina), `em_alex` / `em_santa` (masculinas) |
 | Runtime | `onnxruntime-gpu` en venv `~/.local/share/tts-local/venv313` |
-| Provider | `CUDAExecutionProvider` (RTX 4070 Ti SUPER) |
+| Provider | `CUDAExecutionProvider` por defecto; `CPUExecutionProvider` si VRAM < 1,5 GiB |
 | Python | `python3.13` (instalado junto a `python3.14`, sin conflicto) |
 
 #### Funcionamiento
@@ -360,12 +369,22 @@ Script Python que:
 
 ### `speak-kokoro-gpu` (motor actual)
 
-Script Python que usa **Kokoro v1.0 en GPU** (venv `python3.13` + onnxruntime-gpu):
+Script Python que usa **Kokoro v1.0** (venv `python3.13` + onnxruntime-gpu):
 1. Lee texto línea por línea desde stdin
 2. Limpia caracteres ANSI, Unicode y emojis (locucionero)
-3. Carga el modelo una sola vez (Kokoro + CUDA)
+3. Carga el modelo una sola vez (**CUDA por defecto**; CPU si la VRAM está ocupada por Strata/LM Studio)
 4. Divide en bloques y locuta cada uno en cuanto está sintetizado
 5. Reproduce con `paplay` (arranque ~1 s)
+
+> ⚡ **GPU por defecto (16/11/2026):** `speak-kokoro-gpu` pide `CUDAExecutionProvider` siempre
+> que haya VRAM libre (≥ 1,5 GiB). Si Strata ocupa la GPU, usa CPU (~1,3 s para 4 s de audio,
+> más rápido que tiempo real) y onnxruntime además reintenta en CPU si la sesión CUDA falla.
+> Se puede forzar con `ONNX_PROVIDER=CPUExecutionProvider` o `ONNX_PROVIDER=CUDAExecutionProvider`.
+>
+> 🛡️ **Timeout de reproducción (16/11/2026):** si el sink de audio no consume (caso real con
+> SPDIF sin señal: `paplay` al 0 % de CPU y el proceso vivo indefinidamente), el script corta
+> a los **3× duración + 30 s** y mata `paplay`. Antes se acumulaban procesos de ~2,3 GB de VRAM
+> y ~1,4 GB de RAM por cada locución, que dejaban sin VRAM a Strata y LM Studio.
 
 ### `speak-piper` (alternativa CPU, muy rápida)
 
@@ -414,8 +433,9 @@ def speak_block(text):
     {
       "package": "/home/antonio/.config/opencode/opencode-voice-modified",
       "options": {
-        "endpoint": "http://localhost:4001/v1",
-        "model": "qwen3.8-9b"
+        "endpoint": "http://127.0.0.1:8090/v1",
+        "model": "qwen3.8-flash-next-iq3_xxs",
+        "chatTemplateKwargs": { "enable_thinking": false }
       }
     },
     "-opencode.sidebar.context",
@@ -434,19 +454,20 @@ def speak_block(text):
 
 El plugin se carga como **plugin TUI de OpenCode V2** (config `cli.json`, array `plugins[]`); el directorio `opencode-voice-modified/` expone `tui.js` (puente V2 sobre `lib/`, con `Plugin.define({ id: "opencode-voice", setup })`).
 
-> ℹ️ **Estado de la normalización STT (rev. 07/11/2026):** el plugin se registra con
-> **objeto de opciones** en `cli.json` (`package` + `options.endpoint` + `options.model`),
-> que es el formato que valida el esquema V2 (`https://opencode.ai/v2/cli.json`), y
-> `lib/llm-client.js` recibe `endpoint` y `model`. **Pero `normalizeTranscription()` no se
-> invoca desde `doTranscribePipeline()`**, así que hoy se usa el texto crudo de whisper
-> (solo se limpian marcas con regex). Verificado leyendo `lib/stt.js` el 07/11/2026.
+> ℹ️ **Normalización STT (rev. 16/11/2026):** el plugin se registra con
+> **objeto de opciones** en `cli.json` (`package` + `options.endpoint` + `options.model` +
+> `options.chatTemplateKwargs`), el formato que valida el esquema V2
+> (`https://opencode.ai/v2/cli.json`). `lib/llm-client.js` recibe `endpoint` y `model`, y
+> **`normalizeTranscription()` ya se invoca** desde `doTranscribePipeline()`: tras transcribir,
+> limpia el texto con Strata (`:8090`) y, si el LLM falla, usa la transcripción cruda.
 
 Formato actual en `cli.json`:
 
 > ```json
 > "plugins": [
 >   { "package": "/home/antonio/.config/opencode/opencode-voice-modified",
->     "options": { "endpoint": "http://localhost:4001/v1", "model": "qwen3.8-9b" } },
+>     "options": { "endpoint": "http://127.0.0.1:8090/v1", "model": "qwen3.8-flash-next-iq3_xxs",
+>       "chatTemplateKwargs": { "enable_thinking": false } } },
 >   "-opencode.sidebar.context",
 >   "-opencode.sidebar.footer"
 > ]
@@ -482,8 +503,8 @@ Se pasa desde `cli.json` en `options` del plugin (V2: entrada `{ "package": ...,
 
 ```javascript
 const cfg = {
-  endpoint: pluginOptions?.endpoint,      // Ej: http://localhost:4001/v1
-  model: pluginOptions?.model,            // Ej: qwen3.8-9b
+  endpoint: pluginOptions?.endpoint,      // Ej: http://127.0.0.1:8090/v1 (Strata)
+  model: pluginOptions?.model,            // Ej: qwen3.8-flash-next-iq3_xxs
   apiKeyEnv: pluginOptions?.apiKeyEnv,    // Variable de entorno con API key
   maxTokens: 2048,
   reasoningEffort: null,
@@ -499,7 +520,7 @@ Hace una petición `POST /chat/completions` con:
 - Reintentos con backoff exponencial (250ms × 2^intento)
 - Timeout de red (no configurado, depende del fetch por defecto)
 
-**Nota importante:** Si no se configura endpoint, la normalización STT **no se realiza** (se usa el texto crudo de whisper).
+**Nota importante:** Si no se configura endpoint, la normalización STT **no se realiza** (se usa el texto crudo de whisper). Si Strata no está arrancado, el LLM no responde y también se usa el texto crudo; el dictado no se pierde.
 
 ---
 
@@ -554,7 +575,7 @@ El wrapper apunta al **build local con CUDA** (`~/.local/share/whisper-cpp/bin/w
 |---------|-------|-------------|
 | `/tts-mode` | `Leader+V` | Activa/desactiva TTS automático |
 | `/tts-speak` | `Leader+S` | Lee la última respuesta en voz alta |
-| `/tts-stop` | `Escape` | Detiene la reproducción actual |
+| `/tts-stop` | `Ctrl+Q` | Detiene la reproducción actual |
 
 ### Estados visuales
 

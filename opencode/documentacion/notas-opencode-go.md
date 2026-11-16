@@ -54,7 +54,7 @@ alojados en infraestructura de OpenCode (UE/EEUU/Singapur):
 | Modelo | Notas |
 |--------|-------|
 | Qwen3.7 Plus | Alternativa general |
-| MiMo-V2.5 | Alternativa general |
+| MiMo-V2.6 Flash | Alternativa general (antes MiMo-V2.5) |
 | MiniMax M2.7 | Alternativa general |
 | Kimi K2.6 | Alternativa general |
 

@@ -293,5 +293,16 @@
         ".cxx"
       ]
     }
+  },
+  "compaction": {
+    "auto": true,
+    "buffer": "40%"
+  },
+  "tool_output": {
+    "max_lines": 400,
+    "max_bytes": 8192
+  },
+  "experimental": {
+    "background_compaction": true
   }
 }

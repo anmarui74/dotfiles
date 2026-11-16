@@ -3,7 +3,7 @@ Cronología técnica de la migración V1 → V2, vigilantes retirados y decision
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo (archivo histórico) | 24/10/2026 · rev. 07/11/2026 | Antonio |
+| ✅ Activo (archivo histórico) | 24/10/2026 · rev. 16/11/2026 | Antonio |
 
 > Este documento nace el 24/10/2026 al adelgazar `AGENTS.md` (731 → ~450 líneas):
 > la cronología se movió aquí para no inyectarla en cada petición. `AGENTS.md`
@@ -21,7 +21,7 @@ Cronología técnica de la migración V1 → V2, vigilantes retirados y decision
 
 ## Migración V1 → V2
 
-Antonio migró el **16/09/2026** de OpenCode V1 (1.18.x) a **V2** (2.2.5 a fecha 07/11/2026). Cambios que afectaron a esta configuración:
+Antonio migró el **16/09/2026** de OpenCode V1 (1.18.x) a **V2** (2.3.0 a fecha 16/11/2026). Cambios que afectaron a esta configuración:
 
 | Tema | Antes (V1) | Ahora (V2) |
 |---|---|---|
@@ -48,8 +48,24 @@ Antonio migró el **16/09/2026** de OpenCode V1 (1.18.x) a **V2** (2.2.5 a fecha
   `compaction` (`auto: true`, `buffer: "40%"`), `tool_output` (400 líneas / 8 KiB) y
   `experimental.background_compaction`. Así las sesiones largas compactan en ~600k con la
   ventana de 1M, las salidas de herramientas no inflan el contexto y el resumen se escribe
-  en segundo plano. Además el paquete sube a **`opencode 2.2.5-1`** por pacman.
+  en segundo plano. Además el paquete sube a **`opencode 2.2.6-1.1`** por pacman.
   Detalle en `04-perfiles-opencode-json.md`.
+- **16/11/2026 · actualización a `opencode 2.3.0-1.1` (pacman).** Verificación completa tras
+  la actualización: los 3 perfiles y `cli.json` son JSON válido, `check-setup-completo.sh` da
+  **54/54 heredocs** y **33/33 ficheros** de cobertura, los **5 MCP conectados**
+  (`GET /api/mcp`: context7, fetch, filesystem, memory, sequential_thinking), whitelist NVIDIA
+  **5/5 operativos** (sin retirados ni candidatos nuevos), Strata sirviendo
+  `qwen3.8-flash-next-iq3_xxs` (prueba real de chat OK) y servidor en `:49374` con HTTP 200.
+  Novedades de la versión que afectan al uso diario: los **subagentes corren en segundo plano por
+  defecto**, la transcripción **resume** las llamadas de herramientas en una fila colapsable
+  (`session.verbosity` en `cli.json` para volver a `medium`/`high`) y en la app de escritorio
+  `Ctrl+Alt+G` salta a un prompt anterior.
+  ⚠️ **Bug conocido (no es de esta configuración):** `opencode mcp list` imprime
+  «No MCP servers configured» aunque los servidores estén conectados y `GET /api/mcp` los
+  devuelva bien. Issues [anomalyco/opencode#55074](https://github.com/anomalyco/opencode/issues/55074),
+  [#63053](https://github.com/anomalyco/opencode/issues/63053) y
+  [#62902](https://github.com/anomalyco/opencode/issues/62902). Verificar el estado real con la
+  API, no con ese comando.
 
 ---
 

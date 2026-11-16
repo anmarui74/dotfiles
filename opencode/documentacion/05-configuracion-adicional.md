@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 🔧 Utilidades | 26/07/2026 · rev. 07/11/2026 | Antonio |
+| 🔧 Utilidades | 26/07/2026 · rev. 16/11/2026 | Antonio |
 
 > Variables de entorno, sincronización, systemd y scripts
 
@@ -16,8 +16,9 @@
 3. [Script de sincronización](#sync-opencode-sh)
 4. [Servicios systemd](#servicios-systemd)
 5. [Scripts de utilidad](#scripts-de-utilidad)
-6. [Prompts personalizados](#prompts-personalizados)
-7. [Estructura de directorios](#estructura-de-directorios)
+6. [Multimodal: fotos, vídeo y audio](#multimodal-fotos-vídeo-y-audio)
+7. [Prompts personalizados](#prompts-personalizados)
+8. [Estructura de directorios](#estructura-de-directorios)
 
 ---
 
@@ -268,12 +269,12 @@ WantedBy=default.target
 
 **Propósito:** Arranca LM Studio, carga el modelo con 80K de contexto e inicia el proxy al iniciar sesión.
 
-> ⚠️ **Estado actual (rev. 25/10/2026): DESHABILITADO.** Ya no hay carga de LM Studio al
-> arranque. **LM Studio solo se levanta bajo petición** de Antonio: `LMSTUDIO=1 ocv`,
-> `ocv-local` o `bash ~/.config/opencode/start-lmstudio.sh` (idempotente, para Strata si
+> ⚠️ **Estado actual (rev. 16/11/2026): DESHABILITADO.** Ya no hay carga de LM Studio al
+> arranque. **LM Studio solo se levanta bajo petición** de Antonio: `LMSTUDIO=1 ocv`
+> o `bash ~/.config/opencode/start-lmstudio.sh` (idempotente, para Strata si
 > está en pie). No es necesario habilitar `init-opencode.service`.
 
-### 🔌 Unidades de usuario (estado verificado el 25/10/2026)
+### 🔌 Unidades de usuario (estado verificado el 16/11/2026)
 
 Solo las unidades de OpenCode con `enabled` y los timers de mantenimiento arrancan con el equipo
 (`Linger=yes`, sin login gráfico). **LM Studio está deshabilitado a propósito.**
@@ -291,19 +292,19 @@ Solo las unidades de OpenCode con `enabled` y los timers de mantenimiento arranc
 | `opencode-sync.timer` + `.service` | ✅ (timer) | ✅ cada 30 min | Sync + backup automático |
 | `check-nvidia-whitelist.timer` | ✅ (timer) | ✅ días 1 y 16 | Verifica el whitelist NVIDIA |
 | `check-mega-pr.timer` | ✅ (timer) | ✅ diario | Estado del PR de MEGAsync |
-| `strata.service` | ❌ disabled | ⏹️ parado (bajo demanda) | Strata `:8090` (~52 GB de RAM). **Lo arranca el lanzador** `ocv`/`opencode` |
+| `strata.service` | ❌ disabled | ⏹️ parado (bajo demanda) | Strata `:8090` (~52 GB de RAM). Se arranca con `STRATA=1` o `ocv-local` |
 | `qwen-flash-next.service` | ❌ disabled | ⏹️ parado | llama.cpp `:1919` (~40 GB). Respaldo manual (`qwen-flash`) |
 | `init-opencode.service` | ❌ disabled | ⏹️ parado | Arranque antiguo (sustituido por `opencode-serve` + el lanzador) |
 
 - **Acceso desde el móvil:** `/usr/bin/opencode pair --url http://192.168.31.112:49374` (usar la
   ruta directa: el lanzador `~/.local/bin/opencode` reenvía argumentos `"$@"`).
 - **Strata y llama.cpp** no se habilitan a propósito por RAM (~52 GB y ~40 GB). Desde el
-  25/10/2026 Strata **se arranca solo** al abrir `ocv`/`opencode`
-  (ver [`11-qwen-flash-next-local.md`](11-qwen-flash-next-local.md#arranque-automático-al-abrir-opencodeocv-25102026)).
-- ⚠️ **Conflicto de VRAM:** el 9B y Strata no caben juntos (Strata usa 14.440 de 16.376 MiB y
-  deja ~90 MB; el 9B falla con `unable to allocate CUDA0 buffer`). Por eso `ocv`/`opencode` no
-  tocan LM Studio y `start-lmstudio.sh` para Strata antes de cargar el 9B
-  (`LMSTUDIO_KEEP_STRATA=1` para impedirlo).
+  16/11/2026 **ningún motor se arranca solo**: Strata se pide con `STRATA=1` (y `ocv-local`
+  ya lo hace), y `ocv`/`opencode` abren la TUI sin cargar nada
+  (ver [`11-qwen-flash-next-local.md`](11-qwen-flash-next-local.md#arranque-bajo-petición-16112026)).
+- ⚠️ **Conflicto de VRAM:** el 9B y Strata no caben juntos (Strata usa ~15,6 GB de 16 y
+  deja ~400 MB; el 9B falla con `unable to allocate CUDA0 buffer`). Por eso `start-lmstudio.sh`
+  para Strata antes de cargar el 9B (`LMSTUDIO_KEEP_STRATA=1` para impedirlo).
 - 📖 Manual completo: `13-acceso-movil-servicios.md`.
 
 ### `opencode-sync.service`
@@ -477,7 +478,103 @@ systemctl --user start sync-obsidian.service
 
 ---
 
+## Multimodal: fotos, vídeo y audio
+
+> 📌 Verificado el 16/11/2026 contra el catálogo real de OpenCode Go (`GET /api/model`) y con
+> pruebas de imagen, vídeo y audio. Los precios son los del proveedor, en **USD por millón de tokens**.
+
+**OpenCode 2.3.0 solo adjunta imágenes.** El vídeo y el audio se guardan en el mensaje pero no
+llegan al modelo, aunque el modelo los soporte: se comprobó con `--file` y también por API
+(la respuesta del modelo fue «no hay ningún vídeo adjunto»). Las imágenes sí llegan.
+
+### Modelos de OpenCode Go con vídeo y/o audio
+
+| Modelo | Entrada | Precio in/out ($/M) | Contexto | Nota |
+|---|---|---|---|---|
+| `mimo-v2.6-flash` | texto + imagen + **audio** + **vídeo** | **0,14 / 0,28** | 1M | ✅ **recomendado**: el más barato que cubre todo |
+| `mimo-v2.6-pro` | texto + imagen + audio + vídeo | 0,435 / 0,87 | 1M | misma cobertura, más calidad |
+| `gemini-4-argon` | texto + imagen + audio + vídeo + PDF | 2,00 / 10,00 | 1M | el más capaz y el más caro |
+| `muse-spark-1.3` / `1.2` | texto + imagen + audio + vídeo + PDF | 0,10 / 0,20 | 1M | ⛔ exige aceptar entrenamiento con tus datos |
+| `qwen3.8-flash` | texto + imagen + vídeo | 0,15 / 0,47 | 1M | sin audio |
+| `glm-5.3-flash` | texto + imagen + vídeo | 0,15 / 0,50 | 1M | sin audio |
+| `minimax-m3.1-flash` | texto + imagen + vídeo | 0,15 / 0,60 | 1M | sin audio |
+| `deepseek-v4.1-flash` | texto + **solo imagen** | 0,15 / 0,60 | 1M | ❌ sin audio ni vídeo |
+
+Notas:
+
+- `mimo-v2.5` está **deprecado**; usar `mimo-v2.6-flash`.
+- `muse-spark` está bloqueado hasta activar «Allow paid endpoints that train on request data»
+  en la consola de OpenCode: implica que tus peticiones se usan para entrenar.
+- El agente `multimodal` de `opencode.json` usa `opencode-go/mimo-v2.6-flash`.
+
+### `ver-video` — ver un vídeo en OpenCode
+
+**Archivo:** `~/.local/bin/ver-video`
+
+Como OpenCode no adjunta vídeo, el script lo convierte en algo que sí se puede adjuntar:
+
+1. Extrae N fotogramas repartidos por todo el vídeo (`ffmpeg`).
+2. Los monta en una sola imagen con ImageMagick (`montage`).
+3. Opcionalmente extrae el audio y lo transcribe con `whisper-cli` (GPU por defecto; CPU si
+   Strata/LM Studio ocupan la VRAM).
+4. Opcionalmente pregunta al modelo con `opencode run` (sin arrancar motores locales:
+   `SKIP_LMSTUDIO=1 SKIP_STRATA=1`).
+
+```bash
+ver-video video.mp4                                  # solo la tira de fotogramas
+ver-video -a video.mp4                               # + transcripción del audio
+ver-video -p "¿Qué pasa en el vídeo?" video.mp4      # + pregunta al modelo
+ver-video -n 9 -w 640 -a -p "Resume" video.mp4       # 9 fotogramas, 640 px, audio y resumen
+```
+
+| Opción | Descripción |
+|---|---|
+| `-n N` | fotogramas a extraer (def. 6) |
+| `-w PX` | ancho de cada fotograma (def. 480) |
+| `-o RUTA` | imagen de salida (def. `/tmp/opencode/ver-video/<nombre>-<fecha>.png`) |
+| `-a` | extrae el audio y lo transcribe con whisper |
+| `-m MODELO` | modelo de OpenCode (def. `opencode-go/mimo-v2.6-flash`) |
+| `-p TEXTO` | pregunta al modelo adjuntando la tira |
+
+Dependencias: `ffmpeg`/`ffprobe`, ImageMagick y (para `-a`) `whisper-cli` con su modelo.
+
+Salida de ejemplo con `-a -p`:
+
+```text
+🎞️  Vídeo: video-con-audio.mp4
+⏱️  Duración: 3.0 s
+🖼️  Tira de fotogramas: /tmp/opencode/ver-video/video-con-audio-20261116-130142.png (4 de 4)
+📝 Audio: En el video se ve una gallina cruzando la carretera.
+🤖 Preguntando a opencode-go/mimo-v2.6-flash…
+```
+
+### Audio en OpenCode
+
+El plugin de voz (`03-configuracion-voz.md`) ya transcribe audio con `whisper-cli` y lo pega en
+el prompt como texto: es la vía práctica para «hablarle» a OpenCode. Para audio ya grabado,
+`ver-video -a` también lo transcribe. El envío de audio nativo al modelo solo funciona por API
+(`input_audio` con MP3 en `mimo-v2.6-flash`).
+
+---
+
 ## Scripts de utilidad
+
+### `configurar-perfiles-zsh.sh`
+
+**Archivo:** `~/.config/opencode/configurar-perfiles-zsh.sh`
+
+Añade o actualiza en `~/.zshrc` las funciones de perfil de OpenCode, dentro de un bloque
+marcado (`# >>> opencode perfiles locales >>>` … `# <<< opencode perfiles locales <<<`):
+
+| Función | Perfil | Motor local |
+|---|---|---|
+| `ocv-local`, `opencode-local` | `opencode-local.json` | **Strata** `:8090` (`STRATA=1`) |
+| `ocv-cloud`, `opencode-cloud` | `opencode-cloud.json` | ninguno (`SKIP_LMSTUDIO=1`) |
+
+- **Idempotente:** si el bloque existe lo reemplaza; si no, lo añade al final. No toca `ocv` ni el resto del archivo.
+- Hace copia `~/.zshrc.bak-<fecha>` antes de escribir.
+- Verificación: `bash ~/.config/opencode/configurar-perfiles-zsh.sh --check` (sale con código 2 si falta o está desfasado).
+- Lo ejecutan el instalador (`setup-opencode-completo.sh`, paso 12b) y `bootstrap-ocv.sh` (paso 6d).
 
 ### `hardware-query.sh` + `hardware-query.py`
 
@@ -781,7 +878,7 @@ Estos comandos implementan una **metodología de desarrollo** completa con fases
 ├── start-lmstudio.sh          # Arranque rápido LM Studio (servidor + modelo + proxy)
 ├── start-lmstudio-server.sh   # Solo servidor LM Studio + proxy (sin cargar modelo)
 ├── setup-lmstudio-models.sh   # Verificar modelos
-├── start-opencode-server.sh    # Lanzador OpenCode/OCV (arranca Strata; LM Studio solo con LMSTUDIO=1)
+├── start-opencode-server.sh    # Lanzador OpenCode/OCV (sin motores por defecto; STRATA=1 / LMSTUDIO=1)
 ├── sync-opencode.sh           # Sincronización
 ├── sync-obsidian.sh           # Espejo de los manuales en el vault de Obsidian
 ├── bootstrap-ocv.sh           # Instalador completo desde limpio

@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo · motor del perfil `local` (9B), bajo petición | 26/07/2026 · rev. 07/11/2026 | Antonio |
+| ✅ Activo · 9B bajo petición (el perfil local usa Strata) | 26/07/2026 · rev. 16/11/2026 | Antonio |
 
 > Servidor de inferencia principal con proxy en puerto 4001
 
@@ -26,7 +26,7 @@
 
 ## Descripción general
 
-**LM Studio** es el motor del **perfil `local`** (no el principal: desde el 25/10/2026 el motor por defecto de `ocv`/`opencode` es **Strata**, en `:8090`). Proporciona el modelo `qwen3.8-9b` con 80K de contexto y **solo se levanta bajo petición** de Antonio. Se ejecuta como servidor local en el puerto `1234` y se accede a través de un proxy en el puerto `4001`.
+**LM Studio** es el **motor bajo petición** para el modelo `qwen3.8-9b` (80K de contexto), que se pide con `LMSTUDIO=1 ocv` o `start-lmstudio.sh`. Ya no es el motor del perfil local: desde el 16/11/2026 `ocv-local`/`opencode-local` usan **Strata** (`:8090`). Se ejecuta en el puerto `1234` y se accede a través del proxy `4001`.
 
 ### Arquitectura
 
@@ -90,7 +90,7 @@ Script **completo** de inicialización y verificación (al iniciar sesión vía 
 > Desde el 25/10/2026 solo arranca sola (con `Linger=yes`, sin login gráfico) la unidad
 > `opencode-serve` (servidor de OpenCode). **LM Studio NO arranca por defecto**: ni al
 > encender, ni al abrir `opencode`/`ocv`, ni por el proxy. Se levanta solo cuando Antonio
-> lo pide: `LMSTUDIO=1 ocv`, `ocv-local` o `bash ~/.config/opencode/start-lmstudio.sh`
+> lo pide: `LMSTUDIO=1 ocv` o `bash ~/.config/opencode/start-lmstudio.sh`
 > (idempotente). `init-opencode.sh` se usa como comprobación manual
 > (`bash ~/.config/opencode/init-opencode.sh`).
 > 📖 Detalle de las unidades: `13-acceso-movil-servicios.md`.
@@ -175,10 +175,11 @@ setsid python3 lmstudio-proxy.py 4001 > /tmp/lms-proxy.log 2>&1 &
 
 Script **lanzador real** que ejecuta `opencode`/`ocv` (el binario `~/.local/bin/opencode` es un enlace simbólico a este script). Rev. **07/11/2026**:
 
-1. **LM Studio:** **nunca por defecto**. Solo se toca con `LMSTUDIO=1`, o en el perfil del 9B
-   (`ocv-local`/`opencode-local`, que llevan `SKIP_STRATA=1`) → carga servidor + modelo 9B + proxy.
+1. **LM Studio:** **nunca por defecto**. Solo se toca con `LMSTUDIO=1` → carga servidor + modelo
+   9B + proxy. El perfil local (`ocv-local`/`opencode-local`) ya **no** lo pide: usa **Strata**.
    En el perfil cloud (`SKIP_LMSTUDIO=1`) no se toca nada.
-2. **Strata** (motor principal): si el perfil lo permite, `asegurar_strata` pide
+2. **Strata** (motor local): **solo se arranca si se pide con `STRATA=1`** (política del
+   16/11/2026). Sin esa variable el lanzador no toca Strata. Con ella, `asegurar_strata` pide
    `http://127.0.0.1:8090/v1/models`; si no responde, `lms unload --all` (si había modelos
    cargados) + `systemctl --user start strata` y espera hasta 90 s al puerto.
 3. Ejecuta `exec "${REAL_OPENCODE}" "$@"` (binario real en `/usr/bin/opencode`).
@@ -187,8 +188,9 @@ Script **lanzador real** que ejecuta `opencode`/`ocv` (el binario `~/.local/bin/
 |----------|--------|
 | `LMSTUDIO=1` | Arranca LM Studio bajo petición (servidor + 9B + proxy); **desactiva Strata** |
 | `SKIP_LMSTUDIO=1` | No toca LM Studio ni carga modelo local (perfil cloud) |
-| `SKIP_STRATA=1` | No arranca Strata (perfil del 9B: `ocv-local`, `opencode-local`) |
-| `STRATA_FORZAR=1` | Arranca Strata aunque venga `SKIP_STRATA`/`SKIP_LMSTUDIO` |
+| `SKIP_STRATA=1` | No arranca Strata (el perfil local ya no lo usa: lleva `STRATA=1`) |
+| `STRATA=1` | Arranca Strata bajo petición (sin él no se toca) |
+| `STRATA_FORZAR=1` | Alias de `STRATA=1` (compatibilidad) |
 
 > ⚠️ **Nota:** existe también `start-opencode.sh` (interactivo, solo verifica el servidor LM Studio sin cargar modelo ni proxy), pero el **lanzador real** que se usa es `start-opencode-server.sh` (el symlink `~/.local/bin/opencode` apunta a este).
 

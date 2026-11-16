@@ -342,7 +342,7 @@ foreach ($f in @('config.yaml', '.env', 'auth.json', 'SOUL.md')) {
     $o = Join-Path $HermesHome $f
     if (Test-Path $o) { Copy-Item $o (Join-Path $SesionDir $f) -Force }
 }
-foreach ($s in @('AGENTS-WIN.md', 'SISTEMA-WINDOWS.md', 'backup-hermes.ps1', 'sync-hermes.ps1', 'check-setup-win.ps1',
+foreach ($s in @('AGENTS-WIN.md', 'SISTEMA-WINDOWS.md', 'backup-hermes.ps1', 'backup-completo-win.ps1', 'sync-hermes.ps1', 'check-setup-win.ps1',
                  'restaurar-hermes.ps1', 'bootstrap-hermes.ps1', 'registrar-tareas.ps1', 'hermes-auditoria-manual.ps1',
                  'instalar-desde-cero.ps1', 'hook-backup-hermes.sh', 'commit-parche.txt', '.gitignore')) {
     $o = Join-Path $Base $s
@@ -619,6 +619,7 @@ if (Test-Path -LiteralPath (Join-Path $ComunDir '.hermes-sync')) {
         (Join-Path $Base 'SISTEMA-WINDOWS.md')               = 'SISTEMA-WINDOWS.md'
         (Join-Path $Base 'hermes-auditoria-manual.ps1')      = 'hermes-auditoria-manual.ps1'
         (Join-Path $Base 'backup-hermes.ps1')                = 'backup-hermes.ps1'
+        (Join-Path $Base 'backup-completo-win.ps1')          = 'backup-completo-win.ps1'
         (Join-Path $Base 'sync-hermes.ps1')                  = 'sync-hermes.ps1'
         (Join-Path $Base 'check-setup-win.ps1')              = 'check-setup-win.ps1'
         (Join-Path $Base 'restaurar-hermes.ps1')             = 'restaurar-hermes.ps1'

@@ -23,7 +23,7 @@
 //   /stt-mic              - select microphone
 //   /tts-speak (leader+s)- read last response aloud
 //   /tts-mode (leader+v) - toggle auto TTS on/off
-//   /tts-stop (escape)   - stop playback
+//   /tts-stop (ctrl+q)   - stop playback
 //   /tts-voice           - select TTS voice
 
 import fs from "node:fs";

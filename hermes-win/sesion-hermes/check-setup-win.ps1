@@ -83,7 +83,7 @@ Write-Host "   Hermes activo:    $HermesHome"
 
 # ── 1. Sintaxis de los scripts ──────────────────────────────────────────────────────────
 Write-Host "── 1. Sintaxis de los scripts ──"
-foreach ($s in @('backup-hermes.ps1', 'sync-hermes.ps1', 'check-setup-win.ps1', 'restaurar-hermes.ps1', 'registrar-tareas.ps1', 'instalar-desde-cero.ps1')) {
+foreach ($s in @('backup-hermes.ps1', 'backup-completo-win.ps1', 'sync-hermes.ps1', 'check-setup-win.ps1', 'restaurar-hermes.ps1', 'registrar-tareas.ps1', 'instalar-desde-cero.ps1', 'hermes-auditoria-manual.ps1')) {
     $ruta = Join-Path $Base $s
     if (-not (Test-Path $ruta)) { fail "$s : no existe en $Base"; continue }
     $errs = $null

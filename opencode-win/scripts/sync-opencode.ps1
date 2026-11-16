@@ -77,6 +77,7 @@ Copy-Fichero (Join-Path $ORIGEN 'cli.json')          (Join-Path $DESTINO 'cli.js
 Copy-Fichero (Join-Path $ORIGEN 'AGENTS.md')         (Join-Path $DESTINO 'AGENTS.md')
 Copy-Fichero (Join-Path $ORIGEN 'README.md')         (Join-Path $DESTINO 'README.md')
 Copy-Fichero (Join-Path $ORIGEN 'package.json')      (Join-Path $DESTINO 'package.json')
+Copy-Fichero (Join-Path $ORIGEN 'package-lock.json') (Join-Path $DESTINO 'package-lock.json')
 Copy-Fichero (Join-Path $ORIGEN 'lmstudio-proxy.py') (Join-Path $DESTINO 'lmstudio-proxy.py')
 Copy-Fichero (Join-Path $ORIGEN 'start-lmstudio.ps1') (Join-Path $DESTINO 'start-lmstudio.ps1')
 Copy-Fichero (Join-Path $ORIGEN '.env')              (Join-Path $DESTINO '.env')

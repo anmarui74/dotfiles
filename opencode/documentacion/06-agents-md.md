@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 📜 Reglas del sistema | 26/07/2026 · rev. 07/11/2026 | Antonio |
+| 📜 Reglas del sistema | 26/07/2026 · rev. 16/11/2026 | Antonio |
 
 > Instrucciones del sistema que OpenCode carga al inicio de cada sesión
 >
@@ -242,13 +242,13 @@ Razón: `sudo` pide la contraseña por terminal, pero el agente se ejecuta en un
 
 ## Sección 2: PROCEDIMIENTOS TÉCNICOS
 
-### OpenCode V2 (2.2.x) — resumen operativo
+### OpenCode V2 (2.3.x) — resumen operativo
 
 > 🕓 **24/10/2026:** la cronología completa de la migración V1→V2 (fechas, PRs, issues y
 > decisiones) se movió a `12-historial-migracion-v2.md` para no inyectarla en cada petición.
 > En `AGENTS.md` queda solo el resumen que cambia el día a día.
 
-AGENTS.md documenta lo esencial de **V2 (2.2.5)**:
+AGENTS.md documenta lo esencial de **V2 (2.3.0)**:
 
 - Config TUI: `tui.json` → **`cli.json`**; los plugins TUI V1 no funcionan (los nuevos van en `plugins/<nombre>/tui.tsx`).
 - Ciclo de agentes primarios: **`Shift+Tab`** (ya no `Tab`); fallback `Ctrl+X → A`.
@@ -276,7 +276,8 @@ Explica el **sistema de dos directorios**:
    - bootstrap-ocv.sh    → instalación desde limpio
    - restore.sh          → va dentro del tarball
 4. Pone al día ~/Documentos/api-keys-opencode.md con TODAS las claves vigentes
-5. Ejecuta: bash ~/Config/opencode/backup-opencode.sh
+5. Ejecuta el comando único: `bash ~/.config/opencode/backup-completo.sh`
+   (setup → manuales → sync + espejo → hash activo/respaldo → tarball y dotfiles)
 6. Verifica el tarball y que no quedan copias del setup sueltas
 7. 🚫 NO hace git commit ni git push: eso lo hace siempre Antonio a mano
 ```
@@ -290,8 +291,8 @@ detecta** (busca formas de API key, no contraseñas sueltas): la comprobación a
 #### 📝 Fidelidad de los manuales y espejo en Obsidian
 
 - **Espejo en Obsidian (automático):** `sync-opencode.sh` ejecuta `sync-obsidian.sh` en cada ciclo (30 min) y la unidad `sync-obsidian.path` al guardar un manual → cualquier cambio en `documentacion/*.md` llega solo al vault.
-- **Revisión de fidelidad (manual/recomendada):** comprobar que los manuales reflejen la config actual (versión, puertos, modelos/agentes, rutas, unidades systemd, estados de PR/issues, claves).
-- **El backup solo verifica los heredocs embebidos** (`AGENTS.md`, `documentacion/hardware-info.md`, `documentacion/README-hardware.md`); el resto de manuales no se revisan solos.
+- **Revisión de fidelidad (automática desde el 07/11/2026):** `check-documentacion.py` deriva de los JSON reales el modelo raíz, los modelos de cada agente, el tamaño del whitelist NVIDIA, el nº de MCP y la versión del CLI, y avisa si un manual no los refleja; también valida la plantilla (H1 + tabla de estado + índice) en los manuales numerados y en el README. Avisa por defecto; con `--estricto` aborta.
+- **El backup solo verifica los heredocs embebidos** (`AGENTS.md`, `documentacion/hardware-info.md`, `documentacion/README-hardware.md`) y la cobertura del instalador; el resto de manuales los cubre `check-documentacion.py` y la revisión manual.
 - 🔔 **Desde el 24/10/2026** `check-setup-completo.sh` añade un **aviso** (no bloqueante) con los
   manuales cuya cabecera `rev.` lleva más de **120 días** sin actualizarse.
 
@@ -440,20 +441,23 @@ nohup /opt/google/chrome/google-chrome \
 
 Lanza Chrome en modo depuración con un perfil temporal, necesario para controlar PWAs remotamente.
 
-### Carga automática al abrir opencode/ocv
+### Carga de motores al abrir opencode/ocv
 
-Al ejecutar `opencode` u `ocv`, el lanzador `start-opencode-server.sh` **prepara el motor local** antes de abrir la TUI:
+**Política del 16/11/2026: ningún motor local se arranca solo.** El lanzador `start-opencode-server.sh` abre la TUI **sin cargar ningún modelo** (0 GB de VRAM y 0 GB de RAM extra). Los motores se levantan solo si se piden explícitamente:
 
-| Perfil | Strata (`:8090`) | LM Studio | Modelo 9B |
+| Comando | Strata (`:8090`) | LM Studio | Modelo 9B |
 |--------|------------------|-----------|-----------|
-| `ocv`, `opencode` | ✅ se arranca si no responde | servidor + proxy | ❌ no se carga |
-| `ocv-local`, `opencode-local` | ❌ `SKIP_STRATA=1` | servidor + proxy | ✅ se carga |
+| `ocv`, `opencode` | ❌ **no se arranca** | no se toca | ❌ no se carga |
+| `STRATA=1 ocv` | ✅ bajo petición | no se toca | ❌ |
+| `LMSTUDIO=1 ocv` | ❌ no se arranca | servidor + proxy | ✅ se carga |
+| `ocv-local`, `opencode-local` | ✅ **Strata** (perfil local) | no se toca | ❌ |
 | `ocv-cloud`, `opencode-cloud` | ❌ (perfil nube) | no se toca | ❌ |
 
-⚠️ Nunca se cargan los dos motores a la vez: con Strata en pie solo quedan ~394 MiB libres de
-VRAM (usa 14.652 de 16.376 MiB). Si el endpoint `http://127.0.0.1:8090/v1/models` no responde,
-el lanzador ejecuta `systemctl --user start strata` y espera hasta 90 s al puerto 8090.
-Variables de escape: `SKIP_STRATA=1` (saltar) y `STRATA_FORZAR=1` (forzar).
+⚠️ Nunca se cargan los dos motores a la vez: con Strata en pie solo quedan ~400 MiB libres de
+VRAM (usa ~15,6 de 16 GB). Con `STRATA=1`, el lanzador ejecuta
+`systemctl --user start strata` y espera hasta 90 s al puerto 8090; sin esa variable **no se
+toca Strata**. Variables de escape: `STRATA=1` (pedirlo), `SKIP_STRATA=1` (saltarlo) y
+`LMSTUDIO=1` (pedir el 9B).
 
 El servicio systemd `init-opencode.service` está **DESHABILITADO** (no carga el modelo al iniciar sesión).
 
@@ -466,8 +470,8 @@ Cada comando usa **SU archivo de config** vía `OPENCODE_CONFIG`. Nada se copia 
 
 | Comando | Archivo de config | Motor local |
 |---------|-------------------|-------------|
-| `ocv`, `opencode` | `opencode.json` | 🏆 Strata `:8090` (auto) · 9B no |
-| `ocv-local`, `opencode-local` | `opencode-local.json` | Qwen3.8-9B en LM Studio (`SKIP_STRATA=1`) |
+| `ocv`, `opencode` | `opencode.json` | ❌ ninguno (usar `STRATA=1 ocv` para el motor local) |
+| `ocv-local`, `opencode-local` | `opencode-local.json` | **Strata** `:8090` (modelo local por defecto) |
 | `ocv-cloud`, `opencode-cloud` | `opencode-cloud.json` | ❌ NO carga modelo (`SKIP_LMSTUDIO=1`) |
 
 En cloud: agente local desactivado (`agents.local.disabled`), el agente oculto `title` apunta a la nube (`agents.title.model` = `opencode-go/deepseek-v4.1-flash`) y los providers LM Studio/local están bloqueados con `policies` (`action: provider.use` → `effect: deny`). El antiguo `switch-mcp-profile.sh` está **ELIMINADO** desde el 18/08/2026.
@@ -567,7 +571,7 @@ Si quieres modificar AGENTS.md:
 1. Edita `~/.config/opencode/AGENTS.md`
 2. **Copia** a `~/Config/opencode/AGENTS.md` (sincronización)
 3. **Actualiza** `setup-opencode-completo.sh` para que incluya los cambios
-4. **Regenera** backup: `bash ~/Config/opencode/backup-opencode.sh`
+4. **Regenera** backup: `bash ~/.config/opencode/backup-completo.sh`
 
 ### Notas sobre el "locucionero"
 

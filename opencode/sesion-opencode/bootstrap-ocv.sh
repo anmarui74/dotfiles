@@ -253,6 +253,445 @@ if __name__ == "__main__":
 SPEAKEOF
 chmod +x "${LOCAL_BIN}/speak"
 
+# ---- 6b. speak-kokoro-gpu (TTS Kokoro; GPU por defecto, CPU de respaldo) ----
+log "Instalando script speak-kokoro-gpu..."
+cat > "${LOCAL_BIN}/speak-kokoro-gpu" << 'SPEAKKOKOROEOF'
+#!/home/antonio/.local/share/tts-local/venv313/bin/python3
+"""speak-kokoro-gpu: locucion local con Kokoro v1.0. GPU (CUDA) por defecto.
+
+Misma interfaz que speak. Elige la voz ef_dora (Dora, femenina) por defecto.
+Usa CUDAExecutionProvider (sin TensorRT) en la RTX 4070 Ti SUPER: ~3,7x mas
+rapido que CPU en textos largos (RTF ~0,038). Si la VRAM esta ocupada por
+Strata/LM Studio, usa CPU automaticamente (sigue siendo mas rapido que tiempo
+real: ~1,3 s para 4 s de audio).
+
+Uso:
+    echo "Hola Antonio" | speak-kokoro-gpu
+    cat respuesta.txt | speak-kokoro-gpu
+
+Se pueden elegir otras voces de Kokoro v1.0 en espanol via env:
+    VOZ=em_alex speak-kokoro-gpu < texto
+"""
+import os
+import subprocess
+
+
+def _elegir_provider():
+    """GPU (CUDA) por defecto; CPU solo si no hay VRAM suficiente.
+
+    Con Strata activo quedan ~300 MiB libres: el arranque en CUDA falla
+    (BFCArena: Failed to allocate memory), así que se empieza en CPU. En cuanto
+    haya VRAM libre (Strata/LM Studio parados) se usa CUDA automáticamente.
+    Se puede forzar con ONNX_PROVIDER=CPUExecutionProvider o CUDAExecutionProvider.
+    """
+    if os.environ.get("ONNX_PROVIDER"):
+        return os.environ["ONNX_PROVIDER"]
+    try:
+        salida = subprocess.run(
+            ["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
+            capture_output=True, text=True, timeout=2,
+        ).stdout.strip().splitlines()
+        libre = int(salida[0].strip()) if salida else None
+    except Exception:
+        libre = None
+    if libre is not None and libre < 1536:
+        return "CPUExecutionProvider"
+    return "CUDAExecutionProvider"
+
+
+os.environ.setdefault("ONNX_PROVIDER", _elegir_provider())
+os.environ.setdefault("CUDA_MODULE_LOADING", "LAZY")
+os.environ.setdefault("ORT_LOGGING_LEVEL", "3")
+
+import sys
+sys.path.insert(0, "/home/antonio/.local/share/tts-local/venv313/lib/python3.13/site-packages")
+
+import re
+import subprocess
+import tempfile
+import signal
+
+from kokoro_onnx import Kokoro, EspeakConfig
+
+KOKO_MODEL = os.path.expanduser("~/.local/share/kokoro/kokoro-v1.0.onnx")
+KOKO_VOICES = os.path.expanduser("~/.local/share/kokoro/voices-v1.0.bin")
+VOICE = os.environ.get("SPEAK_VOICE_KOKORO", "ef_dora")
+LANC = "es"
+SPEED = float(os.environ.get("SPEAK_SPEED", "1.0"))
+
+ANSI_RE = re.compile(r'\x1b\[[0-9;]*[a-zA-Z]|\x1b\][^\x1b]*\x1b\\|\x1b[PX^_]|[^\x1b]*\x1b\\|\x1b][0-9;]*[\x07\x1b]|\x1b[=<>FGH]|\x1b[NOPQ\\]')
+BOX_RE = re.compile(r'[\u2500-\u257f\u2580-\u259f\u25a0-\u25ff]')
+EMOJI_RE = re.compile(
+    '['
+    '\U0001F300-\U0001F9FF'
+    '\U0001FA00-\U0001FA6F'
+    '\U0001FA70-\U0001FAFF'
+    '\u2600-\u27BF'
+    '\u2300-\u23FF'
+    '\u25A0-\u25FF'
+    '\u2B05-\u2B55'
+    '\u2934-\u2935'
+    '\u3030\u303D'
+    '\u3297\u3299'
+    '\uFE00-\uFE0F'
+    '\u200D'
+    ']+'
+)
+
+_current = None  # proceso paplay en curso (SIGTERM)
+
+def _sigterm(signum, frame):
+    global _current
+    if _current and _current.poll() is None:
+        try:
+            _current.kill()
+        except Exception:
+            pass
+    sys.exit(0)
+
+signal.signal(signal.SIGTERM, _sigterm)
+
+def clean_line(text):
+    text = ANSI_RE.sub("", text)
+    text = BOX_RE.sub("", text)
+    text = EMOJI_RE.sub("", text)
+    text = re.sub(r'[⬝■▣●▸▀▄╹┃╻━┏┓┗┛┣┫┳┻╋┠┨┷┯┥┝┰┱┲┳┴┵┶┷┸┹┺┻┼┽┾┿╀╁╂╃╄╅╆╇╈╉╊╋]+', '', text)
+    text = re.sub(r'[▰▱▔▏▎▍▌▋▊▉]+', '', text)
+    text = ' '.join(text.split())
+    return text.strip()
+
+def ensure_punct(text):
+    if not text:
+        return text
+    if text[-1] in '.!?':
+        return text
+    if text.endswith('...'):
+        return text
+    return text + '.'
+
+def speak_block(text):
+    global _current
+    if not text or len(text) < 4:
+        return
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
+        fname = f.name
+    try:
+        audio, sr = ENGINE.create(text, voice=VOICE, lang=LANC, speed=SPEED)
+        import soundfile as sf
+        sf.write(fname, audio, sr)
+        _current = subprocess.Popen(["paplay", fname],
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # Si el sink no consume (p. ej. SPDIF sin señal), paplay se queda colgado
+        # para siempre y el proceso se acumula en RAM/VRAM. Limite generoso:
+        # 3x la duracion del audio + 30 s.
+        duracion = len(audio) / float(sr)
+        limite = max(60.0, duracion * 3 + 30)
+        try:
+            _current.wait(timeout=limite)
+        except subprocess.TimeoutExpired:
+            sys.stderr.write(f"KOKORO: paplay sin consumo tras {limite:.0f}s; se cancela\n")
+            _current.kill()
+            _current.wait()
+        _current = None
+    except Exception as e:
+        sys.stderr.write(f"KOKORO ERR: {e}\n")
+    finally:
+        try:
+            os.unlink(fname)
+        except OSError:
+            pass
+
+def split_blocks(lines):
+    text = ' '.join(ensure_punct(l) for l in lines if l)
+    if not text:
+        return []
+    parts = []
+    resto = text
+    m = re.match(r'^.{40,}?[.!?]\s+', text)
+    if m and len(text) > 200:
+        parts.append(m.group(0).strip())
+        resto = text[m.end():].strip()
+    if resto:
+        parts.append(resto)
+    return parts
+
+def main():
+    lines = []
+    for line in sys.stdin:
+        line = line.rstrip("\n")
+        clean = clean_line(line)
+        if not clean or len(clean) < 4:
+            continue
+        if clean.lower() in ('build', 'opencode zen', 'max', 'tab', 'agents', 'ctrl+p', 'commands', 'tip'):
+            continue
+        lines.append(clean)
+    if not lines:
+        return
+
+    global ENGINE
+    cfg = EspeakConfig(lib_path="/usr/lib/libespeak-ng.so", data_path="/usr/share/espeak-ng-data")
+    try:
+        ENGINE = Kokoro(KOKO_MODEL, KOKO_VOICES, espeak_config=cfg)
+    except Exception as e:
+        # GPU primero; si falla (VRAM ocupada por Strata/LM Studio), CPU.
+        os.environ["ONNX_PROVIDER"] = "CPUExecutionProvider"
+        sys.stderr.write(f"KOKORO: GPU no disponible ({e}); reintentando en CPU\n")
+        ENGINE = Kokoro(KOKO_MODEL, KOKO_VOICES, espeak_config=cfg)
+
+    for block in split_blocks(lines):
+        speak_block(block)
+
+if __name__ == "__main__":
+    main()
+SPEAKKOKOROEOF
+chmod +x "${LOCAL_BIN}/speak-kokoro-gpu"
+
+# ---- 6c. ver-video (vídeo -> tira de fotogramas + audio transcrito) ----
+log "Instalando script ver-video..."
+cat > "${LOCAL_BIN}/ver-video" << 'VERVIDEOEOF'
+#!/usr/bin/env bash
+# ver-video: convierte un vídeo en algo que OpenCode pueda "ver" y entender.
+#
+# OpenCode solo envía imágenes al modelo (audio y vídeo no llegan, aunque el
+# modelo los soporte). Este script:
+#   1. Extrae N fotogramas repartidos por todo el vídeo.
+#   2. Los monta en una sola imagen (tira de fotogramas).
+#   3. Opcionalmente extrae el audio y lo transcribe con whisper (GPU por defecto,
+#      CPU si Strata/LM Studio ocupan la VRAM).
+#   4. Opcionalmente se lo pregunta al modelo con `opencode run`.
+#
+# Uso:
+#   ver-video video.mp4                 # solo genera la tira y muestra la ruta
+#   ver-video -a video.mp4              # + transcripción del audio
+#   ver-video -p "¿Qué pasa en el vídeo?" video.mp4
+#   ver-video -n 9 -w 640 -a -p "Resume" video.mp4
+#
+# Opciones:
+#   -n N      fotogramas a extraer (def. 6)
+#   -w PX     ancho de cada fotograma (def. 480)
+#   -o RUTA   imagen de salida (def. /tmp/opencode/ver-video/<nombre>.png)
+#   -a        extraer audio y transcribirlo con whisper
+#   -m MODELO modelo de OpenCode (def. opencode-go/mimo-v2.6-flash)
+#   -p TEXTO  pregunta al modelo (adjunta la tira de fotogramas)
+#   -h        ayuda
+set -euo pipefail
+
+N=6
+ANCHO=480
+SALIDA=""
+CON_AUDIO=0
+MODELO="opencode-go/mimo-v2.6-flash"
+PREGUNTA=""
+VIDEO=""
+
+uso() {
+    sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'
+    exit "${1:-0}"
+}
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -n) N="$2"; shift 2 ;;
+        -w) ANCHO="$2"; shift 2 ;;
+        -o) SALIDA="$2"; shift 2 ;;
+        -a) CON_AUDIO=1; shift ;;
+        -m) MODELO="$2"; shift 2 ;;
+        -p) PREGUNTA="$2"; shift 2 ;;
+        -h|--help) uso 0 ;;
+        -*) echo "Opción desconocida: $1" >&2; uso 1 ;;
+        *)
+            if [ -n "$VIDEO" ]; then
+                echo "Solo se admite un vídeo" >&2; uso 1
+            fi
+            VIDEO="$1"; shift ;;
+    esac
+done
+
+[ -n "$VIDEO" ] || { echo "Falta el vídeo. Usa -h para la ayuda." >&2; exit 1; }
+[ -f "$VIDEO" ] || { echo "No existe: $VIDEO" >&2; exit 1; }
+case "$N" in ''|*[!0-9]*) echo "-n debe ser un número" >&2; exit 1 ;; esac
+[ "$N" -ge 1 ] || { echo "-n debe ser >= 1" >&2; exit 1; }
+
+for c in ffmpeg ffprobe; do
+    command -v "$c" >/dev/null 2>&1 || { echo "Falta $c (pacman -S ffmpeg)" >&2; exit 1; }
+done
+
+TMP="$(mktemp -d /tmp/ver-video.XXXXXX)"
+trap 'rm -rf "$TMP"' EXIT
+
+DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$VIDEO" 2>/dev/null || echo 0)
+case "$DUR" in ''|*[!0-9.]*) DUR=0 ;; esac
+
+# Un fotograma cada DUR/N segundos (repartidos por todo el vídeo)
+if awk -v d="$DUR" 'BEGIN{exit !(d>0)}'; then
+    FPS=$(awk -v n="$N" -v d="$DUR" 'BEGIN{ printf "%.6f", n/d }')
+else
+    FPS=1
+fi
+
+ffmpeg -y -loglevel error -i "$VIDEO" \
+    -vf "fps=${FPS},scale=${ANCHO}:-1" -frames:v "$N" \
+    "$TMP/frame-%02d.png" 2>/dev/null || true
+
+shopt -s nullglob
+FRAMES=("$TMP"/frame-*.png)
+shopt -u nullglob
+[ ${#FRAMES[@]} -gt 0 ] || { echo "No se pudo extraer ningún fotograma de $VIDEO" >&2; exit 1; }
+
+# Montaje: hasta 3 columnas; si no hay montage, una fila con convert
+if [ -z "$SALIDA" ]; then
+    BASE=$(basename "$VIDEO"); BASE="${BASE%.*}"
+    SALIDA="/tmp/opencode/ver-video/${BASE}-$(date +%Y%m%d-%H%M%S).png"
+fi
+mkdir -p "$(dirname "$SALIDA")"
+
+COLS=$(( ${#FRAMES[@]} < 3 ? ${#FRAMES[@]} : 3 ))
+if command -v montage >/dev/null 2>&1; then
+    montage "${FRAMES[@]}" -tile "${COLS}x" -geometry +4+4 -background white "$SALIDA"
+elif command -v convert >/dev/null 2>&1; then
+    convert "${FRAMES[@]}" +append "$SALIDA"
+else
+    echo "Hace falta ImageMagick (montage o convert)" >&2; exit 1
+fi
+
+echo "🎞️  Vídeo: $VIDEO"
+awk -v d="$DUR" 'BEGIN{ if (d>0) printf "⏱️  Duración: %.1f s\n", d }'
+echo "🖼️  Tira de fotogramas: $SALIDA (${#FRAMES[@]} de $N)"
+
+TEXTO_AUDIO=""
+if [ "$CON_AUDIO" -eq 1 ]; then
+    echo "🎙️  Extrayendo audio y transcribiendo…"
+    ffmpeg -y -loglevel error -i "$VIDEO" -vn -ac 1 -ar 16000 -c:a pcm_s16le "$TMP/audio.wav" 2>/dev/null || {
+        echo "⚠️  No se pudo extraer el audio (¿el vídeo no tiene pista de audio?)" >&2
+    }
+    if [ -s "$TMP/audio.wav" ]; then
+        if command -v whisper-cli >/dev/null 2>&1; then
+            MODELO_WHISPER="$HOME/.local/share/whisper-cpp/ggml-large-v3-turbo-q5_0.bin"
+            [ -f "$MODELO_WHISPER" ] || MODELO_WHISPER=$(ls "$HOME"/.local/share/whisper-cpp/ggml-*.bin 2>/dev/null | head -1)
+            LIBRE=$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits 2>/dev/null | head -1 | tr -d ' ' || true)
+            EXTRA=()
+            if [ -n "${LIBRE:-}" ] && [ "${LIBRE:-0}" -lt 1536 ] 2>/dev/null; then
+                EXTRA=(-ng)
+            fi
+            TEXTO_AUDIO=$(whisper-cli -m "$MODELO_WHISPER" -f "$TMP/audio.wav" -np -nt -l es "${EXTRA[@]}" 2>/dev/null \
+                | tr '\n' ' ' | sed -E 's/\[[^]]*\]//g; s/^[[:space:]]+//; s/[[:space:]]+$//' || true)
+            if [ -n "$TEXTO_AUDIO" ]; then
+                echo "📝 Audio: $TEXTO_AUDIO"
+            else
+                echo "⚠️  No se pudo transcribir el audio" >&2
+            fi
+        else
+            echo "⚠️  whisper-cli no está instalado; se omite la transcripción" >&2
+        fi
+    fi
+fi
+
+if [ -n "$PREGUNTA" ]; then
+    command -v opencode >/dev/null 2>&1 || { echo "Falta opencode" >&2; exit 1; }
+    PROMPT="$PREGUNTA"
+    if [ -n "$TEXTO_AUDIO" ]; then
+        PROMPT="$PROMPT
+
+Transcripción del audio del vídeo (puede tener errores): $TEXTO_AUDIO"
+    fi
+    echo "🤖 Preguntando a $MODELO…"
+    SKIP_LMSTUDIO=1 SKIP_STRATA=1 opencode run --standalone --model "$MODELO" \
+        --file "$SALIDA" "$PROMPT"
+fi
+VERVIDEOEOF
+chmod +x "${LOCAL_BIN}/ver-video"
+
+# ---- 6d. funciones de perfil en ~/.zshrc (idempotente) ----
+log "Configurando funciones de perfil en ~/.zshrc..."
+cat > "${CONFIG_DIR}/configurar-perfiles-zsh.sh" << 'PERFILESZSH'
+#!/usr/bin/env bash
+# configurar-perfiles-zsh.sh - Añade/actualiza las funciones de perfil de OpenCode
+# en ~/.zshrc de forma idempotente.
+#
+# Funciones que gestiona (dentro de un bloque marcado):
+#   opencode-local / ocv-local   → perfil local con Strata (STRATA=1)
+#   opencode-cloud / ocv-cloud   → perfil cloud (sin modelo local)
+#
+# - Hace copia de seguridad de ~/.zshrc antes de modificarlo.
+# - Si el bloque ya existe, lo reemplaza (no duplica).
+# - Si no existe, lo añade al final.
+# - No toca `ocv` ni ninguna otra función.
+#
+# Uso: bash ~/.config/opencode/configurar-perfiles-zsh.sh [--check]
+set -euo pipefail
+
+ZSHRC="${ZSHRC:-$HOME/.zshrc}"
+MODO="${1:-aplicar}"
+
+python3 - "$ZSHRC" "$MODO" <<'PY'
+import datetime
+import os
+import sys
+
+zshrc = sys.argv[1]
+modo = sys.argv[2]
+
+inicio = "# >>> opencode perfiles locales >>>"
+fin = "# <<< opencode perfiles locales <<<"
+
+bloque = inicio + """
+# Generado por configurar-perfiles-zsh.sh (rev. 16/11/2026). No editar a mano.
+function opencode-local() {
+    STRATA=1 OPENCODE_CONFIG="$HOME/.config/opencode/opencode-local.json" opencode "$@"
+}
+
+function ocv-local() {
+    script -q -f -c "STRATA=1 OPENCODE_CONFIG=$HOME/.config/opencode/opencode-local.json REAL_OPENCODE=/usr/bin/opencode /home/antonio/.local/bin/opencode $*" /dev/null 2>&1
+}
+
+function opencode-cloud() {
+    OPENCODE_CONFIG="$HOME/.config/opencode/opencode-cloud.json" SKIP_LMSTUDIO=1 opencode "$@"
+}
+
+function ocv-cloud() {
+    script -q -f -c "OPENCODE_CONFIG=$HOME/.config/opencode/opencode-cloud.json SKIP_LMSTUDIO=1 REAL_OPENCODE=/usr/bin/opencode /home/antonio/.local/bin/opencode $*" /dev/null 2>&1
+}
+""" + fin
+
+texto = ""
+if os.path.exists(zshrc):
+    texto = open(zshrc, encoding="utf-8").read()
+
+if inicio in texto and fin in texto:
+    a = texto.index(inicio)
+    b = texto.index(fin, a) + len(fin)
+    actual = texto[a:b]
+    if actual == bloque:
+        print("zshrc: bloque ya actualizado, sin cambios")
+        sys.exit(0)
+    if modo == "--check":
+        print("zshrc: el bloque existe pero está desfasado")
+        sys.exit(2)
+    nuevo = texto[:a] + bloque + texto[b:]
+    accion = "bloque actualizado"
+else:
+    if modo == "--check":
+        print("zshrc: falta el bloque de perfiles")
+        sys.exit(2)
+    nuevo = (texto.rstrip("\n") + "\n\n" if texto else "") + bloque + "\n"
+    accion = "bloque añadido"
+
+if modo == "--check":
+    sys.exit(2)
+
+directorio = os.path.dirname(zshrc)
+if directorio:
+    os.makedirs(directorio, exist_ok=True)
+if texto:
+    sello = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    open(f"{zshrc}.bak-{sello}", "w", encoding="utf-8").write(texto)
+open(zshrc, "w", encoding="utf-8").write(nuevo)
+print(f"zshrc: {accion}")
+PY
+PERFILESZSH
+chmod +x "${CONFIG_DIR}/configurar-perfiles-zsh.sh"
+bash "${CONFIG_DIR}/configurar-perfiles-zsh.sh" || log "Aviso: no se pudieron configurar las funciones de perfil"
+
 # ---- 7. tui.json ----
 log "Configurando cli.json..."
 cat > "${CONFIG_DIR}/cli.json" << 'TUIEOF'
@@ -268,8 +707,9 @@ cat > "${CONFIG_DIR}/cli.json" << 'TUIEOF'
     {
       "package": "/home/antonio/.config/opencode/opencode-voice-modified",
       "options": {
-        "endpoint": "http://localhost:4001/v1",
-        "model": "qwen3.8-9b"
+        "endpoint": "http://127.0.0.1:8090/v1",
+        "model": "qwen3.8-flash-next-iq3_xxs",
+        "chatTemplateKwargs": { "enable_thinking": false }
       }
     },
     "-opencode.sidebar.context",

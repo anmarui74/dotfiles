@@ -257,7 +257,11 @@ y **fusiona** la config global con la del perfil (`OPENCODE_CONFIG`).
      - `~/Config/opencode/bootstrap-ocv.sh` → script de instalación desde limpio
      - `restore.sh` (va dentro del tarball, lo genera backup-opencode.sh)
   3. Si el cambio afecta al proceso de instalación/restauración, modifica los scripts para reflejarlo
-- Ejecuta `bash ~/Config/opencode/backup-opencode.sh` para regenerar el tarball con restore.sh actualizado
+- **Comando único (recomendado, desde el 07/11/2026):** `bash ~/.config/opencode/backup-completo.sh`
+  encadena setup → manuales (`check-documentacion.py`) → sync + espejo de Obsidian → comparación
+  SHA256 activo/respaldo → tarball y dotfiles, y sale con código 0/1/2. Flags: `--sin-docs` (omite la
+  verificación de manuales) y `--estricto` (aborta si algún manual está desfasado).
+- O solo el empaquetado: `bash ~/Config/opencode/backup-opencode.sh` para regenerar el tarball con restore.sh actualizado
 - El tarball se genera en `~/Config/opencode/backups/opencode/`
 - **Credenciales de proveedores**: el backup incluye automáticamente
   `~/.local/share/opencode/auth.json` (claves de NVIDIA `nvapi-*` y OpenCode GO `sk-*`)
@@ -329,14 +333,16 @@ y **fusiona** la config global con la del perfil (`OPENCODE_CONFIG`).
 - **Espejo en Obsidian (AUTOMÁTICO):** `sync-opencode.sh` ejecuta `sync-obsidian.sh` en cada ciclo
   (cada 30 min, y con él el backup), y la unidad `sync-obsidian.path` lo lanza al guardar un manual.
   Así que **cualquier cambio en `documentacion/*.md` se refleja solo en el vault**; no hay que lanzarlo a mano.
-- **Revisión de fidelidad (recomendada en cada backup "grande" o cambio relevante):** comprobar que los
-  manuales de `documentacion/` **reflejen la configuración actual** (versión de OpenCode y paquetes,
-  puertos, modelos/agentes, rutas, unidades systemd, timers, estados de PR/issues, listas de claves).
-  Si algo está desfasado, corregirlo (respetando la plantilla de manuales) y el espejo lo propagará.
-- **Qué verifica el backup solo y qué NO:** `check-setup-completo.sh` (que corre en cada backup) compara
-  únicamente los **heredocs embebidos == archivos activos**; de documentación solo embebe/compara
-  `AGENTS.md`, `documentacion/hardware-info.md` y `documentacion/README-hardware.md`. El **resto de manuales
-  NO se revisan solos** → su fidelidad depende de la revisión anterior.
+- **Revisión de fidelidad (automática desde el 07/11/2026):** `check-documentacion.py` deriva de los
+  JSON reales el modelo raíz, los modelos de cada agente, el tamaño del whitelist NVIDIA, el nº de MCP,
+  la versión del CLI y el estado de las dependencias npm, y avisa si un manual no los refleja. También
+  valida la plantilla (H1 + tabla de estado + índice) en los manuales numerados y en el README. Avisa
+  por defecto; con `--estricto` aborta. Log: `data/documentacion-check.log`.
+- **Qué NO se revisa solo:** `check-setup-completo.sh` (en cada backup) compara los **heredocs embebidos
+  == archivos activos** y la **cobertura del instalador**; de documentación solo embebe/compara
+  `AGENTS.md`, `documentacion/hardware-info.md` y `documentacion/README-hardware.md`. El resto de
+  manuales depende de `check-documentacion.py` y de la revisión manual (versión de paquetes, puertos,
+  rutas, unidades systemd, timers, estados de PR/issues, listas de claves).
 
 ## Atención al script setup-opencode-completo.sh (IMPORTANTE)
 El script `~/Config/opencode/sesion-opencode/setup-opencode-completo.sh` es el
@@ -352,8 +358,10 @@ INSTALADOR COMPLETO desde cero. Contiene toda la configuración embebida. Por ta
 - El `backup-opencode.sh` lo incluye automáticamente en el tarball desde
   `~/Config/opencode/sesion-opencode/`.
 - Cuando Antonio pida un backup, DEBES:
-  1. `bash ~/Config/opencode/backup-opencode.sh` — verifica el setup solo (sintaxis,
-     shellcheck, heredocs uno a uno, estructura y comandos) y **aborta** si algo falla.
+  1. `bash ~/.config/opencode/backup-completo.sh` — comando único: verifica el setup
+     (sintaxis, shellcheck, heredocs, estructura, comandos y cobertura), los manuales,
+     sincroniza, espeja el vault, compara hash activo/respaldo y regenera tarball y
+     dotfiles. **Aborta** si algo falla (rc 1; rc 2 si termina con avisos).
   2. Poner al día `~/Documentos/api-keys-opencode.md` (todas las claves vigentes de
      `auth.json` y `.env`, con fecha). El backup lo embebe y avisa si falta alguna.
   3. 🚫 **NO hacer `git commit` ni `git push`**: la copia de dotfiles la deja el backup,
@@ -481,28 +489,32 @@ Los vigilantes `check-timeline-fix`, `check-fix` (#39164), `check-key-l-issue` y
 nohup /opt/google/chrome/google-chrome --user-data-dir="/tmp/chrome-debug-profile" "--profile-directory=DebugProfile" --remote-debugging-port=9222 "--remote-allow-origins=*" about:blank > /dev/null 2>&1 &
 
 ## Carga de motores al abrir opencode/ocv
-Al ejecutar `opencode` u `ocv`, el lanzador `start-opencode-server.sh` prepara el
-motor local ANTES de abrir la TUI. **LM Studio no se arranca nunca por defecto**
-(política del 25/10/2026): solo Strata.
+**Política del 16/11/2026: ningún motor local se arranca solo.** Al ejecutar
+`opencode` u `ocv`, el lanzador `start-opencode-server.sh` abre la TUI **sin cargar
+ningún modelo** (0 GB de VRAM y 0 GB de RAM extra). Los motores se levantan solo si
+Antonio los pide explícitamente.
 
-| Perfil | Strata (:8090) | LM Studio (:1234) | Modelo 9B |
+| Comando | Strata (:8090) | LM Studio (:1234) | Modelo 9B |
 |--------|----------------|-------------------|-----------|
-| `ocv`, `opencode` | ✅ Se arranca si no responde | ❌ **no se toca** | ❌ |
+| `ocv`, `opencode` | ❌ **no se arranca** | ❌ no se toca | ❌ |
+| `ocv-local`, `opencode-local` | ✅ **Strata** (perfil local) | ❌ no se toca | ❌ |
+| `STRATA=1 ocv` | ✅ bajo petición | ❌ no se toca | ❌ |
 | `LMSTUDIO=1 ocv` | ❌ no se arranca | ✅ bajo petición | ✅ se carga |
-| `ocv-local`, `opencode-local` | ❌ `SKIP_STRATA=1` | ✅ bajo petición | ✅ se carga |
 | `ocv-cloud`, `opencode-cloud` | ❌ (perfil nube) | ❌ no se toca | ❌ |
 
 ⚠️ **Nunca se cargan los dos motores a la vez**: con Strata en pie solo quedan
-**~90 MiB libres de VRAM** (Strata usa 14.440 de 16.376 MiB), así que el 9B
+**~400 MiB libres de VRAM** (Strata usa ~15,6 de 16 GB), así que el 9B
 falla con `error loading model: unable to allocate CUDA0 buffer`. Por eso pedir
-LM Studio (`LMSTUDIO=1 ocv`, `ocv-local`) desactiva Strata en ese arranque.
-Para forzar Strata en un perfil que lo omite: `STRATA_FORZAR=1 ocv-local`.
+LM Studio (`LMSTUDIO=1 ocv`) desactiva Strata en ese arranque.
+El perfil local (`ocv-local`/`opencode-local`) usa **Strata** como motor
+predeterminado (16/11/2026); para el 9B, arrancarlo con `LMSTUDIO=1 ocv`.
 Para saltarlo puntualmente: `SKIP_STRATA=1 ocv`.
 
-Si el endpoint `http://127.0.0.1:8090/v1/models` no responde, el lanzador ejecuta
-`systemctl --user start strata` y espera hasta 90 s a que abra el puerto 8090
-(avisa si hay menos de 15 GB de RAM libre). Así el modelo `strata/…` de OpenCode
-siempre está disponible al abrir la TUI.
+Si se pide con `STRATA=1`, el lanzador ejecuta `systemctl --user start strata` y
+espera hasta 90 s a que abra el puerto 8090 (avisa si hay menos de 15 GB de RAM
+libre). Sin esa variable **no se toca Strata**: si el modelo `strata/…` no está
+cargado, la petición fallará hasta que se arranque a mano
+(`systemctl --user start strata` o `STRATA=1 ocv`).
 
 `start-lmstudio.sh` (arranque manual) comprueba primero si el modelo ya está
 cargado en VRAM con `lms ps`. Si está, se omite el `unload/load`. Si Strata sigue
@@ -579,7 +591,7 @@ Resumen de la metodología (en orden, obligatorio):
 
 Whitelist actual (rev. **07/11/2026**): **5 modelos** operativos, con la misma lista en los 3 perfiles. Ese día el check retiró `meta/llama-3.2-11b-vision-instruct` (**HTTP 410 Gone**, fin de vida el 05/11/2026) y dejó como candidato a revisión manual `mistralai/mistral-large-4-1t-a52b` (21,4 tok/s + tool calling OK). El 24/10/2026 salieron `nemotron-3-super-120b-a12b` (HTTP 404), `openai/gpt-oss-20b` (8 tok/s, bajo el mínimo) y `nemotron-3-nano-omni` (503 intermitente); entró `nemotron-3.5-bolt-e4b` (53,9 tok/s). Los retirados devuelven **410 Gone** (end of life) y se eliminan del whitelist. Detalle completo (ranking y descartados) en el markdown citado.
 
-**Modelos de los agentes:** `cloud` (predeterminado), `build`, `plan` y `multimodal` usan el predefinido de OpenCode Go (`opencode-go/deepseek-v4.1-flash`, admite texto + imagen); `local` usa `local/qwen3.8-9b`; `nvidia` usa `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` (Nemotron 3.5 Super VL 120B A12B: **multimodal** texto+imagen, tool calling nativo, ~95 tok/s; desde el 24/10/2026, antes Ultra 550B A55B).
+**Modelos de los agentes:** `cloud` (predeterminado), `build` y `plan` usan el predefinido de OpenCode Go (`opencode-go/deepseek-v4.1-flash`, admite texto + imagen); `multimodal` usa `opencode-go/mimo-v2.6-flash` (MiMo V2.6 Flash, Xiaomi, omnimodal, 1M de contexto; desde el 07/11/2026, antes MiMo V2.5); `local` usa `local/qwen3.8-9b`; `nvidia` usa `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` (Nemotron 3.5 Super VL 120B A12B: **multimodal** texto+imagen, tool calling nativo, ~95 tok/s; desde el 24/10/2026, antes Ultra 550B A55B).
 
 > ⚠️ **Nota V2:** el `model` de un agente **primario** no cambia el modelo de la sesión al seleccionar el agente (la sesión guarda el suyo). Sí se aplica cuando el agente se usa como **subagente** (verificado con `nvidia`).
 
@@ -685,5 +697,5 @@ Iniciar: `python3 ~/.config/opencode/lmstudio-metrics-server.py 4200`
 - ¿Respuesta en español?
 - ¿Fecha/hora en formato España?
 - ¿Decimales con coma?
-- Si pregunta por el tiempo: ¿he usado wttr.in?
+- Si pregunta por el tiempo: ¿he usado AEMET (o wttr.in de respaldo)?
 - ¿He usado la herramienta directamente en vez de describir lo que haría?

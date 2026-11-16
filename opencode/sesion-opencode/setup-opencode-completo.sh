@@ -417,10 +417,10 @@ cat > "$DIR_CONFIG/opencode.json" << 'JSONEOF'
       "model": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b"
     },
     "multimodal": {
-      "description": "Agente multimodal - MiMo V2.5 (Xiaomi, 311B MoE, 1M contexto, omnimodal). Usable como primario (Shift+Tab) y como subagente delegado",
+      "description": "Agente multimodal - MiMo V2.6 Flash (Xiaomi, omnimodal texto + imagen + audio + vídeo, 1M de contexto). Usable como primario (Shift+Tab) y como subagente delegado. Actualizado el 16/11/2026 (audio y vídeo confirmados)",
       "mode": "all",
-      "model": "opencode-go/mimo-v2.5",
-      "system": "Eres un asistente multimodal experto. Analiza imágenes, screenshots y documentos junto con el texto. Para contextos largos, resume, extrae key points y responde con referencias precisas."
+      "model": "opencode-go/mimo-v2.6-flash",
+      "system": "Eres un asistente multimodal experto. Analiza imágenes, screenshots, documentos, vídeos (como tiras de fotogramas) y audio (como transcripción) junto con el texto. Para contextos largos, resume, extrae key points y responde con referencias precisas."
     },
     "flashnext": {
       "model": "flashnext/qwen3.8-flash-next"
@@ -648,8 +648,8 @@ info "opencode-cloud.json creado (perfil cloud)"
 cat > "$DIR_CONFIG/opencode-local.json" << 'LOCALEOF'
 {
   "$schema": "https://opencode.ai/config.json",
-  "default_agent": "local",
-  "model": "local/qwen3.8-9b",
+  "default_agent": "strata",
+  "model": "strata/qwen3.8-flash-next-iq3_xxs",
   "mcp": {
     "servers": {
       "context7": {
@@ -678,6 +678,11 @@ cat > "$DIR_CONFIG/opencode-local.json" << 'LOCALEOF'
         "nvidia/nemotron-3-ultra-550b-a55b"
       ]
     }
+  },
+  "agents": {
+    "title": {
+      "model": "strata/qwen3.8-flash-next-iq3_xxs"
+    }
   }
 }
 LOCALEOF
@@ -695,8 +700,9 @@ cat > "$DIR_CONFIG/cli.json" << 'TUIEOF'
     {
       "package": "/home/antonio/.config/opencode/opencode-voice-modified",
       "options": {
-        "endpoint": "http://localhost:4001/v1",
-        "model": "qwen3.8-9b"
+        "endpoint": "http://127.0.0.1:8090/v1",
+        "model": "qwen3.8-flash-next-iq3_xxs",
+        "chatTemplateKwargs": { "enable_thinking": false }
       }
     },
     "-opencode.sidebar.context",
@@ -1149,11 +1155,14 @@ M = {
     "12-historial-migracion-v2.md": "💻 12 Historial de migración V2.md",
     "13-acceso-movil-servicios.md": "💻 13 Acceso desde el móvil y servicios.md",
     "14-historico-cortes-gpu.md": "💻 14 Histórico de cortes de GPU.md",
+    "15-backup-completo-y-verificacion-manuales.md": "💻 15 Backup completo y verificación de manuales.md",
     "hardware-info.md": "💻 Hardware del equipo.md",
     "README-hardware.md": "💻 README hardware.md",
     "notas-opencode-go.md": "💻 Notas OpenCode Go.md",
     "seguimiento-issue-memory.md": "💻 Seguimiento Issue MCP memory.md",
     "README.md": "💻 README.md",
+    "nota-para-windows-ajuste-contexto.md": "💻 Nota para Windows — ajuste de contexto del modelo.md",
+    "nota-para-opencode-linux-backup.md": "💻 Nota para Linux — flujo de backup y verificación de manuales.md",
     "../data/onlyoffice-ai/ONLYOFFICE-AI-OPENCODE.md": "💻 ONLYOFFICE AI + OpenCode.md",
 }
 
@@ -1888,6 +1897,13 @@ cat > "$DIR_CONFIG/check-setup-completo.sh" << 'CHECK-SETUP_SHEOF'
 #  3. TODOS los heredocs embebidos == archivos activos (uno a uno)
 #  4. Contiene la estructura completa de pasos (1-19 + sub-pasos)
 #  5. Los comandos que usa existen en el sistema
+#  6. Los manuales no llevan más de 120 días sin revisar (aviso)
+#  7. COBERTURA: todo fichero desplegable activo aparece en el instalador
+#     (si falta uno, una instalación desde limpio lo perdería en silencio)
+#
+# NOTA: la comparación SHA256 activo == respaldo NO se hace aquí, porque este
+# script corre ANTES de la copia (un cambio recién guardado daría un falso
+# error). Esa comparación la hace backup-completo.sh en su paso 4/5.
 #
 # Este script se ejecuta AUTOMÁTICAMENTE desde backup-opencode.sh.
 # Si falla algún punto, el backup se ABORTA (no se genera tarball).
@@ -1980,6 +1996,9 @@ archivos = {
     'opencode-go-proxy.py': 'GO_PROXYEOF',
     'data/onlyoffice-ai/inject-go-provider.py': 'INJECTGOEOF',
     'backup-opencode.sh': 'BKUEOF', 'bootstrap-ocv.sh': 'BOOTEOF',
+    'backup-completo.sh': 'BACKUPCOMPLETOEOF',
+    'check-documentacion.py': 'CHECKDOCEOF',
+    'check-setup-completo.sh': 'CHECK-SETUP_SHEOF',
     'settings.lmstudio.json': 'LMSETEOF',
     'package.json': 'ROOTPKGEOF',
     'documentacion/hardware-info.md': 'HWINFOEOF',
@@ -1990,6 +2009,9 @@ archivos = {
 extra_archivos = [
     ('timeline-completo', 'TIMELINE_SHEOF', '/home/antonio/.local/bin/timeline-completo'),
     ('speak', 'SPEAKEOF', '/home/antonio/.local/bin/speak'),
+    ('speak-kokoro-gpu', 'SPEAKKOKOROEOF', '/home/antonio/.local/bin/speak-kokoro-gpu'),
+    ('ver-video', 'VERVIDEOEOF', '/home/antonio/.local/bin/ver-video'),
+    ('configurar-perfiles-zsh.sh', 'PERFILESZSH', '/home/antonio/.config/opencode/configurar-perfiles-zsh.sh'),
     ('package.json (plugin voz)', 'PLUGPKG', '/home/antonio/.config/opencode/opencode-voice-modified/package.json'),
     ('plugin voz index.js', 'PLUGINJS', '/home/antonio/.config/opencode/opencode-voice-modified/index.js'),
     ('plugin voz lib/stt.js', 'STTJS', '/home/antonio/.config/opencode/opencode-voice-modified/lib/stt.js'),
@@ -2116,6 +2138,57 @@ if [ -n "$VIEJOS" ]; then
     WARNINGS=$((WARNINGS+1))
 else
     log "✅ Manuales con revisión reciente (≤120 días)"
+fi
+
+# ─── 8. Cobertura del instalador ───
+# Todo fichero desplegable de la config activa (scripts, JSON, AGENTS.md, .env,
+# plugins y los manuales que el setup embebe) debe aparecer en el instalador.
+# Si falta uno, una instalación desde limpio lo perdería SIN AVISAR.
+COB_RESULT=$(python3 - "$SETUP" "$ACTIVO" << 'PYEOF'
+import glob, os, sys
+
+setup_path, activo = sys.argv[1], sys.argv[2]
+setup = open(setup_path, encoding="utf-8", errors="replace").read()
+
+ficheros = []
+for f in sorted(os.listdir(activo)):
+    ruta = os.path.join(activo, f)
+    if not os.path.isfile(ruta):
+        continue
+    if ".bak" in f or f in ("package-lock.json", "service.json"):
+        continue
+    if f.endswith((".sh", ".py", ".js", ".json")) or f in ("AGENTS.md", ".env"):
+        ficheros.append(f)
+
+for f in sorted(glob.glob(os.path.join(activo, "plugins", "**", "*"), recursive=True)):
+    if os.path.isfile(f):
+        ficheros.append(os.path.relpath(f, activo))
+
+for f in ("documentacion/hardware-info.md", "documentacion/README-hardware.md"):
+    ficheros.append(f)
+
+falta = [f for f in ficheros if f not in setup]
+print(f"TOTAL:{len(ficheros)}")
+print(f"OK:{len(ficheros) - len(falta)}")
+for f in falta:
+    print(f"FALTA:{f}")
+PYEOF
+)
+
+COB_TOTAL=$(echo "$COB_RESULT" | grep '^TOTAL:' | cut -d: -f2)
+COB_OK=$(echo "$COB_RESULT" | grep '^OK:' | cut -d: -f2)
+COB_FALTAN=$(echo "$COB_RESULT" | grep '^FALTA:' | sed 's/^FALTA://')
+
+if [ -n "$COB_FALTAN" ]; then
+    log "❌ ERROR: ficheros desplegables que NO están en el instalador:"
+    echo "$COB_FALTAN" | while IFS= read -r f; do log "   · $f"; done
+    log "   Añádelos al setup-opencode-completo.sh (heredoc + chmod) antes del backup."
+    ERRORS=$((ERRORS+1))
+elif [ -z "$COB_OK" ]; then
+    log "❌ ERROR: la comprobación de cobertura falló (python)"
+    ERRORS=$((ERRORS+1))
+else
+    log "✅ Cobertura del instalador: ${COB_OK}/${COB_TOTAL:-0} ficheros desplegables incluidos"
 fi
 
 # ─── Resultado final ───
@@ -2625,7 +2698,11 @@ y **fusiona** la config global con la del perfil (`OPENCODE_CONFIG`).
      - `~/Config/opencode/bootstrap-ocv.sh` → script de instalación desde limpio
      - `restore.sh` (va dentro del tarball, lo genera backup-opencode.sh)
   3. Si el cambio afecta al proceso de instalación/restauración, modifica los scripts para reflejarlo
-- Ejecuta `bash ~/Config/opencode/backup-opencode.sh` para regenerar el tarball con restore.sh actualizado
+- **Comando único (recomendado, desde el 07/11/2026):** `bash ~/.config/opencode/backup-completo.sh`
+  encadena setup → manuales (`check-documentacion.py`) → sync + espejo de Obsidian → comparación
+  SHA256 activo/respaldo → tarball y dotfiles, y sale con código 0/1/2. Flags: `--sin-docs` (omite la
+  verificación de manuales) y `--estricto` (aborta si algún manual está desfasado).
+- O solo el empaquetado: `bash ~/Config/opencode/backup-opencode.sh` para regenerar el tarball con restore.sh actualizado
 - El tarball se genera en `~/Config/opencode/backups/opencode/`
 - **Credenciales de proveedores**: el backup incluye automáticamente
   `~/.local/share/opencode/auth.json` (claves de NVIDIA `nvapi-*` y OpenCode GO `sk-*`)
@@ -2697,14 +2774,16 @@ y **fusiona** la config global con la del perfil (`OPENCODE_CONFIG`).
 - **Espejo en Obsidian (AUTOMÁTICO):** `sync-opencode.sh` ejecuta `sync-obsidian.sh` en cada ciclo
   (cada 30 min, y con él el backup), y la unidad `sync-obsidian.path` lo lanza al guardar un manual.
   Así que **cualquier cambio en `documentacion/*.md` se refleja solo en el vault**; no hay que lanzarlo a mano.
-- **Revisión de fidelidad (recomendada en cada backup "grande" o cambio relevante):** comprobar que los
-  manuales de `documentacion/` **reflejen la configuración actual** (versión de OpenCode y paquetes,
-  puertos, modelos/agentes, rutas, unidades systemd, timers, estados de PR/issues, listas de claves).
-  Si algo está desfasado, corregirlo (respetando la plantilla de manuales) y el espejo lo propagará.
-- **Qué verifica el backup solo y qué NO:** `check-setup-completo.sh` (que corre en cada backup) compara
-  únicamente los **heredocs embebidos == archivos activos**; de documentación solo embebe/compara
-  `AGENTS.md`, `documentacion/hardware-info.md` y `documentacion/README-hardware.md`. El **resto de manuales
-  NO se revisan solos** → su fidelidad depende de la revisión anterior.
+- **Revisión de fidelidad (automática desde el 07/11/2026):** `check-documentacion.py` deriva de los
+  JSON reales el modelo raíz, los modelos de cada agente, el tamaño del whitelist NVIDIA, el nº de MCP,
+  la versión del CLI y el estado de las dependencias npm, y avisa si un manual no los refleja. También
+  valida la plantilla (H1 + tabla de estado + índice) en los manuales numerados y en el README. Avisa
+  por defecto; con `--estricto` aborta. Log: `data/documentacion-check.log`.
+- **Qué NO se revisa solo:** `check-setup-completo.sh` (en cada backup) compara los **heredocs embebidos
+  == archivos activos** y la **cobertura del instalador**; de documentación solo embebe/compara
+  `AGENTS.md`, `documentacion/hardware-info.md` y `documentacion/README-hardware.md`. El resto de
+  manuales depende de `check-documentacion.py` y de la revisión manual (versión de paquetes, puertos,
+  rutas, unidades systemd, timers, estados de PR/issues, listas de claves).
 
 ## Atención al script setup-opencode-completo.sh (IMPORTANTE)
 El script `~/Config/opencode/sesion-opencode/setup-opencode-completo.sh` es el
@@ -2720,8 +2799,10 @@ INSTALADOR COMPLETO desde cero. Contiene toda la configuración embebida. Por ta
 - El `backup-opencode.sh` lo incluye automáticamente en el tarball desde
   `~/Config/opencode/sesion-opencode/`.
 - Cuando Antonio pida un backup, DEBES:
-  1. `bash ~/Config/opencode/backup-opencode.sh` — verifica el setup solo (sintaxis,
-     shellcheck, heredocs uno a uno, estructura y comandos) y **aborta** si algo falla.
+  1. `bash ~/.config/opencode/backup-completo.sh` — comando único: verifica el setup
+     (sintaxis, shellcheck, heredocs, estructura, comandos y cobertura), los manuales,
+     sincroniza, espeja el vault, compara hash activo/respaldo y regenera tarball y
+     dotfiles. **Aborta** si algo falla (rc 1; rc 2 si termina con avisos).
   2. Poner al día `~/Documentos/api-keys-opencode.md` (todas las claves vigentes de
      `auth.json` y `.env`, con fecha). El backup lo embebe y avisa si falta alguna.
   3. 🚫 **NO hacer `git commit` ni `git push`**: la copia de dotfiles la deja el backup,
@@ -2849,28 +2930,32 @@ Los vigilantes `check-timeline-fix`, `check-fix` (#39164), `check-key-l-issue` y
 nohup /opt/google/chrome/google-chrome --user-data-dir="/tmp/chrome-debug-profile" "--profile-directory=DebugProfile" --remote-debugging-port=9222 "--remote-allow-origins=*" about:blank > /dev/null 2>&1 &
 
 ## Carga de motores al abrir opencode/ocv
-Al ejecutar `opencode` u `ocv`, el lanzador `start-opencode-server.sh` prepara el
-motor local ANTES de abrir la TUI. **LM Studio no se arranca nunca por defecto**
-(política del 25/10/2026): solo Strata.
+**Política del 16/11/2026: ningún motor local se arranca solo.** Al ejecutar
+`opencode` u `ocv`, el lanzador `start-opencode-server.sh` abre la TUI **sin cargar
+ningún modelo** (0 GB de VRAM y 0 GB de RAM extra). Los motores se levantan solo si
+Antonio los pide explícitamente.
 
-| Perfil | Strata (:8090) | LM Studio (:1234) | Modelo 9B |
+| Comando | Strata (:8090) | LM Studio (:1234) | Modelo 9B |
 |--------|----------------|-------------------|-----------|
-| `ocv`, `opencode` | ✅ Se arranca si no responde | ❌ **no se toca** | ❌ |
+| `ocv`, `opencode` | ❌ **no se arranca** | ❌ no se toca | ❌ |
+| `ocv-local`, `opencode-local` | ✅ **Strata** (perfil local) | ❌ no se toca | ❌ |
+| `STRATA=1 ocv` | ✅ bajo petición | ❌ no se toca | ❌ |
 | `LMSTUDIO=1 ocv` | ❌ no se arranca | ✅ bajo petición | ✅ se carga |
-| `ocv-local`, `opencode-local` | ❌ `SKIP_STRATA=1` | ✅ bajo petición | ✅ se carga |
 | `ocv-cloud`, `opencode-cloud` | ❌ (perfil nube) | ❌ no se toca | ❌ |
 
 ⚠️ **Nunca se cargan los dos motores a la vez**: con Strata en pie solo quedan
-**~90 MiB libres de VRAM** (Strata usa 14.440 de 16.376 MiB), así que el 9B
+**~400 MiB libres de VRAM** (Strata usa ~15,6 de 16 GB), así que el 9B
 falla con `error loading model: unable to allocate CUDA0 buffer`. Por eso pedir
-LM Studio (`LMSTUDIO=1 ocv`, `ocv-local`) desactiva Strata en ese arranque.
-Para forzar Strata en un perfil que lo omite: `STRATA_FORZAR=1 ocv-local`.
+LM Studio (`LMSTUDIO=1 ocv`) desactiva Strata en ese arranque.
+El perfil local (`ocv-local`/`opencode-local`) usa **Strata** como motor
+predeterminado (16/11/2026); para el 9B, arrancarlo con `LMSTUDIO=1 ocv`.
 Para saltarlo puntualmente: `SKIP_STRATA=1 ocv`.
 
-Si el endpoint `http://127.0.0.1:8090/v1/models` no responde, el lanzador ejecuta
-`systemctl --user start strata` y espera hasta 90 s a que abra el puerto 8090
-(avisa si hay menos de 15 GB de RAM libre). Así el modelo `strata/…` de OpenCode
-siempre está disponible al abrir la TUI.
+Si se pide con `STRATA=1`, el lanzador ejecuta `systemctl --user start strata` y
+espera hasta 90 s a que abra el puerto 8090 (avisa si hay menos de 15 GB de RAM
+libre). Sin esa variable **no se toca Strata**: si el modelo `strata/…` no está
+cargado, la petición fallará hasta que se arranque a mano
+(`systemctl --user start strata` o `STRATA=1 ocv`).
 
 `start-lmstudio.sh` (arranque manual) comprueba primero si el modelo ya está
 cargado en VRAM con `lms ps`. Si está, se omite el `unload/load`. Si Strata sigue
@@ -2947,7 +3032,7 @@ Resumen de la metodología (en orden, obligatorio):
 
 Whitelist actual (rev. **07/11/2026**): **5 modelos** operativos, con la misma lista en los 3 perfiles. Ese día el check retiró `meta/llama-3.2-11b-vision-instruct` (**HTTP 410 Gone**, fin de vida el 05/11/2026) y dejó como candidato a revisión manual `mistralai/mistral-large-4-1t-a52b` (21,4 tok/s + tool calling OK). El 24/10/2026 salieron `nemotron-3-super-120b-a12b` (HTTP 404), `openai/gpt-oss-20b` (8 tok/s, bajo el mínimo) y `nemotron-3-nano-omni` (503 intermitente); entró `nemotron-3.5-bolt-e4b` (53,9 tok/s). Los retirados devuelven **410 Gone** (end of life) y se eliminan del whitelist. Detalle completo (ranking y descartados) en el markdown citado.
 
-**Modelos de los agentes:** `cloud` (predeterminado), `build`, `plan` y `multimodal` usan el predefinido de OpenCode Go (`opencode-go/deepseek-v4.1-flash`, admite texto + imagen); `local` usa `local/qwen3.8-9b`; `nvidia` usa `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` (Nemotron 3.5 Super VL 120B A12B: **multimodal** texto+imagen, tool calling nativo, ~95 tok/s; desde el 24/10/2026, antes Ultra 550B A55B).
+**Modelos de los agentes:** `cloud` (predeterminado), `build` y `plan` usan el predefinido de OpenCode Go (`opencode-go/deepseek-v4.1-flash`, admite texto + imagen); `multimodal` usa `opencode-go/mimo-v2.6-flash` (MiMo V2.6 Flash, Xiaomi, omnimodal, 1M de contexto; desde el 07/11/2026, antes MiMo V2.5); `local` usa `local/qwen3.8-9b`; `nvidia` usa `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` (Nemotron 3.5 Super VL 120B A12B: **multimodal** texto+imagen, tool calling nativo, ~95 tok/s; desde el 24/10/2026, antes Ultra 550B A55B).
 
 > ⚠️ **Nota V2:** el `model` de un agente **primario** no cambia el modelo de la sesión al seleccionar el agente (la sesión guarda el suyo). Sí se aplica cuando el agente se usa como **subagente** (verificado con `nvidia`).
 
@@ -3053,7 +3138,7 @@ Iniciar: `python3 ~/.config/opencode/lmstudio-metrics-server.py 4200`
 - ¿Respuesta en español?
 - ¿Fecha/hora en formato España?
 - ¿Decimales con coma?
-- Si pregunta por el tiempo: ¿he usado wttr.in?
+- Si pregunta por el tiempo: ¿he usado AEMET (o wttr.in de respaldo)?
 - ¿He usado la herramienta directamente en vez de describir lo que haría?
 AGEOF
 info "AGENTS.md creado"
@@ -3737,16 +3822,19 @@ cat > "$DIR_CONFIG/start-opencode-server.sh" << 'STARTEOF'
 # Por eso el lanzador carga UNO u OTRO, nunca los dos (pediría RAM/VRAM a la vez y el
 # 9B acabaría en CPU o directamente fallando).
 #
-# POLÍTICA (25/10/2026): LM Studio NO arranca nunca por defecto. `ocv` y `opencode`
-# solo levantan Strata. LM Studio se carga únicamente bajo petición explícita:
-#   LMSTUDIO=1 ocv        → LM Studio + modelo + proxy (y NO Strata)
-#   ocv-local             → perfil del 9B (equivale a pedirlo)
+# POLÍTICA (16/11/2026): NINGÚN motor local se arranca sin petición explícita.
+# `ocv` y `opencode` abren la TUI sin cargar modelos (0 GB de VRAM y 0 GB de RAM extra).
+# Bajo petición:
+#   STRATA=1 ocv          → Strata + Qwen3.8-Flash-Next (:8090)
+#   LMSTUDIO=1 ocv        → LM Studio + modelo + proxy
+#   ocv-local             → perfil local, con Strata por defecto (STRATA=1)
 #
 # Variables de control:
+#   STRATA=1         → arranca Strata bajo petición
 #   LMSTUDIO=1       → arranca LM Studio bajo petición (desactiva Strata)
 #   SKIP_LMSTUDIO=1  → no toca LM Studio (perfiles cloud / pruebas)
 #   SKIP_STRATA=1    → no arranca Strata (perfil del 9B: ocv-local)
-#   STRATA_FORZAR=1  → arranca Strata aunque venga SKIP_STRATA/SKIP_LMSTUDIO
+#   STRATA_FORZAR=1  → alias de STRATA=1 (compatibilidad)
 set -e
 
 # Colores para output
@@ -3784,16 +3872,17 @@ liberar_lmstudio() {
     "$lms" unload --all >/dev/null 2>&1 || aviso "No se pudo descargar el modelo de LM Studio."
 }
 
-# ¿Este perfil lleva Strata? El perfil cloud no (gasta 52 GB para un proveedor que allí
-# no se usa) y el perfil del 9B tampoco (SKIP_STRATA=1).
+# ¿Arrancar Strata? Solo si se pide EXPLÍCITAMENTE (política 16/11/2026).
 strata_habilitado() {
-    if [ -n "$STRATA_FORZAR" ]; then
-        return 0
+    # Sin petición explícita no se carga nada.
+    if [ -z "$STRATA" ] && [ -z "$STRATA_FORZAR" ]; then
+        return 1
     fi
+    # SKIP siempre gana.
+    [ -n "$SKIP_STRATA" ] && return 1
     # Si se ha pedido LM Studio, Strata NO se arranca: no caben los dos.
     [ -n "$LMSTUDIO" ] && return 1
-    [ -n "$SKIP_STRATA" ] && return 1
-    [ -n "$SKIP_LMSTUDIO" ] && return 1
+    # El perfil cloud no lleva motor local.
     case "${OPENCODE_CONFIG:-}" in
         *cloud*) return 1 ;;
     esac
@@ -3836,25 +3925,25 @@ asegurar_strata() {
     return 1
 }
 
-# 1. LM Studio: NUNCA por defecto (política 25/10/2026). Solo bajo petición explícita:
-#    LMSTUDIO=1, o el perfil del 9B (ocv-local/opencode-local usan SKIP_STRATA=1).
+# 1. LM Studio: NUNCA por defecto. Solo bajo petición explícita con LMSTUDIO=1
+#    (el perfil local ya no lo pide: `ocv-local` usa Strata).
 if [ -n "$SKIP_LMSTUDIO" ]; then
     aviso "Perfil cloud: NO se toca LM Studio ni se carga modelo local en VRAM."
-elif [ -n "$LMSTUDIO" ] || [ -n "$SKIP_STRATA" ]; then
+elif [ -n "$LMSTUDIO" ]; then
     info "LM Studio solicitado: cargando servidor + modelo Qwen3.8-9B + proxy..."
     bash "$LMS_SCRIPT" || {
         error "Falló al cargar LM Studio + modelo."
         exit 1
     }
 else
-    info "LM Studio no se arranca por defecto (solo bajo petición: LMSTUDIO=1 ocv, ocv-local o start-lmstudio.sh)."
+    info "LM Studio no se arranca por defecto (solo bajo petición: LMSTUDIO=1 ocv o start-lmstudio.sh)."
 fi
 
-# 2. Strata (motor principal local)
+# 2. Strata (motor local, solo bajo petición explícita)
 if strata_habilitado; then
     asegurar_strata || true
 else
-    aviso "Strata no se arranca en este perfil (SKIP_STRATA=1 o perfil cloud). Forzar: STRATA_FORZAR=1"
+    aviso "Strata no se arranca (sin petición explícita). Para cargarlo: STRATA=1 ocv"
 fi
 
 # 3. Ejecutar OpenCode (binario real)
@@ -3863,6 +3952,97 @@ exec "${REAL_OPENCODE}" "$@"
 STARTEOF
 chmod +x "$DIR_CONFIG/start-opencode-server.sh"
 info "start-opencode-server.sh creado"
+
+echo "--- 12b/19: configurar-perfiles-zsh.sh ---"
+cat > "$DIR_CONFIG/configurar-perfiles-zsh.sh" << 'PERFILESZSH'
+#!/usr/bin/env bash
+# configurar-perfiles-zsh.sh - Añade/actualiza las funciones de perfil de OpenCode
+# en ~/.zshrc de forma idempotente.
+#
+# Funciones que gestiona (dentro de un bloque marcado):
+#   opencode-local / ocv-local   → perfil local con Strata (STRATA=1)
+#   opencode-cloud / ocv-cloud   → perfil cloud (sin modelo local)
+#
+# - Hace copia de seguridad de ~/.zshrc antes de modificarlo.
+# - Si el bloque ya existe, lo reemplaza (no duplica).
+# - Si no existe, lo añade al final.
+# - No toca `ocv` ni ninguna otra función.
+#
+# Uso: bash ~/.config/opencode/configurar-perfiles-zsh.sh [--check]
+set -euo pipefail
+
+ZSHRC="${ZSHRC:-$HOME/.zshrc}"
+MODO="${1:-aplicar}"
+
+python3 - "$ZSHRC" "$MODO" <<'PY'
+import datetime
+import os
+import sys
+
+zshrc = sys.argv[1]
+modo = sys.argv[2]
+
+inicio = "# >>> opencode perfiles locales >>>"
+fin = "# <<< opencode perfiles locales <<<"
+
+bloque = inicio + """
+# Generado por configurar-perfiles-zsh.sh (rev. 16/11/2026). No editar a mano.
+function opencode-local() {
+    STRATA=1 OPENCODE_CONFIG="$HOME/.config/opencode/opencode-local.json" opencode "$@"
+}
+
+function ocv-local() {
+    script -q -f -c "STRATA=1 OPENCODE_CONFIG=$HOME/.config/opencode/opencode-local.json REAL_OPENCODE=/usr/bin/opencode /home/antonio/.local/bin/opencode $*" /dev/null 2>&1
+}
+
+function opencode-cloud() {
+    OPENCODE_CONFIG="$HOME/.config/opencode/opencode-cloud.json" SKIP_LMSTUDIO=1 opencode "$@"
+}
+
+function ocv-cloud() {
+    script -q -f -c "OPENCODE_CONFIG=$HOME/.config/opencode/opencode-cloud.json SKIP_LMSTUDIO=1 REAL_OPENCODE=/usr/bin/opencode /home/antonio/.local/bin/opencode $*" /dev/null 2>&1
+}
+""" + fin
+
+texto = ""
+if os.path.exists(zshrc):
+    texto = open(zshrc, encoding="utf-8").read()
+
+if inicio in texto and fin in texto:
+    a = texto.index(inicio)
+    b = texto.index(fin, a) + len(fin)
+    actual = texto[a:b]
+    if actual == bloque:
+        print("zshrc: bloque ya actualizado, sin cambios")
+        sys.exit(0)
+    if modo == "--check":
+        print("zshrc: el bloque existe pero está desfasado")
+        sys.exit(2)
+    nuevo = texto[:a] + bloque + texto[b:]
+    accion = "bloque actualizado"
+else:
+    if modo == "--check":
+        print("zshrc: falta el bloque de perfiles")
+        sys.exit(2)
+    nuevo = (texto.rstrip("\n") + "\n\n" if texto else "") + bloque + "\n"
+    accion = "bloque añadido"
+
+if modo == "--check":
+    sys.exit(2)
+
+directorio = os.path.dirname(zshrc)
+if directorio:
+    os.makedirs(directorio, exist_ok=True)
+if texto:
+    sello = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    open(f"{zshrc}.bak-{sello}", "w", encoding="utf-8").write(texto)
+open(zshrc, "w", encoding="utf-8").write(nuevo)
+print(f"zshrc: {accion}")
+PY
+PERFILESZSH
+chmod +x "$DIR_CONFIG/configurar-perfiles-zsh.sh"
+info "configurar-perfiles-zsh.sh creado"
+bash "$DIR_CONFIG/configurar-perfiles-zsh.sh" || warn "No se pudieron configurar las funciones de perfil en ~/.zshrc"
 
 # ── start-opencode.sh: lanzador que verifica/arranca LM Studio y abre OpenCode ──
 cat > "$DIR_CONFIG/start-opencode.sh" << 'OPENCODEEOF'
@@ -6034,6 +6214,445 @@ if __name__ == "__main__":
 SPEAKEOF
 chmod +x "${LOCAL_BIN}/speak"
 
+# ---- 6b. speak-kokoro-gpu (TTS Kokoro; GPU por defecto, CPU de respaldo) ----
+log "Instalando script speak-kokoro-gpu..."
+cat > "${LOCAL_BIN}/speak-kokoro-gpu" << 'SPEAKKOKOROEOF'
+#!/home/antonio/.local/share/tts-local/venv313/bin/python3
+"""speak-kokoro-gpu: locucion local con Kokoro v1.0. GPU (CUDA) por defecto.
+
+Misma interfaz que speak. Elige la voz ef_dora (Dora, femenina) por defecto.
+Usa CUDAExecutionProvider (sin TensorRT) en la RTX 4070 Ti SUPER: ~3,7x mas
+rapido que CPU en textos largos (RTF ~0,038). Si la VRAM esta ocupada por
+Strata/LM Studio, usa CPU automaticamente (sigue siendo mas rapido que tiempo
+real: ~1,3 s para 4 s de audio).
+
+Uso:
+    echo "Hola Antonio" | speak-kokoro-gpu
+    cat respuesta.txt | speak-kokoro-gpu
+
+Se pueden elegir otras voces de Kokoro v1.0 en espanol via env:
+    VOZ=em_alex speak-kokoro-gpu < texto
+"""
+import os
+import subprocess
+
+
+def _elegir_provider():
+    """GPU (CUDA) por defecto; CPU solo si no hay VRAM suficiente.
+
+    Con Strata activo quedan ~300 MiB libres: el arranque en CUDA falla
+    (BFCArena: Failed to allocate memory), así que se empieza en CPU. En cuanto
+    haya VRAM libre (Strata/LM Studio parados) se usa CUDA automáticamente.
+    Se puede forzar con ONNX_PROVIDER=CPUExecutionProvider o CUDAExecutionProvider.
+    """
+    if os.environ.get("ONNX_PROVIDER"):
+        return os.environ["ONNX_PROVIDER"]
+    try:
+        salida = subprocess.run(
+            ["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
+            capture_output=True, text=True, timeout=2,
+        ).stdout.strip().splitlines()
+        libre = int(salida[0].strip()) if salida else None
+    except Exception:
+        libre = None
+    if libre is not None and libre < 1536:
+        return "CPUExecutionProvider"
+    return "CUDAExecutionProvider"
+
+
+os.environ.setdefault("ONNX_PROVIDER", _elegir_provider())
+os.environ.setdefault("CUDA_MODULE_LOADING", "LAZY")
+os.environ.setdefault("ORT_LOGGING_LEVEL", "3")
+
+import sys
+sys.path.insert(0, "/home/antonio/.local/share/tts-local/venv313/lib/python3.13/site-packages")
+
+import re
+import subprocess
+import tempfile
+import signal
+
+from kokoro_onnx import Kokoro, EspeakConfig
+
+KOKO_MODEL = os.path.expanduser("~/.local/share/kokoro/kokoro-v1.0.onnx")
+KOKO_VOICES = os.path.expanduser("~/.local/share/kokoro/voices-v1.0.bin")
+VOICE = os.environ.get("SPEAK_VOICE_KOKORO", "ef_dora")
+LANC = "es"
+SPEED = float(os.environ.get("SPEAK_SPEED", "1.0"))
+
+ANSI_RE = re.compile(r'\x1b\[[0-9;]*[a-zA-Z]|\x1b\][^\x1b]*\x1b\\|\x1b[PX^_]|[^\x1b]*\x1b\\|\x1b][0-9;]*[\x07\x1b]|\x1b[=<>FGH]|\x1b[NOPQ\\]')
+BOX_RE = re.compile(r'[\u2500-\u257f\u2580-\u259f\u25a0-\u25ff]')
+EMOJI_RE = re.compile(
+    '['
+    '\U0001F300-\U0001F9FF'
+    '\U0001FA00-\U0001FA6F'
+    '\U0001FA70-\U0001FAFF'
+    '\u2600-\u27BF'
+    '\u2300-\u23FF'
+    '\u25A0-\u25FF'
+    '\u2B05-\u2B55'
+    '\u2934-\u2935'
+    '\u3030\u303D'
+    '\u3297\u3299'
+    '\uFE00-\uFE0F'
+    '\u200D'
+    ']+'
+)
+
+_current = None  # proceso paplay en curso (SIGTERM)
+
+def _sigterm(signum, frame):
+    global _current
+    if _current and _current.poll() is None:
+        try:
+            _current.kill()
+        except Exception:
+            pass
+    sys.exit(0)
+
+signal.signal(signal.SIGTERM, _sigterm)
+
+def clean_line(text):
+    text = ANSI_RE.sub("", text)
+    text = BOX_RE.sub("", text)
+    text = EMOJI_RE.sub("", text)
+    text = re.sub(r'[⬝■▣●▸▀▄╹┃╻━┏┓┗┛┣┫┳┻╋┠┨┷┯┥┝┰┱┲┳┴┵┶┷┸┹┺┻┼┽┾┿╀╁╂╃╄╅╆╇╈╉╊╋]+', '', text)
+    text = re.sub(r'[▰▱▔▏▎▍▌▋▊▉]+', '', text)
+    text = ' '.join(text.split())
+    return text.strip()
+
+def ensure_punct(text):
+    if not text:
+        return text
+    if text[-1] in '.!?':
+        return text
+    if text.endswith('...'):
+        return text
+    return text + '.'
+
+def speak_block(text):
+    global _current
+    if not text or len(text) < 4:
+        return
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
+        fname = f.name
+    try:
+        audio, sr = ENGINE.create(text, voice=VOICE, lang=LANC, speed=SPEED)
+        import soundfile as sf
+        sf.write(fname, audio, sr)
+        _current = subprocess.Popen(["paplay", fname],
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # Si el sink no consume (p. ej. SPDIF sin señal), paplay se queda colgado
+        # para siempre y el proceso se acumula en RAM/VRAM. Limite generoso:
+        # 3x la duracion del audio + 30 s.
+        duracion = len(audio) / float(sr)
+        limite = max(60.0, duracion * 3 + 30)
+        try:
+            _current.wait(timeout=limite)
+        except subprocess.TimeoutExpired:
+            sys.stderr.write(f"KOKORO: paplay sin consumo tras {limite:.0f}s; se cancela\n")
+            _current.kill()
+            _current.wait()
+        _current = None
+    except Exception as e:
+        sys.stderr.write(f"KOKORO ERR: {e}\n")
+    finally:
+        try:
+            os.unlink(fname)
+        except OSError:
+            pass
+
+def split_blocks(lines):
+    text = ' '.join(ensure_punct(l) for l in lines if l)
+    if not text:
+        return []
+    parts = []
+    resto = text
+    m = re.match(r'^.{40,}?[.!?]\s+', text)
+    if m and len(text) > 200:
+        parts.append(m.group(0).strip())
+        resto = text[m.end():].strip()
+    if resto:
+        parts.append(resto)
+    return parts
+
+def main():
+    lines = []
+    for line in sys.stdin:
+        line = line.rstrip("\n")
+        clean = clean_line(line)
+        if not clean or len(clean) < 4:
+            continue
+        if clean.lower() in ('build', 'opencode zen', 'max', 'tab', 'agents', 'ctrl+p', 'commands', 'tip'):
+            continue
+        lines.append(clean)
+    if not lines:
+        return
+
+    global ENGINE
+    cfg = EspeakConfig(lib_path="/usr/lib/libespeak-ng.so", data_path="/usr/share/espeak-ng-data")
+    try:
+        ENGINE = Kokoro(KOKO_MODEL, KOKO_VOICES, espeak_config=cfg)
+    except Exception as e:
+        # GPU primero; si falla (VRAM ocupada por Strata/LM Studio), CPU.
+        os.environ["ONNX_PROVIDER"] = "CPUExecutionProvider"
+        sys.stderr.write(f"KOKORO: GPU no disponible ({e}); reintentando en CPU\n")
+        ENGINE = Kokoro(KOKO_MODEL, KOKO_VOICES, espeak_config=cfg)
+
+    for block in split_blocks(lines):
+        speak_block(block)
+
+if __name__ == "__main__":
+    main()
+SPEAKKOKOROEOF
+chmod +x "${LOCAL_BIN}/speak-kokoro-gpu"
+
+# ---- 6c. ver-video (vídeo -> tira de fotogramas + audio transcrito) ----
+log "Instalando script ver-video..."
+cat > "${LOCAL_BIN}/ver-video" << 'VERVIDEOEOF'
+#!/usr/bin/env bash
+# ver-video: convierte un vídeo en algo que OpenCode pueda "ver" y entender.
+#
+# OpenCode solo envía imágenes al modelo (audio y vídeo no llegan, aunque el
+# modelo los soporte). Este script:
+#   1. Extrae N fotogramas repartidos por todo el vídeo.
+#   2. Los monta en una sola imagen (tira de fotogramas).
+#   3. Opcionalmente extrae el audio y lo transcribe con whisper (GPU por defecto,
+#      CPU si Strata/LM Studio ocupan la VRAM).
+#   4. Opcionalmente se lo pregunta al modelo con `opencode run`.
+#
+# Uso:
+#   ver-video video.mp4                 # solo genera la tira y muestra la ruta
+#   ver-video -a video.mp4              # + transcripción del audio
+#   ver-video -p "¿Qué pasa en el vídeo?" video.mp4
+#   ver-video -n 9 -w 640 -a -p "Resume" video.mp4
+#
+# Opciones:
+#   -n N      fotogramas a extraer (def. 6)
+#   -w PX     ancho de cada fotograma (def. 480)
+#   -o RUTA   imagen de salida (def. /tmp/opencode/ver-video/<nombre>.png)
+#   -a        extraer audio y transcribirlo con whisper
+#   -m MODELO modelo de OpenCode (def. opencode-go/mimo-v2.6-flash)
+#   -p TEXTO  pregunta al modelo (adjunta la tira de fotogramas)
+#   -h        ayuda
+set -euo pipefail
+
+N=6
+ANCHO=480
+SALIDA=""
+CON_AUDIO=0
+MODELO="opencode-go/mimo-v2.6-flash"
+PREGUNTA=""
+VIDEO=""
+
+uso() {
+    sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'
+    exit "${1:-0}"
+}
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -n) N="$2"; shift 2 ;;
+        -w) ANCHO="$2"; shift 2 ;;
+        -o) SALIDA="$2"; shift 2 ;;
+        -a) CON_AUDIO=1; shift ;;
+        -m) MODELO="$2"; shift 2 ;;
+        -p) PREGUNTA="$2"; shift 2 ;;
+        -h|--help) uso 0 ;;
+        -*) echo "Opción desconocida: $1" >&2; uso 1 ;;
+        *)
+            if [ -n "$VIDEO" ]; then
+                echo "Solo se admite un vídeo" >&2; uso 1
+            fi
+            VIDEO="$1"; shift ;;
+    esac
+done
+
+[ -n "$VIDEO" ] || { echo "Falta el vídeo. Usa -h para la ayuda." >&2; exit 1; }
+[ -f "$VIDEO" ] || { echo "No existe: $VIDEO" >&2; exit 1; }
+case "$N" in ''|*[!0-9]*) echo "-n debe ser un número" >&2; exit 1 ;; esac
+[ "$N" -ge 1 ] || { echo "-n debe ser >= 1" >&2; exit 1; }
+
+for c in ffmpeg ffprobe; do
+    command -v "$c" >/dev/null 2>&1 || { echo "Falta $c (pacman -S ffmpeg)" >&2; exit 1; }
+done
+
+TMP="$(mktemp -d /tmp/ver-video.XXXXXX)"
+trap 'rm -rf "$TMP"' EXIT
+
+DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$VIDEO" 2>/dev/null || echo 0)
+case "$DUR" in ''|*[!0-9.]*) DUR=0 ;; esac
+
+# Un fotograma cada DUR/N segundos (repartidos por todo el vídeo)
+if awk -v d="$DUR" 'BEGIN{exit !(d>0)}'; then
+    FPS=$(awk -v n="$N" -v d="$DUR" 'BEGIN{ printf "%.6f", n/d }')
+else
+    FPS=1
+fi
+
+ffmpeg -y -loglevel error -i "$VIDEO" \
+    -vf "fps=${FPS},scale=${ANCHO}:-1" -frames:v "$N" \
+    "$TMP/frame-%02d.png" 2>/dev/null || true
+
+shopt -s nullglob
+FRAMES=("$TMP"/frame-*.png)
+shopt -u nullglob
+[ ${#FRAMES[@]} -gt 0 ] || { echo "No se pudo extraer ningún fotograma de $VIDEO" >&2; exit 1; }
+
+# Montaje: hasta 3 columnas; si no hay montage, una fila con convert
+if [ -z "$SALIDA" ]; then
+    BASE=$(basename "$VIDEO"); BASE="${BASE%.*}"
+    SALIDA="/tmp/opencode/ver-video/${BASE}-$(date +%Y%m%d-%H%M%S).png"
+fi
+mkdir -p "$(dirname "$SALIDA")"
+
+COLS=$(( ${#FRAMES[@]} < 3 ? ${#FRAMES[@]} : 3 ))
+if command -v montage >/dev/null 2>&1; then
+    montage "${FRAMES[@]}" -tile "${COLS}x" -geometry +4+4 -background white "$SALIDA"
+elif command -v convert >/dev/null 2>&1; then
+    convert "${FRAMES[@]}" +append "$SALIDA"
+else
+    echo "Hace falta ImageMagick (montage o convert)" >&2; exit 1
+fi
+
+echo "🎞️  Vídeo: $VIDEO"
+awk -v d="$DUR" 'BEGIN{ if (d>0) printf "⏱️  Duración: %.1f s\n", d }'
+echo "🖼️  Tira de fotogramas: $SALIDA (${#FRAMES[@]} de $N)"
+
+TEXTO_AUDIO=""
+if [ "$CON_AUDIO" -eq 1 ]; then
+    echo "🎙️  Extrayendo audio y transcribiendo…"
+    ffmpeg -y -loglevel error -i "$VIDEO" -vn -ac 1 -ar 16000 -c:a pcm_s16le "$TMP/audio.wav" 2>/dev/null || {
+        echo "⚠️  No se pudo extraer el audio (¿el vídeo no tiene pista de audio?)" >&2
+    }
+    if [ -s "$TMP/audio.wav" ]; then
+        if command -v whisper-cli >/dev/null 2>&1; then
+            MODELO_WHISPER="$HOME/.local/share/whisper-cpp/ggml-large-v3-turbo-q5_0.bin"
+            [ -f "$MODELO_WHISPER" ] || MODELO_WHISPER=$(ls "$HOME"/.local/share/whisper-cpp/ggml-*.bin 2>/dev/null | head -1)
+            LIBRE=$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits 2>/dev/null | head -1 | tr -d ' ' || true)
+            EXTRA=()
+            if [ -n "${LIBRE:-}" ] && [ "${LIBRE:-0}" -lt 1536 ] 2>/dev/null; then
+                EXTRA=(-ng)
+            fi
+            TEXTO_AUDIO=$(whisper-cli -m "$MODELO_WHISPER" -f "$TMP/audio.wav" -np -nt -l es "${EXTRA[@]}" 2>/dev/null \
+                | tr '\n' ' ' | sed -E 's/\[[^]]*\]//g; s/^[[:space:]]+//; s/[[:space:]]+$//' || true)
+            if [ -n "$TEXTO_AUDIO" ]; then
+                echo "📝 Audio: $TEXTO_AUDIO"
+            else
+                echo "⚠️  No se pudo transcribir el audio" >&2
+            fi
+        else
+            echo "⚠️  whisper-cli no está instalado; se omite la transcripción" >&2
+        fi
+    fi
+fi
+
+if [ -n "$PREGUNTA" ]; then
+    command -v opencode >/dev/null 2>&1 || { echo "Falta opencode" >&2; exit 1; }
+    PROMPT="$PREGUNTA"
+    if [ -n "$TEXTO_AUDIO" ]; then
+        PROMPT="$PROMPT
+
+Transcripción del audio del vídeo (puede tener errores): $TEXTO_AUDIO"
+    fi
+    echo "🤖 Preguntando a $MODELO…"
+    SKIP_LMSTUDIO=1 SKIP_STRATA=1 opencode run --standalone --model "$MODELO" \
+        --file "$SALIDA" "$PROMPT"
+fi
+VERVIDEOEOF
+chmod +x "${LOCAL_BIN}/ver-video"
+
+# ---- 6d. funciones de perfil en ~/.zshrc (idempotente) ----
+log "Configurando funciones de perfil en ~/.zshrc..."
+cat > "${CONFIG_DIR}/configurar-perfiles-zsh.sh" << 'PERFILESZSH'
+#!/usr/bin/env bash
+# configurar-perfiles-zsh.sh - Añade/actualiza las funciones de perfil de OpenCode
+# en ~/.zshrc de forma idempotente.
+#
+# Funciones que gestiona (dentro de un bloque marcado):
+#   opencode-local / ocv-local   → perfil local con Strata (STRATA=1)
+#   opencode-cloud / ocv-cloud   → perfil cloud (sin modelo local)
+#
+# - Hace copia de seguridad de ~/.zshrc antes de modificarlo.
+# - Si el bloque ya existe, lo reemplaza (no duplica).
+# - Si no existe, lo añade al final.
+# - No toca `ocv` ni ninguna otra función.
+#
+# Uso: bash ~/.config/opencode/configurar-perfiles-zsh.sh [--check]
+set -euo pipefail
+
+ZSHRC="${ZSHRC:-$HOME/.zshrc}"
+MODO="${1:-aplicar}"
+
+python3 - "$ZSHRC" "$MODO" <<'PY'
+import datetime
+import os
+import sys
+
+zshrc = sys.argv[1]
+modo = sys.argv[2]
+
+inicio = "# >>> opencode perfiles locales >>>"
+fin = "# <<< opencode perfiles locales <<<"
+
+bloque = inicio + """
+# Generado por configurar-perfiles-zsh.sh (rev. 16/11/2026). No editar a mano.
+function opencode-local() {
+    STRATA=1 OPENCODE_CONFIG="$HOME/.config/opencode/opencode-local.json" opencode "$@"
+}
+
+function ocv-local() {
+    script -q -f -c "STRATA=1 OPENCODE_CONFIG=$HOME/.config/opencode/opencode-local.json REAL_OPENCODE=/usr/bin/opencode /home/antonio/.local/bin/opencode $*" /dev/null 2>&1
+}
+
+function opencode-cloud() {
+    OPENCODE_CONFIG="$HOME/.config/opencode/opencode-cloud.json" SKIP_LMSTUDIO=1 opencode "$@"
+}
+
+function ocv-cloud() {
+    script -q -f -c "OPENCODE_CONFIG=$HOME/.config/opencode/opencode-cloud.json SKIP_LMSTUDIO=1 REAL_OPENCODE=/usr/bin/opencode /home/antonio/.local/bin/opencode $*" /dev/null 2>&1
+}
+""" + fin
+
+texto = ""
+if os.path.exists(zshrc):
+    texto = open(zshrc, encoding="utf-8").read()
+
+if inicio in texto and fin in texto:
+    a = texto.index(inicio)
+    b = texto.index(fin, a) + len(fin)
+    actual = texto[a:b]
+    if actual == bloque:
+        print("zshrc: bloque ya actualizado, sin cambios")
+        sys.exit(0)
+    if modo == "--check":
+        print("zshrc: el bloque existe pero está desfasado")
+        sys.exit(2)
+    nuevo = texto[:a] + bloque + texto[b:]
+    accion = "bloque actualizado"
+else:
+    if modo == "--check":
+        print("zshrc: falta el bloque de perfiles")
+        sys.exit(2)
+    nuevo = (texto.rstrip("\n") + "\n\n" if texto else "") + bloque + "\n"
+    accion = "bloque añadido"
+
+if modo == "--check":
+    sys.exit(2)
+
+directorio = os.path.dirname(zshrc)
+if directorio:
+    os.makedirs(directorio, exist_ok=True)
+if texto:
+    sello = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    open(f"{zshrc}.bak-{sello}", "w", encoding="utf-8").write(texto)
+open(zshrc, "w", encoding="utf-8").write(nuevo)
+print(f"zshrc: {accion}")
+PY
+PERFILESZSH
+chmod +x "${CONFIG_DIR}/configurar-perfiles-zsh.sh"
+bash "${CONFIG_DIR}/configurar-perfiles-zsh.sh" || log "Aviso: no se pudieron configurar las funciones de perfil"
+
 # ---- 7. tui.json ----
 log "Configurando cli.json..."
 cat > "${CONFIG_DIR}/cli.json" << 'TUIEOF'
@@ -6049,8 +6668,9 @@ cat > "${CONFIG_DIR}/cli.json" << 'TUIEOF'
     {
       "package": "/home/antonio/.config/opencode/opencode-voice-modified",
       "options": {
-        "endpoint": "http://localhost:4001/v1",
-        "model": "qwen3.8-9b"
+        "endpoint": "http://127.0.0.1:8090/v1",
+        "model": "qwen3.8-flash-next-iq3_xxs",
+        "chatTemplateKwargs": { "enable_thinking": false }
       }
     },
     "-opencode.sidebar.context",
@@ -6807,6 +7427,430 @@ READMEHWEOF
 chmod +x "$DIR_CONFIG/documentacion/README-hardware.md" 2>/dev/null || true
 info "README-hardware.md creado"
 
+# ═══════════════════════════════════════════════════════════
+# PASO 14c: Verificación de manuales y backup orquestado (07/11/2026)
+# ═══════════════════════════════════════════════════════════
+echo "--- 14c/19: Verificación de manuales y backup orquestado ---"
+
+cat > "$DIR_CONFIG/check-documentacion.py" << 'CHECKDOCEOF'
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+check-documentacion.py — Comprueba que los manuales reflejen la configuración real.
+
+Deriva los datos de los propios JSON activos (nunca de valores fijos) y exige que
+aparezcan en `README.md` y en los manuales correspondientes:
+
+  · modelo raíz (`model`)                     → README + 04
+  · modelo de cada agente (`agents.*.model`)  → 04
+  · tamaño del whitelist NVIDIA               → AGENTS.md + 04
+  · nº de servidores MCP                      → README
+  · nº de servidores LSP (V2 = 0)             → AGENTS.md + 04
+  · versión real del CLI (`opencode --version`) → README + 12
+  · dependencias npm (`package.json`)         → 04
+
+Además valida la plantilla obligatoria de los manuales numerados y del README:
+H1 en la primera línea, tabla `| ⚙️ Estado | 📅 Fecha | 👤 Usuario |` e índice.
+
+Uso:
+  python3 check-documentacion.py              # avisa (siempre rc 0)
+  python3 check-documentacion.py --estricto   # aborta (rc 1) si hay desfases
+  python3 check-documentacion.py --sin-docs   # no comprueba nada (rc 0)
+
+Log: ~/.config/opencode/data/documentacion-check.log
+"""
+
+import argparse
+import glob
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import datetime
+
+CFG = os.path.expanduser("~/.config/opencode")
+DOCS = os.path.join(CFG, "documentacion")
+LOG = os.path.join(CFG, "data", "documentacion-check.log")
+AGENTS = os.path.join(CFG, "AGENTS.md")
+README = os.path.join(DOCS, "README.md")
+MAN04 = os.path.join(DOCS, "04-perfiles-opencode-json.md")
+MAN12 = os.path.join(DOCS, "12-historial-migracion-v2.md")
+
+
+def leer(path):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return fh.read()
+    except OSError:
+        return ""
+
+
+def leer_json(path):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+def version_cli():
+    """Versión real del CLI (sin ANSI). El lanzador ~/.local/bin/opencode puede
+    imprimir avisos, así que se prefiere el binario real /usr/bin/opencode."""
+    for cmd in ("/usr/bin/opencode", "opencode"):
+        try:
+            out = subprocess.run(
+                [cmd, "--version"], capture_output=True, text=True, timeout=30
+            ).stdout
+        except (OSError, subprocess.SubprocessError):
+            continue
+        out = re.sub(r"\x1b\[[0-9;]*m", "", out)
+        m = re.search(r"(\d+\.\d+\.\d+)", out)
+        if m:
+            return m.group(1)
+    return None
+
+
+def main():
+    ap = argparse.ArgumentParser(add_help=True)
+    ap.add_argument("--estricto", action="store_true", help="aborta (rc 1) si hay desfases")
+    ap.add_argument("--sin-docs", action="store_true", help="no comprueba la documentación")
+    args = ap.parse_args()
+
+    if args.sin_docs:
+        print("⏭️  Verificación de documentación omitida (--sin-docs)")
+        return 0
+
+    base = leer_json(os.path.join(CFG, "opencode.json"))
+    cli = leer_json(os.path.join(CFG, "cli.json"))
+    pkg = leer_json(os.path.join(CFG, "package.json"))
+
+    agents = base.get("agents", {}) or {}
+    whitelist = ((base.get("providers") or {}).get("nvidia") or {}).get("whitelist", []) or []
+    mcp = ((base.get("mcp") or {}).get("servers") or {})
+    lsp = base.get("lsp") or {}
+
+    txt_readme = leer(README)
+    txt_04 = leer(MAN04)
+    txt_12 = leer(MAN12)
+    txt_agents = leer(AGENTS)
+
+    ok, desfases, avisos = [], [], []
+
+    def exigir(cond, bien, mal):
+        if cond:
+            ok.append(bien)
+        else:
+            desfases.append(mal)
+
+    # ─── Datos derivados ───
+    raiz = base.get("model")
+    exigir(bool(raiz), f"modelo raíz: {raiz}", "modelo raíz ausente en opencode.json")
+    if raiz:
+        exigir(raiz in txt_readme, f"modelo raíz en README ({raiz})", f"el README no menciona el modelo raíz {raiz}")
+        exigir(raiz in txt_04, f"modelo raíz en 04 ({raiz})", f"el manual 04 no menciona el modelo raíz {raiz}")
+
+    # Agentes (se omite `title`: es un agente oculto que no se documenta por modelo)
+    for nombre, conf in sorted(agents.items()):
+        if not isinstance(conf, dict) or nombre == "title":
+            continue
+        modelo = conf.get("model")
+        if not modelo:
+            continue
+        exigir(modelo in txt_04, f"agente {nombre}: {modelo}", f"el manual 04 no menciona el modelo de {nombre} ({modelo})")
+
+    # Whitelist NVIDIA
+    n_wl = len(whitelist)
+    if n_wl:
+        exigir(f"{n_wl} modelos" in txt_agents, f"whitelist NVIDIA: {n_wl} modelos en AGENTS.md",
+               f"AGENTS.md no dice «{n_wl} modelos» en el whitelist NVIDIA")
+        exigir(f"{n_wl} modelos" in txt_04, f"whitelist NVIDIA: {n_wl} modelos en 04",
+               f"el manual 04 no dice «{n_wl} modelos» en el whitelist NVIDIA")
+
+    # MCP
+    n_mcp = len(mcp)
+    exigir(f"{n_mcp} MCP" in txt_readme, f"{n_mcp} servidores MCP en README",
+           f"el README no dice «{n_mcp} MCP»")
+
+    # LSP (V2 no los ejecuta)
+    n_lsp = len(lsp)
+    if n_lsp == 0:
+        patron = re.compile(r"V2\s+no\s+(ejecuta|los ejecuta)", re.IGNORECASE)
+        exigir("no ejecuta" in txt_agents or "no los ejecuta" in txt_agents,
+               "AGENTS.md aclara que V2 no ejecuta LSP",
+               "AGENTS.md no aclara que V2 no ejecuta LSP")
+        exigir(bool(patron.search(txt_04)), "el manual 04 aclara que V2 no ejecuta LSP",
+               "el manual 04 no aclara que V2 no ejecuta LSP")
+    else:
+        exigir(f"{n_lsp} servidores LSP" in txt_04, f"{n_lsp} servidores LSP en 04",
+               f"el manual 04 no dice «{n_lsp} servidores LSP»")
+
+    # Versión del CLI
+    ver = version_cli()
+    if ver:
+        exigir(ver in txt_readme, f"versión del CLI en README ({ver})",
+               f"el README no menciona la versión del CLI {ver}")
+        exigir(ver in txt_12, f"versión del CLI en 12 ({ver})",
+               f"el manual 12 no menciona la versión del CLI {ver}")
+    else:
+        avisos.append("no se pudo obtener la versión del CLI (opencode --version)")
+
+    # Dependencias npm
+    if pkg == {}:
+        exigir("package.json" in txt_04 and "vacío" in txt_04,
+               "dependencias npm (package.json vacío) documentadas en 04",
+               "el manual 04 no documenta que package.json está vacío")
+
+    # ─── Formato obligatorio de los manuales ───
+    objetivos = sorted(glob.glob(os.path.join(DOCS, "[0-9][0-9]-*.md"))) + [README]
+    for path in objetivos:
+        txt = leer(path)
+        nombre = os.path.basename(path)
+        lineas = txt.splitlines()
+        fallos = []
+        if not (lineas and re.match(r"^# \S", lineas[0])):
+            fallos.append("sin H1 en la primera línea")
+        if "| ⚙️ Estado | 📅 Fecha | 👤 Usuario |" not in txt:
+            fallos.append("sin tabla de estado")
+        if "## 📑 Índice" not in txt:
+            fallos.append("sin índice")
+        if fallos:
+            desfases.append(f"formato de {nombre}: " + ", ".join(fallos))
+        else:
+            ok.append(f"formato de {nombre}")
+
+    # cli.json: si existe, se informa del tema y plugins (sin exigencia documental)
+    if cli.get("plugins"):
+        ok.append(f"cli.json: {len(cli['plugins'])} plugin(s) declarados")
+
+    # ─── Salida ───
+    cabecera = f"════ Verificación de documentación — {datetime.now().strftime('%d/%m/%Y %H:%M')} ════"
+    lineas = [cabecera]
+    lineas += [f"✅ {m}" for m in ok if os.environ.get("CHECK_DOC_VERBOSE") == "1"]
+    lineas += [f"❌ DESFASE: {m}" for m in desfases]
+    lineas += [f"⚠️  AVISO: {m}" for m in avisos]
+    lineas.append(f"Resultado: {len(desfases)} desfase(s) · {len(avisos)} aviso(s) · {len(ok)} comprobación(es) OK")
+    if desfases:
+        lineas.append("Corrige los desfases en ~/.config/opencode/documentacion/ y vuelve a pasar el check.")
+    else:
+        lineas.append("✅ Los manuales reflejan la configuración real.")
+
+    texto = "\n".join(lineas)
+    print(texto)
+    try:
+        os.makedirs(os.path.dirname(LOG), exist_ok=True)
+        with open(LOG, "a", encoding="utf-8") as fh:
+            fh.write(texto + "\n\n")
+    except OSError:
+        pass
+
+    if desfases and args.estricto:
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+CHECKDOCEOF
+chmod +x "$DIR_CONFIG/check-documentacion.py"
+info "check-documentacion.py creado"
+
+cat > "$DIR_CONFIG/backup-completo.sh" << 'BACKUPCOMPLETOEOF'
+#!/usr/bin/env bash
+# ============================================================
+# backup-completo.sh — Backup ORQUESTADO de OpenCode en un solo comando
+#
+# Encadena, en este orden, y aborta si falla un paso:
+#   1. Verificación del setup (check-setup-completo.sh)
+#   2. Verificación de los manuales (check-documentacion.py)
+#   3. Sync a Config/opencode/ + espejo de Obsidian + tarball + dotfiles
+#      (sync-opencode.sh, que a su vez llama a backup-opencode.sh)
+#   4. Comparación SHA256 activo == respaldo (aborta si algo difiere)
+#   5. Comprobación bloqueante del espejo de Obsidian (--check)
+#
+# Uso:
+#   bash backup-completo.sh                 # avisa si un manual está desfasado
+#   bash backup-completo.sh --estricto      # aborta si un manual está desfasado
+#   bash backup-completo.sh --sin-docs      # omite la verificación de manuales
+#   bash backup-completo.sh --sin-espejo    # omite la comprobación del vault
+#
+# Códigos de salida:  0 = correcto · 1 = fallo (abortado) · 2 = terminado con avisos
+# ============================================================
+set -uo pipefail
+
+ACTIVO="$HOME/.config/opencode"
+RESPALDO="$HOME/Config/opencode"
+LOG="$ACTIVO/data/backup-completo.log"
+LOCK="/tmp/opencode-backup-completo.lock"
+
+SIN_DOCS=0
+ESTRICTO=0
+SIN_ESPEJO=0
+AVISOS=0
+
+for a in "$@"; do
+    case "$a" in
+        --sin-docs)    SIN_DOCS=1 ;;
+        --estricto)    ESTRICTO=1 ;;
+        --sin-espejo)  SIN_ESPEJO=1 ;;
+        -h|--help)
+            sed -n '3,24p' "$0" | sed 's/^# \{0,1\}//'
+            exit 0 ;;
+        *)
+            echo "❌ Opción desconocida: $a (usa --help)" >&2
+            exit 1 ;;
+    esac
+done
+
+# Evitar dos ejecuciones simultáneas
+if [ -f "$LOCK" ]; then
+    pid=$(cat "$LOCK" 2>/dev/null || true)
+    if [ -n "${pid:-}" ] && kill -0 "$pid" 2>/dev/null; then
+        echo "⚠️  Ya hay un backup-completo en curso (pid $pid). No se lanza otro."
+        exit 1
+    fi
+fi
+echo $$ > "$LOCK"
+trap 'rm -f "$LOCK"' EXIT
+
+mkdir -p "$(dirname "$LOG")"
+log() { printf '%s %s\n' "$(date '+%d/%m/%Y %H:%M:%S')" "$*" | tee -a "$LOG"; }
+paso() { log ""; log "── $* ──"; }
+abortar() { log "❌ $*"; log "❌ BACKUP ABORTADO"; exit 1; }
+
+log "═══════════ BACKUP COMPLETO DE OPENCODE — $(date '+%d/%m/%Y %H:%M') ═══════════"
+
+# ─── 1. Verificación del setup ───
+paso "1/5 · Verificación del setup (check-setup-completo.sh)"
+bash "$ACTIVO/check-setup-completo.sh" || abortar "el setup no pasa la verificación"
+
+# ─── 2. Verificación de los manuales ───
+paso "2/5 · Verificación de los manuales (check-documentacion.py)"
+if [ "$SIN_DOCS" = 1 ]; then
+    log "⏭️  Omitida (--sin-docs)"
+else
+    # Se llama SIEMPRE con --estricto para poder distinguir "desfase" de "todo OK";
+    # si no se pidió --estricto, el desfase solo genera aviso (rc 2 al final).
+    if python3 "$ACTIVO/check-documentacion.py" --estricto; then
+        log "✅ Manuales al día"
+    else
+        if [ "$ESTRICTO" = 1 ]; then
+            abortar "manuales desfasados (modo --estricto)"
+        fi
+        log "⚠️  Manuales con desfases (se continúa; usa --estricto para abortar)"
+        AVISOS=$((AVISOS+1))
+    fi
+fi
+
+# ─── 3. Sync + espejo + tarball + dotfiles ───
+paso "3/5 · Sync a Config/opencode/, espejo de Obsidian, tarball y dotfiles"
+bash "$ACTIVO/sync-opencode.sh" || abortar "sync-opencode.sh falló"
+log "✅ Sincronización, tarball y copia en dotfiles completados"
+
+# ─── 4. Comparación activo == respaldo (SHA256) ───
+paso "4/5 · Comparación activo == respaldo (SHA256)"
+COMP_RESULT=$(python3 - "$ACTIVO" "$RESPALDO" << 'PYEOF'
+import hashlib, os, sys
+
+activo, respaldo = sys.argv[1], sys.argv[2]
+
+SKIP_DIRS = {"backups", "sesion-opencode", "node_modules", "__pycache__",
+             "models", "build", ".git", ".cache"}
+SKIP_FILES = {"package.json", "package-lock.json", "service.json",
+              "setup-opencode-completo.sh"}
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for bloque in iter(lambda: fh.read(1 << 20), b""):
+            h.update(bloque)
+    return h.hexdigest()
+
+def destino(rel):
+    if rel == "AGENTS.md":
+        return os.path.join(respaldo, "AGENTS.md")
+    if rel.startswith("documentacion/"):
+        return os.path.join(respaldo, "documentacion", os.path.basename(rel))
+    if rel.startswith("data/memory/"):
+        return os.path.join(respaldo, "data", "memory", os.path.basename(rel))
+    return os.path.join(respaldo, "sesion-opencode", rel)
+
+comparados, fallos = 0, []
+for raiz, dirs, ficheros in os.walk(activo):
+    rel_dir = os.path.relpath(raiz, activo)
+
+    if rel_dir == ".":
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+    elif rel_dir == "data":
+        # data/ es runtime: solo se respalda el grafo de memoria
+        dirs[:] = ["memory"]
+        continue
+    elif rel_dir == os.path.join("data", "memory"):
+        pass
+    elif rel_dir.startswith("data" + os.sep):
+        dirs[:] = []
+        continue
+
+    for f in ficheros:
+        rel = os.path.normpath(os.path.join(rel_dir, f)) if rel_dir != "." else f
+        if f in SKIP_FILES or ".bak" in f or f.endswith((".log", ".pyc", ".tar.gz")):
+            continue
+        if f.startswith("opencode-backup-"):
+            continue
+        origen = os.path.join(activo, rel)
+        dst = destino(rel)
+        comparados += 1
+        if not os.path.exists(dst):
+            fallos.append(f"FALTA en respaldo: {rel}")
+            continue
+        if sha256(origen) != sha256(dst):
+            fallos.append(f"DIFIERE: {rel}")
+
+print(f"COMPARADOS:{comparados}")
+for f in fallos:
+    print(f"FAIL:{f}")
+PYEOF
+)
+
+COMP_N=$(echo "$COMP_RESULT" | grep '^COMPARADOS:' | cut -d: -f2)
+COMP_FAILS=$(echo "$COMP_RESULT" | grep '^FAIL:' | sed 's/^FAIL://')
+
+if [ -n "$COMP_FAILS" ]; then
+    log "❌ El respaldo no coincide con la config activa:"
+    echo "$COMP_FAILS" | while IFS= read -r linea; do log "   · $linea"; done
+    abortar "comparación activo == respaldo con diferencias"
+fi
+log "✅ Activo == respaldo (${COMP_N:-0} ficheros idénticos)"
+
+# ─── 5. Espejo de Obsidian bloqueante ───
+paso "5/5 · Comprobación del espejo de Obsidian (sync-obsidian.sh --check)"
+if [ "$SIN_ESPEJO" = 1 ]; then
+    log "⏭️  Omitida (--sin-espejo)"
+else
+    bash "$ACTIVO/sync-obsidian.sh" --check >/dev/null 2>&1
+    rc_esp=$?
+    if [ "$rc_esp" -eq 0 ]; then
+        log "✅ Vault de Obsidian sin desfases"
+    elif [ "$rc_esp" -eq 2 ]; then
+        log "⚠️  Vault de Obsidian no encontrado (¿MEGA desmontado?). Usa --sin-espejo para omitir."
+        AVISOS=$((AVISOS+1))
+    else
+        abortar "el vault de Obsidian tiene desfases (ejecuta: bash $ACTIVO/sync-obsidian.sh)"
+    fi
+fi
+
+# ─── Resumen ───
+log ""
+if [ "$AVISOS" -gt 0 ]; then
+    log "⚠️  BACKUP COMPLETADO CON $AVISOS AVISO(S) — revisa $LOG"
+    exit 2
+fi
+log "✅✅✅ BACKUP COMPLETO CORRECTO: setup · manuales · sync · hash · espejo · tarball · dotfiles"
+exit 0
+BACKUPCOMPLETOEOF
+chmod +x "$DIR_CONFIG/backup-completo.sh"
+info "backup-completo.sh creado"
+
 # PASO 15: Dependencias npm
 # ═══════════════════════════════════════════════════════════
 echo "--- 15/19: Dependencias npm ---"
@@ -6875,7 +7919,7 @@ PLUGPKG
 //   /stt-mic              - select microphone
 //   /tts-speak (leader+s)- read last response aloud
 //   /tts-mode (leader+v) - toggle auto TTS on/off
-//   /tts-stop (escape)   - stop playback
+//   /tts-stop (ctrl+q)   - stop playback
 //   /tts-voice           - select TTS voice
 
 import fs from "node:fs";
@@ -7145,32 +8189,42 @@ function checkAudioSilence(wavPath) {
   }
 }
 
-function transcribe(kv, logger) {
-  const mp = getModelPath(kv);
-  logger?.log("STT", `Local transcription requested model=${mp}`, "debug");
-  if (!fs.existsSync(mp)) {
-    logger?.log("STT", `Whisper model missing: ${mp}`, "error");
-    return Promise.resolve({
-      error: `Model not found: ${getModelName(kv)}. Download from huggingface.co/ggerganov/whisper.cpp`,
-    });
-  }
-  if (!fs.existsSync(WAV_FILE)) {
-    logger?.log("STT", `Recording file missing: ${WAV_FILE}`, "error");
-    return Promise.resolve({ error: "No recording file - sox may have failed to capture audio" });
-  }
-  if (fs.statSync(WAV_FILE).size <= 44) {
-    logger?.log("STT", `Recording file empty: ${WAV_FILE}`, "warn");
-    return Promise.resolve({ error: "Recording is empty - no audio captured" });
-  }
+// Strata (o LM Studio) pueden ocupar toda la VRAM. Si queda poca, whisper.cpp
+// intenta usar Vulkan y muere con GGML_ASSERT("buffer"). En ese caso forzamos
+// CPU con -ng: más lento, pero el dictado nunca falla.
+const VRAM_MINIMA_MIB = 1536;
 
+function vramLibreMiB() {
+  try {
+    const salida = execSync(
+      "nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits",
+      { timeout: 2000, stdio: ["ignore", "pipe", "ignore"] },
+    )
+      .toString()
+      .trim()
+      .split("\n")[0]
+      .trim();
+    const mib = Number(salida);
+    return Number.isFinite(mib) ? mib : null;
+  } catch {
+    return null;
+  }
+}
+
+// La GPU es el modo POR DEFECTO. Solo se usa la CPU cuando la VRAM está ocupada
+// (Strata o LM Studio) o cuando el intento en GPU falla por falta de memoria.
+function ejecutarWhisper(mp, forzarCpu, logger) {
   return new Promise((resolve) => {
-    let stdout = "";
-    let stderr = "";
-    const proc = spawn("whisper-cli", ["-m", mp, "-f", WAV_FILE, "-np", "-nt", "-l", "es"], {
+    const args = ["-m", mp, "-f", WAV_FILE, "-np", "-nt", "-l", "es"];
+    if (forzarCpu) args.push("-ng");
+    logger?.log("STT", `whisper-cli en ${forzarCpu ? "CPU (-ng)" : "GPU (Vulkan)"}`, "debug");
+    const proc = spawn("whisper-cli", args, {
       stdio: ["ignore", "pipe", "pipe"],
     });
     logger?.log("STT", `Started whisper-cli pid=${proc.pid}`, "debug");
 
+    let stdout = "";
+    let stderr = "";
     proc.stdout.on("data", (chunk) => {
       stdout += chunk.toString();
     });
@@ -7180,37 +8234,78 @@ function transcribe(kv, logger) {
 
     const timer = setTimeout(() => {
       proc.kill("SIGKILL");
-      logger?.log("STT", "whisper-cli timed out after 60s", "error");
-      resolve({ error: "Transcription timed out (60s)" });
-    }, 60000);
+      logger?.log("STT", "whisper-cli timed out after 180s", "error");
+      resolve({ timedOut: true, code: null, stdout, stderr });
+    }, 180000);
 
     proc.on("error", (err) => {
       clearTimeout(timer);
       logger?.log("STT", `whisper-cli error: ${err.message}`, "error");
-      resolve({ error: `Transcription failed: ${err.message}` });
+      resolve({ error: err.message, code: null, stdout, stderr });
     });
 
     proc.on("exit", (code) => {
       clearTimeout(timer);
-      if (code !== 0) {
-        logger?.log("STT", `whisper-cli exited code=${code} stderr=${stderr.trim()}`, "error");
-        resolve({ error: stderr.trim().split("\n").pop() || `whisper-cli exited (code=${code})` });
-        return;
-      }
-      logger?.log("STT", `Local transcription succeeded stdoutChars=${stdout.length}`, "debug");
-      resolve({
-        text: stdout
-          .replace(/\[.*?\]/g, "")
-          .replace(/\(.*?\)/g, "")
-          .replace(/\s+/g, " ")
-          .trim(),
-      });
+      resolve({ code, stdout, stderr });
     });
   });
 }
 
-const STT_SYSTEM_PROMPT = `Eres un normalizador de voz a texto para una CLI de asistente de programación.
+function pareceFalloGpu(stderr) {
+  return /vulkan|OutOfDeviceMemory|OutOfDevice|GGML_ASSERT|CUDA error|failed to initialize whisper context/i.test(
+    stderr || "",
+  );
+}
 
+async function transcribe(kv, logger) {
+  const mp = getModelPath(kv);
+  logger?.log("STT", `Local transcription requested model=${mp}`, "debug");
+  if (!fs.existsSync(mp)) {
+    logger?.log("STT", `Whisper model missing: ${mp}`, "error");
+    return {
+      error: `Model not found: ${getModelName(kv)}. Download from huggingface.co/ggerganov/whisper.cpp`,
+    };
+  }
+  if (!fs.existsSync(WAV_FILE)) {
+    logger?.log("STT", `Recording file missing: ${WAV_FILE}`, "error");
+    return { error: "No recording file - sox may have failed to capture audio" };
+  }
+  if (fs.statSync(WAV_FILE).size <= 44) {
+    logger?.log("STT", `Recording file empty: ${WAV_FILE}`, "warn");
+    return { error: "Recording is empty - no audio captured" };
+  }
+
+  const libre = vramLibreMiB();
+  // Si no hay VRAM suficiente ni siquiera arrancamos en GPU (evita el core dump
+  // de GGML_ASSERT). En cualquier otro caso: GPU primero.
+  let r = await ejecutarWhisper(mp, libre !== null && libre < VRAM_MINIMA_MIB, logger);
+  logger?.log("STT", `VRAM libre=${libre ?? "desconocida"} MiB`, "debug");
+
+  if (r.code !== 0 && pareceFalloGpu(r.stderr)) {
+    logger?.log("STT", "La GPU no pudo inicializar whisper → reintento en CPU", "warn");
+    r = await ejecutarWhisper(mp, true, logger);
+  }
+
+  if (r.timedOut) return { error: "Transcription timed out (180s)" };
+  if (r.error) return { error: `Transcription failed: ${r.error}` };
+  if (r.code !== 0) {
+    logger?.log("STT", `whisper-cli exited code=${r.code} stderr=${(r.stderr || "").trim()}`, "error");
+    return {
+      error: (r.stderr || "").trim().split("\n").pop() || `whisper-cli exited (code=${r.code})`,
+    };
+  }
+
+  logger?.log("STT", `Local transcription succeeded stdoutChars=${r.stdout.length}`, "debug");
+  return {
+    text: r.stdout
+      .replace(/\[.*?\]/g, "")
+      .replace(/\(.*?\)/g, "")
+      .replace(/\s+/g, " ")
+      .trim(),
+  };
+}
+
+const STT_SYSTEM_PROMPT = `Eres un normalizador de voz a texto para una CLI de asistente de programación.
 El usuario habla en ESPAÑOL. Limpia la transcripción en bruto de whisper y devuélvela SIEMPRE en español (a menos que el usuario dicte código o términos técnicos en inglés, que se mantienen tal cual). Reglas:
 - Corrige puntuación, mayúsculas y gramática en español
 - Elimina muletillas (eh, um, esto, o sea, bueno, etc.)
@@ -7386,8 +8481,29 @@ async function doTranscribePipeline(
       return;
     }
 
-    await appendTranscription(client, result.text, submit, api);
-    logger?.log("STT", `Pipeline completed chars=${result.text.length}`, "debug");
+    // Normalización con el LLM (Strata por defecto, ver cli.json). Si no
+    // responde, se usa la transcripción cruda: el dictado nunca se pierde.
+    let texto = result.text;
+    let normalizado = false;
+    try {
+      const titulo = await getActiveSessionTitle(client);
+      const norm = await normalizeTranscription(complete, result.text, titulo, systemPrompt, logger);
+      if (norm?.text) {
+        texto = norm.text.trim();
+        normalizado = true;
+      } else if (norm?.error) {
+        logger?.log("STT", `Normalización omitida: ${norm.error}`, "warn");
+      }
+    } catch (err) {
+      logger?.log("STT", `Normalización fallida: ${err.message}`, "warn");
+    }
+
+    await appendTranscription(client, texto, submit, api);
+    logger?.log(
+      "STT",
+      `Pipeline completed chars=${texto.length} normalizado=${normalizado}`,
+      "debug",
+    );
     toast(submit ? "Transcription submitted" : "Transcription added to prompt", "success");
   } catch (err) {
     logger?.log("STT", `Pipeline error: ${err.message}`, "error");

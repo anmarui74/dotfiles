@@ -3,12 +3,12 @@ Guía completa del sistema de voz, modelos y herramientas.
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Índice de documentación | 26/07/2026 · rev. 07/11/2026 | Antonio |
+| ✅ Índice de documentación | 26/07/2026 · rev. 16/11/2026 | Antonio |
 
 > 📁 Índice de todos los manuales de configuración de OpenCode
 > (`~/.config/opencode/documentacion/`).
 >
-> 📌 Versiones instaladas (07/11/2026): `opencode 2.2.5-1` (pacman) · `strata 0.2.4.2`.
+> 📌 Versiones instaladas (16/11/2026): `opencode 2.3.0-1.1` (pacman) · `strata 0.2.4.2`.
 
 ---
 
@@ -43,6 +43,7 @@ Guía completa del sistema de voz, modelos y herramientas.
 | 11 | [Qwen3.8-Flash-Next local (Strata + llama.cpp)](11-qwen-flash-next-local.md) | 🚀 MoE 125B/A6B · **Strata en `:8090`** (principal) · llama.cpp en `:1919` (respaldo) · visión |
 | 12 | [Historial de migración a V2 y decisiones retiradas](12-historial-migracion-v2.md) | 🕓 Cronología V1→V2 · vigilantes retirados · decisión de skills (50 → 4) |
 | 13 | [Acceso desde el móvil y servicios de arranque](13-acceso-movil-servicios.md) | 📱 `opencode pair` · web en `:49374` · ufw · unidades systemd de arranque (serve, proxy, modelo, watchdog) |
+| 15 | [Backup completo y verificación de manuales](15-backup-completo-y-verificacion-manuales.md) | 🗄️ `backup-completo.sh` · `check-documentacion.py` · hash activo/respaldo · cobertura del instalador |
 
 ### Notas y hardware
 
@@ -51,6 +52,8 @@ Guía completa del sistema de voz, modelos y herramientas.
 | [hardware-info.md](hardware-info.md) | 📊 Información completa del hardware del equipo |
 | [README-hardware.md](README-hardware.md) | 🖥️ Comandos rápidos de consulta de hardware |
 | [notas-opencode-go.md](notas-opencode-go.md) | ☁️ Modelos de OpenCode Go alojados en China (opt-in) |
+| [nota-para-windows-ajuste-contexto.md](nota-para-windows-ajuste-contexto.md) | 📨 Ajuste de contexto del modelo de IA que el OpenCode de Windows debe copiar en su `opencode.jsonc` |
+| [nota-para-opencode-linux-backup.md](nota-para-opencode-linux-backup.md) | 📥 Encargo del OpenCode de Windows (07/11/2026): backup orquestado y verificador de manuales |
 | [seguimiento-issue-memory.md](seguimiento-issue-memory.md) | 🐛 Seguimiento del issue MCP memory (draft-07 vs 2020-12) |
 
 > 📝 Integración OnlyOffice IA (local): [ONLYOFFICE-AI-OPENCODE.md](../data/onlyoffice-ai/ONLYOFFICE-AI-OPENCODE.md) · (nube Go): [10-onlyoffice-ia-opencode-go.md](10-onlyoffice-ia-opencode-go.md)
@@ -66,7 +69,7 @@ Flujo de **voz → texto → IA → respuesta**:
 | 1️⃣ | 🎤 **Tú (Antonio)** | Hablas o escribes |
 | 2️⃣ | **STT** — `sox` + `whisper-cpp` | Audio capturado y transcrito en **GPU** |
 | 3️⃣ | **TUI de OpenCode** | Teclado + comandos `/stt-*` |
-| 4️⃣ | **OpenCode** | Agentes: `cloud`/`build`/`plan` **deepseek-v4.1-flash** + `local` Qwen 3.8-9B + `nvidia` Nemotron 3.5 Super VL 120B + `multimodal` MiMo V2.5 + `strata`/`flashnext` (motor local grande) · 5 MCP · 4 skills activas |
+| 4️⃣ | **OpenCode** | Agentes: `cloud`/`build`/`plan` **deepseek-v4.1-flash** + `local` Qwen 3.8-9B + `nvidia` Nemotron 3.5 Super VL 120B + `multimodal` MiMo V2.6 Flash + `strata`/`flashnext` (motor local grande) · 5 MCP · 4 skills activas |
 | 5️⃣ | **TTS** — `Kokoro GPU` → `paplay` + **Pantalla** | 🔊 Audio por voz · 📄 Texto en pantalla |
 
 ---
@@ -76,10 +79,10 @@ Flujo de **voz → texto → IA → respuesta**:
 | Servicio | Endpoint | Uso |
 |----------|----------|-----|
 | **Strata** 🏆 | `http://127.0.0.1:8090` | Motor principal: `qwen3.8-flash-next-iq3_xxs` (64K, visión). Lo arranca `ocv`/`opencode` |
-| **LM Studio** | `http://localhost:1234` | Modelo local `qwen3.8-9b` (80K contexto) — perfil `ocv-local` |
+| **LM Studio** | `http://localhost:1234` | Modelo local `qwen3.8-9b` (80K contexto) — solo con `LMSTUDIO=1 ocv` |
 | **Proxy OpenCode ↔ LM Studio** | `http://localhost:4001` | Intermediario con métricas (tokens/s) |
 | **llama.cpp (Qwen-Flash-Next)** | `http://127.0.0.1:1919` | Respaldo del motor grande (`qwen-flash-next.service`, manual) |
-| **OpenCode Go (cloud)** | `https://opencode.ai` | Agentes `cloud` + `build` + `plan`: `deepseek-v4.1-flash`; `multimodal`: `mimo-v2.5` |
+| **OpenCode Go (cloud)** | `https://opencode.ai` | Agentes `cloud` + `build` + `plan`: `opencode-go/deepseek-v4.1-flash`; `multimodal`: `opencode-go/mimo-v2.6-flash` |
 | **NVIDIA NIM (cloud)** | `https://integrate.api.nvidia.com/v1` | Agente `nvidia`: Nemotron 3.5 Super VL 120B A12B (~95 tok/s, multimodal texto+imagen) |
 | **OpenCode Go proxy** | `http://localhost:4002` | Plugin IA de ONLYOFFICE (`opencode-go-proxy.service`) |
 | **OpenCode V2 server** | `http://127.0.0.1:49374` | TUI/web/API y `opencode pair` (`opencode-serve.service`) |
@@ -95,7 +98,7 @@ start-opencode-server.sh
 ```
 
 > ⚠️ **Un motor cada vez:** Strata ocupa 14,6 de 16 GB de VRAM, así que el 9B no cabe a la vez.
-> `ocv`/`opencode` → Strata · `ocv-local` → 9B (`SKIP_STRATA=1`).
+> `ocv`/`opencode` → sin motor local · `ocv-local` → **Strata** (`:8090`) · `LMSTUDIO=1 ocv` → 9B.
 
 ---
 
@@ -155,7 +158,7 @@ Las 18 anteriores (`chaos-engineer`, `csharp-developer`, `dotnet-core-expert`,
 # Inicializar todo (LM Studio + proxy)
 bash ~/.config/opencode/init-opencode.sh
 
-# Motor local grande (Strata, :8090) — el lanzador lo arranca solo
+# Motor local grande (Strata, :8090) — bajo petición: STRATA=1 ocv u ocv-local
 systemctl --user start strata            # arrancar a mano
 systemctl --user stop strata             # liberar 52 GB de RAM
 curl -s http://127.0.0.1:8090/v1/models  # comprobar

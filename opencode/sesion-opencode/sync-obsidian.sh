@@ -67,11 +67,14 @@ M = {
     "12-historial-migracion-v2.md": "💻 12 Historial de migración V2.md",
     "13-acceso-movil-servicios.md": "💻 13 Acceso desde el móvil y servicios.md",
     "14-historico-cortes-gpu.md": "💻 14 Histórico de cortes de GPU.md",
+    "15-backup-completo-y-verificacion-manuales.md": "💻 15 Backup completo y verificación de manuales.md",
     "hardware-info.md": "💻 Hardware del equipo.md",
     "README-hardware.md": "💻 README hardware.md",
     "notas-opencode-go.md": "💻 Notas OpenCode Go.md",
     "seguimiento-issue-memory.md": "💻 Seguimiento Issue MCP memory.md",
     "README.md": "💻 README.md",
+    "nota-para-windows-ajuste-contexto.md": "💻 Nota para Windows — ajuste de contexto del modelo.md",
+    "nota-para-opencode-linux-backup.md": "💻 Nota para Linux — flujo de backup y verificación de manuales.md",
     "../data/onlyoffice-ai/ONLYOFFICE-AI-OPENCODE.md": "💻 ONLYOFFICE AI + OpenCode.md",
 }
 

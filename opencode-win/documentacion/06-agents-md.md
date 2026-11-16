@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 📜 Reglas del sistema | 10/09/2026 · rev. 18/10/2026 | Antonio |
+| 📜 Reglas del sistema | 10/09/2026 · rev. 07/11/2026 | Antonio |
 
 > Instrucciones del sistema que OpenCode carga al inicio de cada sesión. Esta versión documenta el **equivalente en Windows** (PowerShell 5.1) del setup original de Linux.
 
@@ -36,12 +36,9 @@ C:\Users\evo01\.config\opencode\AGENTS.md
 
 ### ¿Cómo se carga?
 
-En `opencode.json`:
-```json
-"instructions": ["AGENTS.md"]
-```
+OpenCode lo carga **automáticamente** al iniciar cada sesión (es el archivo de instrucciones por defecto). No hace falta declararlo en la clave `instructions` de los perfiles: la configuración actual no la usa.
 
-Esto le dice a OpenCode: "al empezar cada sesión, lee AGENTS.md e intégralo en tu prompt de sistema".
+> ⚠️ En el setup Linux sí se declaraba `"instructions": ["AGENTS.md"]`; en Windows V2 el archivo se autodescubre en `~/.config/opencode/AGENTS.md`.
 
 ### ¿Por qué es importante?
 
@@ -55,58 +52,44 @@ Define **TODO** el comportamiento del asistente:
 
 ## Estructura general
 
-El archivo se organiza en **5 secciones** claramente delimitadas:
+El archivo abre con una **cabecera de estado** y un **índice de 36 apartados** (con enlaces ancla), y luego los desarrolla. Bloques principales:
 
-```
-1. REGLAS OBLIGATORIAS (APLICAR SIEMPRE)    → Líneas 1-75
-   ├── Usuario
-   ├── Idioma
-   ├── Formato
-   ├── Consultar el tiempo
-   ├── Consultar hardware
-   ├── Uso de herramientas
-   ├── Elevación de privilegios
-   └── Consultar documentación oficial
-
-2. PROCEDIMIENTOS TÉCNICOS                   → Líneas 76-149
-   ├── Sincronización con la copia de seguridad (estructura ordenada)
-   └── Atención al instalador
-
-3. PERSISTENCIA DE DATOS Y RECUPERACIÓN      → Líneas 150-233
-   ├── Variables de entorno
-   ├── Inicialización
-   ├── Backup del grafo de memoria
-   ├── Recuperación del grafo
-   ├── Recordatorio MCP memory (entityName)
-   ├── Timeline completo (timeline-completo)
-   ├── Vigilancia del fix del timeline
-   └── Directorios de datos
-
-4. AVANZADO                                  → Líneas 234-301
-   ├── PWAs - Abrir/Cerrar
-   ├── Chrome debug
-   ├── Carga automática al abrir opencode/ocv
-   ├── Perfiles por lanzador
-   ├── Iniciar LM Studio manualmente
-   ├── Liberar VRAM
-   └── Tokens/s en respuestas locales
-
-5. CHECKLIST ANTES DE RESPONDER              → Líneas 302-307
+```text
+AGENTS.md (rev. 07/11/2026)
+├── Usuario / Idioma / Formato / Formato de manuales y README
+├── Consultar el tiempo (AEMET) · Consultar hardware (CIM) · Uso de herramientas
+├── Shell PowerShell 5.1 · Pronunciación (entrada por voz) · Elevación (UAC)
+├── Consultar documentación oficial · Verificar hechos antes de afirmar
+├── PROCEDIMIENTOS TÉCNICOS
+│   ├── Sincronización / Backup con Config/opencode-win
+│   └── Atención al instalador Windows
+├── PERSISTENCIA DE DATOS Y RECUPERACIÓN
+│   ├── Variables de entorno · Inicialización (ocv)
+│   ├── Backup y recuperación del grafo · Recordatorio MCP memory
+│   ├── Timeline completo · Vigilancia del fix · Directorios de datos
+├── AVANZADO
+│   ├── PWAs / Chrome debug · Carga automática al abrir ocv
+│   ├── Perfiles por lanzador · Proveedor NVIDIA (ranking y metodología)
+│   ├── LM Studio manual · Liberar VRAM · Tokens/s
+└── Setup Windows (ocv) · CHECKLIST ANTES DE RESPONDER
 ```
 
 ### Estructura de `D:\Linux\Config\opencode-win\`
 
-```
-Config\opencode-win\
-├── backups\opencode\          # Backups de OpenCode (retención 30 días)
-├── data\memory\               # Backups del grafo de memoria (mcp-memory-backup-*.jsonl)
-├── data\onlyoffice-ai\        # Integración IA de OnlyOffice
+```text
+opencode-win\
+├── config\                    # Config desplegable (la fuente de verdad del instalador)
+├── perfil\                    # Microsoft.PowerShell_profile.ps1 (ocv, ocv-local, ocv-cloud...)
+├── scripts\                   # Utilidades .ps1 (backup, sync, checks, timeline, hardware)
+├── bin\                       # Lanzadores .cmd y dependencias de Hermes
+├── data\memory\               # Grafo de memoria (memory.jsonl + mcp-memory-backup-*.jsonl)
 ├── documentacion\             # Documentación en Markdown
-├── instalar-opencode-win.ps1  # Instalador completo desde limpio
-└── raíz: AGENTS.md, scripts .ps1 de sincronización y backup
+├── auth.json                  # Credenciales de proveedores (nvapi-*, sk-*)
+├── AGENTS.md / README.md       # Espejo plano (lo exige check-setup-completo.ps1)
+└── instalar-opencode-win.ps1  # Instalador completo desde limpio
 ```
 
-El AGENTS.md documenta esta estructura y exige mantener la raíz limpia.
+El AGENTS.md documenta esta estructura y exige mantenerla sincronizada.
 
 > ⚠️ **Nota Windows:** en Linux la copia de seguridad era `~/Config/opencode/` con scripts `.sh` y un tarball `opencode-backup-*.tar.gz`. En Windows la copia vive en `D:\Linux\Config\opencode-win\` y el instalador es un script **PowerShell** (`instalar-opencode-win.ps1`).
 
@@ -114,7 +97,7 @@ El AGENTS.md documenta esta estructura y exige mantener la raíz limpia.
 
 ## Sección 1: REGLAS OBLIGATORIAS
 
-### Usuario (líneas 3-5)
+### Usuario 
 
 ```
 - Se llama Antonio
@@ -123,7 +106,7 @@ El AGENTS.md documenta esta estructura y exige mantener la raíz limpia.
 
 Razón: El asistente debe saber a quién se dirige. Antonio es de Pechina, un pueblo de Almería. Esto permite personalizar respuestas (ej. el tiempo en su ubicación).
 
-### Idioma (líneas 7-10)
+### Idioma 
 
 ```
 - Responde SIEMPRE en español
@@ -137,7 +120,7 @@ Razón: OpenCode a veces cambia al inglés espontáneamente. Esta regla **fuerza
 - "Coche" vs. "carro"
 - "Vale" vs. "ok"
 
-### Formato (líneas 12-19)
+### Formato 
 
 ```
 - SÍ usamos emoji en pantalla (✈️ 🌤️ 😊)
@@ -167,7 +150,7 @@ Es un concepto importante. Cuando el TTS lee el texto en voz alta, los emojis co
 | Velocidad | km/h | 120 km/h |
 | Distancia | km / m | 5 km |
 
-#### Formato de manuales y README (líneas 22-71) — añadido 07/09/2026
+#### Formato de manuales y README  — añadido 07/09/2026
 
 El AGENTS.md incluye una sección **`📄 Formato de manuales y README (OBLIGATORIO)`** que estandariza cómo se escriben TODOS los documentos Markdown de configuración (manuales en `D:\Linux\Config\opencode-win\documentacion\`, README, notas).
 
@@ -185,7 +168,7 @@ Plantilla de estructura:
 
 ---
 
-## 📓 Índice
+## 📑 Índice
 1. [Sección 1](#sección-1)
 ...
 
@@ -198,7 +181,7 @@ Plantilla de estructura:
 Reglas clave:
 1. Título `# <emoji> <Nombre>` + una línea de descripción
 2. Cabecera de estado SIEMPRE con la tabla `| ⚙️ Estado | 📅 Fecha | 👤 Usuario |` y badges (✅ activo / ⚠️ en desuso / 🔴 roto)
-3. Índice `## 📓 Índice` con enlaces ancla
+3. Índice `## 📑 Índice` con enlaces ancla
 4. Separadores `---` entre secciones
 5. Tablas Markdown nativas (NUNCA cajas Unicode `┌──┐ ═══ ║` ni bloques ASCII)
 6. Emojis en títulos y contenido
@@ -208,41 +191,43 @@ Reglas clave:
 
 > 🔎 Ejemplos reales: `README.md` y `01-configuracion-ollama.md` en `D:\Linux\Config\opencode-win\documentacion\`
 
-### ☁️ Consultar el tiempo (líneas 72-90) — IMPORTANTE
+### ☁️ Consultar el tiempo — IMPORTANTE
 
 ```
-Para preguntas sobre el tiempo, usa la herramienta fetch_html (o fetch_json):
-https://wttr.in/{ciudad}?format=j1&m&lang=es
+Usa la API oficial de AEMET OpenData (predeterminada) para Pechina (municipio 04074):
+1. GET preddiccion/especifica/municipio/horaria/04074?api_key=$env:AEMET_API_KEY
+   -> devuelve "datos": URL temporal (~5 min)
+2. Descarga la URL de "datos" y decodifica en ISO-8859-15 (Python o Git Bash)
 
-⚠️ Si wttr.in no responde, NO vuelvas a llamar a fetch.
-Limítate a informar: "wttr.in no está disponible ahora, inténtalo más tarde."
+Respaldo si AEMET falla: https://wttr.in/Pechina?format=j1&m&lang=es
 ```
 
-Razón: wttr.in es un servicio gratuito y fiable. La URL usa:
-- `j1` → Formato JSON detallado
-- `m` → Unidades métricas (°C, km/h)
-- `lang=es` → Respuestas en español
+- `AEMET_API_KEY` está en `C:\Users\evo01\.config\opencode\.env`.
+- La respuesta de AEMET viene en **ISO-8859-15**: en Windows no hay `iconv`, se decodifica con Python.
+- Para 7 días, cambiar `horaria` por `diaria` en la URL.
+- El respaldo wttr.in (`j1` + `m` + `lang=es`) se usa solo si AEMET no responde.
 
-La advertencia de **no reintentar** evita bucles infinitos de peticiones cuando el servicio está caído.
-
-### 💻 Consultar hardware (líneas 93-111) — IMPORTANTE
+### 💻 Consultar hardware — IMPORTANTE
 
 ```
-Cuando Antonio pregunte sobre su hardware, LEE el archivo:
-C:\Users\evo01\.config\opencode\data\hardware\index.json
+Cuando Antonio pregunte sobre su hardware, usa cmdlets CIM/PS nativos y/o
+scripts\hardware-query.ps1 (función hw_query del perfil).
 
-NO ejecutes comandos de detección (inxi, lspci, dmidecode, etc.)
+NO existe data\hardware\index.json en Windows (es del setup Linux).
 ```
 
-Razón: Ejecutar comandos de hardware es lento y consume recursos. El archivo `index.json` ya contiene **toda** la información del sistema, generada una sola vez. Contiene múltiples secciones con datos de CPU, RAM, GPU, discos, monitores, audio, USB, sensores, red, etc.
-
-> ⚠️ **No aplica en Windows:** el helper `hardware-query.sh` (`source ... && hw_query <campo>`) es un script **Bash** de Linux y no está disponible en PowerShell. En Windows lee directamente el JSON con `Get-Content` o `ConvertFrom-Json`:
+Consultas rápidas (PowerShell 5.1):
 
 ```powershell
-Get-Content "C:\Users\evo01\.config\opencode\data\hardware\index.json" -Raw | ConvertFrom-Json
+Get-CimInstance Win32_Processor        # CPU
+Get-CimInstance Win32_ComputerSystem   # RAM total / fabricante / modelo
+Get-CimInstance Win32_VideoController  # GPU
+Get-CimInstance Win32_PhysicalMemory   # módulos de RAM
+Get-PSDrive -PSProvider FileSystem     # almacenamiento por unidad
+Get-PhysicalDisk                       # discos físicos
 ```
 
-### 🔧 Uso de herramientas (líneas 113-121) — OBLIGATORIO
+### 🔧 Uso de herramientas  — OBLIGATORIO
 
 ```
 Cuando tengas que hacer una tarea que requiera una herramienta, USA LA HERRAMIENTA directamente.
@@ -258,12 +243,12 @@ Ejemplo de lo que NO debe hacer:
 Ejemplo de lo que SÍ debe hacer:
 > *(llama directamente a la herramienta Read)*
 
-### 🛠️ Elevación de privilegios (líneas 145-151)
+### 🛠️ Elevación de privilegios 
 
 ```
-- NUNCA uses sudo para comandos que requieran contraseña
-- Usa SIEMPRE la elevación UAC en su lugar
-- Ejemplo: lanzar PowerShell "Ejecutar como administrador" antes del comando
+- No existen sudo ni pkexec en Windows
+- Eleva con UAC: Start-Process ... -Verb RunAs (agente) o "Ejecutar como administrador" (Antonio)
+- El instalador se auto-eleva si no tiene privilegios
 ```
 
 > ⚠️ **Nota Windows:** no existen `sudo` ni `pkexec`. En Windows la elevación se hace mediante **UAC** ("Ejecutar como administrador"). Cuando el agente necesite privilegios, debe lanzar el proceso con `Start-Process -Verb RunAs` (aparecerá la ventana de UAC para que Antonio acepte).
@@ -278,7 +263,7 @@ Razón: en Linux `sudo` pedía la contraseña por terminal (imposible en la TUI)
 
 ## Sección 2: PROCEDIMIENTOS TÉCNICOS
 
-### Sincronización con la copia de seguridad (líneas 181-207) — OBLIGATORIO
+### Sincronización con la copia de seguridad  — OBLIGATORIO
 
 Explica el **sistema de dos directorios**:
 
@@ -296,9 +281,9 @@ D:\Linux\Config\opencode-win\      ↑ Copia de seguridad (para reinstalar desde
 4. Ejecuta el backup/sincronización correspondiente
 ```
 
-> ⚠️ **No aplica en Windows:** el flujo original usaba `backup-opencode.sh`, `bootstrap-ocv.sh` y `restore.sh` (Bash + tarball `.tar.gz`). En Windows el instalador es `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` y la sincronización/empaquetado se hace con cmdlets de PowerShell (`Copy-Item`, `Compress-Archive`).
+> ⚠️ **No aplica en Windows:** el flujo original usaba `backup-opencode.sh`, `bootstrap-ocv.sh` y `restore.sh` (Bash + tarball `.tar.gz`). En Windows no hay tarballs: el instalador es `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` y la sincronización se hace copiando ficheros (`Copy-Item`). El flujo completo lo orquesta `scripts\backup-opencode.ps1`.
 
-### Atención al instalador (líneas 208-259) — IMPORTANTE
+### Atención al instalador  — IMPORTANTE
 
 El instalador `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` es el **instalador completo** del setup en Windows.
 
@@ -314,7 +299,7 @@ El instalador `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` es el **i
 
 ## Sección 3: PERSISTENCIA DE DATOS Y RECUPERACIÓN
 
-### Variables de entorno (líneas 260-265)
+### Variables de entorno 
 
 El `.env` contiene credenciales y rutas sensibles. En Windows se puede cargar en la sesión actual con `$env:VAR` o definirse como variables de entorno de usuario.
 
@@ -332,7 +317,7 @@ $env:MEMORY_FILE_PATH
 
 > ⚠️ **Nota Windows:** no existe `set -a; source .env; set +a`. Usa variables de entorno de usuario (panel de sistema o `[Environment]::SetEnvironmentVariable`) o cárgalas en la sesión como se muestra arriba.
 
-### Inicialización tras reinicio (líneas 266-279)
+### Inicialización tras reinicio 
 
 ```powershell
 ocv-status
@@ -347,7 +332,7 @@ Verifica:
 
 > ⚠️ **No aplica en Windows:** el script `init-opencode.sh` es de Linux. En Windows el arranque/chequeo se hace con las funciones del perfil de PowerShell (`ocv` arranca LM Studio + proxy + OpenCode; `ocv-status` muestra el estado).
 
-### Backup del grafo de memoria (líneas 280-296)
+### Backup del grafo de memoria 
 
 ```
 Directorio: D:\Linux\Config\opencode-win\data\memory\
@@ -365,7 +350,7 @@ El grafo activo vive en `C:\Users\evo01\.config\opencode\data\memory\memory.json
 
 > ⚠️ **Nota Windows:** no hay `systemd` ni tarballs automáticos. La copia periódica se programa con el **Programador de tareas** de Windows, que ejecuta un script PowerShell de backup.
 
-### Recuperación del grafo (líneas 298-314)
+### Recuperación del grafo 
 
 Si el grafo se pierde o corrompe:
 
@@ -381,7 +366,7 @@ Copy-Item "D:\Linux\Config\opencode-win\data\memory\mcp-memory-backup-XXXX.jsonl
 
 Alternativa: reinstalar/restaurar con `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1`, que coloca `data\memory\memory.jsonl` en la ruta activa.
 
-### Recordatorio MCP memory (líneas 310-320) — IMPORTANTE
+### Recordatorio MCP memory  — IMPORTANTE
 
 Al usar `memory_add_observations` o `memory_delete_observations`, **CADA observación** del array DEBE incluir el campo `entityName` junto a `contents`. Si falta `entityName`, el MCP devuelve error `-32602` (Input validation error). Formato correcto:
 
@@ -393,23 +378,26 @@ Al usar `memory_add_observations` o `memory_delete_observations`, **CADA observa
 
 > 📍 Este recordatorio se añadió el **10/08/2026** porque el asistente repetía el error de omitir `entityName` al usar las herramientas de memoria. Mismo formato para `memory_create_relations` (cada relación necesita `from`, `to`, `relationType`).
 
-### Timeline completo (líneas 321-335)
+### Timeline completo
 
 La TUI de OpenCode (Ctrl+X G) solo muestra las últimas ~6 peticiones (límite hardcodeado; el PR #26861 que lo arregla sigue abierto, sin mergear).
 
-> ⚠️ **No aplica en Windows:** el script `timeline-completo` es una utilidad **Bash** de Linux y no está instalado en Windows. Como no hay `sqlite3` en el PATH, usa el **módulo `sqlite3` de Python** contra la base de datos de sesiones:
+En Windows el historial completo lo da `scripts\timeline-completo.ps1` (función `timeline-completo` del perfil), que lee `C:\Users\evo01\.local\share\opencode\opencode.db` con el módulo `sqlite3` de Python:
 
 ```powershell
-python -c "import sqlite3; c=sqlite3.connect(r'C:\Users\evo01\.local\share\opencode\opencode.db'); print(c.execute('SELECT name FROM sqlite_master WHERE type=\"table\"').fetchall())"
+timeline-completo                 # historial de la sesión actual
+timeline-completo <id_sesion>     # historial de una sesión concreta
+timeline-completo -Sesiones       # lista las sesiones recientes
+timeline-completo -Buscar "texto" # busca en todas las sesiones
 ```
 
-### Vigilancia del fix del timeline (líneas 336-343)
+### Vigilancia del fix del timeline
 
 El PR #26861 de OpenCode corrige el límite del timeline. Si se mergea, avisa para retirar `timeline-completo`.
 
-> ⚠️ **No aplica en Windows:** el script `check-timeline-fix.sh` y su timer `systemd` son de Linux. En Windows, si se desea, se programa una comprobación equivalente con el **Programador de tareas**.
+> ⚠️ En Windows el script `scripts\check-timeline-fix.ps1` **aún no existe** (pendiente de portar). La ejecución automática cada 3 días se haría con una **tarea programada** de Windows.
 
-### Directorios de datos (líneas 344-354)
+### Directorios de datos 
 
 | Directorio | Contenido |
 |------------|-----------|
@@ -424,11 +412,11 @@ El PR #26861 de OpenCode corrige el límite del timeline. Si se mergea, avisa pa
 
 Esta sección está pensada principalmente para cuando se usa **DeepSeek** u otros modelos que puedan necesitar instrucciones más detalladas para tareas específicas.
 
-### PWAs - Abrir (líneas 355-359)
+### PWAs - Abrir 
 
 > ⚠️ **No aplica en Windows:** las PWAs del setup de Linux se lanzaban desde archivos `.desktop` (`chrome-<app-id>-Profile_2.desktop`) en el Escritorio. En Windows Chrome instala las PWAs como accesos directos `.lnk`, no `.desktop`.
 
-### PWAs - Cerrar (líneas 360-363)
+### PWAs - Cerrar 
 
 > ⚠️ **No aplica en Windows:** el cierre por puerto de depuración se mantiene conceptualmente, pero el comando `pkill` es de Linux. En Windows se cierran con `Stop-Process`:
 
@@ -440,7 +428,7 @@ Invoke-RestMethod -Uri "http://localhost:9222/json/close/<ID>"
 Get-Process chrome | Where-Object { $_.CommandLine -like "*remote-debugging-port*" } | Stop-Process
 ```
 
-### Chrome debug (líneas 364-366)
+### Chrome debug 
 
 ```powershell
 Start-Process "C:\Program Files\Google\Chrome\Application\chrome.exe" `
@@ -455,7 +443,7 @@ Lanza Chrome en modo depuración con un perfil temporal, necesario para controla
 
 > ⚠️ **Nota Windows:** no hay `nohup` ni `/tmp`; se usa `Start-Process` y la variable `$env:TEMP`.
 
-### Carga automática al abrir opencode/ocv (líneas 367-382)
+### Carga automática al abrir opencode/ocv 
 
 Al ejecutar `ocv`, el lanzador carga automáticamente:
 
@@ -469,7 +457,7 @@ La carga ocurre solo al abrir `ocv`/`opencode` (no hay servicio que cargue el mo
 
 > ⚠️ **No aplica en Windows:** el lanzador `start-opencode-server.sh` es de Linux. En Windows el arranque lo hace la función **`ocv`** del perfil de PowerShell (`C:\Users\evo01\OneDrive\Documentos\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`).
 
-### Perfiles por lanzador (líneas 383-398)
+### Perfiles por lanzador 
 
 Cada comando del perfil de PowerShell cumple una función distinta:
 
@@ -485,7 +473,7 @@ En cloud: agente local desactivado (`agents.local.disabled`) y providers `lmstud
 
 > ⚠️ **Nota Windows:** las funciones disponibles son `ocv` (global), `ocv-local` (local con MCPs esenciales), `ocv-cloud` (cloud estricto), `ocv-status` y `tts-server`.
 
-### Iniciar LM Studio manualmente (líneas 431-436)
+### Iniciar LM Studio manualmente 
 
 ```powershell
 # Recomendado: la función ocv arranca LM Studio + proxy + OpenCode local
@@ -497,7 +485,7 @@ ocv
 
 > ⚠️ **No aplica en Windows:** los scripts `start-lmstudio.sh` y `start-lmstudio-server.sh` son de Linux.
 
-### Liberar VRAM (líneas 437-442)
+### Liberar VRAM 
 
 Si el modelo se satura, usar:
 
@@ -521,7 +509,7 @@ El proxy `lmstudio-proxy.py` (versión con métricas, 05/09/2026) reenvía a LM 
 
 #### Dashboard web (puerto 4200)
 
-`lmstudio-metrics-server.py` sirve en `http://localhost:4200` el histórico de velocidad, tokens y peticiones del proxy local. Datos crudos en `/api/metrics`.
+> ⚠️ **No implementado en Windows.** En Linux, `lmstudio-metrics-server.py` servía en `http://localhost:4200` el histórico de velocidad, tokens y peticiones del proxy. En Windows las métricas quedan en `data\metrics.json` y en la barra lateral MiMo.
 
 Método rápido por terminal:
 
@@ -540,14 +528,14 @@ $r = Invoke-RestMethod -Uri "http://localhost:4001/v1/chat/completions" -Method 
 
 ## Sección 5: CHECKLIST
 
-### Líneas 302-307
+### Checklist
 
 ```
 CHECKLIST ANTES DE RESPONDER:
 - ¿Respuesta en español?
 - ¿Fecha/hora en formato España?
 - ¿Decimales con coma?
-- Si pregunta por el tiempo: ¿he usado wttr.in?
+- Si pregunta por el tiempo: ¿he usado AEMET (o wttr.in de respaldo)?
 - ¿He usado la herramienta directamente en vez de describir lo que haría?
 ```
 
@@ -558,7 +546,7 @@ Es una **auto-verificación** que el asistente debe repasar mentalmente antes de
 | ¿Español? | OpenCode a veces cambia solo al inglés |
 | ¿Formato España? | Fechas y horas incorrectas si no se forza el formato |
 | ¿Decimales con coma? | Por defecto los modelos usan punto |
-| ¿Tiempo con wttr.in? | Es la herramienta específica para el clima |
+| ¿Tiempo con AEMET? | Es la API oficial; wttr.in queda como respaldo |
 | ¿Herramienta directa? | La regla de ORO: actuar, no narrar |
 
 ---
@@ -578,7 +566,7 @@ Si quieres modificar AGENTS.md en Windows:
 1. Edita `C:\Users\evo01\.config\opencode\AGENTS.md` (el activo: es el único que se toca a mano).
 2. **Sincroniza** con `scripts\sync-opencode.ps1` (o con el backup completo, que lo llama). Deja el fichero en los **dos** destinos del esquema: `config\AGENTS.md` (el desplegable, el que usa el instalador) y `AGENTS.md` en la raíz (espejo plano, lo exige `check-setup-completo.ps1`). **Ya no hay que copiar a mano.**
 3. **Actualiza**, si el cambio afecta a la instalación, `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` (despliega desde `config\`).
-4. **Regenera** la copia de seguridad con `scripts\backup-opencode.ps1`: verifica el setup, sincroniza, rehace los dotfiles sin claves, refresca el vault y publica en `F:`.
+4. **Regenera** la copia de seguridad con `scripts\backup-opencode.ps1`: ejecuta el flujo completo (verifica el setup, comprueba que estos manuales reflejen la configuración real con `check-documentacion.ps1`, sincroniza, refresca el vault de Obsidian, verifica hash a hash, rehace los dotfiles sin claves y publica en `F:`).
 
 > ⚠️ **No aplica en Windows:** el paso original "regenerar backup con `bash ~/Config/opencode/backup-opencode.sh`" es de Linux.
 
@@ -589,7 +577,7 @@ El término aparece en la línea 14:
 
 Es una **nota para Antonio** (no para el asistente). Le indica que puede usar emojis con libertad porque el sistema de voz los filtra automáticamente.
 
-> ⚠️ **No aplica en Windows:** el "locucionero" es el script `speak` (`~/.local/bin/speak`, Bash + `edge-tts`) del setup de Linux; no existe en Windows.
+> ✅ **Sí aplica en Windows:** el filtro está implementado en `voice\speak.ps1` y `voice\kokoro-tts.py`, que quitan emojis, ANSI y dibujos de caja antes de pasar el texto al TTS. Por eso se pueden usar emojis sin que la voz los lea.
 
 ---
 
