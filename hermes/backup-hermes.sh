@@ -404,6 +404,7 @@ if [ -d "${DOTFILES_DIR}" ]; then
       --exclude='backups/' \
       --exclude='logs/' \
       --exclude='SISTEMA-CACHYOS.md' \
+      --exclude='AUDITORIA-SEGURIDAD.md' \
       --exclude='credenciales/' \
       --exclude='shared/' \
       --exclude='.env' --exclude='*.env' \

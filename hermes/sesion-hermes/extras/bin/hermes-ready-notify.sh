@@ -38,18 +38,15 @@ if [ -z "$TOKEN" ] || [ -z "$CHAT_ID" ]; then
   exit 1
 fi
 
-# --- No duplicar el aviso nativo de Hermes --------------------------------
-# En reinicios planificados (/restart o actualizacion) el propio gateway ya
-# envia su notificacion via ~/.hermes/.restart_notify.json / .restart_pending.json
+# --- Marcador de reinicio planificado -------------------------------------
+# Este script solo se ejecuta al iniciar el user manager (login / arranque del equipo), así que
+# cuando corre, el mensaje completo es SIEMPRE el bueno. El «Gateway online» corto del propio
+# gateway está desactivado en la config (platforms.telegram.gateway_restart_notification: false)
+# justo para que no llegue ese mensaje escueto en lugar de este. Si algún día se reactiva, hay
+# que devolver aquí el antiguo `exit 0` cuando exista marcador, o llegarán dos mensajes.
 for marker in "$HERMES_HOME/.restart_pending.json" "$HERMES_HOME/.restart_notify.json"; do
-  if [ -e "$marker" ]; then
-    if [ "$FORZAR" = "1" ]; then
-      log "marcador nativo presente ($marker) pero HERMES_READY_FORZAR=1: se compone el aviso igualmente"
-      continue
-    fi
-    log "marcador nativo presente ($marker): el gateway avisa por su cuenta"
-    exit 0
-  fi
+  [ -e "$marker" ] || continue
+  log "marcador de reinicio presente ($marker): el aviso nativo está desactivado, este mensaje es el único"
 done
 
 # --- Envio ----------------------------------------------------------------

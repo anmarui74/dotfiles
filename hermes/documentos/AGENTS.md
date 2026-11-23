@@ -42,6 +42,7 @@
 ~/Config/hermes/
 ├── AGENTS.md                     # este documento (reglas del esquema)
 ├── SISTEMA-CACHYOS.md            # inventario completo del equipo (hardware, discos, dual boot, incidencias)
+├── AUDITORIA-SEGURIDAD.md        # auditoría de seguridad del sistema (23/11/2026): hallazgos, severidad y estado
 ├── documentos/                   # copia de respaldo de los markdown de configuración (la regenera el backup)
 ├── backup-hermes.sh              # genera el tarball + restore.sh + copia dotfiles
 ├── sync-hermes.sh                # respaldo completo: sync + tarball + espejo + auditoría (systemd cada 30 min)
@@ -272,7 +273,7 @@ Antonio quiere saber cuándo queda disponible Hermes al encender o reiniciar el 
 - Script: `~/.local/bin/hermes-ready-notify.sh` (viaja en `extras/bin/` del tarball y de `sesion-hermes/`).
 - Unidad: `hermes-ready-notify.service` (`oneshot`, `After=hermes-gateway.service`, `WantedBy=default.target`; copia en `units/`).
 - Flujo: espera hasta `HERMES_READY_TIMEOUT` (180 s por defecto) a que el servicio del gateway esté `active` **y** el log muestre la conexión de Telegram posterior al arranque; entonces envía el mensaje por la API de Telegram al `TELEGRAM_HOME_CHANNEL` del `.env`. El token nunca va en `argv` (se pasa a `curl` por stdin) para que no aparezca en `ps` ni en los logs.
-- **No duplica el aviso nativo**: en reinicios planificados (`/restart`, `hermes update`) el propio gateway ya avisa vía `~/.hermes/.restart_notify.json` / `.restart_pending.json`; con esos marcadores el script calla.
+- **El mensaje escueto del gateway está desactivado**: `platforms.telegram.gateway_restart_notification: false` en `~/.hermes/config.yaml`. Ese «Gateway online» corto (`gateway.startup.online`) lo manda el propio gateway al arrancar si queda marcador de reinicio planificado (`~/.hermes/.restart_pending.json` / `.restart_notify.json`) y, cuando salía, **sustituía** al aviso completo (el script callaba para no duplicar). Con la clave en `false` el script avisa siempre que arranca el equipo. Si algún día se vuelve a poner a `true`, hay que devolver al script el antiguo `exit 0` cuando exista marcador, o llegarán dos mensajes.
 - Prueba real: `systemctl --user start hermes-ready-notify.service` (envía el mensaje) o `DRY_RUN=1 ~/.local/bin/hermes-ready-notify.sh` (lo imprime sin enviarlo). Para componerlo sin esperar a que el gateway se conecte (p. ej. con el marcador de reinicio nativo presente) hay `HERMES_READY_FORZAR=1`, el equivalente a `HERMES_READY_FORZAR` del aviso de Windows. **Nunca reiniciar `hermes-gateway` desde una sesión propia del gateway**: el drain espera al turno en curso y acaba en SIGTERM a los 70 s.
 - **El aviso lleva además el mantenimiento del arranque** (por eso se revisa siempre al empezar a trabajar y no hay que preguntarlo):
   - `🔄 Update`: resultado de `hermes update --check` (solo lectura: un `git fetch`, no toca nada). «al día (canal stable)» o «⬆️ HAY ACTUALIZACIÓN — N commits behind…». **Quien instala es `hermes-auto-update.timer`** los domingos a las 04:30 (sección «Actualización automática de Hermes»); este aviso sirve para saber que hay release nueva antes de esa fecha.

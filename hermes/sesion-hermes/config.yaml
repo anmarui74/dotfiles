@@ -2061,3 +2061,6 @@ providers:
     models:
       qwen3.8-flash-next-iq3_xxs:
         supports_vision: true
+platforms:
+  telegram:
+    gateway_restart_notification: false

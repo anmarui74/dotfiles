@@ -3188,3 +3188,93 @@ rsync error: some files/attrs were not transferred (see previous errors) (code 2
 [23/11/2026 16:01:01] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
 [23/11/2026 16:01:01] ✅ Archivos sincronizados
 [23/11/2026 16:01:02] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[23/11/2026 16:01:05] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261123-160102.tar.gz
+[23/11/2026 16:01:05] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[23/11/2026 16:01:05] ─────────────────────────────────────
+[23/11/2026 16:07:29] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[23/11/2026 16:07:29] ✅ Archivos sincronizados
+[23/11/2026 16:07:29] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[23/11/2026 16:07:33] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261123-160729.tar.gz
+[23/11/2026 16:07:33] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[23/11/2026 16:07:33] ─────────────────────────────────────
+[23/11/2026 16:37:37] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[23/11/2026 16:37:37] ✅ Archivos sincronizados
+[23/11/2026 16:37:37] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[23/11/2026 16:37:41] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261123-163737.tar.gz
+[23/11/2026 16:37:41] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[23/11/2026 16:37:41] ─────────────────────────────────────
+[23/11/2026 17:07:37] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[23/11/2026 17:07:37] ✅ Archivos sincronizados
+[23/11/2026 17:07:37] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[23/11/2026 17:07:41] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261123-170737.tar.gz
+[23/11/2026 17:07:41] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[23/11/2026 17:07:41] ─────────────────────────────────────
+[23/11/2026 17:38:29] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[23/11/2026 17:38:29] ✅ Archivos sincronizados
+[23/11/2026 17:38:29] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[23/11/2026 17:38:33] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261123-173829.tar.gz
+[23/11/2026 17:38:33] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[23/11/2026 17:38:33] ─────────────────────────────────────
+[23/11/2026 19:28:27] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[23/11/2026 19:28:27] ✅ Archivos sincronizados
+[23/11/2026 19:28:27] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[23/11/2026 19:28:31] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261123-192827.tar.gz
+[23/11/2026 19:28:31] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[23/11/2026 19:28:31] ─────────────────────────────────────
+[23/11/2026 20:34:42] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[23/11/2026 20:34:42] ✅ Archivos sincronizados
+[23/11/2026 20:34:42] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[23/11/2026 20:34:46] ❌ BACKUP NO CONFORME: DOCUMENTACIÓN DESFASADA respecto a la config viva (corrige AGENTS.md y sus copias) (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+         - fichero del esquema sin documentar: AUDITORIA-SEGURIDAD.md
+      
+         (147 comprobaciones correctas)
+      ❌ la documentación NO refleja la configuración viva (corrige AGENTS.md y repite)
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261123-203442.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261123-203442.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261123-203442-restore.sh
+   
+   ❌❌❌ BACKUP HECHO, PERO LA DOCUMENTACIÓN NO REFLEJA LA CONFIG VIVA. ❌❌❌
+[23/11/2026 21:14:57] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[23/11/2026 21:14:57] ✅ Archivos sincronizados
+[23/11/2026 21:14:57] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[23/11/2026 21:15:01] ❌ BACKUP NO CONFORME: DOCUMENTACIÓN DESFASADA respecto a la config viva (corrige AGENTS.md y sus copias) (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+         - fichero del esquema sin documentar: AUDITORIA-SEGURIDAD.md
+      
+         (147 comprobaciones correctas)
+      ❌ la documentación NO refleja la configuración viva (corrige AGENTS.md y repite)
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261123-211457.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261123-211457.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261123-211457-restore.sh
+   
+   ❌❌❌ BACKUP HECHO, PERO LA DOCUMENTACIÓN NO REFLEJA LA CONFIG VIVA. ❌❌❌
+[23/11/2026 21:41:59] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[23/11/2026 21:41:59] ✅ Archivos sincronizados
+[23/11/2026 21:41:59] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[23/11/2026 21:42:03] ❌ BACKUP NO CONFORME: DOCUMENTACIÓN DESFASADA respecto a la config viva (corrige AGENTS.md y sus copias) (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+         - fichero del esquema sin documentar: AUDITORIA-SEGURIDAD.md
+      
+         (147 comprobaciones correctas)
+      ❌ la documentación NO refleja la configuración viva (corrige AGENTS.md y repite)
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261123-214159.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261123-214159.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261123-214159-restore.sh
+   
+   ❌❌❌ BACKUP HECHO, PERO LA DOCUMENTACIÓN NO REFLEJA LA CONFIG VIVA. ❌❌❌
+[23/11/2026 21:42:37] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[23/11/2026 21:42:38] ✅ Archivos sincronizados
+[23/11/2026 21:42:38] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[23/11/2026 21:42:41] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261123-214238.tar.gz
+[23/11/2026 21:42:41] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[23/11/2026 21:42:41] ─────────────────────────────────────
+[23/11/2026 21:44:57] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[23/11/2026 21:44:57] ✅ Archivos sincronizados
+[23/11/2026 21:44:57] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
