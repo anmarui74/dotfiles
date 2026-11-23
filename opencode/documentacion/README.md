@@ -3,12 +3,12 @@ Guía completa del sistema de voz, modelos y herramientas.
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Índice de documentación | 26/07/2026 · rev. 16/11/2026 | Antonio |
+| ✅ Índice de documentación | 26/07/2026 · rev. 23/11/2026 | Antonio |
 
 > 📁 Índice de todos los manuales de configuración de OpenCode
 > (`~/.config/opencode/documentacion/`).
 >
-> 📌 Versiones instaladas (16/11/2026): `opencode 2.3.0-1.1` (pacman) · `strata 0.2.4.2`.
+> 📌 Versiones instaladas (23/11/2026): `opencode 2.3.2-1.1` (pacman) · `strata 0.2.15` (control `0.1.61`, motor `0.1.60`).
 
 ---
 
@@ -78,7 +78,7 @@ Flujo de **voz → texto → IA → respuesta**:
 
 | Servicio | Endpoint | Uso |
 |----------|----------|-----|
-| **Strata** 🏆 | `http://127.0.0.1:8090` | Motor principal: `qwen3.8-flash-next-iq3_xxs` (64K, visión). Lo arranca `ocv`/`opencode` |
+| **Strata** 🏆 | `http://127.0.0.1:8090` | Motor principal: `qwen3.8-flash-next-iq3_xxs` (131 072 = 128K, visión). Solo lo arranca `ocv-local` o `STRATA=1 ocv`; `ocv`/`opencode` no lo tocan |
 | **LM Studio** | `http://localhost:1234` | Modelo local `qwen3.8-9b` (80K contexto) — solo con `LMSTUDIO=1 ocv` |
 | **Proxy OpenCode ↔ LM Studio** | `http://localhost:4001` | Intermediario con métricas (tokens/s) |
 | **llama.cpp (Qwen-Flash-Next)** | `http://127.0.0.1:1919` | Respaldo del motor grande (`qwen-flash-next.service`, manual) |
@@ -91,14 +91,14 @@ Flujo de **voz → texto → IA → respuesta**:
 **Secuencia de arranque:**
 
 ```text
-start-opencode-server.sh
-  ├─ ¿responde Strata (:8090)?  ── no ─→ systemctl --user start strata (espera ≤90 s)
-  ├─ LM Studio: lms server start + proxy(4001)   [sin cargar el 9B si hay Strata]
-  └─ exec /usr/bin/opencode
+start-opencode-server.sh  (política 16/11/2026: ningún motor local se arranca solo)
+  ├─ ¿STRATA=1 u ocv-local?  ── sí ─→ systemctl --user start strata (espera ≤90 s)
+  ├─ ¿LMSTUDIO=1?           ── sí ─→ lms server start + modelo + proxy(4001); antes para Strata
+  └─ exec /usr/bin/opencode   (sin esos flags: 0 GB de VRAM y 0 GB de RAM extra)
 ```
 
 > ⚠️ **Un motor cada vez:** Strata ocupa 14,6 de 16 GB de VRAM, así que el 9B no cabe a la vez.
-> `ocv`/`opencode` → sin motor local · `ocv-local` → **Strata** (`:8090`) · `LMSTUDIO=1 ocv` → 9B.
+> `ocv`/`opencode` → sin motor local · `ocv-local` o `STRATA=1 ocv` → **Strata** (`:8090`) · `LMSTUDIO=1 ocv` → 9B.
 
 ---
 
@@ -168,8 +168,11 @@ bash ~/.config/opencode/start-opencode-server.sh   # lanzador real (o directamen
 
 # Perfiles por lanzador (cada uno usa SU config, sin copiar nada)
 ocv / opencode                                   # opencode.json (todos los agentes activos)
-ocv-local / opencode-local                       # opencode-local.json (MCPs esenciales)
+ocv-local / opencode-local                       # opencode-local.json + STRATA=1 (MCPs esenciales)
 ocv-cloud / opencode-cloud                       # opencode-cloud.json (sin modelo local en VRAM)
+
+# ⚠️ Con el servicio compartido (`opencode-serve`, :49374) el perfil solo cambia
+# motor y modelo de la sesión: MCPs, permissions, compaction y policies los decide la base.
 
 # Sincronizar configuración (timer automático cada 30 min)
 bash ~/.config/opencode/sync-opencode.sh
@@ -177,8 +180,8 @@ bash ~/.config/opencode/sync-opencode.sh
 # Espejar los manuales en el vault de Obsidian (también se hace en cada sync)
 bash ~/.config/opencode/sync-obsidian.sh
 
-# Regenerar backup (verifica el setup; si falla, aborta)
-bash ~/Config/opencode/backup-opencode.sh
+# Regenerar backup completo (setup → manuales → sync → hash → tarball → dotfiles)
+bash ~/.config/opencode/backup-completo.sh
 
 # Historial COMPLETO de peticiones (el TUI solo muestra las últimas ~6)
 timeline-completo                    # Sesión actual
@@ -197,9 +200,11 @@ set -a; source ~/.config/opencode/.env; set +a
 > cerró sin mergear el 10/10/2026). `timeline-completo` lee todas desde `opencode.db`.
 > (El vigilante `check-timeline-fix.timer` se retiró el 12/10/2026.)
 >
-> 💾 **Backup:** el automático (`opencode-sync.timer`, cada 30 min) hace exactamente
-> lo mismo que el manual: ejecuta `backup-opencode.sh`, que verifica el setup
-> (`check-setup-completo.sh`) antes de generar el tarball.
+> 💾 **Backup:** el comando único es `backup-completo.sh` (refresco de datos → setup →
+> manuales → sync + Obsidian → hash → auditoría de seguridad → tarball → dotfiles).
+> El automático (`opencode-sync.timer`, cada 30 min) ejecuta `backup-opencode.sh`
+> (tarball y copia en dotfiles), que verifica el setup (`check-setup-completo.sh`)
+> antes de generar el tarball.
 >
 > ⚠️ **Si `opencode-sync.service` sale `failed`, el backup NO se está generando.** La causa
 > habitual es que un archivo activo no coincide con su heredoc en

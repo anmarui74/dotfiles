@@ -7,10 +7,10 @@
 # systemd check-nvidia-whitelist.timer (días 1 y 16 de mes).
 #
 # Qué hace:
-#   1. Verifica que los modelos del whitelist actual (3 perfiles
-#      JSON) siguen operativos con HTTP 200 real.
+#   1. Verifica que los modelos del whitelist actual (opencode.json)
+#      siguen operativos con HTTP 200 real.
 #   2. Los que devuelven HTTP 410 Gone (end of life) se ELIMINAN
-#      del whitelist de los 3 perfiles.
+#      del whitelist.
 #   3. Escanea el catálogo real (GET /v1/models) buscando modelos
 #      NUEVOS (no vistos en la última ejecución).
 #   4. A los nuevos les aplica la metodología completa:
@@ -31,7 +31,10 @@ AUTH_FILE="$HOME/.local/share/opencode/auth.json"
 LOG_FILE="$CONFIG_DIR/data/nvidia-whitelist.log"
 STATE_FILE="$CONFIG_DIR/data/nvidia-whitelist-state.json"
 API_URL="https://integrate.api.nvidia.com/v1"
-JSONS=("$CONFIG_DIR/opencode.json" "$CONFIG_DIR/opencode-local.json" "$CONFIG_DIR/opencode-cloud.json")
+# Solo la base: el plugin nvidia-filter lee OPENCODE_CONFIG o, si no existe,
+# opencode.json, y el servicio compartido siempre usa la base. Las copias del
+# whitelist en local/cloud eran inertes (rev. 17/11/2026).
+JSONS=("$CONFIG_DIR/opencode.json")
 MIN_TOKENS_PER_SEC=10
 GENERATION_TOKENS=200
 MAX_NEW_MODELS_PER_RUN=10   # límite de modelos nuevos probados por ejecución
@@ -239,7 +242,7 @@ else: print(f'{ct/sec:.1f}')
 }
 
 # ------------------------------------------------------------
-# 6. Actualizar el whitelist en los 3 perfiles JSON
+# 6. Actualizar el whitelist en la base (opencode.json)
 # ------------------------------------------------------------
 update_whitelist() {
     local new_wl="$1"
@@ -251,9 +254,13 @@ wl = [m for m in wl if m.strip()]
 print(json.dumps(wl))
 ")
     local ok=1
+    # Backups fuera de la raíz de la config (antes $jf.bak dejaba .bak sueltos).
+    local bdir="$CONFIG_DIR/data/backups"
+    mkdir -p "$bdir" 2>/dev/null || true
     for jf in "${JSONS[@]}"; do
         if [ -f "$jf" ]; then
-            cp "$jf" "$jf.bak" 2>/dev/null
+            local bak="$bdir/$(basename "$jf").bak"
+            cp "$jf" "$bak" 2>/dev/null
             if python3 -c "
 import json
 with open('$jf') as f:
@@ -266,7 +273,7 @@ with open('$jf', 'w') as f:
                 log "✅ Whitelist actualizado en $jf"
             else
                 log "❌ ERROR actualizando $jf (restaurando backup)"
-                cp "$jf.bak" "$jf" 2>/dev/null
+                cp "$bak" "$jf" 2>/dev/null
                 ok=0
             fi
         fi
@@ -381,7 +388,7 @@ if [ "$CHANGES" = "yes" ]; then
         log "📝 Whitelist actualizado ($(echo "$NEW_WL" | wc -l) modelos):"
         echo "$NEW_WL" | while IFS= read -r m; do log "   - $m"; done
     else
-        log "❌ Error al actualizar los perfiles. Revisar backups .bak."
+        log "❌ Error al actualizar el whitelist. Revisar data/backups/opencode.json.bak."
     fi
 else
     log "ℹ️ Sin retirados: el whitelist no se modifica."

@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 🛟 Recuperación | 05/09/2026 · rev. 07/11/2026 | Antonio |
+| 🛟 Recuperación | 05/09/2026 · rev. 17/11/2026 | Antonio |
 
 > Procedimiento paso a paso para restaurar OpenCode desde un backup o una
 > reinstalación desde limpio, recuperar el grafo de memoria y re-sincronizar
@@ -236,8 +236,8 @@ bash ~/.config/opencode/init-opencode.sh
 # 3. Arrancar el timer de sync de nuevo
 systemctl --user start opencode-sync.timer
 
-# 4. Regenerar el backup (verifica el setup; si falla, aborta)
-bash ~/Config/opencode/backup-opencode.sh
+# 4. Regenerar el backup completo (setup → manuales → sync → hash → tarball → dotfiles)
+bash ~/.config/opencode/backup-completo.sh
 ```
 
 ---

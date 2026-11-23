@@ -2,8 +2,12 @@
 # Avisa por Telegram cuando el gateway de Hermes está listo tras un arranque, e incluye:
 #   - si hay actualización disponible (`hermes update --check`, solo lectura),
 #   - qué ha dejado Windows en el canal del dual boot (última importación, notas nuevas y
-#     encargos pendientes).
-# Lo lanza hermes-ready-notify.service (oneshot) al iniciar el user manager (login/arranque).
+#     encargos pendientes),
+#   - el veredicto del dual boot (solo si hay algo que mirar),
+#   - el parche Ctrl+Q del CLI (solo si NO está aplicado),
+#   - el import de arranque (si el estado publicado por el otro sistema se integró aquí).
+# Lanza hermes-ready-notify.service (oneshot) al iniciar el user manager (login/arranque).
+# Prueba sin esperar un arranque: DRY_RUN=1 HERMES_READY_FORZAR=1 ./hermes-ready-notify.sh
 set -uo pipefail
 
 HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
@@ -12,9 +16,12 @@ LOG_FILE="$HERMES_HOME/logs/gateway.log"
 UNIT="hermes-gateway.service"
 TIMEOUT="${HERMES_READY_TIMEOUT:-180}"
 DRY_RUN="${DRY_RUN:-0}"
+# Modo prueba: compone y (con DRY_RUN=0) envía el aviso aunque el gateway ya estuviera listo
+# al empezar, y sin dejarse cortar por el marcador de reinicio nativo de Hermes.
+FORZAR="${HERMES_READY_FORZAR:-0}"
 # Disco compartido del dual boot y registro de arranque para el agente.
 COMUN="${HERMES_COMUN:-/mnt/seagate/HermesSync}"
-LOG_ARRANQUE="$HOME/Config/hermes/logs/arranque-linux.log"
+LOG_ARRANQUE="${HERMES_LOG_ARRANQUE:-$HOME/Config/hermes/logs/arranque-linux.log}"
 
 log() { printf '%s %s\n' "$(date +%H:%M:%S)" "$*"; }
 
@@ -36,6 +43,10 @@ fi
 # envia su notificacion via ~/.hermes/.restart_notify.json / .restart_pending.json
 for marker in "$HERMES_HOME/.restart_pending.json" "$HERMES_HOME/.restart_notify.json"; do
   if [ -e "$marker" ]; then
+    if [ "$FORZAR" = "1" ]; then
+      log "marcador nativo presente ($marker) pero HERMES_READY_FORZAR=1: se compone el aviso igualmente"
+      continue
+    fi
     log "marcador nativo presente ($marker): el gateway avisa por su cuenta"
     exit 0
   fi
@@ -188,6 +199,28 @@ if [ -x "$parche_bin" ]; then
 fi
 log "parche local del CLI: ${parche_line:-aplicado}"
 
+# --- Import de arranque: ¿se integró aquí lo que publicó el otro sistema? ---
+# Mismo punto que el aviso de Windows (verificar-import-arranque.ps1). El import corre antes
+# del gateway (hermes-dual-sync-import.service es Before=hermes-gateway.service), así que
+# normalmente ya ha terminado; la espera corta cubre el caso de que aún esté en curso y evita
+# un «no consta» falso. Códigos: 0 integrado/sin novedades · 1 pendiente · 2 no consta · 3 no
+# se pudo comprobar.
+import_line=""
+import_icon="⚠️"
+import_code=""
+verif_import="$HOME/Config/hermes/dual-boot/verificar-import-arranque.sh"
+if [ -x "$verif_import" ]; then
+  import_out=$(timeout 90 "$verif_import" --espera 30 2>&1)
+  import_code=$?
+  primera=$(printf '%s\n' "$import_out" | grep -m1 -v '^[[:space:]]*$')
+  [ -n "$primera" ] || primera="no se pudo comprobar el import de arranque"
+  import_line="$primera"
+  [ "$import_code" = "0" ] && import_icon="🔄"
+else
+  import_line="no encuentro verificar-import-arranque.sh en ~/Config/hermes/dual-boot"
+fi
+log "import de arranque (código ${import_code:-?}): $import_line"
+
 # --- Espera a que el gateway este realmente listo -------------------------
 # "Listo" = servicio active Y adaptador de Telegram conectado despues de
 # arrancar el servicio (no basta con que el proceso exista).
@@ -224,16 +257,19 @@ _registrar() {
     printf '%s  arranque: dual boot -> %s\n' "$(date '+%F %T')" "$dual_line"
     [ -n "${veredicto_line:-}" ] && printf '%s  arranque: veredicto -> %s\n' "$(date '+%F %T')" "$veredicto_line"
     [ -n "${parche_line:-}" ] && printf '%s  arranque: parche -> %s\n' "$(date '+%F %T')" "$parche_line"
+    printf '%s  arranque: import -> %s\n' "$(date '+%F %T')" "$import_line"
   } >> "$LOG_ARRANQUE" 2>/dev/null || true
 }
 
-if [ "$ready" = "1" ]; then
+if [ "$ready" = "1" ] || [ "$FORZAR" = "1" ]; then
   _registrar
   extra=""
   [ -n "$parche_line" ] && extra="$extra
 ${parche_line}"
   [ -n "$veredicto_line" ] && extra="$extra
 ${veredicto_line}"
+  extra="$extra
+${import_icon} Import de arranque: ${import_line}"
   _send "✅ Hermes activo — gateway listo y Telegram conectado (arranque $(date +%H:%M)). Ya puedes escribirme.
 🔄 Update: ${update_line}
 🤝 Dual boot: ${dual_line}${extra}"

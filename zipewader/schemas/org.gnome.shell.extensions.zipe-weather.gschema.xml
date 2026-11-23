@@ -16,5 +16,16 @@
       <summary>Nombre de la ciudad</summary>
       <description>Nombre para mostrar de la ubicación</description>
     </key>
+    <key type="s" name="panel-box">
+      <default>'right'</default>
+      <summary>Zona de la barra</summary>
+      <description>Zona de la barra superior donde se coloca el indicador: left, center o right</description>
+    </key>
+    <key type="i" name="panel-position">
+      <default>0</default>
+      <range min="0" max="50"/>
+      <summary>Posición en la barra</summary>
+      <description>Índice dentro de la zona elegida (0 = el más a la izquierda de esa zona)</description>
+    </key>
   </schema>
 </schemalist>

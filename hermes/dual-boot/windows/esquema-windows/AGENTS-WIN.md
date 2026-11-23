@@ -95,7 +95,7 @@ El ZIP pesa unos pocos MB (frente a los ~3 GB del directorio completo).
 ## Credenciales y claves de API
 
 - Las claves viven en `%LOCALAPPDATA%\hermes\.env` y los tokens OAuth en `auth.json`. Los de Google (token de Gmail, cliente OAuth y contraseña de aplicación del plan B) están sueltos en la raíz del perfil (`google_token.json`, `google_client_secret.json`, `gmail-app-password.txt`): el backup los mete en `credenciales\` y el saneado de dotfiles los deja fuera por estar en esa carpeta.
-- **SÍ van** en el ZIP y en `sesion-hermes\`: son la copia de restauración. Por eso esas dos rutas llevan la herencia NTFS quitada y solo el usuario `evo01` con control total (`icacls <ruta> /inheritance:r /grant:r "USUARIO:(OI)(CI)F"`), equivalente al 0600/0700 de Linux.
+- **SÍ van** en el ZIP y en `sesion-hermes\`: son la copia de restauración. Por eso esas dos rutas llevan la herencia NTFS quitada y solo el usuario `anmarui74` con control total (`icacls <ruta> /inheritance:r /grant:r "USUARIO:(OI)(CI)F"`), equivalente al 0600/0700 de Linux.
 - **NUNCA** deben estar en `D:\Linux\Documentos\dotfiles\`. Esa es la frontera real.
 - Antes de dar por buena la copia saneada, `backup-hermes.ps1` ejecuta un escaneo en **dos fases**:
   1. Patrones (`nvapi-`, `oc_sk_`, `sk-…`, `AEMET_API_KEY=…`, `NVIDIA_API_KEY=…`, `OPENCODE_GO_API_KEY=…`, claves SSH, `BEGIN … PRIVATE KEY`, token de bot de Telegram).
@@ -311,7 +311,7 @@ Este equipo acumula desde junio de 2025 más de un centenar de volcados **WATCHD
 - Una guarda interna impide que se acumulen instancias si se entra y sale de sesión varias veces.
 - Se desactiva borrando `Hermes_VigilarGPU.vbs` de la carpeta Inicio.
 - **MPO desactivado** (18/10/2026): `HKLM\SOFTWARE\Microsoft\Windows\Dwm\OverlayTestMode = 5`, como medida contra las pantallas negras del driver de vídeo. Se revierte borrando ese valor.
-- **Test de VRAM**: `C:\Users\evo01\diagnostico-gpu\memtest_vulkan.exe` (memtest_vulkan v0.5.0, sin instalación): ejecutarlo y esperar unos 6 minutos; si muestra errores, la VRAM está dañada.
+- **Test de VRAM**: `C:\Users\anmarui74\diagnostico-gpu\memtest_vulkan.exe` (memtest_vulkan v0.5.0, sin instalación): ejecutarlo y esperar unos 6 minutos; si muestra errores, la VRAM está dañada.
 - **BIOS actualizada el 18/10/2026**: 1.A70 (02/12/2025) → **1.A93** (03/09/2026, AGESA PI-1.3.0.1d). Tras el flash se comprobó el perfil **EXPO** de la memoria (2×32 GB Corsair a 6000 MT/s configurados), MPO desactivado, inicio rápido desactivado y el vigía arrancando y registrando. Arranque limpio (sin Kernel-Power 41 ni volcados nuevos).
 - **El fallo también existe en Linux** (22/10/2026, 17:44:16): `Xid 79 — GPU has fallen off the bus`, `Xid 154 → OS Reboot`, `TLB invalidation failed` ×396, con la GPU **en reposo** (44 °C, 11 W). Misma familia que los WATCHDOG de aquí: **no es un problema de un solo sistema**. Ese crash dejó el NTFS del disco compartido marcado como sucio (Linux necesitó `ntfsfix`).
 - **Plan acordado y aún SIN aplicar** (decide Antonio): fase A —fijar GPU y puerto raíz en D0, desactivar ASPM L1, `nvidia-smi -pm 1`—, fase B —vigía a 1 Hz con temperatura, potencia, enlace PCIe y contadores AER— y fase C —física: reasentar la tarjeta y revisar el 12VHPWR en ambos extremos—.

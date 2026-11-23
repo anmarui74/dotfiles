@@ -28,15 +28,15 @@
 
 | Elemento | Ruta |
 |----------|------|
-| Config activa | `C:\Users\evo01\.config\opencode\` |
+| Config activa | `C:\Users\anmarui74\.config\opencode\` |
 | Copia de seguridad | `D:\Linux\Config\opencode-win\` |
 | Backups de OpenCode | `D:\Linux\Config\opencode-win\backups\opencode\` |
-| Grafo de memoria (activo) | `C:\Users\evo01\.config\opencode\data\memory\memory.jsonl` |
+| Grafo de memoria (activo) | `C:\Users\anmarui74\.config\opencode\data\memory\memory.jsonl` |
 | Grafo de memoria (backup) | `D:\Linux\Config\opencode-win\data\memory\mcp-memory-backup-*.jsonl` |
-| Variables de entorno | `C:\Users\evo01\.config\opencode\.env` |
-| Credenciales de proveedores LLM (NVIDIA, OpenCode GO) | `C:\Users\evo01\.local\share\opencode\auth.json` (backup en `credenciales\auth.json`) |
-| Base de datos de sesiones | `C:\Users\evo01\.local\share\opencode\opencode.db` |
-| Cache de plugins npm | `C:\Users\evo01\.cache\opencode\node_modules\` |
+| Variables de entorno | `C:\Users\anmarui74\.config\opencode\.env` |
+| Credenciales de proveedores LLM (NVIDIA, OpenCode GO) | `C:\Users\anmarui74\.local\share\opencode\auth.json` (backup en `credenciales\auth.json`) |
+| Base de datos de sesiones | `C:\Users\anmarui74\.local\share\opencode\opencode.db` |
+| Cache de plugins npm | `C:\Users\anmarui74\.cache\opencode\node_modules\` |
 | Instalador completo | `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` |
 
 ### ⏸️ Detener servicios antes de restaurar
@@ -76,21 +76,21 @@ Guarda la ruta resultante, por ejemplo: `D:\Linux\Config\opencode-win\data\memor
 ### Paso 2 — Hacer copia del grafo actual (por seguridad)
 
 ```powershell
-Copy-Item "C:\Users\evo01\.config\opencode\data\memory\memory.jsonl" `
-  "C:\Users\evo01\.config\opencode\data\memory\memory.jsonl.corrupto" -Force -ErrorAction SilentlyContinue
+Copy-Item "C:\Users\anmarui74\.config\opencode\data\memory\memory.jsonl" `
+  "C:\Users\anmarui74\.config\opencode\data\memory\memory.jsonl.corrupto" -Force -ErrorAction SilentlyContinue
 ```
 
 ### Paso 3 — Copiar el backup a la ruta activa
 
 ```powershell
 Copy-Item "D:\Linux\Config\opencode-win\data\memory\mcp-memory-backup-XXXX.jsonl" `
-  "C:\Users\evo01\.config\opencode\data\memory\memory.jsonl" -Force
+  "C:\Users\anmarui74\.config\opencode\data\memory\memory.jsonl" -Force
 ```
 
 ### Paso 4 — Verificar que el archivo es JSONL válido
 
 ```powershell
-python -c "import json; [json.loads(l) for l in open(r'C:\Users\evo01\.config\opencode\data\memory\memory.jsonl', encoding='utf-8') if l.strip()]; print('grafo OK')"
+python -c "import json; [json.loads(l) for l in open(r'C:\Users\anmarui74\.config\opencode\data\memory\memory.jsonl', encoding='utf-8') if l.strip()]; print('grafo OK')"
 ```
 
 > ⚠️ **Nota Windows:** no hay `python3`; el intérprete es `C:\Python314\python.exe` (invocable como `python`).
@@ -140,7 +140,7 @@ powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\opencode-win\instalar-
 
 > ⚠️ **No aplica en Windows:** el `setup-opencode-completo.sh` y el `restore.sh` (Bash + tarball `.tar.gz`) son de Linux. En Windows el instalador equivalente es `instalar-opencode-win.ps1`.
 
-> 🔑 El instalador debe restaurar también `auth.json` (credenciales de NVIDIA `nvapi-*` y OpenCode GO `sk-*`) a `C:\Users\evo01\.local\share\opencode\auth.json` desde `credenciales\auth.json`. Sin este paso, los agentes en la nube no funcionan tras reinstalar.
+> 🔑 El instalador debe restaurar también `auth.json` (credenciales de NVIDIA `nvapi-*` y OpenCode GO `sk-*`) a `C:\Users\anmarui74\.local\share\opencode\auth.json` desde `credenciales\auth.json`. Sin este paso, los agentes en la nube no funcionan tras reinstalar.
 
 ### Paso 4 — Restaurar el grafo de memoria
 
@@ -151,7 +151,7 @@ Siguiendo el [Escenario A](#escenario-a-restaurar-el-grafo-de-memoria), copia el
 ```powershell
 Copy-Item "D:\Linux\Config\opencode-win\backups\opencode\opencode-backup-XXXX.tar.gz" "$env:TEMP\" -Force
 tar -xzf "$env:TEMP\opencode-backup-XXXX.tar.gz" -C "$env:TEMP" opencode.db
-Copy-Item "$env:TEMP\opencode.db" "C:\Users\evo01\.local\share\opencode\opencode.db" -Force
+Copy-Item "$env:TEMP\opencode.db" "C:\Users\anmarui74\.local\share\opencode\opencode.db" -Force
 ```
 
 > Este paso recupera el historial de sesiones y peticiones (TUI timeline).
@@ -179,7 +179,7 @@ tar -xzf "D:\Linux\Config\opencode-win\backups\opencode\opencode-backup-XXXX.tar
 
 ```powershell
 Copy-Item "$env:TEMP\opencode-restore\.config\opencode\opencode.json" `
-  "C:\Users\evo01\.config\opencode\opencode.json" -Force
+  "C:\Users\anmarui74\.config\opencode\opencode.json" -Force
 ```
 
 ### Paso 3 — Re-sincronizar a la copia de seguridad
@@ -187,7 +187,7 @@ Copy-Item "$env:TEMP\opencode-restore\.config\opencode\opencode.json" `
 > ⚠️ **No aplica en Windows:** el script `sync-opencode.sh` es de Linux. Copia el archivo a la carpeta de respaldo con PowerShell:
 
 ```powershell
-Copy-Item "C:\Users\evo01\.config\opencode\opencode.json" `
+Copy-Item "C:\Users\anmarui74\.config\opencode\opencode.json" `
   "D:\Linux\Config\opencode-win\opencode.json" -Force
 ```
 
@@ -199,7 +199,7 @@ Tras cualquier restauración, ejecuta en orden:
 
 ```powershell
 # 1. Cargar variables de entorno en la sesión actual
-Get-Content "C:\Users\evo01\.config\opencode\.env" | ForEach-Object {
+Get-Content "C:\Users\anmarui74\.config\opencode\.env" | ForEach-Object {
   if ($_ -match '^\s*([^#][^=]+)=(.*)$') {
     Set-Item -Path "Env:$($matches[1].Trim())" -Value $matches[2].Trim()
   }
@@ -212,10 +212,10 @@ ocv-status
 Start-ScheduledTask -TaskName "opencode-sync" -ErrorAction SilentlyContinue
 
 # 4. Regenerar la copia de seguridad (verifica, sincroniza config\ + raíz y publica en F:)
-powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\opencode-win\scripts\backup-opencode.ps1"
+powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\opencode-win\scripts\backup-completo.ps1"
 
 # Alternativa mínima (solo los ficheros de la raíz del esquema; ya los mantiene el sync):
-# Copy-Item "C:\Users\evo01\.config\opencode\AGENTS.md" "D:\Linux\Config\opencode-win\AGENTS.md" -Force
+# Copy-Item "C:\Users\anmarui74\.config\opencode\AGENTS.md" "D:\Linux\Config\opencode-win\AGENTS.md" -Force
 ```
 
 > ⚠️ **No aplica en Windows:** los pasos originales usaban `set -a; source .env; set +a`, `init-opencode.sh`, `systemctl --user start` y `backup-opencode.sh`. En Windows se sustituyen por el fragmento PowerShell de arriba (variables de entorno, `ocv-status`, Programador de tareas y `Copy-Item`).
@@ -229,7 +229,7 @@ powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\opencode-win\scripts\b
 | 1 | Servidor LM Studio en puerto 1234 | `Invoke-RestMethod http://localhost:1234/v1/models` |
 | 2 | Proxy en puerto 4001 | `Invoke-RestMethod http://localhost:4001/v1/models` |
 | 3 | Dashboard de métricas en 4200 | `Invoke-RestMethod http://localhost:4200/api/metrics` |
-| 4 | Grafo de memoria cargado | `(Get-Content "C:\Users\evo01\.config\opencode\data\memory\memory.jsonl" \| Measure-Object -Line).Lines` |
+| 4 | Grafo de memoria cargado | `(Get-Content "C:\Users\anmarui74\.config\opencode\data\memory\memory.jsonl" \| Measure-Object -Line).Lines` |
 | 5 | PWAs en el Escritorio | ⚠️ No aplica (en Linux: `ls /home/antonio/Escritorio/chrome-*.desktop`) |
 | 6 | Tarea de sync activa | `Get-ScheduledTask -TaskName "opencode-sync"` |
 | 7 | Variables de entorno | `$env:MEMORY_FILE_PATH` |
@@ -255,5 +255,5 @@ powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\opencode-win\scripts\b
 
 ---
 
-> 📁 Este playbook vive en `C:\Users\evo01\.config\opencode\documentacion\07-playbook-recuperacion.md` (activo) y `D:\Linux\Config\opencode-win\documentacion\07-playbook-recuperacion.md` (backup). El instalador es `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1`.
+> 📁 Este playbook vive en `C:\Users\anmarui74\.config\opencode\documentacion\07-playbook-recuperacion.md` (activo) y `D:\Linux\Config\opencode-win\documentacion\07-playbook-recuperacion.md` (backup). El instalador es `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1`.
 

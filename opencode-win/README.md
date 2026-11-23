@@ -6,7 +6,7 @@ Configuración activa de OpenCode en Windows: agentes, perfiles, proveedores, MC
 |-----------|----------|------------|
 | ✅ Activo | 10/09/2026 · rev. 07/11/2026 | Antonio |
 
-> 📁 Esta carpeta es la **configuración activa** que usa OpenCode: `C:\Users\evo01\.config\opencode\`. El **backup** + **instalador** están en `D:\Linux\Config\opencode-win\` y la **documentación completa** en `D:\Linux\Config\opencode-win\documentacion\`.
+> 📁 Esta carpeta es la **configuración activa** que usa OpenCode: `C:\Users\anmarui74\.config\opencode\`. El **backup** + **instalador** están en `D:\Linux\Config\opencode-win\` y la **documentación completa** en `D:\Linux\Config\opencode-win\documentacion\`.
 
 ---
 
@@ -42,7 +42,7 @@ Configuración activa de OpenCode en Windows: agentes, perfiles, proveedores, MC
 | `package-lock.json` | 🔒 Lock de npm (versiones exactas de las dependencias de los plugins) |
 | `.env` | 🔐 Variables locales (`AEMET_API_KEY`, métricas del proxy, `LOG_RETENTION_DAYS`) |
 | `prompts\read-agents.txt` | 🧩 Prompt que usan los agentes `build` y `plan` |
-| `scripts\` | 🛠️ Utilidades portadas: `timeline-completo`, `hardware-query`, `check-nvidia-whitelist`, `sync-opencode`, `backup-opencode`, `setup-voz` |
+| `scripts\` | 🛠️ Utilidades portadas: `timeline-completo`, `hardware-query`, `check-nvidia-whitelist`, `sync-opencode`, `backup-completo`, `backup-opencode`, `setup-voz` |
 | `voice\` | 🎤 Voz: `stt.ps1` (whisper.cpp **CUDA**), `speak.ps1` (TTS), `kokoro-tts.py` (Kokoro GPU modo frío), `kokoro-server.py` (**servidor TTS persistente**, puerto 4210), `tts-server.ps1` (gestión) |
 | `opencode-voice-modified\` | 🗣️ Plugin de voz de OpenCode (portado a Windows), registrado en `cli.json` |
 | `lsp` (en los perfiles) | ✅ **11 servidores LSP** (`npx -y`): Python `basedpyright`, TypeScript, JSON, YAML, Bash/Zsh, Markdown, Go, Rust, C/C++. **OpenCode V2 sí los ejecuta** (2.2.6) |
@@ -54,7 +54,7 @@ Configuración activa de OpenCode en Windows: agentes, perfiles, proveedores, MC
 
 ## Lanzadores y comandos
 
-Los lanzadores son **funciones del perfil de PowerShell** (`C:\Users\evo01\OneDrive\Documentos\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`). Se cargan al abrir una ventana de PowerShell.
+Los lanzadores son **funciones del perfil de PowerShell** (`C:\Users\anmarui74\OneDrive\Documentos\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`). Se cargan al abrir una ventana de PowerShell.
 
 | Comando | Qué hace |
 |---------|----------|
@@ -148,7 +148,7 @@ En Windows hay **tres** perfiles. Con OpenCode **V2** se seleccionan con la vari
 | MCP | Tipo | Función |
 |-----|------|---------|
 | `context7` | remote | Documentación actualizada de librerías |
-| `filesystem` | local (`npx`) | Acceso a archivos (`C:/Users/evo01`) |
+| `filesystem` | local (`npx`) | Acceso a archivos (`C:/Users/anmarui74`) |
 | `memory` | local (`npx`) | Grafo de conocimiento en `data\memory\memory.jsonl` |
 | `fetch` | local (`npx`) | Descarga de contenido web |
 | `sequential_thinking` | local (`npx`) | Razonamiento en pasos |
@@ -174,7 +174,7 @@ En `cli.json` se **desactivan** los bloques nativos `opencode.sidebar.context` y
 
 ```json
 "plugins": [
-  { "package": "C:/Users/evo01/.config/opencode/opencode-voice-modified", "options": { ... } },
+  { "package": "C:/Users/anmarui74/.config/opencode/opencode-voice-modified", "options": { ... } },
   "-opencode.sidebar.context",
   "-opencode.sidebar.footer"
 ]
@@ -184,7 +184,7 @@ En `cli.json` se **desactivan** los bloques nativos `opencode.sidebar.context` y
 
 ### ✅ LSP en OpenCode V2
 
-> ✅ **OpenCode V2 (2.3.0) sí ejecuta servidores LSP** a través del bloque `lsp`. Se lanzan con `npx -y` (bajo demanda, sin instalación global) y corren en segundo plano: **no aparecen** en la barra lateral MiMo y se activan al abrir archivos de la extensión correspondiente.
+> ✅ **OpenCode V2 (2.3.2) sí ejecuta servidores LSP** a través del bloque `lsp`. Se lanzan con `npx -y` (bajo demanda, sin instalación global) y corren en segundo plano: **no aparecen** en la barra lateral MiMo y se activan al abrir archivos de la extensión correspondiente.
 
 Los **tres perfiles** (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json`) declaran los **mismos 11 servidores**:
 
@@ -225,13 +225,14 @@ Toda la documentación está en **`D:\Linux\Config\opencode-win\documentacion\`*
 | Acción | Comando |
 |--------|---------|
 | 🔄 Sincronizar config → backup | `powershell -File "D:\Linux\Config\opencode-win\scripts\sync-opencode.ps1"` |
+| 💾 Backup COMPLETO (con auditoría) | `powershell -File "D:\Linux\Config\opencode-win\scripts\backup-completo.ps1"` |
 | 💾 Backup grafo + config | `powershell -File "D:\Linux\Config\opencode-win\scripts\backup-opencode.ps1"` |
 | 🚀 Instalar desde cero | `powershell -File "D:\Linux\Config\opencode-win\instalar-opencode-win.ps1"` |
 | 🗂️ Espejar manuales a Obsidian | `powershell -File "D:\Linux\Config\opencode-win\scripts\sync-obsidian.ps1"` |
 
 El instalador instala Node.js, Python, LM Studio, OpenCode, despliega esta configuración, el perfil, el proxy y el modelo, y verifica todo (probado: 9/9 OK).
 
-> 🔁 **Un solo comando para todo el backup:** `backup-opencode.ps1` ejecuta el flujo completo en orden — verifica el setup, verifica que estos manuales reflejen la configuración real (`check-documentacion.ps1`), copia el grafo de memoria y `auth.json`, sincroniza la config, espeja a Obsidian (aplica + comprueba), verifica que el respaldo sea idéntico a la config activa, vuelca la copia saneada a dotfiles y publica en `F:`.
+> 🔁 **Un solo comando para todo el backup:** `backup-completo.ps1` ejecuta el flujo completo en orden y aborta si algo falla — verifica el setup, verifica que estos manuales reflejen la configuración real (`check-documentacion.ps1`), copia el grafo de memoria y `auth.json`, sincroniza la config, espeja a Obsidian (aplica + comprueba), verifica que el respaldo sea idéntico a la config activa, vuelca la copia saneada a dotfiles, publica en `F:` y hace una auditoría final. Deja log en `data\backup-completo.log` (códigos: 0 correcto · 1 abortado · 2 con avisos).
 
 ---
 
@@ -241,4 +242,4 @@ El instalador instala Node.js, Python, LM Studio, OpenCode, despliega esta confi
 
 ---
 
-> 📁 Config activa: `C:\Users\evo01\.config\opencode\` · 💾 Backup: `D:\Linux\Config\opencode-win\`
+> 📁 Config activa: `C:\Users\anmarui74\.config\opencode\` · 💾 Backup: `D:\Linux\Config\opencode-win\`

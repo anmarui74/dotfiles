@@ -80,4 +80,5 @@ powershell -ExecutionPolicy Bypass -File hermes-dual-sync.ps1 -Accion export
 - Linux: `~/.hermes` es el directorio activo; scripts y unidades en `~/Config/hermes/dual-boot/` y `~/.config/systemd/user/hermes-dual-sync-*.{service,timer}`.
 - Windows: el directorio activo es `%LOCALAPPDATA%\hermes`; tareas programadas `HermesSync-Importar` (al iniciar sesión) y `HermesSync-Publicar` (cada 5 min).
 - Regla de oro: **el último que publica manda**. Antes de publicar, cada lado intenta integrar lo del otro; si no puede (Hermes abierto), archiva la copia ajena en el historial y publica igualmente para no quedarse atascado.
-- Sólo viaja el estado: conversaciones (`state.db`), `sessions/`, `memories/`, `skills/`, `cron/`, `kanban.db` y `SOUL.md`. Nunca van los binarios, el clon del código ni las cachés.
+- Sólo viaja el estado: conversaciones (`state.db`), `sessions/`, `memories/`, `skills/`, `cron/`, `notas/`, `kanban.db` y `SOUL.md`. Nunca van los binarios, el clon del código ni las cachés.
+  (`notas/` viaja desde el 17/11/2026; en Windows queda pendiente de aplicar en su motor local — ver `NOTA-PARA-WINDOWS.md`).

@@ -1,7 +1,7 @@
 ﻿<#
   backup-completo-win.ps1 — «Haz un backup» de Hermes en Windows, de principio a fin.
 
-  Encadena los cuatro pasos del esquema (AGENTS-WIN.md §Procedimientos) en una sola pasada:
+  Encadena los pasos del esquema (AGENTS-WIN.md §Procedimientos) en una sola pasada:
     1. Backup          backup-hermes.ps1  (puerta check-setup-win → sesion-hermes\ → documentos\ →
                                           ZIP → retención → dotfiles sano → réplica F:\ → copia publicada)
     2. Verificación    del paquete recién creado: ZIP de hoy y su tamaño, hash de config.yaml igual al
@@ -11,6 +11,10 @@
                        de este equipo no coincide con su nota 💻 Identidad de Hermes — SOUL.md).
     4. Auditoría       hermes-auditoria-manual.ps1: contrasta los markdown de configuración (AGENTS-WIN,
                        SISTEMA-WINDOWS) con la configuración viva y con el espejo.
+    5. Lado Linux      verifica el completo de Linux (lo lanza su timer cada 30 min: sync-hermes.sh):
+                       tarball fresco en Config/hermes/backups/hermes, sync.log cerrado con «espejo al
+                       día · auditoría sin desfases», dotfiles saneados sin credenciales y notas del
+                       vault de Linux en LF. Solo lectura: no ejecuta nada del lado Linux.
 
   Uso:
     powershell -NoProfile -ExecutionPolicy Bypass -File D:\Linux\Config\Hermes-Win\backup-completo-win.ps1
@@ -338,7 +342,81 @@ if ($SinAuditoria) {
     }
 }
 
-# ── 5. Resumen ────────────────────────────────────────────────────────────────────────
+# ── 5. Lado Linux: su completo (backup + markdown + Obsidian) ─────────────────────────
+Titulo '5. Lado Linux: backup, espejo y auditoría'
+$homeLinux = Find-HomeLinux
+if (-not $homeLinux) {
+    Avisa 'no encuentro la partición de Linux (@home\antonio): no puedo comprobar su completo'
+} else {
+    $esquemaLinux = Join-Path $homeLinux 'Config\hermes'
+
+    # 5.1 Tarball más reciente y su antigüedad (su timer pasa cada 30 min).
+    $dirTar = Join-Path $esquemaLinux 'backups\hermes'
+    $tars = @(Get-ChildItem -LiteralPath $dirTar -Filter 'hermes-backup-*.tar.gz' -File -ErrorAction SilentlyContinue |
+              Sort-Object LastWriteTime -Descending)
+    if ($tars.Count -eq 0) {
+        Falla "Linux no tiene ningún tarball en $dirTar"
+    } else {
+        $edad = [math]::Round(((Get-Date) - $tars[0].LastWriteTime).TotalHours, 1)
+        $tam = [math]::Round($tars[0].Length / 1MB, 2)
+        if ($edad -le 26) { Bien "el completo de Linux está fresco: $($tars[0].Name) ($tam MB, hace $edad h)" }
+        else { Avisa "el último completo de Linux es de hace $edad h ($($tars[0].Name)): Linux sin arrancar o su timer parado" }
+    }
+
+    # 5.2 sync.log: la última pasada tiene que cerrar con espejo al día y auditoría sin desfases.
+    $logLinux = Join-Path $esquemaLinux 'sync.log'
+    if (-not (Test-Path -LiteralPath $logLinux)) {
+        Avisa "no existe $logLinux"
+    } else {
+        $lineasLog = @(Get-Content -LiteralPath $logLinux -Tail 90 -Encoding UTF8)
+        $cierre = @($lineasLog | Where-Object { $_ -match 'Tarball verificado' } | Select-Object -Last 1)
+        if ($cierre.Count -eq 0) {
+            Avisa 'el sync.log de Linux no tiene ninguna pasada cerrada con verificación'
+        } elseif ($cierre[0] -match 'espejo de Obsidian al d.a' -and $cierre[0] -match 'auditor.a sin desfases') {
+            $fechaCierre = ''
+            if ($cierre[0] -match '^\[([^\]]+)\]') { $fechaCierre = $Matches[1] }
+            Bien "su completo cierra con espejo al día y auditoría sin desfases (última: $fechaCierre)"
+        } else {
+            Falla "el completo de Linux NO cierra limpio: $($cierre[0])"
+        }
+    }
+
+    # 5.3 Copia saneada de dotfiles en Linux: sin ficheros de credenciales.
+    $dotLinux = Join-Path $homeLinux 'Documentos\dotfiles\hermes'
+    if (-not (Test-Path -LiteralPath $dotLinux)) {
+        Avisa "no existe la copia saneada de Linux ($dotLinux)"
+    } else {
+        $sucios = @(Get-ChildItem -LiteralPath $dotLinux -Recurse -File -ErrorAction SilentlyContinue |
+                    Where-Object { $_.Name -match '^\.env$|^auth\.json$|^google_|gmail-app-password' } |
+                    ForEach-Object { $_.Name })
+        if ($sucios.Count -eq 0) { Bien 'dotfiles de Linux sin ficheros de credenciales' }
+        else { Falla ('dotfiles de Linux con credenciales: ' + (($sucios | Select-Object -Unique) -join ', ')) }
+    }
+
+    # 5.4 Espejo del vault en Linux (carpeta Hermes): notas presentes y en LF.
+    $vaultLinux = Join-Path $homeLinux 'MEGA\Obsidian\Obsidian\armarui74\Hermes'
+    if (-not (Test-Path -LiteralPath $vaultLinux)) {
+        Avisa "no existe el espejo del vault de Linux ($vaultLinux)"
+    } else {
+        $notasLinux = @(Get-ChildItem -LiteralPath $vaultLinux -Filter '*.md' -File -ErrorAction SilentlyContinue)
+        $crlfLinux = @()
+        foreach ($f in $notasLinux) {
+            $b = [System.IO.File]::ReadAllBytes($f.FullName)
+            $n = 0; for ($i = 0; $i -lt $b.Length - 1; $i++) { if ($b[$i] -eq 13 -and $b[$i+1] -eq 10) { $n++ } }
+            if ($n -gt 0) { $crlfLinux += $f.Name }
+        }
+        if ($notasLinux.Count -eq 0) {
+            Falla "el espejo de Linux no tiene notas .md en $vaultLinux"
+        } elseif ($crlfLinux.Count -gt 0) {
+            Falla ('notas del espejo de Linux con CRLF: ' + ($crlfLinux -join ', '))
+        } else {
+            $ultimaNota = ($notasLinux | Sort-Object LastWriteTime -Descending | Select-Object -First 1)
+            Bien "espejo de Linux con $($notasLinux.Count) nota(s) en LF (última: $($ultimaNota.LastWriteTime.ToString('dd/MM HH:mm')))"
+        }
+    }
+}
+
+# ── 6. Resumen ────────────────────────────────────────────────────────────────────────
 Write-Host ''
 if ($script:fallos.Count -eq 0) {
     Write-Host "✅ BACKUP COMPLETO: $($script:ok) comprobaciones correctas, $($script:avisos.Count) aviso(s)."

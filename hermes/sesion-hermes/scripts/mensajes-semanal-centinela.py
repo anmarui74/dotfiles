@@ -16,7 +16,7 @@ import json
 import os
 import subprocess
 import sys
-from datetime import date
+from datetime import date, datetime
 
 MARCADOR = ".hermes-sync"
 SIMULAR = "--simular" in sys.argv[1:]
@@ -80,6 +80,27 @@ def main():
     # Si la fecha planificada aún no ha llegado (aunque sea de la semana siguiente), no se adelanta.
     if plan and str(plan.get("dia", "")) > hoy.isoformat():
         return 0
+
+    # Tampoco se adelanta a la HORA del plan: en las pasadas de recuperación (catch-up) tras un
+    # arranque este script se ejecuta a cualquier hora del día. El 18/11/2026 forzó el envío a
+    # las 15:48 cuando el plan era a las 19:00.
+    if plan:
+        try:
+            hora_plan = int(plan.get("hora") or 0)
+        except (TypeError, ValueError):
+            hora_plan = 0
+        if datetime.now().hour < hora_plan:
+            return 0
+
+    # Y tampoco DESPUÉS de la ventana: a esas horas el centinela no debe lanzar los navegadores;
+    # el orquestador recolocará el plan en el día siguiente (decisión de Antonio, 18/11/2026).
+    if plan:
+        try:
+            fin = int((plan.get("ventana") or [16, 21])[1])
+        except (TypeError, ValueError, IndexError):
+            fin = 21
+        if datetime.now().hour > fin:
+            return 0
 
     if not os.path.exists(orquestador):
         print(f"⚠️ Mensajes semanales: no encuentro el orquestador en {orquestador}.")

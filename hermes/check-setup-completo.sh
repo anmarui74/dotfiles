@@ -21,7 +21,7 @@ warn() { echo "   ⚠️  $*"; }
 
 echo "── 1. Sintaxis de los scripts ──"
 for s in backup-hermes.sh sync-hermes.sh check-setup-completo.sh bootstrap-hermes.sh \
-         instalar-stack-voz.sh hermes-auditoria-manual.sh; do
+         instalar-stack-voz.sh hermes-auditoria-manual.sh espejo-vault.sh; do
     if [ -f "${BACKUP_BASE}/${s}" ]; then
         if bash -n "${BACKUP_BASE}/${s}" 2>/dev/null; then
             ok "${s}"
@@ -88,6 +88,7 @@ echo "── 6. Herramientas del esquema (parche, unidades systemd, atajos) ─�
 for f in hermes-parche-ctrlq.sh lm-studio-watchdog.sh hermes-nvidia-aliases.sh \
          hermes-nvidia-aliases.py lm-studio-gui.sh lm-studio-gui-run.sh \
          hermes-auditoria-manual.sh hermes-auditoria-manual.py \
+         espejo-vault.sh espejo-vault.py \
          instalar-stack-voz.sh \
          parches/ctrl-q-corta-audio.patch; do
     if [ -f "${BACKUP_BASE}/${f}" ]; then ok "${f}"; else fail "falta ${f} en ${BACKUP_BASE}/"; fi

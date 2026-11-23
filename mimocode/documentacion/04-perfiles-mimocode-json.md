@@ -3,7 +3,7 @@ Perfiles global, local y cloud, MCPs y plugin de voz.
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo | 10/09/2026 · rev. 16/11/2026 | Antonio |
+| ✅ Activo | 10/09/2026 · rev. 23/11/2026 | Antonio |
 
 > Perfiles global / local / cloud, MCPs y plugin de voz
 
@@ -61,7 +61,7 @@ Perfil por defecto para `mimo`. Incluye `model` principal, `model_groups.lite` (
   "share": "manual",
   "autoupdate": "notify",
   "agent":    { /* 8 agentes — ver sección «Agentes» */ },
-  "provider": { /* opencode-go, nvidia (whitelist 6), lmstudio */ },
+  "provider": { /* opencode-go, nvidia (whitelist 9), lmstudio */ },
   "mcp":      { /* context7, filesystem, memory, fetch, sequential_thinking */ }
 }
 ```
@@ -77,7 +77,7 @@ Perfil por defecto para `mimo`. Incluye `model` principal, `model_groups.lite` (
 
 Replica `opencode-local.json` con esquema MiMoCode. Agente por defecto `local`. Carga el modelo local (LM Studio/Qwen) y declara sus MCP **explícitamente**: activos solo `filesystem`, `memory` y `fetch` (`context7` y `sequential_thinking` con `enabled: false`). Es lo que muestra la TUI al arrancar: 3 MCP `Connected`.
 
-**Atajos de voz:** `Ctrl+R` grabar/parar STT, `Ctrl+Q` parar locución.
+**Atajos de voz:** `Ctrl+R` grabar/parar STT, `F7` parar locución (antes `Ctrl+Q`, que el terminal se comía por XON).
 
 ---
 
@@ -184,7 +184,7 @@ done
 
 ## Plugin de voz
 
-El plugin `mimocode-voice-modified` se registra en `tui.json` (config TUI global) y se hereda por perfiles. STT: `sox` + `whisper-cli` CUDA. TTS: `~/.local/bin/speak-kokoro-gpu` voz `ef_dora`. Keybinds: `Ctrl+R` (STT) y `Ctrl+Q` (parar locución). `Ctrl+R` se libera de renombrar sesión con `keybinds.session_rename: "none"`.
+El plugin `mimocode-voice-modified` se registra en `tui.json` (config TUI global) y se hereda por perfiles. STT: `sox` + `whisper-cli` CUDA. TTS: `~/.local/bin/speak-kokoro-gpu` voz `ef_dora`. Keybinds: `Ctrl+R` (STT) y `F7` (parar locución; rev. 16/11/2026 — `Ctrl+Q` no llegaba a la TUI). `Ctrl+R` se libera de renombrar sesión con `keybinds.session_rename: "none"`.
 
 ---
 

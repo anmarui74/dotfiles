@@ -103,7 +103,7 @@ El `locucionero` es un filtro que elimina los emojis del texto antes de pasarlo 
 - ~/Config/opencode/ es la copia de SEGURIDAD
 - Al modificar algo: copiar a Config/opencode/
 - Actualizar scripts de instalación si es necesario
-- Ejecutar backup-opencode.sh para regenerar tarball
+- Ejecutar backup-completo.sh para regenerar tarball y verificar los manuales
 ```
 
 #### 💾 Persistencia y recuperación
@@ -241,7 +241,7 @@ Usa `/tmp/opencode-sync.lock` para evitar ejecuciones simultáneas.
 > ⚠️ **Consejo:** al hacer un backup manual, conviene parar el timer primero para evitar que el sync (cada 30 min) interfiera copiando archivos durante el proceso:
 > ```bash
 > systemctl --user stop opencode-sync.timer
-> bash ~/Config/opencode/backup-opencode.sh
+> bash ~/.config/opencode/backup-completo.sh
 > systemctl --user start opencode-sync.timer
 > ```
 

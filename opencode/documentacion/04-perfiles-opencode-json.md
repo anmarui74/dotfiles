@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 📁 Perfiles | 26/07/2026 · rev. 16/11/2026 | Antonio |
+| 📁 Perfiles | 26/07/2026 · rev. 17/11/2026 | Antonio |
 
 > Perfiles local / cloud / activo, MCPs y proveedores
 
@@ -37,15 +37,26 @@ Los tres archivos están en `~/.config/opencode/`. Cada perfil se activa con **s
 
 | Lanzador | Config | Agente local | MCPs | Motor local (VRAM) |
 |----------|--------|--------------|------|--------------------|
-| `ocv` / `opencode` | `opencode.json` | ✅ activo (primario) | Todos | 🏆 **Strata** (`:8090`), auto-arrancado · el 9B **no** se carga |
-| `ocv-local` / `opencode-local` | `opencode-local.json` | ✅ activo (primario) | Esenciales | **Strata** `:8090` (perfil local) |
+| `ocv` / `opencode` | `opencode.json` | ✅ activo (primario) | Todos | ❌ ninguno por defecto (`STRATA=1` para Strata) |
+| `ocv-local` / `opencode-local` | `opencode-local.json` | ✅ activo (primario) | Esenciales | **Strata** `:8090` (`STRATA=1` en el lanzador) |
 | `ocv-cloud` / `opencode-cloud` | `opencode-cloud.json` | ❌ desactivado | Todos | ❌ No carga modelo (`SKIP_LMSTUDIO=1`) |
 
 > ⚠️ **Un motor cada vez (16/11/2026):** con Strata en pie la VRAM queda en ~400 MiB libres
 > (usa ~15,6 de 16 GB), así que el 9B de LM Studio no cabe. `ocv`/`opencode` no cargan nada;
-> `ocv-local`/`opencode-local` usan **Strata** (perfil local) y el 9B se pide con `LMSTUDIO=1`.
+> `ocv-local`/`opencode-local` usan **Strata** (perfil local, `STRATA=1`) y el 9B se pide con `LMSTUDIO=1`.
+> ⚠️ **Servicio compartido (17/11/2026):** `opencode-serve` carga siempre la base `opencode.json`,
+> así que con el servicio en marcha estos perfiles solo cambian **motor y modelo** de la sesión;
+> MCPs, `permissions`, `compaction` y `policies` los decide la base.
 > Detalle en
 > [`11-qwen-flash-next-local.md`](11-qwen-flash-next-local.md#arranque-bajo-petición-16112026).
+
+> 🔴 **El servicio compartido manda (17/11/2026).** `opencode-serve`
+> (`opencode serve --service`, :49374) **no hereda `OPENCODE_CONFIG`** y carga siempre la base
+> `opencode.json`. Los perfiles se aplican enteros solo con `opencode run --standalone` o
+> contra un servicio dedicado (`--server <url>`). En la práctica `ocv-local`/`ocv-cloud`
+> cambian **motor y modelo**, pero los MCPs, `permissions`, `compaction` y `policies` los
+> decide el servicio con la base. No fijar `OPENCODE_CONFIG` en el servicio con
+> `opencode service set env …`: afectaría a todos los clientes.
 
 ### 🧬 Herencia: el perfil activo es la base (11/09/2026)
 
@@ -203,7 +214,7 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
         "qwen3.8-flash-next-iq3_xxs": {
           "name": "Qwen3.8-Flash-Next IQ3_XXS (Strata)",
           "capabilities": { "tools": true, "input": ["text", "image"], "output": ["text"] },
-          "limit": { "context": 65536, "output": 8192 }
+          "limit": { "context": 131072, "output": 8192 }
         }
       }
     }
@@ -233,9 +244,8 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
       }
     }
   },
-  "compaction": { "auto": true, "buffer": "40%" },
-  "tool_output": { "max_lines": 400, "max_bytes": 8192 },
-  "experimental": { "background_compaction": true }
+  "compaction": { "auto": true, "keep": { "tokens": 8000 }, "buffer": "40%" },
+  "tool_output": { "max_lines": 400, "max_bytes": 8192 }
 }
 ```
 
@@ -290,7 +300,6 @@ Solo contiene lo que **difiere** de `opencode.json` (el resto se hereda):
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "cloud",
   "policies": [
-    { "action": "provider.use", "resource": "lmstudio", "effect": "deny" },
     { "action": "provider.use", "resource": "local", "effect": "deny" }
   ],
   "agents": {
@@ -306,10 +315,13 @@ Solo contiene lo que **difiere** de `opencode.json` (el resto se hereda):
 ```
 
 Diferencias respecto a `opencode.json` (por defecto):
-- `policies`: bloquea el provider LM Studio builtin (`lmstudio`) **y** el provider
-  propio `local` (el proxy del puerto 4001) con `action: provider.use` → `effect: deny`
-  (sustituye al antiguo `disabled_providers`; desde el 22/10/2026 usa la clave raíz `policies`,
-  porque la wiki V2 marca `experimental.policies` como deprecada)
+- `policies`: bloquea el provider propio `local` (LM Studio por el proxy del puerto 4001)
+  con `action: provider.use` → `effect: deny` (sustituye al antiguo `disabled_providers`;
+  desde el 22/10/2026 usa la clave raíz `policies`, porque la wiki V2 marca
+  `experimental.policies` como deprecada).
+  > ⚠️ Hasta el 17/11/2026 había una segunda entrada con `resource: "lmstudio"`: era
+  > **inerte**, porque ese ID no existe (los providers reales son `nvidia`, `local`,
+  > `flashnext`, `strata`, `opencode-go`). Se eliminó.
 - `agents.title.model`: el agente oculto `title` apunta a la nube (en `opencode.json` usa `local/qwen3.8-9b`)
 - Agente `local`: `disabled: true` (en `opencode.json` es el agente activo)
 
@@ -405,9 +417,19 @@ Modelo por defecto de la sesión: `opencode-go/deepseek-v4.1-flash` en base/clou
 ### `agents.title.model` (antes `small_model`)
 Modelo del agente oculto `title`, usado para tareas **ligeras** (título de sesión, resúmenes rápidos, clasificaciones): `local/qwen3.8-9b` en `opencode.json` y en local; `opencode-go/deepseek-v4.1-flash` en cloud. Sustituye a la clave V1 `small_model` (canonizado el 21/09/2026).
 
-### `instructions` — ❌ retirado
-V2 acepta el campo `instructions` pero **no carga sus entradas**; `AGENTS.md` se descubre
-automáticamente. Se retiró de `opencode.json` el **19/09/2026** por ser inerte.
+### `instructions` — ✅ viva (corregido el 17/11/2026)
+En **V2.3.0** `instructions` **sí se carga**: es una clave del esquema raíz («Additional
+paths or URLs supplying ambient instructions») y tiene sección propia en la doc oficial.
+Acepta rutas, globs y URLs; se suma a los `AGENTS.md` autodescubiertos.
+⚠️ **No** declarar ahí `AGENTS.md`: ya se cargan los dos (el global y el de `$HOME`) y se
+duplicaría el contenido en cada petición.
+Uso actual: `instructions/contexto-extra.md`, un resumen breve del entorno que además es lo
+que muestra el bloque «Instrucciones» de la barra lateral (`sidebar-mimo`).
+⚠️ **Hay que declararlo con ruta absoluta** (`/home/antonio/.config/opencode/instructions/contexto-extra.md`):
+las relativas se resuelven contra el proyecto y se ignoran en silencio (comprobado el 17/11/2026
+con una sesión real: con ruta relativa no se cargaba; con absoluta, sí).
+> 📌 Se retiró el 19/09/2026 creyendo que era inerte; la comprobación del 17/11/2026 contra el
+> esquema y el binario de la 2.3.0 demostró lo contrario.
 
 ### `default_agent`
 Agente que se usa por defecto cuando no se especifica otro.
@@ -459,7 +481,7 @@ Proveedores de modelos. Configurados:
 
 - **nvidia** (cloud, desde el **18/08/2026**):
   - **Modelo agente:** `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` (NVIDIA Nemotron 3.5 Super VL 120B A12B; desde el **24/10/2026**; antes Ultra 550B A55B)
-  - **Whitelist:** **5 modelos** operativos (rev. **07/11/2026**). El check quincenal de ese día retiró `meta/llama-3.2-11b-vision-instruct` (**HTTP 410 Gone**, fin de vida el 05/11/2026) de los 3 perfiles. Histórico: el 24/10/2026 salieron `nemotron-3-super-120b-a12b` (404), `openai/gpt-oss-20b` (8 tok/s) y `nemotron-3-nano-omni` (503); entró `nemotron-3.5-bolt-e4b`. Vive en `providers.nvidia.whitelist`: V2 **ignora** esta clave (no tiene equivalente V2) y la aplica el plugin `nvidia-filter`. **Los 3 perfiles llevan la MISMA lista** (el check la escribe en los tres).
+  - **Whitelist:** **5 modelos** operativos (rev. **07/11/2026**). El check quincenal de ese día retiró `meta/llama-3.2-11b-vision-instruct` (**HTTP 410 Gone**, fin de vida el 05/11/2026). Histórico: el 24/10/2026 salieron `nemotron-3-super-120b-a12b` (404), `openai/gpt-oss-20b` (8 tok/s) y `nemotron-3-nano-omni` (503); entró `nemotron-3.5-bolt-e4b`. Vive en `providers.nvidia.whitelist`: V2 **ignora** esta clave (no tiene equivalente V2) y la aplica el plugin `nvidia-filter`. Desde el **17/11/2026 la lista vive solo en `opencode.json`**: el plugin lee `OPENCODE_CONFIG` y cae a la base, y el servicio compartido siempre usa la base; `check-nvidia-whitelist.sh` escribe únicamente ahí (backup en `data/backups/opencode.json.bak`).
   - **Parámetros:** `providers.nvidia.body` = `{temperature: 1, top_p: 0.95}`. ⚠️ V2 **descarta** `temperature`/`top_p` a nivel de agente; hay que ponerlos en el provider, el modelo o una variante.
   - **API Key:** `nvapi-*` (en `auth.json` de OpenCode)
   - **Endpoint:** `https://integrate.api.nvidia.com/v1`
@@ -492,7 +514,7 @@ Proveedores de modelos. Configurados:
 | 6 | `meta/muse-glimmer-30b` | 11,1 tok/s | ✅ | ⭐⭐⭐ *(agente nvidia del 05/09 al 17/09/2026)* |
 
 > ⚠️ **07/11/2026:** `meta/llama-3.2-11b-vision-instruct` devolvió **HTTP 410 Gone**
-> («reached its end of life on 2026-11-05») y se eliminó del whitelist de los 3 perfiles
+> («reached its end of life on 2026-11-05») y se eliminó del whitelist
 > → quedan **5 modelos**. El mismo chequeo marcó como **candidato** `mistralai/mistral-large-4-1t-a52b`
 > (21,4 tok/s, tool calling OK), **pendiente de revisión manual** de Antonio.
 
@@ -666,7 +688,7 @@ timestamp=2026-10-25T11:47:56Z message="mcp connected" server=context7 tools=2 d
 > comparan 1:1 y el propio `check-setup-completo.sh` se re-embebe en el instalador, así que las tres
 > copias (activa · respaldo `sesion-opencode/` · heredoc del setup) quedan idénticas.
 
-### `compaction`, `tool_output` y `experimental` — ⏱️ anti-cuelgue (07/11/2026)
+### `compaction`, `tool_output` y `experimental` — ⏱️ anti-cuelgue (07/11/2026, rev. 17/11/2026)
 
 Añadidos al `opencode.json` global (heredados por local y cloud) tras medir por qué la TUI
 se quedaba **con el spinner girando sin texto**:
@@ -675,9 +697,26 @@ se quedaba **con el spinner girando sin texto**:
 |---|---|---|
 | `compaction.auto` | `true` | Compactación automática al llenarse la ventana (viene por defecto; se declara explícito) |
 | `compaction.buffer` | `"40%"` | Deja **libre el 40 %** de la ventana (1M) antes de compactar → las sesiones se compactan en ~600k en vez de llegar a 930k |
+| `compaction.keep.tokens` | `8000` | Tramos recientes que se conservan junto al resumen (por defecto 15.000). Con un modelo de 64k, 15k de cola dejaban **~900 tokens** de margen y encadenaban compactaciones |
 | `tool_output.max_lines` | `400` | Recorta salidas de herramientas (por defecto 2.000 líneas) → el contexto crece mucho más lento |
 | `tool_output.max_bytes` | `8192` | Ídem en bytes (por defecto 51.200) |
-| `experimental.background_compaction` | `true` | Escribe el resumen de compactación **en segundo plano**, para que la compactación no pause la sesión |
+
+> ⚠️ **Rev. 17/11/2026 — `experimental.background_compaction` eliminado.** Esa clave **no existe**
+> en el esquema de 2.3.0 (`opencode.ai/config.json`): es inerte. La canónica es
+> `compaction.background` (por defecto `true`), que se deja sin declarar para no cambiar el
+> comportamiento de la nube.
+>
+> 🧩 **Ventanas pequeñas (Strata).** `buffer` es **global**: no se puede fijar por modelo
+> (`providers.<x>.settings.compaction` solo admite `type`). Por eso el perfil local
+> (`opencode-local.json`) sobrescribe con `buffer: "15%"`, `keep.tokens: 8000` y
+> `background: false`. Con la ventana antigua de 64k, el 40 % reservaba 26.214 tokens y, con
+> keep 15k, tras cada compactación solo quedaban ~900 tokens antes de volver a compactar.
+>
+> ✅ **17/11/2026: Strata pasa a 128K.** El KV de este modelo cuesta ~11 KB/token en `int8`
+> (45 KB en fp32), así que 131.072 tokens caben con *streaming* de KV (32.768 celdas en VRAM +
+> 1,55 GiB en RAM fijada). Con esa ventana el 40 % del perfil base compacta a **78.643** y el
+> 15 % del local a **111.411**: ya no hace falta una calibración especial para 64k, y el margen
+> tras compactar pasa de ~900 tokens a decenas de miles.
 
 > 📊 **Motivo (mediciones del 07/11/2026 sobre 3.657 turnos con `deepseek-v4.1-flash`):**
 > la espera hasta el primer token crece con el tamaño del contexto — p95 de **17,0 s** por

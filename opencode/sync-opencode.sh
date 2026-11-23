@@ -90,7 +90,7 @@ rm -f "$SESION_DIR/service.json" "$CONFIG_BACKUP/service.json" 2>/dev/null || tr
 
 # Directorios (sin data/, models/, node_modules/) — sincronizar: borrar destino antes
 # para que la copia refleje exactamente el origen (elimina obsoletos)
-for dir in commands prompts skills skills-disabled plugins; do
+for dir in commands prompts skills skills-disabled plugins instructions; do
     if [ -d "$CONFIG_ACTIVO/$dir" ]; then
         rm -rf "${SESION_DIR:?}/$dir"
         cp -a "$CONFIG_ACTIVO/$dir" "$SESION_DIR/" 2>/dev/null || true

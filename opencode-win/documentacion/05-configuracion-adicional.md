@@ -1,6 +1,6 @@
 # ⚙️ Configuración Adicional (Windows)
 
-Adaptación del manual Linux al setup **Windows** de OpenCode (config activa en `C:\Users\evo01\.config\opencode\`).
+Adaptación del manual Linux al setup **Windows** de OpenCode (config activa en `C:\Users\anmarui74\.config\opencode\`).
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
@@ -24,7 +24,7 @@ Adaptación del manual Linux al setup **Windows** de OpenCode (config activa en 
 
 ## AGENTS.md
 
-### Archivo: `C:\Users\evo01\.config\opencode\AGENTS.md`
+### Archivo: `C:\Users\anmarui74\.config\opencode\AGENTS.md`
 
 Es el archivo de **instrucciones del sistema** que OpenCode carga **automáticamente** al inicio de cada sesión (no hace falta declararlo en la clave `instructions` de los perfiles). Contiene **todas las reglas de comportamiento** que el modelo debe seguir.
 
@@ -62,7 +62,7 @@ El `locucionero` es un filtro que elimina los emojis del texto antes de pasarlo 
 
 ```
 - Usar la API oficial de AEMET OpenData (predeterminada), municipio de Pechina (04074)
-- AEMET_API_KEY en C:\Users\evo01\.config\opencode\.env
+- AEMET_API_KEY en C:\Users\anmarui74\.config\opencode\.env
 - Datos en ISO-8859-15: decodificar con Python o Git Bash
 - Respaldo si AEMET falla: https://wttr.in/Pechina?format=j1&m&lang=es
 ```
@@ -96,7 +96,7 @@ El `locucionero` es un filtro que elimina los emojis del texto antes de pasarlo 
 #### 🔄 Sincronización con Config/opencode-win
 
 ```
-- C:\Users\evo01\.config\opencode\ es la configuración ACTIVA
+- C:\Users\anmarui74\.config\opencode\ es la configuración ACTIVA
 - D:\Linux\Config\opencode-win\ es la copia de SEGURIDAD / origen de instalación
 - Al modificar algo: copiar a D:\Linux\Config\opencode-win\config\
 - Actualizar scripts de instalación si es necesario
@@ -126,7 +126,7 @@ El `locucionero` es un filtro que elimina los emojis del texto antes de pasarlo 
 
 ## `.env`
 
-**Archivo:** `C:\Users\evo01\.config\opencode\.env` (se despliega con el instalador y se respalda en `D:\Linux\Config\opencode-win\config\.env`).
+**Archivo:** `C:\Users\anmarui74\.config\opencode\.env` (se despliega con el instalador y se respalda en `D:\Linux\Config\opencode-win\config\.env`).
 
 En Windows **no se carga automáticamente**: la sesión lo lee con el helper de AGENTS.md (`Get-Content ... | ForEach-Object { Set-Item "Env:$($matches[1])" ... }`) o el programa concreto lee la variable de su entorno. En Windows no existe `set -a; source ...; set +a` (es de Bash).
 
@@ -135,8 +135,8 @@ En Windows **no se carga automáticamente**: la sesión lo lee con el helper de 
 | Variable | Valor / uso |
 |----------|-------------|
 | `AEMET_API_KEY` | Clave de AEMET OpenData (predicción del tiempo de Pechina, 04074) |
-| `MEMORY_FILE_PATH` | `C:\Users\evo01\.config\opencode\data\memory\memory.jsonl` — la inyecta el perfil JSON en el MCP `memory` |
-| `MEMORY_DATA_DIR` | `C:\Users\evo01\.config\opencode\data\memory` |
+| `MEMORY_FILE_PATH` | `C:\Users\anmarui74\.config\opencode\data\memory\memory.jsonl` — la inyecta el perfil JSON en el MCP `memory` |
+| `MEMORY_DATA_DIR` | `C:\Users\anmarui74\.config\opencode\data\memory` |
 | `PROXY_PORT` / `PROXY_HOST` | `4001` / `127.0.0.1` (proxy `lmstudio-proxy.py`) |
 | `LMSTUDIO_UPSTREAM` | `http://127.0.0.1:1234` (upstream del proxy) |
 | `ENABLE_METRICS` | `true` — métricas de tokens/s (valor por defecto del proxy) |
@@ -150,25 +150,28 @@ En Windows **no se carga automáticamente**: la sesión lo lee con el helper de 
 
 ## `sync-opencode.ps1`
 
-En Windows el script equivalente es `D:\Linux\Config\opencode-win\scripts\sync-opencode.ps1`, que sincroniza la config activa (`C:\Users\evo01\.config\opencode\`) con el respaldo (`D:\Linux\Config\opencode-win\`), **espeja los manuales al vault de Obsidian** (aplica y comprueba) y copia el perfil de PowerShell. Además, `scripts\backup-opencode.ps1` es el **orquestador del flujo completo** (ver «Flujo de backup» más abajo) y vuelca una copia saneada a `D:\Linux\Documentos\dotfiles\opencode-win`. Al terminar, publica un **espejo** del respaldo y de los dotfiles en la partición Linux `F:` (`F:\@home\antonio\Config\opencode-win` y `F:\@home\antonio\Documentos\dotfiles\opencode-win`).
+En Windows el script equivalente es `D:\Linux\Config\opencode-win\scripts\sync-opencode.ps1`, que sincroniza la config activa (`C:\Users\anmarui74\.config\opencode\`) con el respaldo (`D:\Linux\Config\opencode-win\`), **espeja los manuales al vault de Obsidian** (aplica y comprueba) y copia el perfil de PowerShell. Además, `scripts\backup-completo.ps1` es el **orquestador del flujo completo** (ver «Flujo de backup» más abajo) y `scripts\backup-opencode.ps1` hace el copiado (grafo, `auth.json`, dotfiles y `F:`).
 
 ### 🔁 Flujo de backup (un solo comando)
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File D:\Linux\Config\opencode-win\scripts\backup-opencode.ps1
+powershell -ExecutionPolicy Bypass -File D:\Linux\Config\opencode-win\scripts\backup-completo.ps1
 ```
 
-Pasos que ejecuta, en orden:
+Port de `~/Config/opencode/backup-completo.sh`. Pasos que ejecuta, en orden (aborta si uno falla):
 
 | # | Paso | Script |
 |---|------|--------|
-| 0 | Verifica el setup: sintaxis y `PSScriptAnalyzer` del instalador, estructura, cobertura de ficheros activos, scripts y comandos | `check-setup-completo.ps1` |
-| 0b | Verifica que los manuales Markdown reflejen la configuración real (modelos, agentes, whitelist, MCPs, LSP, versiones, deps) | `check-documentacion.ps1` |
-| 1 | Copia el grafo de memoria (con fecha + copia viva), `auth.json` y aplica retención de 30 días | `backup-opencode.ps1` |
-| 2 | Sincroniza la config activa con el respaldo y espeja a Obsidian (aplica + comprueba) | `sync-opencode.ps1` + `sync-obsidian.ps1` |
-| 2b | Verifica hash a hash que el respaldo es idéntico a la config activa | `check-setup-completo.ps1 -CompararActivo` |
-| 3 | Copia saneada a dotfiles (sin `.env`, `auth.json` ni claves) | `backup-opencode.ps1` |
-| 4 | Publica espejo en `F:` | `backup-opencode.ps1` |
+| 1 | Verifica el setup: sintaxis y `PSScriptAnalyzer` del instalador, estructura, cobertura de ficheros activos, scripts y comandos | `check-setup-completo.ps1` |
+| 2 | Verifica que los manuales Markdown reflejen la configuración real (modelos, agentes, whitelist, MCPs, LSP, versiones, deps) | `check-documentacion.ps1` |
+| 3 | Copia grafo de memoria (con fecha + copia viva) + `auth.json` + retención 30 días, sincroniza config, espeja Obsidian y publica dotfiles + `F:` | `backup-opencode.ps1 -SinDocs` |
+| 4 | Verifica hash a hash que el respaldo es idéntico a la config activa | `check-setup-completo.ps1 -CompararActivo` |
+| 5 | Comprueba el espejo de Obsidian (bloqueante) | `sync-obsidian.ps1 -Check` |
+| 6 | Auditoría final: estructura, secretos en dotfiles, grafo, credenciales y tarea programada | función interna |
+
+**Parámetros:** `-SinDocs` (omite los manuales) · `-EstrictoDocumentacion` (aborta si un manual está desfasado) · `-SinEspejo` (omite el vault) · `-SinF` (no publica en `F:`) · `-RetentionDays`.
+
+**Log y protección:** escribe con fecha/hora en `data\backup-completo.log`, usa el lock `data\backup-completo.lock` (evita dos ejecuciones simultáneas) y devuelve **0 = correcto · 1 = abortado · 2 = terminado con avisos**.
 
 > ⚠️ Los desfases de documentación se **informan** y quedan en `data\documentacion-check.log`; con `-EstrictoDocumentacion` el backup **aborta** hasta que se corrijan. Se puede omitir la comprobación con `-SinDocs`.
 
@@ -176,7 +179,7 @@ Pasos que ejecuta, en orden:
 
 El instalador `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` despliega todo desde las subcarpetas `config\` y `perfil\`:
 
-1. Copia los archivos de `config\` (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json`, `tui.json`, `cli.json`, `AGENTS.md`, `README.md`, `package.json`, `package-lock.json`, `prompts\`, `lmstudio-proxy.py`, `start-lmstudio.ps1`, `.env`, `.gitignore`, `voice\`, `opencode-voice-modified\`, `plugins\`, `scripts\`) a `C:\Users\evo01\.config\opencode\`
+1. Copia los archivos de `config\` (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json`, `tui.json`, `cli.json`, `AGENTS.md`, `README.md`, `package.json`, `package-lock.json`, `prompts\`, `lmstudio-proxy.py`, `start-lmstudio.ps1`, `.env`, `.gitignore`, `voice\`, `opencode-voice-modified\`, `plugins\`, `scripts\`) a `C:\Users\anmarui74\.config\opencode\`
 2. Copia `data\memory\memory.jsonl` (grafo) y las credenciales `auth.json` a `.local\share\opencode\`
 3. Ejecuta `npm install` en la carpeta de config (dependencias de los plugins V2)
 4. Copia `perfil\Microsoft.PowerShell_profile.ps1` al perfil de PowerShell de usuario
@@ -213,12 +216,12 @@ Esto comprueba:
 El instalador `instalar-opencode-win.ps1`, si se lanza con `-WithTasks`, crea una **tarea programada diaria** para el backup:
 
 ```powershell
-$action  = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File `"D:\Linux\Config\opencode-win\scripts\backup-opencode.ps1`""
+$action  = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File `"D:\Linux\Config\opencode-win\scripts\backup-completo.ps1`""
 $trigger = New-ScheduledTaskTrigger -Daily -At 20:00
 Register-ScheduledTask -TaskName "OpenCode-Backup" -Action $action -Trigger $trigger -Force
 ```
 
-> ⚠️ **Nota:** el script `backup-opencode.ps1` de referencia es **opcional** (solo se crea la tarea si el archivo existe). Es el equivalente Windows del `backup-opencode.sh` de Linux.
+> ⚠️ **Nota:** la tarea apunta al orquestador `backup-completo.ps1`; si no existe, el instalador usa `backup-opencode.ps1` como respaldo. Es el equivalente Windows del `backup-completo.sh` de Linux.
 
 ### Verificación automática del whitelist NVIDIA
 
@@ -241,7 +244,7 @@ Enable-ScheduledTask  -TaskName "OpenCode-Backup"
 Unregister-ScheduledTask -TaskName "OpenCode-Backup" -Confirm:$false
 
 # Crear una tarea manualmente con schtasks (alternativa)
-schtasks /create /tn "OpenCode-Backup" /tr "powershell -NoProfile -ExecutionPolicy Bypass -File D:\Linux\Config\opencode-win\scripts\backup-opencode.ps1" /sc daily /st 20:00
+schtasks /create /tn "OpenCode-Backup" /tr "powershell -NoProfile -ExecutionPolicy Bypass -File D:\Linux\Config\opencode-win\scripts\backup-completo.ps1" /sc daily /st 20:00
 ```
 
 > 📍 La elevación de privilegios para crear tareas que requieran administrador se hace por **UAC**.
@@ -252,7 +255,7 @@ schtasks /create /tn "OpenCode-Backup" /tr "powershell -NoProfile -ExecutionPoli
 
 ### `start-lmstudio.ps1`
 
-**Archivo:** `C:\Users\evo01\.config\opencode\start-lmstudio.ps1`
+**Archivo:** `C:\Users\anmarui74\.config\opencode\start-lmstudio.ps1`
 
 Equivalente Windows de `start-lmstudio.sh` de Linux. Es **idempotente**: si el servidor, el modelo o el proxy ya están activos, no los reinicia. Autodetecta las rutas de LM Studio (`lms.exe`) y de Python, por lo que es portable.
 
@@ -272,7 +275,7 @@ Qué hace:
 
 ### `lmstudio-proxy.py` (con métricas, 05/09/2026)
 
-**Archivo:** `C:\Users\evo01\.config\opencode\lmstudio-proxy.py`
+**Archivo:** `C:\Users\anmarui74\.config\opencode\lmstudio-proxy.py`
 
 Proxy OpenCode ↔ LM Studio (puerto 4001), solo usa la librería estándar de Python (no requiere `pip install`). Además de reenviar las peticiones:
 - **Registra métricas por request** en `data\metrics.json` (definido en `METRICS_EXPORT_PATH`): timestamp, modelo, tokens in/out, tiempo, TTFT y **tokens/s**.
@@ -292,7 +295,7 @@ Plugin TUI propio (`plugins\antonio.sidebar-mimo\tui.tsx`, auto-descubierto por 
 
 ### `timeline-completo.ps1` (historial de sesiones)
 
-Script `D:\Linux\Config\opencode-win\scripts\timeline-completo.ps1` (y función `timeline-completo` del perfil). Lee el historial **completo** de sesiones directamente de `C:\Users\evo01\.local\share\opencode\opencode.db` con el módulo `sqlite3` de Python.
+Script `D:\Linux\Config\opencode-win\scripts\timeline-completo.ps1` (y función `timeline-completo` del perfil). Lee el historial **completo** de sesiones directamente de `C:\Users\anmarui74\.local\share\opencode\opencode.db` con el módulo `sqlite3` de Python.
 
 ```powershell
 timeline-completo                 # historial de la sesión actual
@@ -324,7 +327,8 @@ Scripts PowerShell desplegados en `scripts\`:
 | `check-nvidia-whitelist.ps1` | Verifica el whitelist NVIDIA (HTTP 200 + tool calling) |
 | `check-setup-completo.ps1` | Verifica la coherencia del setup (sintaxis, `PSScriptAnalyzer`, estructura, cobertura y hash activo/respaldo) |
 | `check-documentacion.ps1` | Verifica que los manuales Markdown reflejen la configuración real (modelos, agentes, whitelist, MCPs, LSP, versiones, deps) |
-| `backup-opencode.ps1` | **Orquestador del backup completo**: verificación + grafo + `auth.json` + sync + Obsidian + dotfiles + `F:` |
+| `backup-completo.ps1` | **Orquestador del backup completo**: setup + manuales + sync + hash + Obsidian + auditoría final (log, lock y códigos 0/1/2) |
+| `backup-opencode.ps1` | Copiado del backup: grafo + `auth.json` + sync + dotfiles + `F:` (lo invoca el orquestador) |
 | `sync-opencode.ps1` | Sincroniza la config activa con el respaldo |
 | `setup-voz.ps1` | Instala el stack de voz (STT + TTS) |
 | `ocv-status.ps1` | Estado de los componentes |
@@ -335,7 +339,7 @@ Scripts PowerShell desplegados en `scripts\`:
 
 ## Prompts personalizados
 
-### `C:\Users\evo01\.config\opencode\prompts\`
+### `C:\Users\anmarui74\.config\opencode\prompts\`
 
 ```
 prompts\
@@ -350,7 +354,7 @@ Este prompt se asigna a los agentes `build` y `plan` en el perfil base (`opencod
 
 ## Estructura de directorios
 
-### `C:\Users\evo01\.config\opencode\` (activo)
+### `C:\Users\anmarui74\.config\opencode\` (activo)
 
 ```
 .config\opencode\
@@ -391,7 +395,7 @@ Este prompt se asigna a los agentes `build` y `plan` en el perfil base (`opencod
     └── metrics.json            # Métricas de tokens/s del proxy LM Studio
 ```
 
-### `C:\Users\evo01\OneDrive\Documentos\WindowsPowerShell\Microsoft.PowerShell_profile.ps1` (perfil)
+### `C:\Users\anmarui74\OneDrive\Documentos\WindowsPowerShell\Microsoft.PowerShell_profile.ps1` (perfil)
 
 Perfil de PowerShell con las funciones **`ocv`** (global), **`ocv-local`** (local), **`ocv-cloud`** (cloud estricto), **`ocv-status`**, **`tts-server`**, **`timeline-completo`** y **`hw_query`**. Es el equivalente Windows del `.zshrc` de Linux.
 
@@ -435,10 +439,10 @@ opencode-win\
 └── documentacion\                  # 📚 Documentación en Markdown (este manual)
 ```
 
-> 📍 **Diferencia con Linux:** no hay tarballs (`opencode-backup-*.tar.gz`) ni `sesion-opencode/` con un setup embebido por heredocs. El instalador Windows es `instalar-opencode-win.ps1`, que despliega desde `config\` y `perfil\`; `scripts\backup-opencode.ps1` regenera la copia de seguridad.
+> 📍 **Diferencia con Linux:** no hay tarballs (`opencode-backup-*.tar.gz`) ni `sesion-opencode/` con un setup embebido por heredocs. El instalador Windows es `instalar-opencode-win.ps1`, que despliega desde `config\` y `perfil\`; `scripts\backup-completo.ps1` regenera y audita la copia de seguridad.
 
 ### Política de retención de backups
 
-`scripts\backup-opencode.ps1` regenera la copia de seguridad y vuelca la config **saneada** (sin `.env`, `auth.json`, `credenciales\` ni `backups\`) a `D:\Linux\Documentos\dotfiles\opencode-win` para poder versionarla en git. Tras el volcado, publica un **espejo** (equivalente a `robocopy /MIR`) tanto del respaldo como de los dotfiles en `F:` (partición Linux montada en Windows), preservando el `.git` del repo de dotfiles. Se puede omitir con el parámetro `-SinF`.
+`scripts\backup-completo.ps1` orquesta el backup y `backup-opencode.ps1` vuelca la config **saneada** (sin `.env`, `auth.json`, `credenciales\` ni `backups\`) a `D:\Linux\Documentos\dotfiles\opencode-win` para poder versionarla en git. Tras el volcado, publica un **espejo** (equivalente a `robocopy /MIR`) tanto del respaldo como de los dotfiles en `F:` (partición Linux montada en Windows), preservando el `.git` del repo de dotfiles. Se puede omitir con el parámetro `-SinF`.
 
-> La poda automática de `LOG_RETENTION_DAYS` (30 días) era de Linux; en Windows, si se crea la tarea programada `OpenCode-Backup`, conviene que implemente su propia retención (p. ej. copia con fecha del grafo en `data\memory\`).
+> La poda automática de `LOG_RETENTION_DAYS` (30 días) está implementada en Windows: `backup-opencode.ps1` guarda una copia con fecha del grafo en `data\memory\mcp-memory-backup-*.jsonl` y elimina las de más de 30 días (`-RetentionDays`).

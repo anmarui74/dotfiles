@@ -28,7 +28,7 @@ $ConfigRoot = Join-Path $env:USERPROFILE '.config\opencode'
 $DocDir     = 'D:\Linux\Config\opencode-win\documentacion'
 $LogFile    = Join-Path $ConfigRoot 'data\sync-obsidian.log'
 if ([string]::IsNullOrWhiteSpace($Vault)) {
-    $Vault = 'C:\Users\evo01\MEGA\Obsidian\Obsidian\armarui74\OpenCode-win'
+    $Vault = 'C:\Users\anmarui74\MEGA\Obsidian\Obsidian\armarui74\OpenCode-win'
 }
 
 $E = [char]::ConvertFromUtf32(0x1F4BB)   # emoji de la nota (portatil)
@@ -161,7 +161,7 @@ Add-Tabla '## 📊 Notas y hardware' $notas
 Add-Tabla '## ⚙️ Configuración' $conf
 [void]$sb.AppendLine('---')
 [void]$sb.AppendLine('')
-[void]$sb.AppendLine('> 📁 Vault: `C:\Users\evo01\MEGA\Obsidian\Obsidian\armarui74\` · 🔄 Espejo: `sync-obsidian.ps1`')
+[void]$sb.AppendLine('> 📁 Vault: `C:\Users\anmarui74\MEGA\Obsidian\Obsidian\armarui74\` · 🔄 Espejo: `sync-obsidian.ps1`')
 
 $hubEsperado = ($sb.ToString() -replace "`r`n", "`n")
 $hubActual = $null

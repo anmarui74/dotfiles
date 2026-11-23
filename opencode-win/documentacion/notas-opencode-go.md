@@ -27,7 +27,7 @@ El modelo ha pasado a servirse desde la API oficial del proveedor en **China** (
 2. Entrar en el workspace: <https://opencode.ai/workspace/wrk_01KWNJZHA9QS258DM0M2KY8PNZ/go>
 3. Activar el toggle **"Enable models hosted in China"**
 
-> 🔑 **Credenciales en Windows:** la sesión de OpenCode Go se guarda en `C:\Users\evo01\.local\share\opencode\auth.json`. El agente `cloud` usa el modelo `opencode-go/deepseek-v4.1-flash` (configurado en `opencode.jsonc`).
+> 🔑 **Credenciales en Windows:** la sesión de OpenCode Go se guarda en `C:\Users\anmarui74\.local\share\opencode\auth.json`. El agente `cloud` usa el modelo `opencode-go/deepseek-v4.1-flash` (configurado en `opencode.jsonc`).
 
 ## 🛡️ Alternativa sin opt-in
 
@@ -53,5 +53,5 @@ Si no se quiere aceptar el alojamiento en China (privacidad/GDPR), usar modelos 
 | ID | `wrk_01KWNJZHA9QS258DM0M2KY8PNZ` |
 | Suscripción Go | ~5 € el primer mes, luego ~10 €/mes |
 
-> 📁 Config activa en Windows: `C:\Users\evo01\.config\opencode\` (`opencode.jsonc` global/cloud y `opencode-local.json` para LM Studio).
+> 📁 Config activa en Windows: `C:\Users\anmarui74\.config\opencode\` (`opencode.jsonc` global/cloud y `opencode-local.json` para LM Studio).
 

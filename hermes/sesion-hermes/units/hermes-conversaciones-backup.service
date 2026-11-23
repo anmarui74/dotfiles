@@ -1,0 +1,9 @@
+[Unit]
+Description=Respaldo del histórico de conversaciones de Hermes (state.db → zstd)
+Documentation=file:%h/Config/hermes/backup-conversaciones.sh
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash %h/Config/hermes/backup-conversaciones.sh
+Nice=10
+IOSchedulingClass=idle

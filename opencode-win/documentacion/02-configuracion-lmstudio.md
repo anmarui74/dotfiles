@@ -2,11 +2,11 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Proveedor principal local | 10/09/2026 · rev. 16/11/2026 | Antonio |
+| ✅ Proveedor principal local | 10/09/2026 · rev. 22/11/2026 | Antonio |
 
 > Servidor de inferencia local con proxy en puerto 4001 · equivalente Windows del setup Linux
 
-> ⚠️ **OpenCode V2 2.3.0**: configuración CLI via cli.json (copiado a cada directorio de perfil), `tui.json` obsoleto.
+> ⚠️ **OpenCode V2 2.3.2**: configuración CLI via cli.json (copiado a cada directorio de perfil), `tui.json` obsoleto.
 
 ---
 
@@ -45,7 +45,7 @@ El modelo es de **razonamiento** ("thinking"): genera `reasoning_content` antes 
 
 ## Proxy de LM Studio
 
-### Archivo: `C:\Users\evo01\.config\opencode\lmstudio-proxy.py`
+### Archivo: `C:\Users\anmarui74\.config\opencode\lmstudio-proxy.py`
 
 ### ¿Qué hace?
 
@@ -55,7 +55,7 @@ Proxy HTTP entre OpenCode y LM Studio con **métricas de rendimiento**:
 2. Las reenvía a LM Studio (`127.0.0.1:1234`)
 3. Para respuestas **no streaming**, inyecta `stats.tokens_per_second` (y prompt/completion tokens, latencia)
 4. Para respuestas **streaming**, mide TTFT y tokens/s (con `usage` del último chunk si viene)
-5. Guarda un histórico en `C:\Users\evo01\.config\opencode\data\metrics.json` (últimas 500 peticiones + media de tokens/s)
+5. Guarda un histórico en `C:\Users\anmarui74\.config\opencode\data\metrics.json` (últimas 500 peticiones + media de tokens/s)
 
 ### Características técnicas
 
@@ -73,7 +73,7 @@ Proxy HTTP entre OpenCode y LM Studio con **métricas de rendimiento**:
 
 ## Script de arranque
 
-### Archivo: `C:\Users\evo01\.config\opencode\start-lmstudio.ps1`
+### Archivo: `C:\Users\anmarui74\.config\opencode\start-lmstudio.ps1`
 
 Equivalente Windows de `start-lmstudio.sh` / `init-opencode.sh`. Es **portable** (autodetecta `lms.exe` y `python.exe`) e **idempotente** (no reinicia lo que ya está):
 
@@ -85,10 +85,10 @@ Equivalente Windows de `start-lmstudio.sh` / `init-opencode.sh`. Es **portable**
 
 ```powershell
 # Uso manual
-powershell -ExecutionPolicy Bypass -File "C:\Users\evo01\.config\opencode\start-lmstudio.ps1"
+powershell -ExecutionPolicy Bypass -File "C:\Users\anmarui74\.config\opencode\start-lmstudio.ps1"
 
 # Con parámetros
-powershell -ExecutionPolicy Bypass -File "C:\Users\evo01\.config\opencode\start-lmstudio.ps1" `
+powershell -ExecutionPolicy Bypass -File "C:\Users\anmarui74\.config\opencode\start-lmstudio.ps1" `
   -Model "qwen3.8-9b" -ContextLength 80000 -ProxyPort 4001
 ```
 
@@ -96,7 +96,7 @@ powershell -ExecutionPolicy Bypass -File "C:\Users\evo01\.config\opencode\start-
 
 ## Lanzador de OpenCode
 
-En Windows no hay scripts `.sh` ni symlinks: los lanzadores son **funciones del perfil de PowerShell** (`C:\Users\evo01\OneDrive\Documentos\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`).
+En Windows no hay scripts `.sh` ni symlinks: los lanzadores son **funciones del perfil de PowerShell** (`C:\Users\anmarui74\OneDrive\Documentos\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`).
 
 | Comando | Qué hace |
 |---------|----------|
@@ -128,7 +128,7 @@ lms load qwen3.8-9b --gpu max -c 80000 -y
 |-----------|-------|
 | Contexto cargado | 80.000 tokens (`lms ps` muestra `80128`) |
 | GPU | `--gpu max` (RTX 4070 Ti SUPER, 16 GB VRAM) |
-| Modelo en disco | `C:\Users\evo01\.lmstudio\models\Qwen\Qwen3.8-9B\Qwen3.8-9B-Q6_K.gguf` |
+| Modelo en disco | `C:\Users\anmarui74\.lmstudio\models\Qwen\Qwen3.8-9B\Qwen3.8-9B-Q6_K.gguf` |
 
 ---
 
@@ -211,7 +211,7 @@ powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\opencode-win\instalar-
 ## Comandos útiles
 
 ```powershell
-# Ver estado de LM Studio (CLI en C:\Users\evo01\.lmstudio\bin\lms.exe)
+# Ver estado de LM Studio (CLI en C:\Users\anmarui74\.lmstudio\bin\lms.exe)
 lms server status
 lms ps
 
@@ -229,7 +229,7 @@ Invoke-RestMethod -Uri "http://127.0.0.1:4001/v1/models"
 Invoke-RestMethod -Uri "http://127.0.0.1:4001/health"
 
 # Ver métricas del proxy
-Get-Content "C:\Users\evo01\.config\opencode\data\metrics.json" | ConvertFrom-Json
+Get-Content "C:\Users\anmarui74\.config\opencode\data\metrics.json" | ConvertFrom-Json
 
 # Arranque completo
 ocv
@@ -241,6 +241,6 @@ lms unload --all
 
 ---
 
-> 📁 `C:\Users\evo01\.config\opencode\lmstudio-proxy.py` · `start-lmstudio.ps1` · `opencode-local.json`
+> 📁 `C:\Users\anmarui74\.config\opencode\lmstudio-proxy.py` · `start-lmstudio.ps1` · `opencode-local.json`
 
 > 📁 Backup: `D:\Linux\Config\opencode-win\config\`

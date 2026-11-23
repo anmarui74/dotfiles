@@ -11,8 +11,11 @@
     color: #ffffff;
 }
 
+/* Fondo del menú igual que la barra superior: Dash to Panel la pinta con
+ * trans-bg-color #000 y trans-panel-opacity 0,4  ->  rgba(0, 0, 0, 0.4). */
 .zipe-menu-content {
-    background-color: rgba(0, 0, 0, 0.6);
+    background-color: rgba(0, 0, 0, 0.4);
+    border: 1px solid transparent;
     border-radius: 14px;
     padding: 6px 12px;
 }

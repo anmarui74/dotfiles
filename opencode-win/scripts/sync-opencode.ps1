@@ -5,7 +5,7 @@
     Port de ~/Config/opencode/sync-opencode.sh (Linux).
 
 .DESCRIPTION
-    Copia los archivos de configuracion activos (C:\Users\evo01\.config\opencode)
+    Copia los archivos de configuracion activos (C:\Users\anmarui74\.config\opencode)
     a la carpeta de respaldo. NO borra nada del destino: solo copia y sobrescribe
     (Copy-Item -Force). Tambien copia el perfil de PowerShell si existe.
 

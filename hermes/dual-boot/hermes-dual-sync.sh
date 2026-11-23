@@ -152,7 +152,9 @@ PY
 #==============================================================================
 # Ficheros que viajan
 #==============================================================================
-ARBOLES=(sessions memories skills cron)
+# notas/ viaja desde 17/11/2026: los hechos de consulta (p. ej. familia.md) vivian solo en
+# Linux; editados en Windows sin que este arbol viaje, el import los pisaria sin avisar.
+ARBOLES=(sessions memories skills cron notas)
 EXCL_ARBOLES=(--exclude='*.lock' --exclude='executions.db*' --exclude='ticker_heartbeat' --exclude='ticker_last_success' --exclude='output/')
 FICHEROS=(state.db kanban.db SOUL.md)
 
@@ -205,7 +207,7 @@ hacer_export() {
     # Modo rápido (hook por turno): salir si nada ha cambiado desde la última publicación
     if [ "$SOLO_SI_CAMBIA" = "si" ] && [ -f "$MARCA_PUBLICACION" ]; then
         if [ -z "$(find "$HERMES_HOME_DIR/state.db" "$HERMES_HOME_DIR/memories" "$HERMES_HOME_DIR/skills" \
-                     "$HERMES_HOME_DIR/cron" "$HERMES_HOME_DIR/kanban.db" "$HERMES_HOME_DIR/SOUL.md" \
+                     "$HERMES_HOME_DIR/cron" "$HERMES_HOME_DIR/notas" "$HERMES_HOME_DIR/kanban.db" "$HERMES_HOME_DIR/SOUL.md" \
                      -newer "$MARCA_PUBLICACION" -print -quit 2>/dev/null)" ]; then
             return 0
         fi
@@ -345,7 +347,7 @@ datos = {
     "sesiones": int(sesiones or 0),
     "mensajes": int(mensajes or 0),
     "sha256_state_db": sha,
-    "contenido": {"arboles": ["sessions","memories","skills","cron"], "ficheros": ["state.db","kanban.db","SOUL.md"]},
+    "contenido": {"arboles": ["sessions","memories","skills","cron","notas"], "ficheros": ["state.db","kanban.db","SOUL.md"]},
 }
 tmp = ruta + '.tmp'
 with open(tmp, 'w', encoding='utf-8') as fh:
@@ -439,7 +441,7 @@ hacer_import() {
     # Backup local por si hay que volver atrás
     mkdir -p "$BACKUPS_LOCALES/$r_epoch"
     sqlite3 "$HERMES_HOME_DIR/state.db" ".backup '$BACKUPS_LOCALES/$r_epoch/state.db'" 2>/dev/null || true
-    for d in memories skills cron; do
+    for d in memories skills cron notas; do
         [ -d "$HERMES_HOME_DIR/$d" ] && rsync -rt --no-perms --no-owner --no-group --modify-window=2 "$HERMES_HOME_DIR/$d/" "$BACKUPS_LOCALES/$r_epoch/$d/" 2>/dev/null
     done
     [ -f "$HERMES_HOME_DIR/kanban.db" ] && cp -f "$HERMES_HOME_DIR/kanban.db" "$BACKUPS_LOCALES/$r_epoch/kanban.db" 2>/dev/null

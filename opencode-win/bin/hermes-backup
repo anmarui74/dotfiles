@@ -5,7 +5,7 @@
 #   hermes-backup saneado    -> solo la copia saneada
 #   hermes-backup estado     -> paquetes existentes
 set -euo pipefail
-CMD="/c/Users/evo01/.local/bin/backup-hermes.cmd"
+CMD="/c/Users/anmarui74/.local/bin/backup-hermes.cmd"
 # git-bash ejecuta el .cmd con cmd.exe. NO usar `cmd //c` con una ruta de MSYS:
 # la conversion de rutas deja a cmd sin argumentos y abre sesion interactiva.
 exec "$CMD" "$@"

@@ -201,11 +201,22 @@ Antes de declarar que algo "falta", "está roto" o "es un problema crítico":
 
 # PROCEDIMIENTOS TÉCNICOS
 
-## 🆕 OpenCode V2 (2.2.x): lo que cambia de facto
-V2 (2.2.5, pacman a 07/11/2026) usa sintaxis canónica (`providers`, `agents`, `permissions`, `mcp.servers`, `policies`)
+## 🆕 OpenCode V2 (2.3.x): lo que cambia de facto
+V2 (2.3.0, pacman a 16/11/2026) usa sintaxis canónica (`providers`, `agents`, `permissions`, `mcp.servers`, `policies`)
 y **fusiona** la config global con la del perfil (`OPENCODE_CONFIG`).
-- Claves V1 que ya **no hacen nada**: `lsp` (V2 no ejecuta LSP), `instructions` y
+- Claves V1 que ya **no hacen nada**: `lsp` (V2 no ejecuta LSP) y
   `provider.nvidia.whitelist` (la aplica el plugin `plugins/nvidia-filter`).
+- ✅ **`instructions` SÍ está viva** en V2.3.0 (clave del esquema raíz y sección propia en
+  la doc oficial): declara rutas, globs o URLs de instrucciones adicionales. Aquí alimenta
+  el bloque «Instrucciones» de la barra lateral vía la ruta **absoluta**
+  `/home/antonio/.config/opencode/instructions/contexto-extra.md`.
+  ⚠️ Las rutas **relativas se resuelven contra el proyecto**, no contra la config: con
+  `instructions/contexto-extra.md` se ignoraba en silencio (comprobado el 17/11/2026).
+  ⚠️ **No** añadir `AGENTS.md` ahí: ya se autodescubre (los dos: el global y el de `$HOME`)
+  y se duplicaría en cada petición.
+- `OPENCODE_ENABLE_EXA=1` es **inerte** en 2.3.0 (la variable no aparece en el binario);
+  el mecanismo actual es la clave `websearch` del esquema. Se dejó comentada en `.zshrc`.
+- 🔴 **Servicio compartido = manda `opencode.json`**: ver «Perfiles por lanzador».
 - Ciclo de agentes en **Shift+Tab**; voz y barra lateral son plugins de `cli.json`.
 - Actualizaciones por **pacman** (updater interno en `"update": "disable"`).
 - Para tipos/lint sin LSP: `basedpyright`, `tsc --noEmit`, `cargo clippy`, `shellcheck`.
@@ -335,8 +346,10 @@ y **fusiona** la config global con la del perfil (`OPENCODE_CONFIG`).
   Así que **cualquier cambio en `documentacion/*.md` se refleja solo en el vault**; no hay que lanzarlo a mano.
 - **Revisión de fidelidad (automática desde el 07/11/2026):** `check-documentacion.py` deriva de los
   JSON reales el modelo raíz, los modelos de cada agente, el tamaño del whitelist NVIDIA, el nº de MCP,
-  la versión del CLI y el estado de las dependencias npm, y avisa si un manual no los refleja. También
-  valida la plantilla (H1 + tabla de estado + índice) en los manuales numerados y en el README. Avisa
+  la versión del CLI, la versión de Strata, el kernel real (`uname -r`), los contextos de los modelos
+  locales y el estado de las dependencias npm, y avisa si un manual no los refleja. También detecta
+  frases obsoletas (motores «auto-arrancados», contextos antiguos, backup antiguo) y valida la
+  plantilla (H1 + tabla de estado + índice) en los manuales numerados y en el README. Avisa
   por defecto; con `--estricto` aborta. Log: `data/documentacion-check.log`.
 - **Qué NO se revisa solo:** `check-setup-completo.sh` (en cada backup) compara los **heredocs embebidos
   == archivos activos** y la **cobertura del instalador**; de documentación solo embebe/compara
@@ -366,6 +379,14 @@ INSTALADOR COMPLETO desde cero. Contiene toda la configuración embebida. Por ta
      `auth.json` y `.env`, con fecha). El backup lo embebe y avisa si falta alguna.
   3. 🚫 **NO hacer `git commit` ni `git push`**: la copia de dotfiles la deja el backup,
      pero publica **siempre Antonio**. El agente deja todo listo y avisa.
+  > 🔒 **El script lo comprueba TODO y no se fía de la memoria:** refresca el kernel
+  > (manual de hardware + índice + heredoc del instalador), verifica setup, manuales, sync,
+  > hash y espejo, y al final **audita** estructura (sin configs sueltos ni manuales fuera
+  > de `documentacion/`), secretos en dotfiles, permisos `600/700` y contenido del tarball,
+  > grafo de memoria y `api-keys-opencode.md`. Si algo falla, **aborta** (no deja backup a
+  > medias); si solo hay avisos, sale con **rc 2** y hay que corregirlos antes de publicar.
+  > **No ejecutes `backup-opencode.sh` a mano** salvo para un tarball rápido: el camino
+  > correcto es siempre `backup-completo.sh`.
   > El checklist detallado no se reproduce aquí: vive en `check-setup-completo.sh`.
 - El `backup-opencode.sh` ya lo incluye automáticamente desde `~/Config/opencode/sesion-opencode/`
 - Al RESTAURAR desde un tarball, el `restore.sh` coloca el setup en
@@ -470,6 +491,7 @@ Los vigilantes `check-timeline-fix`, `check-fix` (#39164), `check-key-l-issue` y
 - `/home/antonio/.config/opencode/data/memory/` - Grafo de memoria persistente (`memory.jsonl`, vía `MEMORY_FILE_PATH`)
 - `/home/antonio/Config/opencode/backups/` - Backups del grafo de memoria (`mcp-memory-backup-*.jsonl`)
 - `/home/antonio/Config/opencode/backups/opencode/` - Tarballs de backup de OpenCode
+- `/home/antonio/.config/opencode/data/backups/` - Respaldos internos: `opencode.json.bak` (check NVIDIA), `setup-opencode-completo.sh.bak-*`, `plugin-meta.json.bak-*` y `strata-launch/` (presets antiguos). Excluido de dotfiles por `**/backups/`.
 - `/home/antonio/.config/opencode/.env` - Variables de entorno seguras
 
 ---
@@ -551,15 +573,25 @@ Acceso desde el móvil: `/usr/bin/opencode pair --url http://192.168.31.112:4937
 Manual: `documentacion/13-acceso-movil-servicios.md`.
 
 ## Perfiles por lanzador (sin copias)
-Cada comando usa SU archivo de config vía `OPENCODE_CONFIG`. **Nada se copia
-nunca sobre `opencode.json`**, que es solo el perfil por defecto.
 
-| Comando | Archivo de config | LM Studio (VRAM) |
-|---------|-------------------|------------------|
-| `ocv`, `opencode` | `opencode.json` | ❌ **no se arranca** (solo Strata) |
-| `LMSTUDIO=1 ocv` | `opencode.json` | ✅ Bajo petición (todos los agentes y MCPs activos) |
-| `ocv-local`, `opencode-local` | `opencode-local.json` | ✅ Bajo petición (todos los agentes, MCPs esenciales) |
-| `ocv-cloud`, `opencode-cloud` | `opencode-cloud.json` | ❌ NO carga modelo (`SKIP_LMSTUDIO=1`) |
+> 🔴 **El servicio compartido manda (verificado el 17/11/2026 con la 2.3.0).**
+> `opencode-serve` (`opencode serve --service`, :49374) **no hereda `OPENCODE_CONFIG`** y
+> carga siempre la base `opencode.json`. Los perfiles solo se aplican enteros con
+> `opencode run --standalone` o contra un servicio dedicado (`--server <url>`).
+> Consecuencia práctica: `ocv-local` / `ocv-cloud` cambian el **motor** y el **modelo** de la
+> sesión, pero **no** los MCPs, `permissions`, `compaction` ni `policies` (los decide el
+> servicio con la base). No fijes `OPENCODE_CONFIG` en el servicio con
+> `opencode service set env OPENCODE_CONFIG …`: afectaría a todos los clientes, incluido `ocv`.
+
+Cada comando exporta SU archivo de config vía `OPENCODE_CONFIG` antes de lanzar la TUI.
+**Nada se copia nunca sobre `opencode.json`**, que es la base y el perfil por defecto.
+
+| Comando | Archivo de config | Motor (VRAM) | ¿Perfil completo? |
+|---------|-------------------|--------------|-------------------|
+| `ocv`, `opencode` | `opencode.json` | ❌ **no se arranca** (solo Strata si se pide) | ✅ (es la base) |
+| `LMSTUDIO=1 ocv` | `opencode.json` | ✅ Bajo petición (todos los agentes y MCPs activos) | ✅ (es la base) |
+| `ocv-local`, `opencode-local` | `opencode-local.json` | ✅ Bajo petición (`STRATA=1`; MCPs esenciales) | ⚠️ solo motor/modelo |
+| `ocv-cloud`, `opencode-cloud` | `opencode-cloud.json` | ❌ NO carga modelo (`SKIP_LMSTUDIO=1`) | ⚠️ solo motor/modelo |
 
 - 🧬 **Herencia (11/09/2026):** OpenCode **fusiona** las configs (global `opencode.json`
   primero, luego el `OPENCODE_CONFIG` del perfil). Por eso `opencode.json` es la **base
@@ -568,12 +600,20 @@ nunca sobre `opencode.json`**, que es solo el perfil por defecto.
   `opencode-cloud.json` contienen **solo lo que difiere** de esa base.
   El resto se **hereda**. Cambiar los `permissions` o la whitelist solo requiere
   tocar `opencode.json`. Detalle en `documentacion/04-perfiles-opencode-json.md`.
+- ⚠️ La herencia describe cómo se **compone** la config del cliente; con el servicio
+  compartido lo que se ejecuta es la **base** (ver el aviso de arriba).
 - En cloud, el agente local está **desactivado** (`agents.local.disabled`) y el agente `title`
-  apunta a la nube (`agents.title.model` = `opencode-go/deepseek-v4.1-flash`); los providers
-  **LM Studio** (`lmstudio`) y el local (`local`) están bloqueados con `policies`
-  (`action: provider.use` → `effect: deny`).
+  apunta a la nube (`agents.title.model` = `opencode-go/deepseek-v4.1-flash`); el provider
+  `local` (LM Studio por el proxy :4001) está bloqueado con `policies`
+  (`action: provider.use` → `effect: deny`). El ID real del provider es `local`, **no**
+  `lmstudio`: una policy sobre `lmstudio` es inerte (corregido el 17/11/2026).
 - El antiguo `switch-mcp-profile.sh` (copiaba local/cloud sobre `opencode.json`)
   está ELIMINADO desde el 18/08/2026.
+- 🧮 **Compaction y `tool_output` (revisado el 17/11/2026):** `buffer: "20%"` (se mantiene
+  libre un 20 % de la ventana antes de compactar; con 131 072 son ~26 000 tokens),
+  `keep.tokens: 8000`, `tool_output.max_lines: 1000` y `max_bytes: 32768`. Los defaults
+  oficiales son 15 %, 15 000, 2000 y 51 200. Viven en la base, así que afectan a TODAS las
+  sesiones; el `compaction` de `opencode-local.json` no se aplica con el servicio compartido.
 
 ## 🏆 Proveedor NVIDIA: ranking y metodología de selección de modelos (IMPORTANTE)
 Cuando se trabaje con el proveedor `nvidia` (agente `nvidia` o selector `/models`),
@@ -589,7 +629,7 @@ Resumen de la metodología (en orden, obligatorio):
 4. **Tool calling (OBLIGATORIO para OpenCode):** petición con `tools: [get_current_time]` + `tool_choice: auto`; exigir `tool_calls` reales en la respuesta. Sin tools = inutilizable en OpenCode.
 5. **Reintentos:** los 429/500/503/timeout se reintentan con más margen antes de decidir.
 
-Whitelist actual (rev. **07/11/2026**): **5 modelos** operativos, con la misma lista en los 3 perfiles. Ese día el check retiró `meta/llama-3.2-11b-vision-instruct` (**HTTP 410 Gone**, fin de vida el 05/11/2026) y dejó como candidato a revisión manual `mistralai/mistral-large-4-1t-a52b` (21,4 tok/s + tool calling OK). El 24/10/2026 salieron `nemotron-3-super-120b-a12b` (HTTP 404), `openai/gpt-oss-20b` (8 tok/s, bajo el mínimo) y `nemotron-3-nano-omni` (503 intermitente); entró `nemotron-3.5-bolt-e4b` (53,9 tok/s). Los retirados devuelven **410 Gone** (end of life) y se eliminan del whitelist. Detalle completo (ranking y descartados) en el markdown citado.
+Whitelist actual (rev. **07/11/2026**): **5 modelos** operativos, y desde el **17/11/2026 viven solo en `opencode.json`** (la base): el plugin `nvidia-filter` lee `OPENCODE_CONFIG` y, si no existe, cae a la base, y el servicio compartido siempre usa la base. `check-nvidia-whitelist.sh` escribe únicamente ahí y guarda el backup en `data/backups/opencode.json.bak`. Ese día el check retiró `meta/llama-3.2-11b-vision-instruct` (**HTTP 410 Gone**, fin de vida el 05/11/2026) y dejó como candidato a revisión manual `mistralai/mistral-large-4-1t-a52b` (21,4 tok/s + tool calling OK). El 24/10/2026 salieron `nemotron-3-super-120b-a12b` (HTTP 404), `openai/gpt-oss-20b` (8 tok/s, bajo el mínimo) y `nemotron-3-nano-omni` (503 intermitente); entró `nemotron-3.5-bolt-e4b` (53,9 tok/s). Los retirados devuelven **410 Gone** (end of life) y se eliminan del whitelist. Detalle completo (ranking y descartados) en el markdown citado.
 
 **Modelos de los agentes:** `cloud` (predeterminado), `build` y `plan` usan el predefinido de OpenCode Go (`opencode-go/deepseek-v4.1-flash`, admite texto + imagen); `multimodal` usa `opencode-go/mimo-v2.6-flash` (MiMo V2.6 Flash, Xiaomi, omnimodal, 1M de contexto; desde el 07/11/2026, antes MiMo V2.5); `local` usa `local/qwen3.8-9b`; `nvidia` usa `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` (Nemotron 3.5 Super VL 120B A12B: **multimodal** texto+imagen, tool calling nativo, ~95 tok/s; desde el 24/10/2026, antes Ultra 550B A55B).
 
@@ -600,7 +640,7 @@ Desde el **05/09/2026** existe un check automático que aplica la metodología a
 - **Script:** `~/.config/opencode/check-nvidia-whitelist.sh`
 - **Timer systemd:** `check-nvidia-whitelist.timer` (días 1 y 16 de cada mes a las 10:00, retardo aleatorio 30 min)
 - **Qué hace:**
-  1. Verifica que los modelos del whitelist actual dan HTTP 200 real. Los **410 Gone** se ELIMINAN automáticamente de los 3 perfiles JSON.
+  1. Verifica que los modelos del whitelist actual dan HTTP 200 real. Los **410 Gone** se ELIMINAN automáticamente de `opencode.json`.
   2. Escanea el catálogo real buscando modelos NUEVOS (no vistos antes) y les aplica la metodología completa (velocidad ≥ 10 tok/s + tool calling).
   3. Los que pasan TODO quedan como **CANDIDATOS** (log + notificación) para revisión manual de Antonio — NO se añaden solos.
   4. Reintenta 429/500/503/timeout con margen antes de decidir.
@@ -633,8 +673,11 @@ ngram-mod`, mmap perezoso).
 Tras una prueba A/B real (misma tarea de agente en OpenCode, dos bugs y 4 tests), Strata gana
 y pasa a ser el motor por defecto de Qwen3.8-Flash-Next. llama.cpp se queda como respaldo.
 - **Servicio:** `strata.service` (usuario, `oneshot`, **no habilitado**: ocupa ~52 GB de RAM).
-  Arrancar con `systemctl --user start strata` o `strata launch --preset iq3xxs-64k`.
-- **Modelo:** `qwen3.8-flash-next-iq3_xxs` (IQ3_XXS de ISTA-DASLab), 64K, **visión on** (reader CPU).
+  La unidad se despliega desde `setup-opencode-completo.sh` (heredoc `STRATAEOF`, verificado por
+  `check-setup-completo.sh`) y tiene copia en `~/Config/qwen-flash-next/strata.service`.
+  Arrancar con `systemctl --user start strata` o `strata launch --preset iq3xxs-128k`
+  (renombrado desde `iq3xxs-64k` el 17/11/2026; su `context` es **131 072**).
+- **Modelo:** `qwen3.8-flash-next-iq3_xxs` (IQ3_XXS de ISTA-DASLab), **128K**, **visión on** (reader CPU).
 - **Endpoint OpenAI/Anthropic:** `http://127.0.0.1:8090/v1` (el 8080 está ocupado por otro servicio).
 - **Cifras medidas (25/10/2026):** turno de agente **21,2 s vs 89,5 s** de llama.cpp (×4,2);
   decode 80-95 tok/s (vs 28-33); prefill de 26K **2.694 tok/s** (vs 358); VRAM 15,6/16 GB;
@@ -643,7 +686,7 @@ y pasa a ser el motor por defecto de Qwen3.8-Flash-Next. llama.cpp se queda como
   (`strata/qwen3.8-flash-next-iq3_xxs`). `flashnext` sigue disponible como respaldo.
 - **Hermes** (replicado el 25/10/2026, verificado con turno real y tool calling):
   alias `strata` (→ `strata/qwen3.8-flash-next-iq3_xxs`, `base_url` `:8090`) + `providers.strata`
-  con ventana 65 536 y `capabilities` visión+herramientas. Uso: `hermes -m strata` o `/model strata`.
+  con ventana 131 072 y `capabilities` visión+herramientas. Uso: `hermes -m strata` o `/model strata`.
   El alias es local de Linux: la exportación `alias-modelos.json` del dual boot no lo lleva.
 - **Instalación:** `~/.local/share/strata` (instalador con SHA-256 + feed firmado, sin root).
 - ⚠️ El selector de la **app de escritorio** NO lista proveedores custom (`providers` con

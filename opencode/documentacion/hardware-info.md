@@ -3,19 +3,19 @@ Información completa del hardware del sistema (índice `data/hardware/index.jso
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo | 16/08/2026 · rev. 23/10/2026 | Antonio |
+| ✅ Activo | 16/08/2026 · rev. 23/11/2026 | Antonio |
 
-> 🕐 **Re-verificado el 11/10/2026** con volcado privilegiado completo (`pkexec`): CPU, RAM, placa, GPU, discos/SMART, red y sensores. El índice `data/hardware/index.json` está actualizado al **11/10/2026**. El **kernel** se refresca a mano cuando cambia de versión (última vez, 23/10/2026). Volcado completo: `hardware-query.py scan` (pide `pkexec`).
+> 🕐 **Re-verificado el 11/10/2026** con volcado privilegiado completo (`pkexec`): CPU, RAM, placa, GPU, discos/SMART, red y sensores. El índice `data/hardware/index.json` está actualizado al **11/10/2026**. El **kernel** y el **driver NVIDIA** se refrescan a mano cuando cambian de versión (última vez, 23/11/2026). Volcado completo: `hardware-query.py scan` (pide `pkexec`).
 
 | 🖥️ Sistema | 🐧 Kernel | 📐 Arquitectura |
 |------------|----------|-----------------|
-| CachyOS (Arch rolling) | 7.3.0-5-cachyos | x86_64 |
+| CachyOS (Arch rolling) | 7.3.5-2-cachyos | x86_64 |
 
 | 🖥️ Escritorio | 🐚 Shell | 🌍 Locale / Zona |
 |---------------|----------|------------------|
-| GNOME 51.0 (Wayland, GDM) | zsh | es_ES.UTF-8 · Europe/Madrid |
+| GNOME 51.1 (Wayland, GDM) | zsh | es_ES.UTF-8 · Europe/Madrid |
 
-> 📊 **Información actualizada:** 11/10/2026 (kernel, 23/10/2026) · Verificada con volcado privilegiado `pkexec` (`inxi`, `dmidecode`, `smartctl`, `nvidia-smi`, `btrfs`, `sensors`)
+> 📊 **Información actualizada:** 11/10/2026 (kernel, 23/11/2026) · Verificada con volcado privilegiado `pkexec` (`inxi`, `dmidecode`, `smartctl`, `nvidia-smi`, `btrfs`, `sensors`)
 
 ---
 
@@ -70,7 +70,7 @@ Información completa del hardware del sistema (índice `data/hardware/index.jso
 |---|---|
 | GPU dedicada | NVIDIA GeForce RTX 4070 Ti SUPER (Ada Lovelace, AD103) |
 | VRAM | 16376 MiB (~16 GB GDDR6X) |
-| Driver | nvidia 615.78.08 · CUDA 13.4 · Vulkan 1.4 · PCIe Gen4 x16 |
+| Driver | nvidia 620.73.04 · CUDA 13.5 · Vulkan 1.4 · PCIe Gen4 x16 |
 | iGPU integrada | AMD Radeon 610M (Raphael, RDNA2) · driver amdgpu · bus 71:00.0 |
 | Uso CUDA | LM Studio (Qwen 3.8-9B) y whisper-cpp (transcripción ~0,85 s) |
 

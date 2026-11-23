@@ -9,9 +9,9 @@ $OutputEncoding = [System.Text.Encoding]::UTF8
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 try { chcp 65001 | Out-Null } catch {}
 
-$global:OpenCodeConfigDir = "C:\Users\evo01\.config\opencode"
+$global:OpenCodeConfigDir = "C:\Users\anmarui74\.config\opencode"
 # Directorio de perfiles alternativos (local / cloud). Ver Initialize-OcvProfileDir.
-$global:OpenCodeProfilesDir = "C:\Users\evo01\.config\opencode-profiles"
+$global:OpenCodeProfilesDir = "C:\Users\anmarui74\.config\opencode-profiles"
 
 # ---------------------------------------------------------------------
 #  Servidor TTS persistente (Kokoro). Mantiene el modelo cargado en GPU
@@ -180,7 +180,7 @@ function ocv-status {
       servidor TTS.
     #>
     $ErrorActionPreference = "SilentlyContinue"
-    $lms = "C:\Users\evo01\.lmstudio\bin\lms.exe"
+    $lms = "C:\Users\anmarui74\.lmstudio\bin\lms.exe"
     $ttsPort = if ($env:KOKORO_TTS_PORT) { [int]$env:KOKORO_TTS_PORT } else { 4210 }
 
     Write-Host "`n=== LM Studio (puerto 1234) ===" -ForegroundColor Cyan

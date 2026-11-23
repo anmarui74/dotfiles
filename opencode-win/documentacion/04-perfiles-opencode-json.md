@@ -1,11 +1,11 @@
-﻿# 📋 Los Perfiles de OpenCode en Windows
+# 📋 Los Perfiles de OpenCode en Windows
 Perfiles global, local y cloud, agentes, MCPs y proveedores en OpenCode V2
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo (V2 · OpenCode 2.3.0 · 3 perfiles) | 10/09/2026 · rev. 16/11/2026 | Antonio |
+| ✅ Activo (V2 · OpenCode 2.3.2 · 3 perfiles) | 10/09/2026 · rev. 22/11/2026 | Antonio |
 
-> Config activa en `C:\Users\evo01\.config\opencode\`. Los perfiles usan la **sintaxis canónica V2** (`agents`, `providers`, `permissions`, `mcp.servers`) y se activan por lanzador con `OPENCODE_CONFIG_DIR` + `--standalone`.
+> Config activa en `C:\Users\anmarui74\.config\opencode\`. Los perfiles usan la **sintaxis canónica V2** (`agents`, `providers`, `permissions`, `mcp.servers`) y se activan por lanzador con `OPENCODE_CONFIG_DIR` + `--standalone`.
 
 ---
 
@@ -29,9 +29,9 @@ Perfiles global, local y cloud, agentes, MCPs y proveedores en OpenCode V2
 
 ## Descripción general
 
-OpenCode **V2 (2.3.0)** no soporta `OPENCODE_CONFIG`: la configuración se resuelve por **directorios** — `%ProgramData%\opencode` (sistema), `~\.config\opencode` (global) y los `opencode.json(c)` del árbol del proyecto, fusionados por precedencia. Para usar un perfil alternativo se apunta la variable **`OPENCODE_CONFIG_DIR`** al directorio que contiene su `opencode.jsonc` y se arranca el CLI con **`--standalone`** (servidor privado). Sin `--standalone` el proceso se conecta al **servidor en segundo plano** ya arrancado y usa la config de *ese* servidor, ignorando la variable.
+OpenCode **V2 (2.3.2)** no soporta `OPENCODE_CONFIG`: la configuración se resuelve por **directorios** — `%ProgramData%\opencode` (sistema), `~\.config\opencode` (global) y los `opencode.json(c)` del árbol del proyecto, fusionados por precedencia. Para usar un perfil alternativo se apunta la variable **`OPENCODE_CONFIG_DIR`** al directorio que contiene su `opencode.jsonc` y se arranca el CLI con **`--standalone`** (servidor privado). Sin `--standalone` el proceso se conecta al **servidor en segundo plano** ya arrancado y usa la config de *ese* servidor, ignorando la variable.
 
-Hay **tres archivos** en `C:\Users\evo01\.config\opencode\`, todos en formato V2:
+Hay **tres archivos** en `C:\Users\anmarui74\.config\opencode\`, todos en formato V2:
 
 | Archivo | Propósito |
 |---------|-----------|
@@ -55,7 +55,7 @@ Cada directorio de perfil contiene su `opencode.jsonc` (copia del JSON canónico
 
 ## Perfil global
 
-### Archivo: `C:\Users\evo01\.config\opencode\opencode.jsonc`
+### Archivo: `C:\Users\anmarui74\.config\opencode\opencode.jsonc`
 
 **Base común** de todos los perfiles. Define la `shell`, los agentes, los proveedores (nvidia + local), los MCPs y los permisos. Agente por defecto: `cloud`.
 
@@ -113,9 +113,9 @@ Cada directorio de perfil contiene su `opencode.jsonc` (copia del JSON canónico
   "mcp": {
     "servers": {
       "context7":            { "type": "remote", "url": "https://mcp.context7.com/mcp" },
-      "filesystem":          { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "C:/Users/evo01"] },
+      "filesystem":          { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "C:/Users/anmarui74"] },
       "memory":              { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-memory"],
-                               "environment": { "MEMORY_FILE_PATH": "C:/Users/evo01/.config/opencode/data/memory/memory.jsonl" } },
+                               "environment": { "MEMORY_FILE_PATH": "C:/Users/anmarui74/.config/opencode/data/memory/memory.jsonl" } },
       "fetch":               { "type": "local", "command": ["npx", "-y", "mcp-fetch-server"] },
       "sequential_thinking": { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-sequential-thinking"] }
     }
@@ -145,7 +145,7 @@ Cada directorio de perfil contiene su `opencode.jsonc` (copia del JSON canónico
 
 ## Perfil local
 
-### Archivo: `C:\Users\evo01\.config\opencode\opencode-local.json`
+### Archivo: `C:\Users\anmarui74\.config\opencode\opencode-local.json`
 
 Perfil para `ocv` / `ocv-local`. Solo contiene **lo que difiere** de la base: el agente por defecto, el modelo y los MCPs esenciales.
 
@@ -159,9 +159,9 @@ Perfil para `ocv` / `ocv-local`. Solo contiene **lo que difiere** de la base: el
     "servers": {
       "context7":            { "type": "remote", "url": "https://mcp.context7.com/mcp", "disabled": true },
       "sequential_thinking": { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-sequential-thinking"], "disabled": true },
-      "filesystem":          { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "C:/Users/evo01"] },
+      "filesystem":          { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "C:/Users/anmarui74"] },
       "memory":              { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-memory"],
-                               "environment": { "MEMORY_FILE_PATH": "C:/Users/evo01/.config/opencode/data/memory/memory.jsonl" } },
+                               "environment": { "MEMORY_FILE_PATH": "C:/Users/anmarui74/.config/opencode/data/memory/memory.jsonl" } },
       "fetch":               { "type": "local", "command": ["npx", "-y", "mcp-fetch-server"] }
     }
   },
@@ -191,7 +191,7 @@ Los demás agentes, los proveedores y los permisos se **heredan** de la base (`o
 
 ## Perfil cloud
 
-### Archivo: `C:\Users\evo01\.config\opencode\opencode-cloud.json`
+### Archivo: `C:\Users\anmarui74\.config\opencode\opencode-cloud.json`
 
 Perfil para `ocv-cloud`. Bloquea los providers locales y desactiva el agente local, forzando todo a la nube.
 
@@ -257,7 +257,7 @@ El resto (proveedores y MCPs) se hereda de la base. Los agentes `nvidia` y `mult
 
 ## Lanzadores (cambio entre perfiles)
 
-Definidos en `C:\Users\evo01\OneDrive\Documentos\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`. Los perfiles alternativos se cargan con `OPENCODE_CONFIG_DIR` + `--standalone`: **el JSON canónico nunca se copia encima de `opencode.jsonc`**; cada lanzador refresca su propio directorio en `~\.config\opencode-profiles\<perfil>\`.
+Definidos en `C:\Users\anmarui74\OneDrive\Documentos\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`. Los perfiles alternativos se cargan con `OPENCODE_CONFIG_DIR` + `--standalone`: **el JSON canónico nunca se copia encima de `opencode.jsonc`**; cada lanzador refresca su propio directorio en `~\.config\opencode-profiles\<perfil>\`.
 
 ```powershell
 # LOCAL: arranca LM Studio + proxy + servidor TTS y abre OpenCode con opencode-local.json
@@ -390,7 +390,7 @@ Configurados bajo `mcp.servers` (sintaxis V2). En Windows hay **5 MCPs**:
 | MCP | Tipo | Comando / URL | Qué hace |
 |-----|------|---------------|----------|
 | **context7** | Remote | `https://mcp.context7.com/mcp` | Documentación técnica actualizada |
-| **filesystem** | Local | `@modelcontextprotocol/server-filesystem` | Leer/escribir archivos (raíz `C:/Users/evo01`) |
+| **filesystem** | Local | `@modelcontextprotocol/server-filesystem` | Leer/escribir archivos (raíz `C:/Users/anmarui74`) |
 | **memory** | Local | `@modelcontextprotocol/server-memory` | Grafo de conocimiento persistente (`MEMORY_FILE_PATH`) |
 | **fetch** | Local | `mcp-fetch-server` | Obtener contenido web |
 | **sequential_thinking** | Local | `@modelcontextprotocol/server-sequential-thinking` | Razonamiento estructurado paso a paso |
@@ -417,7 +417,7 @@ Configurados bajo `mcp.servers` (sintaxis V2). En Windows hay **5 MCPs**:
 
 ## LSP
 
-> ✅ **OpenCode V2 2.3.0 sí ejecuta servidores LSP** a través del bloque `lsp` de la configuración.
+> ✅ **OpenCode V2 2.3.2 sí ejecuta servidores LSP** a través del bloque `lsp` de la configuración.
 
 Los tres perfiles (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json`) declaran **11 servidores LSP** lanzados con `npx -y` (bajo demanda, sin instalación global):
 
@@ -443,7 +443,7 @@ Los tres perfiles (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json
 
 ## Dependencias npm
 
-### Archivo: `C:\Users\evo01\.config\opencode\package.json`
+### Archivo: `C:\Users\anmarui74\.config\opencode\package.json`
 
 ```json
 {
@@ -471,4 +471,4 @@ Los tres perfiles (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json
 
 ---
 
-> 📁 `C:\Users\evo01\.config\opencode\opencode.jsonc` · `opencode-local.json` · `opencode-cloud.json` · `D:\Linux\Config\opencode-win\documentacion\04-perfiles-opencode-json.md`
+> 📁 `C:\Users\anmarui74\.config\opencode\opencode.jsonc` · `opencode-local.json` · `opencode-cloud.json` · `D:\Linux\Config\opencode-win\documentacion\04-perfiles-opencode-json.md`

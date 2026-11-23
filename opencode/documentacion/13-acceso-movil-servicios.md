@@ -3,7 +3,7 @@ Trabajar con OpenCode V2 desde el móvil (interfaz web) y mantener el servidor d
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo (LAN) · remoto desactivado | 25/10/2026 · rev. 07/11/2026 | Antonio |
+| ✅ Activo (LAN) · remoto desactivado | 25/10/2026 · rev. 17/11/2026 | Antonio |
 
 > La V2 sirve una interfaz web desde el mismo servidor que usa la TUI. Con
 > `opencode pair` se obtiene un enlace de un solo uso (5 minutos) y la sesión
@@ -122,13 +122,13 @@ De **OpenCode**, al encender el equipo (con `Linger=yes`, sin login gráfico) ar
 | `lmstudio-proxy.service` | ⛔ `disabled` | `lmstudio-proxy.py 4001` (métricas de tokens/s del agente local) |
 | `qwen-model-load.service` | ⛔ `disabled` | carga `qwen3.8-9b` con 80k de contexto, solo a petición |
 | `lm-studio-watchdog.timer` | ⛔ `disabled` | vigilaba que el `:1234` no se quedara «mudo»; sin LM Studio permanente no aplica |
-| `strata.service` | ⛔ `disabled` | motor local `:8090` (~52 GB de RAM); lo arranca el lanzador `ocv` |
+| `strata.service` | ⛔ `disabled` | motor local `:8090` (~52 GB de RAM); solo lo arranca `ocv-local` o `STRATA=1 ocv` |
 | `qwen-flash-next.service` | ⛔ `disabled` | llama.cpp `:1919` (~40 GB). Respaldo manual (`qwen-flash`) |
 
 > 🔴 **Política desde el 25/10/2026: LM Studio NO arranca nunca por defecto.**
 > Ni al encender el equipo, ni al abrir `ocv`/`opencode`, ni al arrancar el proxy.
 > Solo se levanta cuando Antonio lo pide:
-> `LMSTUDIO=1 ocv` · `ocv-local` · `bash ~/.config/opencode/start-lmstudio.sh`.
+> `LMSTUDIO=1 ocv` · `bash ~/.config/opencode/start-lmstudio.sh`.
 
 Claves del diseño:
 

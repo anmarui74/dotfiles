@@ -3,7 +3,7 @@ Un solo comando que encadena setup, manuales, sync, hash, espejo y tarball
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo | 07/11/2026 · rev. 07/11/2026 | Antonio |
+| ✅ Activo | 07/11/2026 · rev. 17/11/2026 | Antonio |
 
 > Nace del encargo del OpenCode de Windows (07/11/2026): replicar en Linux el backup
 > orquestado y el verificador de documentación que ya funcionaban allí.
@@ -18,7 +18,8 @@ Un solo comando que encadena setup, manuales, sync, hash, espejo y tarball
 4. [Comparación activo == respaldo](#comparación-activo--respaldo)
 5. [Cobertura del instalador](#cobertura-del-instalador)
 6. [Códigos de salida y opciones](#códigos-de-salida-y-opciones)
-7. [Qué NO cambia](#qué-no-cambia)
+7. [Auditoría final](#auditoría-final)
+8. [Qué NO cambia](#qué-no-cambia)
 
 ---
 
@@ -29,8 +30,10 @@ bash ~/.config/opencode/backup-completo.sh
 ```
 
 Sustituye a la secuencia manual «backup + sync + espejo + comprobar». Si un paso
-falla, aborta y **no** se queda con un backup a medias. El resultado se registra en
-`~/.config/opencode/data/backup-completo.log`.
+falla, aborta y **no** se queda con un backup a medias. El primer paso **refresca los
+datos dinámicos** (kernel real en el manual de hardware, en el índice y en el heredoc
+del instalador) para que el backup no dependa de que alguien se acuerde de hacerlo a
+mano. El resultado se registra en `~/.config/opencode/data/backup-completo.log`.
 
 | Pieza | Ruta |
 |-------|------|
@@ -46,6 +49,7 @@ falla, aborta y **no** se queda con un backup a medias. El resultado se registra
 
 | # | Paso | Quién lo ejecuta | Si falla |
 |---|------|------------------|----------|
+| 0 | **Refresco de datos dinámicos**: kernel real (`uname -r`) → `hardware-info.md`, índice de hardware y heredoc del instalador | Python embebido en `backup-completo.sh` | Aborta |
 | 1 | Verificación del setup (sintaxis, shellcheck, heredocs, estructura, comandos, antigüedad, cobertura) | `check-setup-completo.sh` | Aborta |
 | 2 | Verificación de los manuales (datos derivados de los JSON + plantilla) | `check-documentacion.py` | Aborta solo con `--estricto`; si no, avisa y sigue (rc 2) |
 | 3 | Sync a `~/Config/opencode/`, espejo de Obsidian, tarball y copia saneada en dotfiles | `sync-opencode.sh` → `backup-opencode.sh` | Aborta |
@@ -72,6 +76,10 @@ fijos) y exige que aparezcan en los manuales:
 | LSP (V2 no los ejecuta) | `lsp` | `AGENTS.md` y manual 04 |
 | Versión del CLI | `/usr/bin/opencode --version` | `README.md` y manual 12 |
 | Dependencias npm | `package.json` (`{}`) | Manual 04 |
+| Versión de Strata | `strata --version` | `README.md` y manual 11 |
+| Kernel real | `uname -r` | `hardware-info.md` y `data/hardware/index.json` |
+| Contexto de los modelos locales | `providers.*.models.*.limit.context` | Manual 04 (y Strata en `README.md`) |
+| Frases obsoletas | lista interna (`auto-arrancado`, `(64K, visión)`, backup antiguo…) | `README.md` y manuales 04/05/11/13/15 |
 
 También valida la **plantilla obligatoria** de los manuales numerados y del README:
 H1 en la primera línea, tabla `| ⚙️ Estado | 📅 Fecha | 👤 Usuario |` e índice.
@@ -128,7 +136,7 @@ nuevo en silencio.
 |--------|-------------|
 | `0` | Todo correcto |
 | `1` | Fallo: algún paso ha abortado |
-| `2` | Terminado, pero con avisos (manuales desfasados sin `--estricto`, vault sin montar) |
+| `2` | Terminado, pero con avisos (manuales desfasados sin `--estricto`, vault sin montar, api-keys sin actualizar) |
 
 | Opción | Efecto |
 |--------|--------|
@@ -138,10 +146,30 @@ nuevo en silencio.
 
 ---
 
+## Auditoría final
+
+El paso **6/7** vuelve a comprobar, sobre los artefactos ya generados, todo lo que
+AGENTS.md exige. No se fía de que los pasos anteriores «hayan ido bien»:
+
+| Comprobación | Qué se exige |
+|--------------|--------------|
+| Estructura | Sin `opencode*.json`/`cli.json` en la raíz de `~/Config/opencode/`; enlace simbólico del setup; manuales numerados solo en `documentacion/` |
+| Secretos en dotfiles | Sin claves (`nvapi-`, `oc_sk_`, `sk-`, `AEMET_API_KEY=…`), sin `service.json`, `.env` ni `auth.json`; `.gitignore` con las 5 reglas |
+| Setup saneado | La copia de dotfiles lleva `TU_CLAVE_AQUI` y no la clave real |
+| Tarball | Permisos `600`, directorio `700`, y dentro `credenciales/auth.json`, `credenciales/api-keys-opencode.md`, `data/memory/memory.jsonl` y `restore.sh` |
+| Grafo | Copia activa y estable, y **una sola** copia en dotfiles |
+| api-keys | Todas las claves de `auth.json` y `.env` presentes en `~/Documentos/api-keys-opencode.md` |
+
+- Un **fallo** de seguridad o de integridad **aborta** el backup (rc 1).
+- Un **aviso** (por ejemplo, api-keys sin actualizar) termina con rc 2 para que se
+  corrija antes de publicar, pero no rompe el backup.
+
+---
+
 ## Qué NO cambia
 
 - `backup-opencode.sh` sigue siendo el que genera el tarball y la copia saneada en
-  dotfiles; el orquestador se apoya en él.
+  dotfiles; el orquestador se apoya en él y después **audita** el resultado.
 - `sync-opencode.sh` y `sync-obsidian.sh` mantienen su funcionamiento y sus timers
   (cada 30 minutos y al guardar un manual).
 - El `backup-opencode.sh` que se ejecuta cada 30 minutos por el timer **no** incluye

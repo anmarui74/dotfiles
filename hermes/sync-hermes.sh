@@ -1,9 +1,17 @@
 #!/usr/bin/env bash
-# sync-hermes.sh — Sincroniza ~/.hermes/ → ~/Config/hermes/ y regenera el backup
+# sync-hermes.sh — Respaldo COMPLETO de Hermes: sincroniza, archiva, verifica, espeja y audita
 # Uso: bash sync-hermes.sh          (manual, con salida)
 #      bash sync-hermes.sh --quiet  (vía systemd, solo log)
 # ---------------------------------------------------------------------------
-# Sigue el esquema definido en ~/Config/hermes/AGENTS.md
+# Sigue el esquema definido en ~/Config/hermes/AGENTS.md.
+# Este script y backup-hermes.sh comprueban, en CADA ejecución, los cuatro puntos:
+#   1. El tarball existe y su contenido es idéntico a la configuración VIVA (sha256,
+#      permisos 600, credenciales 600, sin perfiles secundarios).
+#   2. La copia saneada de dotfiles no lleva claves de API.
+#   3. El espejo de la documentación en el vault de Obsidian se refresca.
+#   4. La auditoría del manual contra la config viva da 0 desfases.
+# Códigos de salida: 0 bien · 1 fallo del backup · 3 perfil secundario
+#                    4 documentación desfasada · 5 espejo fallido · 6 tarball no conforme
 
 set -euo pipefail
 
@@ -60,6 +68,7 @@ for s in backup-hermes.sh sync-hermes.sh check-setup-completo.sh bootstrap-herme
          hermes-modelos-viables.sh hermes-modelos-viables.py hermes-parche-ctrlq.sh \
          lm-studio-watchdog.sh hermes-nvidia-aliases.sh hermes-nvidia-aliases.py \
          hermes-auditoria-manual.sh hermes-auditoria-manual.py \
+         espejo-vault.sh espejo-vault.py \
          lm-studio-gui.sh lm-studio-gui-run.sh instalar-stack-voz.sh; do
     if [ -f "${BACKUP_BASE}/${s}" ]; then
         cp -p "${BACKUP_BASE}/${s}" "${SESION_DIR}/${s}"
@@ -80,14 +89,27 @@ done
 
 log "✅ Archivos sincronizados"
 
-# Regenerar el tarball (la verificación del setup va dentro y aborta si falla)
-log "📦 Regenerando tarball de backup..."
-if bash "${BACKUP_BASE}/backup-hermes.sh" > /tmp/hermes-backup-last.log 2>&1; then
-    log "✅ Backup regenerado: $(grep -E 'Tarball creado' /tmp/hermes-backup-last.log | tail -1 | sed 's/^ *//' || echo ok)"
+# Regenerar el tarball. Dentro de backup-hermes.sh van, en este orden: check-setup-completo,
+# archivado, verificación del tarball contra lo vivo, copia saneada de dotfiles, espejo de
+# Obsidian y auditoría del manual. El código de salida dice qué falló.
+log "📦 Regenerando tarball y verificando esquema, espejo y documentación..."
+BACKUP_LOG="${BACKUP_BASE}/logs/backup-ultimo.log"
+mkdir -p "${BACKUP_BASE}/logs"
+if bash "${BACKUP_BASE}/backup-hermes.sh" > "$BACKUP_LOG" 2>&1; then
+    log "✅ Backup regenerado: $(grep -E 'Tarball creado' "$BACKUP_LOG" | tail -1 | sed 's/^ *//' || echo ok)"
+    log "✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases"
 else
-    log "❌ FALLO al regenerar el backup (ver /tmp/hermes-backup-last.log)"
-    tail -5 /tmp/hermes-backup-last.log >> "$LOG_FILE"
-    exit 1
+    code=$?
+    case "$code" in
+        3) razon="perfil secundario: HERMES_HOME no es ~/.hermes";;
+        4) razon="DOCUMENTACIÓN DESFASADA respecto a la config viva (corrige AGENTS.md y sus copias)";;
+        5) razon="el espejo del vault de Obsidian no se actualizó (¿MEGA sin montar?)";;
+        6) razon="el tarball no pasa la verificación contra la config viva";;
+        *) razon="fallo del backup o de check-setup-completo";;
+    esac
+    log "❌ BACKUP NO CONFORME: $razon (detalle: $BACKUP_LOG)"
+    tail -12 "$BACKUP_LOG" | sed 's/^/   /' >> "$LOG_FILE"
+    exit "$code"
 fi
 
 log "─────────────────────────────────────"

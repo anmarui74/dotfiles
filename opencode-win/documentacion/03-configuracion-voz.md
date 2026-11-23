@@ -3,11 +3,11 @@ Stack de voz en Windows con GPU: STT whisper.cpp (CUDA) → OpenCode → TTS Kok
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Implementado y optimizado (GPU) | 10/09/2026 · rev. 16/11/2026 | Antonio |
+| ✅ Implementado y optimizado (GPU) | 10/09/2026 · rev. 22/11/2026 | Antonio |
 
-> ✅ **Operativo en OpenCode V2 (2.3.0).** STT con **whisper.cpp build CUDA** (RTX 4070 Ti SUPER, ~12-15x tiempo real) y TTS con **Kokoro v1.0 ONNX en GPU**. Desde el **24/09/2026** el TTS usa un **servidor persistente** que mantiene el modelo cargado y reduce cada locución de ~2,1 s a ~0,5-1,5 s.
+> ✅ **Operativo en OpenCode V2 (2.3.2).** STT con **whisper.cpp build CUDA** (RTX 4070 Ti SUPER, ~12-15x tiempo real) y TTS con **Kokoro v1.0 ONNX en GPU**. Desde el **24/09/2026** el TTS usa un **servidor persistente** que mantiene el modelo cargado y reduce cada locución de ~2,1 s a ~0,5-1,5 s.
 
-> 📁 Scripts: `C:\Users\evo01\.config\opencode\voice\` (`stt.ps1`, `speak.ps1`, `kokoro-tts.py`, `kokoro-server.py`, `tts-server.ps1`) · Plugin: `C:\Users\evo01\.config\opencode\opencode-voice-modified\` · Instalación: `D:\Linux\Config\opencode-win\scripts\setup-voz.ps1`
+> 📁 Scripts: `C:\Users\anmarui74\.config\opencode\voice\` (`stt.ps1`, `speak.ps1`, `kokoro-tts.py`, `kokoro-server.py`, `tts-server.ps1`) · Plugin: `C:\Users\anmarui74\.config\opencode\opencode-voice-modified\` · Instalación: `D:\Linux\Config\opencode-win\scripts\setup-voz.ps1`
 
 ---
 
@@ -60,7 +60,7 @@ Stack de voz en Windows con GPU: STT whisper.cpp (CUDA) → OpenCode → TTS Kok
 
 ## 🧩 Plugin de voz
 
-### Archivo: `C:\Users\evo01\.config\opencode\opencode-voice-modified\`
+### Archivo: `C:\Users\anmarui74\.config\opencode\opencode-voice-modified\`
 
 Estructura (portada a Windows y adaptada a **OpenCode V2**):
 
@@ -100,7 +100,7 @@ opencode-voice-modified/
 
 OpenCode V2 cambió la API de plugins. `tui.js` expone a `lib/stt.js` y `lib/tts.js` la misma superficie que esperaban de la V1 (`api.kv`, `api.ui`, `api.event`, `api.route`, `api.state.session`, `api.client`), sin tocar la lógica de `lib/`.
 
-Adaptaciones específicas de V2 (verificadas con el binario 2.0.16 y vigentes en 2.3.0):
+Adaptaciones específicas de V2 (verificadas con el binario 2.0.16 y vigentes en 2.3.2):
 
 | Necesidad | V1 (lib/) | V2 (evento real del servidor) |
 |-----------|-----------|-------------------------------|
@@ -144,9 +144,9 @@ OpenCode procesa la petición
 
 | Componente | Ruta |
 |------------|------|
-| ffmpeg | `C:\Users\evo01\.local\bin\ffmpeg\bin\ffmpeg.exe` |
-| whisper-cli (CUDA) | `C:\Users\evo01\.local\bin\whisper.cpp-cuda\Release\whisper-cli.exe` |
-| Modelo por defecto | `C:\Users\evo01\.local\models\whisper\ggml-large-v3-turbo-q5_0.bin` (548 MB) |
+| ffmpeg | `C:\Users\anmarui74\.local\bin\ffmpeg\bin\ffmpeg.exe` |
+| whisper-cli (CUDA) | `C:\Users\anmarui74\.local\bin\whisper.cpp-cuda\Release\whisper-cli.exe` |
+| Modelo por defecto | `C:\Users\anmarui74\.local\models\whisper\ggml-large-v3-turbo-q5_0.bin` (548 MB) |
 | WAV temporal | `%TEMP%\opencode-stt.wav` |
 | Micrófono | `Micrófono (TONOR TD510 Air Mic)` |
 
@@ -207,11 +207,11 @@ ffplay reproduce el audio por los altavoces
 | Dato | Valor |
 |------|-------|
 | Modelo | `kokoro-v1.0.onnx` + `voices-v1.0.bin` |
-| Ubicación | `C:\Users\evo01\.local\models\kokoro\` |
+| Ubicación | `C:\Users\anmarui74\.local\models\kokoro\` |
 | Voz en español | `ef_dora` (femenina, por defecto), `em_alex` / `em_santa` (masculinas) |
-| Runtime | venv `C:\Users\evo01\.config\opencode\voice\venv` |
+| Runtime | venv `C:\Users\anmarui74\.config\opencode\voice\venv` |
 | Provider | `CUDAExecutionProvider` (RTX 4070 Ti SUPER) |
-| Python venv | `C:\Users\evo01\.config\opencode\voice\venv\Scripts\python.exe` |
+| Python venv | `C:\Users\anmarui74\.config\opencode\voice\venv\Scripts\python.exe` |
 
 ### Reproducción
 
@@ -265,8 +265,8 @@ Servidor HTTP local (solo `127.0.0.1`, puerto **4210** por defecto):
 
 ```powershell
 # Arrancar manualmente
-C:\Users\evo01\.config\opencode\voice\venv\Scripts\python.exe `
-  C:\Users\evo01\.config\opencode\voice\kokoro-server.py --port 4210
+C:\Users\anmarui74\.config\opencode\voice\venv\Scripts\python.exe `
+  C:\Users\anmarui74\.config\opencode\voice\kokoro-server.py --port 4210
 ```
 
 ### Gestión: `voice\tts-server.ps1`
@@ -309,14 +309,14 @@ Dos entradas tumbaban la locución **entera** («TTS chunk N failed», «Falló 
 
 En OpenCode V2 el plugin de voz se registra en **`cli.json`** (ya no en `tui.json`, que era de la V1):
 
-### Archivo: `C:\Users\evo01\.config\opencode\cli.json`
+### Archivo: `C:\Users\anmarui74\.config\opencode\cli.json`
 
 ```json
 {
   "$schema": "https://opencode.ai/v2/cli.json",
   "plugins": [
     {
-      "package": "C:/Users/evo01/.config/opencode/opencode-voice-modified",
+      "package": "C:/Users/anmarui74/.config/opencode/opencode-voice-modified",
       "options": {
         "endpoint": "http://localhost:4001/v1",
         "model": "qwen3.8-9b"
@@ -479,7 +479,7 @@ stt.ps1 -AudioFile "$env:TEMP\prueba.wav"
 
 # Liberar VRAM (parar servidores)
 tts-server stop
-& "C:\Users\evo01\.lmstudio\bin\lms.exe" unload --all
+& "C:\Users\anmarui74\.lmstudio\bin\lms.exe" unload --all
 
 # Logs
 Get-Content "$env:TEMP\opencode-voice.log" -Tail 30      # locuciones
@@ -492,4 +492,4 @@ Para depurar qué eventos recibe el plugin, crear el archivo flag `%TEMP%\voice-
 
 ---
 
-> 📁 `C:\Users\evo01\.config\opencode\voice\` · `C:\Users\evo01\.config\opencode\opencode-voice-modified\` · `D:\Linux\Config\opencode-win\documentacion\03-configuracion-voz.md`
+> 📁 `C:\Users\anmarui74\.config\opencode\voice\` · `C:\Users\anmarui74\.config\opencode\opencode-voice-modified\` · `D:\Linux\Config\opencode-win\documentacion\03-configuracion-voz.md`

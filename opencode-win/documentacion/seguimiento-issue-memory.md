@@ -34,11 +34,11 @@ supports JSON Schema 2020-12 only; pass a pre-configured Ajv instance to AjvJs
 
 | Elemento | Ruta / Comando |
 |----------|----------------|
-| Grafo de memoria | `C:\Users\evo01\.config\opencode\data\memory\memory.jsonl` |
+| Grafo de memoria | `C:\Users\anmarui74\.config\opencode\data\memory\memory.jsonl` |
 | Variable de entorno | `MEMORY_FILE_PATH` (la usa el servidor MCP) |
-| Config activa | `C:\Users\evo01\.config\opencode\opencode.jsonc` |
-| Ver el grafo | `Get-Content C:\Users\evo01\.config\opencode\data\memory\memory.jsonl` |
-| Comprobar tamaño | `(Get-Item C:\Users\evo01\.config\opencode\data\memory\memory.jsonl).Length` |
+| Config activa | `C:\Users\anmarui74\.config\opencode\opencode.jsonc` |
+| Ver el grafo | `Get-Content C:\Users\anmarui74\.config\opencode\data\memory\memory.jsonl` |
+| Comprobar tamaño | `(Get-Item C:\Users\anmarui74\.config\opencode\data\memory\memory.jsonl).Length` |
 
 > ⚠️ **No aplica en Windows:** el comando `sqlite3` (usado en Linux para otras comprobaciones) no está instalado. Usar el módulo `sqlite3` de Python: ```powershell python -c "import sqlite3; print(sqlite3.sqlite_version)" ```
 

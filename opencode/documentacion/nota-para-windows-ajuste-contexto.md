@@ -28,10 +28,16 @@ Configuración aplicada en Linux el 07/11/2026 que Windows debe replicar en su `
 Al final del objeto raíz, antes de la última llave:
 
 ```jsonc
-  "compaction":  { "auto": true, "buffer": "40%" },
-  "tool_output": { "max_lines": 400, "max_bytes": 8192 },
-  "experimental": { "background_compaction": true }
+  "compaction":  { "auto": true, "keep": { "tokens": 8000 }, "buffer": "40%" },
+  "tool_output": { "max_lines": 400, "max_bytes": 8192 }
 ```
+
+> ⚠️ **Corrección del 17/11/2026 (Linux):** `experimental.background_compaction` **no existe** en
+> el esquema de OpenCode 2.3.0 — es inerte y se ha quitado del `opencode.json` de Linux. Si quieres
+> desactivar la compactación en segundo plano, la clave canónica es `compaction.background`
+> (por defecto `true`). En Linux no se declara: se deja el valor por defecto.
+> En ventanas pequeñas (64k, como Strata) el 40 % deja muy poco margen; el perfil local usa
+> `buffer: "15%"` y `keep.tokens: 4000`.
 
 > ⚠️ Comprobado el 07/11/2026: el `opencode.jsonc` de Windows usa el mismo modelo
 > (`opencode-go/deepseek-v4.1-flash`) y **no tiene ninguna de las tres claves**, así que

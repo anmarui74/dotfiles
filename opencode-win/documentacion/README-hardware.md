@@ -85,6 +85,6 @@ Get-PSDrive -PSProvider FileSystem | Select-Object Name,Used,Free
 ## Notas
 
 - Todos los comandos devuelven la salida directamente a la consola PowerShell 5.1.
-- El índice JSON (cuando se porte el script) vivirá en `C:\Users\evo01\.config\opencode\data\hardware\index.json`.
+- El índice JSON (cuando se porte el script) vivirá en `C:\Users\anmarui74\.config\opencode\data\hardware\index.json`.
 - Detalle completo del equipo: ver [hardware-info.md](hardware-info.md).
 

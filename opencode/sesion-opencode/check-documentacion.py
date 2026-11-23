@@ -13,6 +13,10 @@ aparezcan en `README.md` y en los manuales correspondientes:
   · nº de servidores LSP (V2 = 0)             → AGENTS.md + 04
   · versión real del CLI (`opencode --version`) → README + 12
   · dependencias npm (`package.json`)         → 04
+  · versión real de Strata                    → README + 11
+  · kernel real (`uname -r`)                  → hardware-info.md + índice
+  · contexto de los modelos locales           → 04 (y Strata en README)
+  · frases obsoletas (motores automáticos, backup antiguo…) → README + manuales
 
 Además valida la plantilla obligatoria de los manuales numerados y del README:
 H1 en la primera línea, tabla `| ⚙️ Estado | 📅 Fecha | 👤 Usuario |` e índice.
@@ -40,7 +44,13 @@ LOG = os.path.join(CFG, "data", "documentacion-check.log")
 AGENTS = os.path.join(CFG, "AGENTS.md")
 README = os.path.join(DOCS, "README.md")
 MAN04 = os.path.join(DOCS, "04-perfiles-opencode-json.md")
+MAN05 = os.path.join(DOCS, "05-configuracion-adicional.md")
+MAN11 = os.path.join(DOCS, "11-qwen-flash-next-local.md")
 MAN12 = os.path.join(DOCS, "12-historial-migracion-v2.md")
+MAN13 = os.path.join(DOCS, "13-acceso-movil-servicios.md")
+MAN15 = os.path.join(DOCS, "15-backup-completo-y-verificacion-manuales.md")
+HWINFO = os.path.join(DOCS, "hardware-info.md")
+HWIDX = os.path.join(CFG, "data", "hardware", "index.json")
 
 
 def leer(path):
@@ -76,6 +86,36 @@ def version_cli():
     return None
 
 
+def version_strata():
+    """Versión instalada de Strata (`strata --version` → «strata 0.2.15 …»)."""
+    try:
+        out = subprocess.run(
+            ["strata", "--version"], capture_output=True, text=True, timeout=30
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    m = re.search(r"strata\s+(\d+\.\d+\.\d+)", out)
+    return m.group(1) if m else None
+
+
+def kernel_real():
+    try:
+        return subprocess.run(
+            ["uname", "-r"], capture_output=True, text=True, timeout=10
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def numero_en(n, texto):
+    """Acepta 131072, 131 072 y 131 072 con espacio fino (como se escribe en los manuales)."""
+    if n is None:
+        return False
+    variantes = {str(n), f"{n:,}", f"{n:,}".replace(",", " "),
+                 f"{n:,}".replace(",", "\u202f"), f"{n:,}".replace(",", "\u00a0")}
+    return any(v in texto for v in variantes)
+
+
 def main():
     ap = argparse.ArgumentParser(add_help=True)
     ap.add_argument("--estricto", action="store_true", help="aborta (rc 1) si hay desfases")
@@ -97,8 +137,13 @@ def main():
 
     txt_readme = leer(README)
     txt_04 = leer(MAN04)
+    txt_11 = leer(MAN11)
     txt_12 = leer(MAN12)
+    txt_13 = leer(MAN13)
+    txt_15 = leer(MAN15)
+    txt_hw = leer(HWINFO)
     txt_agents = leer(AGENTS)
+    idx_hw = leer_json(HWIDX)
 
     ok, desfases, avisos = [], [], []
 
@@ -165,6 +210,64 @@ def main():
         exigir("package.json" in txt_04 and "vacío" in txt_04,
                "dependencias npm (package.json vacío) documentadas en 04",
                "el manual 04 no documenta que package.json está vacío")
+
+    # Versión real de Strata
+    v_strata = version_strata()
+    if v_strata:
+        exigir(v_strata in txt_readme, f"versión de Strata en README ({v_strata})",
+               f"el README no menciona la versión de Strata {v_strata}")
+        exigir(v_strata in txt_11, f"versión de Strata en 11 ({v_strata})",
+               f"el manual 11 no menciona la versión de Strata {v_strata}")
+    else:
+        avisos.append("no se pudo obtener la versión de Strata (strata --version)")
+
+    # Kernel real → manual de hardware e índice
+    kern = kernel_real()
+    if kern:
+        exigir(kern in txt_hw, f"kernel real en hardware-info.md ({kern})",
+               f"hardware-info.md no refleja el kernel real {kern}")
+        k_idx = (idx_hw.get("os") or {}).get("kernel")
+        exigir(k_idx == kern, f"kernel real en el índice de hardware ({kern})",
+               f"data/hardware/index.json dice «{k_idx or 'nada'}» y el kernel real es {kern}")
+    else:
+        avisos.append("no se pudo obtener el kernel real (uname -r)")
+
+    # Contexto de los modelos locales → 04 (y Strata también en README)
+    providers = base.get("providers", {}) or {}
+    for nombre in ("strata", "flashnext", "local"):
+        conf = providers.get(nombre) or {}
+        for mid, mm in (conf.get("models") or {}).items():
+            ctx = ((mm or {}).get("limit") or {}).get("context")
+            if not ctx:
+                continue
+            exigir(numero_en(ctx, txt_04),
+                   f"contexto {nombre}/{mid} ({ctx}) en 04",
+                   f"el manual 04 no refleja el contexto {ctx} de {nombre}/{mid}")
+            if nombre == "strata":
+                exigir(numero_en(ctx, txt_readme),
+                       f"contexto de Strata ({ctx}) en README",
+                       f"el README no refleja el contexto real de Strata ({ctx})")
+
+    # Frases obsoletas que ya han provocado desfases reales
+    prohibidos = [
+        ("auto-arrancado", "dice que un motor se arranca solo (política 16/11/2026)"),
+        ("Lo arranca `ocv`/`opencode`", "atribuye el arranque de Strata a `ocv`/`opencode`"),
+        ("(64K, visión)", "contexto antiguo de Strata (ahora 131 072)"),
+        ("bash ~/Config/opencode/backup-opencode.sh", "backup manual antiguo (ahora backup-completo.sh)"),
+    ]
+    for pat, motivo in prohibidos:
+        for nombre, texto in (("README", txt_readme), ("04", txt_04), ("05", leer(MAN05)),
+                              ("11", txt_11), ("13", txt_13)):
+            if pat in texto:
+                desfases.append(f"el manual {nombre} {motivo}: «{pat}»")
+
+    # El backup manual recomendado debe ser el orquestador
+    exigir("backup-completo.sh" in txt_readme,
+           "el README recomienda backup-completo.sh",
+           "el README no recomienda backup-completo.sh")
+    exigir("Refresco de datos dinámicos" in txt_15,
+           "el manual 15 documenta el refresco de datos dinámicos",
+           "el manual 15 no documenta el paso 0 (refresco de datos dinámicos)")
 
     # ─── Formato obligatorio de los manuales ───
     objetivos = sorted(glob.glob(os.path.join(DOCS, "[0-9][0-9]-*.md"))) + [README]

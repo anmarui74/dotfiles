@@ -24,7 +24,7 @@ Configuración aplicada en Linux el 07/11/2026 que Windows debe replicar en su `
 
 ## Qué hay que añadir
 
-**Archivo:** `C:\Users\evo01\.config\opencode\opencode.jsonc` (es JSONC: admite comentarios y comas finales).
+**Archivo:** `C:\Users\anmarui74\.config\opencode\opencode.jsonc` (es JSONC: admite comentarios y comas finales).
 
 Al final del objeto raíz, antes de la última llave:
 

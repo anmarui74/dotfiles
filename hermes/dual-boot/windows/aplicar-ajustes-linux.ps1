@@ -140,6 +140,7 @@ else {
         $puestos = 0
         foreach ($n in $nombres) {
             $modelo = $datos.aliases.$n
+            if ($modelo -isnot [string]) { Aviso "salto el alias '$n': es local de Linux (127.0.0.1), no aplica en Windows"; continue }
             $code = Correr "hermes" @("config", "set", "model.aliases.$n", "$modelo", "--force")
             if ($code -eq 0) { $puestos++ } else { Aviso "no pude fijar el alias '$n' -> $modelo ($script:SalidaNativa)" }
         }

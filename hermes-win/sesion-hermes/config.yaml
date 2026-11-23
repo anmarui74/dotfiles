@@ -7,7 +7,7 @@
 # Schema version of this file. The installers copy it to seed config.yaml, and
 # `hermes update` uses it to know which one-time migrations the file already
 # has. Hermes manages it: do not copy it into another config.
-_config_version: 53
+_config_version: 54
 
 # =============================================================================
 # Database Configuration
@@ -537,153 +537,6 @@ compression:
 # "1h". Other values are ignored and "5m" is used.
 #
   threshold_tokens: 100000
-prompt_caching:
-  cache_ttl: "5m" # use "1h" for long sessions with pauses between turns
-
-# =============================================================================
-# Auxiliary Models (Advanced — Experimental)
-# =============================================================================
-# Hermes uses lightweight "auxiliary" models for side tasks: image analysis,
-# browser screenshot analysis, web page summarization, TTS audio-tag insertion,
-# and context compression.
-#
-# By default these use Gemini Flash via OpenRouter or Nous Portal and are
-# auto-detected from your credentials.  You do NOT need to change anything
-# here for normal usage.
-#
-# WARNING: Overriding these with providers other than OpenRouter or Nous Portal
-# is EXPERIMENTAL and may not work.  Not all models/providers support vision,
-# produce usable summaries, or accept the same API format.  Change at your own
-# risk — if things break, reset to "auto" / empty values.
-#
-# Each task has its own provider + model pair so you can mix providers.
-# For example: OpenRouter for vision (needs multimodal), but your main
-# local endpoint for compression (just needs text).
-#
-# Provider options:
-#   "auto"       - Best available: OpenRouter → Nous Portal → main endpoint (default)
-#   "openrouter" - Force OpenRouter (requires OPENROUTER_API_KEY)
-#   "nous"       - Force Nous Portal (requires: hermes auth add nous)
-#   "gemini"      - Force Google AI Studio direct (requires: GOOGLE_API_KEY or GEMINI_API_KEY)
-#   "ollama-cloud" - Ollama Cloud (requires: OLLAMA_API_KEY)
-#   "codex"       - Force Codex OAuth (requires: hermes model → Codex).
-#                  Uses gpt-5.3-codex which supports vision.
-#   "main"       - Use your custom endpoint (OPENAI_BASE_URL + OPENAI_API_KEY).
-#                  Works with OpenAI API, local models, or any OpenAI-compatible
-#                  endpoint.  Also falls back to Codex OAuth and API-key providers.
-#
-# Model: leave empty to use the provider's default.  When empty, OpenRouter
-# uses "google/gemini-3-flash-preview" and Nous uses "gemini-3-flash".
-# Other providers pick a sensible default automatically.
-#
-# Native vision embeds (vision_analyze / browser screenshots when the MAIN model
-# is vision-capable) ride conversation history and are re-sent on every later
-# API call, so both knobs below bound recurring cost:
-#
-# vision:
-#   # Byte budget for one embedded image (clamped 64 KiB..4 MiB). Raise it for
-#   # dense phone screenshots of tables that read as "unreadable" at 256 KB.
-#   embed_target_bytes: 262144
-#   # How often vision_analyze may embed the SAME image (region crops included)
-#   # per session. Unset = 3 inside delegated subagents, unlimited for the main
-#   # agent; a number applies everywhere; 0 = unlimited.
-#   max_calls_per_image: 3
-#
-# auxiliary:
-#   # Image analysis: vision_analyze tool + browser screenshots
-#   vision:
-#     provider: "auto"
-#     model: ""              # e.g. "google/gemini-2.5-flash", "openai/gpt-4o"
-#     timeout: 30            # LLM API call timeout (seconds)
-#     download_timeout: 30   # Image HTTP download timeout (seconds)
-#                            # Increase for slow connections or self-hosted image servers
-#     reasoning_effort: ""   # Per-task thinking level: none, minimal, low, medium,
-#                            # high, xhigh, max, ultra. Empty = provider default.
-#                            # Works on every auxiliary task block (vision,
-#                            # web_extract, compression, title_generation, curator,
-#                            # background_review, moa_reference, ...). Example: run
-#                            # compression at "low" and vision at "none" to cut
-#                            # side-task latency/cost on reasoning models.
-#
-#   # Web page scraping / summarization + browser page text extraction
-#   web_extract:
-#     provider: "auto"
-#     model: ""
-#     reasoning_effort: "low"
-#
-#   # Gemini 3.1 TTS hidden audio-tag insertion
-#   tts_audio_tags:
-#     provider: "auto"       # empty model = your main chat model
-#     model: ""
-#     timeout: 30
-#
-#   # Automatic session title generation after the first exchange
-#   title_generation:
-#     enabled: true          # set false to disable auto-title generation
-#     model_upgrade_enabled: true  # set false to keep the instant derived title and skip the model call
-#     provider: "auto"
-#     model: ""
-#     timeout: 30
-#     language: ""           # empty = match the user's language; or e.g. "English"
-#
-#   # Session search — summarizes matching past sessions
-#   session_search:
-#     provider: "auto"
-#     model: ""
-#     timeout: 30
-#     max_concurrency: 3    # Limit parallel summaries to reduce request-burst 429s
-#     extra_body: {}        # Provider-specific OpenAI-compatible request fields
-#                           # Example for providers that support request-body
-#                           # reasoning controls:
-#                           # extra_body:
-#                           #   enable_thinking: false
-#                           # Some vLLM/Qwen deployments expect this nested:
-#                           # extra_body:
-#                           #   chat_template_kwargs:
-#                           #     enable_thinking: false
-#
-#   # Auto-generated short session titles after the first exchange.
-#   # Each active Discord/Telegram channel can spawn a background title
-#   # call.  Cap concurrency to keep retries during provider incidents
-#   # from amplifying the request burst.  Leave unset for legacy behavior
-#   # (unlimited).
-#   title_generation:
-#     provider: "auto"
-#     model: ""
-#     # max_concurrency: 2    # Optional: cap simultaneous title calls
-#
-#   # Context compression — summarizes long sessions to shrink the prompt.
-#   # Heavy and often hits the slowest provider chain.  Setting a small
-#   # cap prevents many sessions from compressing simultaneously during
-#   # provider degradation.  Leave unset for legacy behavior (unlimited).
-#   compression:
-#     provider: "auto"
-#     model: ""
-#     # max_concurrency: 2    # Optional: cap simultaneous compression calls
-#     # no_progress_timeout: 60   # Codex/Responses-only: seconds a stream may go without a
-#                                 # substantive event before it fails fast (default: 60).
-#                                 # Independent of "timeout" above (the overall request
-#                                 # budget) — raising "timeout" alone does not widen this
-#                                 # window. Each substantive event re-arms it; a slow but
-#                                 # progressing reasoning/summary stream is not affected.
-#
-#   # Post-turn memory/skill self-improvement review fork. Runs after a turn
-#   # when the nudge intervals fire; writes skills/memories in a daemon thread.
-#   # Usage is recorded under session_model_usage task='background_review'.
-#   background_review:
-#     enabled: true            # false = skip automatic forks (/refine still works)
-#     provider: "auto"         # or pin a cheaper model (see memory.md)
-#     model: ""
-
-# =============================================================================
-# Persistent Memory
-# =============================================================================
-# Bounded curated memory injected into the system prompt every session.
-# Two stores: MEMORY.md (agent's notes) and USER.md (user profile).
-# Character limits keep the memory small and focused. The agent manages
-# pruning -- when at the limit, it must consolidate or replace entries.
-# Disabled by default in batch_runner.
-#
 memory:
   # Agent's personal notes: environment facts, conventions, things learned
   memory_enabled: true
@@ -1499,7 +1352,7 @@ stt:
   providers:
     whispercpp:
       type: command
-      command: '"C:\Python314\python.exe" "C:\Users\evo01\.local\bin\hermes-whisper-stt.py" --in {input_path} --out {output_path} --language {language}'
+      command: '"C:\Python314\python.exe" "C:\Users\anmarui74\.local\bin\hermes-whisper-stt.py" --in {input_path} --out {output_path} --language {language}'
       format: txt
       language: es
 code_execution:
@@ -2070,7 +1923,7 @@ tts:
   providers:
     kokoro:
       type: command
-      command: '"C:\Python314\python.exe" "C:\Users\evo01\.local\bin\hermes-kokoro-tts.py" --text-file {input_path} --out {output_path} --voice {voice} --speed {speed}'
+      command: '"C:\Python314\python.exe" "C:\Users\anmarui74\.local\bin\hermes-kokoro-tts.py" --text-file {input_path} --out {output_path} --voice {voice} --speed {speed}'
       voice: ef_dora
       output_format: wav
       voice_compatible: true
@@ -2122,12 +1975,12 @@ voice:
   silence_duration: 86400
 hooks:
   on_session_finalize:
-    - command: C:\Users\evo01\AppData\Local\hermes\agent-hooks\dual-sync-publicar.sh
+    - command: C:\Users\anmarui74\AppData\Local\hermes\agent-hooks\dual-sync-publicar.sh
       timeout: 120
   on_session_end:
-    - command: C:\Users\evo01\AppData\Local\hermes\agent-hooks\dual-sync-publicar.sh
+    - command: C:\Users\anmarui74\AppData\Local\hermes\agent-hooks\dual-sync-publicar.sh
       timeout: 120
-    - command: C:/Users/evo01/AppData/Local/hermes/agent-hooks/backup-hermes.sh
+    - command: C:/Users/anmarui74/AppData/Local/hermes/agent-hooks/backup-hermes.sh
       timeout: 120
 _left_core_scoped:
   - homeassistant
@@ -2151,3 +2004,5 @@ providers:
   opencode-go:
     stale_timeout_seconds: 300
     request_timeout_seconds: 600
+command_allowlist:
+  - script execution via -e/-c flag

@@ -3,7 +3,7 @@ Comprobación de que los manuales y la copia de seguridad coinciden con la confi
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Verificado · 0 desfases | 16/11/2026 · rev. 16/11/2026 | Antonio |
+| ✅ Verificado · 0 desfases | 22/11/2026 · rev. 22/11/2026 | Antonio |
 
 > Comprobación ejecutada durante el backup del 07/11/2026, automatizada con `check-documentacion.ps1` y `check-setup-completo.ps1`. Contrasta cada dato documentado con los archivos reales del sistema.
 
@@ -39,8 +39,8 @@ Comprobación de que los manuales y la copia de seguridad coinciden con la confi
 
 | Elemento | Valor real (16/11/2026) |
 |----------|-------------------------|
-| OpenCode CLI (npm `@opencode/cli`) | **2.3.0** |
-| App de escritorio | **2.3.0** (`%LOCALAPPDATA%\Programs\ai.opencode.desktop`) |
+| OpenCode CLI (npm `@opencode/cli`) | **2.3.2** |
+| App de escritorio | **2.3.2** (`%LOCALAPPDATA%\Programs\ai.opencode.desktop`) |
 | Selección de perfil | `OPENCODE_CONFIG_DIR` + `--standalone` (`ocv-local` / `ocv-cloud`); `OPENCODE_CONFIG` ya no se usa |
 | Modelo por defecto | `opencode-go/deepseek-v4.1-flash` (agente `cloud`) |
 | Agente NVIDIA | `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` |
@@ -114,4 +114,4 @@ powershell -ExecutionPolicy Bypass -File D:\Linux\Config\opencode-win\scripts\sy
 
 ---
 
-> 📁 `D:\Linux\Config\opencode-win\documentacion\verificacion-configuracion.md` · 🧠 `scripts\backup-opencode.ps1` · 🗂️ `C:\Users\evo01\MEGA\Obsidian\Obsidian\armarui74\OpenCode-win\`
+> 📁 `D:\Linux\Config\opencode-win\documentacion\verificacion-configuracion.md` · 🧠 `scripts\backup-opencode.ps1` · 🗂️ `C:\Users\anmarui74\MEGA\Obsidian\Obsidian\armarui74\OpenCode-win\`

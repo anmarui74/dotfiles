@@ -3,7 +3,7 @@ Modelo MoE de 125B (6B activos): **Strata** en `127.0.0.1:8090` (principal) y ll
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo (Strata principal · llama.cpp respaldo) | 24/10/2026 · rev. 16/11/2026 | Antonio |
+| ✅ Activo (Strata principal · llama.cpp respaldo) | 24/10/2026 · rev. 17/11/2026 | Antonio |
 
 > Servidor propio (no LM Studio) para el modelo abierto más grande que cabe en este equipo:
 > 3 shards `UD-IQ3_XXS` (82 GB) + `mmproj` de visión, repartidos entre VRAM, RAM y NVMe.
@@ -374,13 +374,13 @@ reparte el MoE entre VRAM, RAM y SSD y mantiene una **caché dinámica de expert
 
 | Dato | Valor |
 |---|---|
-| Versión | `strata 0.2.4.2` (build 0.1.49.2) |
+| Versión | `strata 0.2.15` · control `0.1.61` · motor `0.1.60` (actualizado 17/11/2026) |
 | Modelo | `qwen3.8-flash-next-iq3_xxs` — IQ3_XXS de ISTA-DASLab (76 GB) |
-| Contexto | 64K · visión **on** (reader CPU) |
+| Contexto | **128K** (131 072) · visión **on** (reader CPU) · KV `int8` con *streaming*: 32 768 celdas en VRAM + 1,55 GiB en RAM fijada |
 | API | OpenAI y Anthropic en `http://127.0.0.1:8090` (`/v1`) |
 | Instalación | `~/.local/share/strata` (sin root, SHA-256 + feed firmado) |
-| Preset | `iq3xxs-64k` |
-| Servicio | `strata.service` (usuario, `oneshot`, **no habilitado**: lo arranca el lanzador) |
+| Preset | `iq3xxs-128k` (renombrado el 17/11/2026; antes `iq3xxs-64k`, nombre histórico) |
+| Servicio | `strata.service` (usuario, `oneshot`, **no habilitado**: lo arranca `ocv-local` o `STRATA=1 ocv`) · copia en `~/Config/qwen-flash-next/strata.service` y embebida en el instalador |
 
 ### Prueba A/B real (misma tarea en OpenCode)
 
@@ -402,7 +402,7 @@ abrir más modelos locales a la vez.
 ### Cómo se usa
 
 ```bash
-systemctl --user start strata          # arranca (o `strata launch --preset iq3xxs-64k`)
+systemctl --user start strata          # arranca (o `strata launch --preset iq3xxs-128k`)
 systemctl --user stop strata           # para y libera los 52 GB
 curl -s http://127.0.0.1:8090/health   # comprobación
 
@@ -412,6 +412,38 @@ curl -s http://127.0.0.1:8090/health   # comprobación
 # en Hermes (desde el 25/10/2026): alias `strata` + bloque `providers.strata`
 hermes -m strata "…"            # o dentro de la sesión: /model strata
 ```
+
+### 🧠 VRAM reservada: `--vram-reserve-mib 832` (17/11/2026)
+
+Con el modelo cargado (15,6 de 16 GB) el motor se quedaba con **441 MiB libres** y avisaba:
+
+```
+WARNING: only 441 MiB of VRAM free at the start of this request (below 512 MiB) ...
+decode falls to a few tok/s and a window may never finish (#2065)
+```
+
+Ese aviso significa que el driver puede paginar VRAM a RAM y **una ventana se queda sin
+terminar**. La reserva va en el **preset**, no en el run config: `strata launch --preset`
+reescribe `~/.local/state/strata/launch/iq3xxs-128k.json` en cada arranque y se lleva por
+delante lo que se ponga ahí (tampoco basta `POST /config`, que escribe en ese mismo archivo).
+Se edita el campo `extra` del preset:
+
+```json
+// ~/.config/strata/launch-presets/iq3xxs-128k.json
+"extra": { "--vram-reserve-mib": "832" }
+```
+
+`extra` es la tabla «Advanced» del lanzador (`--set clave=valor`): las claves que empiezan
+por `--` van como flags del motor y el resto como variables de entorno.
+
+| Antes | Después |
+|---|---|
+| 441 MiB libres + WARNING `#2065` | **573 MiB libres**, sin aviso |
+
+Verificado el 17/11/2026 tras reiniciar: el proceso del motor lleva `--vram-reserve-mib 832`
+y una petición real responde `OK`. Si algún día se sube `--max-context` a 128k, habrá que
+bajar la reserva o el contexto (la VRAM no da para ambos).
+
 
 ### Arranque bajo petición (16/11/2026)
 
@@ -432,7 +464,7 @@ y el lanzador `start-opencode-server.sh` solo lo comprueba/arranca cuando se le 
 | `ocv-local`, `opencode-local` | ✅ **Strata** (perfil local) | ❌ no se toca | ❌ |
 | `ocv-cloud`, `opencode-cloud` | ❌ perfil nube | ❌ no se toca | ❌ |
 
-⚠️ **Un motor cada vez, no los dos.** Con Strata en pie la VRAM queda en **~400 MiB libres**
+⚠️ **Un motor cada vez, no los dos.** Con Strata en pie la VRAM queda en **~570 MiB libres**
 (de 16 GB, ~15,6 los usa el motor), así que el `qwen3.8-9b` de LM Studio no cabe y
 falla con `error loading model: unable to allocate CUDA0 buffer`. Desde el **16/11/2026
 ningún motor se arranca solo**: `ocv`/`opencode` abren la TUI sin cargar nada, y Strata se

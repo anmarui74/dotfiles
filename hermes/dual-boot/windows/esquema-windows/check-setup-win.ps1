@@ -14,7 +14,7 @@
 
   Uso:
     powershell -ExecutionPolicy Bypass -File check-setup-win.ps1
-    ... -Disco D -HermesHome "C:\Users\evo01\AppData\Local\hermes"
+    ... -Disco D -HermesHome "C:\Users\anmarui74\AppData\Local\hermes"
 #>
 [CmdletBinding()]
 param(
@@ -155,7 +155,7 @@ foreach ($f in @('.env', 'auth.json')) {
     $p = Join-Path $SesionDir $f
     if (-not (Test-Path $p)) { continue }
     $quien = Get-AclResumen $p
-    if ($quien -match 'evo01' -and $quien -notmatch 'Users|Todos|Everyone' ) {
+    if ($quien -match 'anmarui74' -and $quien -notmatch 'Users|Todos|Everyone' ) {
         ok "sesion-hermes\$f (solo $quien)"
     } else {
         fail "sesion-hermes\$f accesible por: $quien (debe ser solo el usuario)"

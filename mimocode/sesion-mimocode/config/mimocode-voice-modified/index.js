@@ -19,7 +19,7 @@
 //   /stt-mic               - select microphone
 //   /tts-speak (leader+s)  - read last response aloud
 //   /tts-mode (leader+v)   - toggle auto TTS on/off
-//   /tts-stop (ctrl+q)     - stop playback
+//   /tts-stop (f7)         - stop playback
 
 import { registerSTT } from "./lib/stt.js";
 import { registerTTS } from "./lib/tts.js";

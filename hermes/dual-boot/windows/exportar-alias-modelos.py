@@ -21,10 +21,30 @@ def sanear(v):
     return v
 
 
+def whitelist_nvidia(cfg):
+    """Whitelist de NVIDIA tal como lo lee el plugin: de opencode.json (fuente de verdad)."""
+    oc = pathlib.Path.home() / ".config" / "opencode" / "opencode.json"
+    if oc.is_file():
+        try:
+            datos = json.loads(oc.read_text(encoding="utf-8"))
+            w = ((datos.get("providers") or {}).get("nvidia") or {}).get("whitelist")
+            if isinstance(w, list) and w:
+                return w
+        except Exception:
+            pass
+    return ((cfg.get("providers") or {}).get("nvidia") or {}).get("whitelist") or []
+
+
 def main():
     import yaml  # noqa: PLC0415
     cfg = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
     modelo = cfg.get("model") or {}
+    aliases_crudos = sanear(modelo.get("aliases") or {})
+    # Solo los alias de valor simple: son los que Windows aplica con `config set`.
+    # Los de valor objeto (flashnext, strata) son locales de Linux (127.0.0.1) y en Windows
+    # no sirven; viajan aparte como referencia para que no se stringifiquen como basura.
+    simples = {k: v for k, v in aliases_crudos.items() if isinstance(v, str)}
+    locales = {k: v for k, v in aliases_crudos.items() if isinstance(v, dict)}
     datos = {
         "_comentario": "Exportado desde el Hermes de Linux (cachyos) para el Hermes de Windows. "
                        "Solo nombres de modelos: NINGUNA clave de API.",
@@ -34,8 +54,9 @@ def main():
             "modelo": modelo.get("default"),
             "proveedor": modelo.get("provider"),
         },
-        "aliases": sanear(modelo.get("aliases") or {}),
-        "whitelist_nvidia": ((cfg.get("providers") or {}).get("nvidia") or {}).get("whitelist") or [],
+        "aliases": simples,
+        "aliases_locales_linux": locales,
+        "whitelist_nvidia": whitelist_nvidia(cfg),
         "notas": [
             "aliases -> hermes config set model.aliases.<nombre> <modelo> --force",
             "alias con objeto (flashnext, strata) -> son locales de Linux (127.0.0.1): en Windows no sirven, no crearlos",

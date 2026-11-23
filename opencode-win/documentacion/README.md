@@ -3,7 +3,7 @@ Guía completa del sistema de voz, modelos y herramientas en Windows.
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Índice de documentación | 24/09/2026 · rev. 16/11/2026 | Antonio |
+| ✅ Índice de documentación | 24/09/2026 · rev. 22/11/2026 | Antonio |
 
 > 📁 Índice de todos los manuales de configuración de OpenCode **en Windows** (`D:\Linux\Config\opencode-win\documentacion\`). Manuales del lado Linux: `D:\Linux\Config\opencode\documentacion\`.
 
@@ -35,6 +35,7 @@ Guía completa del sistema de voz, modelos y herramientas en Windows.
 | 07 | [Playbook de Recuperación](07-playbook-recuperacion.md) | 🛟 Restaurar OpenCode · grafo de memoria · reinstalación desde limpio |
 | 08 | [Incidencia GPU — Xid 79](08-incidencia-gpu-xid79.md) | 💥 GPU caída del bus PCIe (22/09/2026) · cómo detectarla desde Windows |
 | 09 | [Informe del sistema](09-informe-sistema.md) | 📝 Generar informe del equipo con PowerShell/CIM (`sysinfo.ps1`) |
+| 10 | [Backup completo](10-backup-completo.md) | 💾 Orquestador `backup-completo.ps1` · pasos, log, lock y auditoría final |
 
 ### Notas, seguimientos y hardware
 
@@ -66,7 +67,7 @@ Todos en **esquema V2** (`permissions`, `agents`, `providers`, `mcp`, `lsp`):
 | `ocv-cloud` | `opencode-cloud.json` | ❌ No carga |
 | `ocv-status` | — | Estado de componentes |
 
-> 🖥️ **App de escritorio V2** (2.3.0): instalada desde `opencode.ai/download` (NSIS) en `%LOCALAPPDATA%\Programs\ai.opencode.desktop`. La V1 de `winget` fue desinstalada. El CLI V2 (`@opencode/cli`) está en **2.3.0**. Los LSP se lanzan con `npx -y` (Python vía `basedpyright`) y **no** aparecen en la barra lateral: corren en segundo plano.
+> 🖥️ **App de escritorio V2** (2.3.2; instalación silenciosa preparada el 22/11/2026, se aplica al cerrar la app): se instala desde `opencode.ai/download` (NSIS) en `%LOCALAPPDATA%\Programs\ai.opencode.desktop`. La V1 de `winget` fue desinstalada. El CLI V2 (`@opencode/cli`) está en **2.3.2**. Los LSP se lanzan con `npx -y` (Python vía `basedpyright`) y **no** aparecen en la barra lateral: corren en segundo plano.
 
 ---
 
@@ -144,6 +145,7 @@ hw_query                                                        # Resumen (CPU, 
 & "$env:USERPROFILE\.config\opencode\scripts\sysinfo.ps1" -OutFile "$env:USERPROFILE\informe-sistema-sysinfo.txt"
 
 # Backup / sincronización / Obsidian
+powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\opencode-win\scripts\backup-completo.ps1"
 powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\opencode-win\scripts\backup-opencode.ps1"
 powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\opencode-win\scripts\sync-opencode.ps1"
 powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\opencode-win\scripts\sync-obsidian.ps1"
@@ -156,8 +158,8 @@ powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\opencode-win\instalar-
 
 ## Notas importantes
 
-> 🕐 **Timeline:** la TUI solo muestra las últimas ~6 peticiones (PR #26861 sin mergear). `timeline-completo.ps1` lee todas desde `opencode.db` (SQLite vía Python). 💾 **Backup:** `backup-opencode.ps1` copia el grafo de memoria (`memory.jsonl`) con fecha, sincroniza la config activa con `D:\Linux\Config\opencode-win\`, vuelca una copia saneada (sin claves) a `D:\Linux\Documentos\dotfiles\opencode-win` y publica un espejo en `F:` (`F:\@home\antonio\Config\opencode-win`). 🗂️ **Obsidian:** `sync-obsidian.ps1` espeja estos manuales al vault (`…\MEGA\Obsidian\Obsidian\armarui74\OpenCode-win\`), con la misma estructura que en Linux. 🔊 **TTS:** el servidor Kokoro persistente (puerto 4210) reduce la locución de ~2,1 s a ~0,5-1,5 s. Se arranca solo al locutar o al abrir `ocv`/`ocv-local`/`ocv-cloud`. Se para con `tts-server stop` (libera VRAM). 🎙️ **Micrófono:** el predeterminado es el **TONOR TD510 Air Mic** (configurado con el módulo `AudioDeviceCmdlets`, `Set-AudioDevice`).
+> 🕐 **Timeline:** la TUI solo muestra las últimas ~6 peticiones (PR #26861 sin mergear). `timeline-completo.ps1` lee todas desde `opencode.db` (SQLite vía Python). 💾 **Backup:** `backup-completo.ps1` orquesta el backup completo (setup · manuales · sync · hash · Obsidian · auditoría) y delega el copiado en `backup-opencode.ps1`, que guarda el grafo de memoria (`memory.jsonl`) con fecha, sincroniza la config activa con `D:\Linux\Config\opencode-win\`, vuelca una copia saneada (sin claves) a `D:\Linux\Documentos\dotfiles\opencode-win` y publica un espejo en `F:` (`F:\@home\antonio\Config\opencode-win`). 🗂️ **Obsidian:** `sync-obsidian.ps1` espeja estos manuales al vault (`…\MEGA\Obsidian\Obsidian\armarui74\OpenCode-win\`), con la misma estructura que en Linux. 🔊 **TTS:** el servidor Kokoro persistente (puerto 4210) reduce la locución de ~2,1 s a ~0,5-1,5 s. Se arranca solo al locutar o al abrir `ocv`/`ocv-local`/`ocv-cloud`. Se para con `tts-server stop` (libera VRAM). 🎙️ **Micrófono:** el predeterminado es el **TONOR TD510 Air Mic** (configurado con el módulo `AudioDeviceCmdlets`, `Set-AudioDevice`).
 
 ---
 
-> 📁 `D:\Linux\Config\opencode-win\documentacion\` · 🚀 `instalar-opencode-win.ps1` · 🧠 `scripts\backup-opencode.ps1`
+> 📁 `D:\Linux\Config\opencode-win\documentacion\` · 🚀 `instalar-opencode-win.ps1` · 🧠 `scripts\backup-completo.ps1`

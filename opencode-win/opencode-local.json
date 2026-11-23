@@ -25,7 +25,7 @@
           "npx",
           "-y",
           "@modelcontextprotocol/server-filesystem",
-          "C:/Users/evo01"
+          "C:/Users/anmarui74"
         ]
       },
       "memory": {
@@ -36,7 +36,7 @@
           "@modelcontextprotocol/server-memory"
         ],
         "environment": {
-          "MEMORY_FILE_PATH": "C:/Users/evo01/.config/opencode/data/memory/memory.jsonl"
+          "MEMORY_FILE_PATH": "C:/Users/anmarui74/.config/opencode/data/memory/memory.jsonl"
         }
       },
       "fetch": {

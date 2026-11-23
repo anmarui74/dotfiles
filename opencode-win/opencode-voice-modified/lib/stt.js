@@ -15,7 +15,7 @@ const VOICE_LOG = path.join(os.tmpdir(), "opencode-voice.log");
 function vlog(m) { try { fs.appendFileSync(VOICE_LOG, new Date().toISOString() + " " + m + "\n"); } catch {} }
 
 const MODELS_DIRS = [
-  "C:\\Users\\evo01\\.local\\models\\whisper",
+  "C:\\Users\\anmarui74\\.local\\models\\whisper",
   path.join(os.homedir(), ".local", "share", "whisper-cpp"),
   "/opt/homebrew/share/whisper-cpp/models",
   "/usr/local/share/whisper-cpp/models",
@@ -138,7 +138,7 @@ function startRecording(kv, toast, logger) {
 
   vlog("record start mic=" + mic);
   soxProc = spawn(
-    "C:\\Users\\evo01\\.local\\bin\\ffmpeg\\bin\\ffmpeg.exe",
+    "C:\\Users\\anmarui74\\.local\\bin\\ffmpeg\\bin\\ffmpeg.exe",
     [
       "-hide_banner",
       "-loglevel",
@@ -264,7 +264,7 @@ function transcribe(kv, logger) {
     let stdout = "";
     let stderr = "";
     const proc = spawn(
-      "C:\\Users\\evo01\\.local\\bin\\whisper.cpp-cuda\\Release\\whisper-cli.exe",
+      "C:\\Users\\anmarui74\\.local\\bin\\whisper.cpp-cuda\\Release\\whisper-cli.exe",
       ["-m", mp, "-f", WAV_FILE, "-np", "-nt", "-l", "es"],
       {
         stdio: ["ignore", "pipe", "pipe"],

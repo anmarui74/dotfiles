@@ -44,7 +44,8 @@
 ├── SISTEMA-CACHYOS.md            # inventario completo del equipo (hardware, discos, dual boot, incidencias)
 ├── documentos/                   # copia de respaldo de los markdown de configuración (la regenera el backup)
 ├── backup-hermes.sh              # genera el tarball + restore.sh + copia dotfiles
-├── sync-hermes.sh                # sincroniza y regenera backup (systemd cada 30 min)
+├── sync-hermes.sh                # respaldo completo: sync + tarball + espejo + auditoría (systemd cada 30 min)
+├── backup-conversaciones.sh      # respaldo del histórico de conversaciones (state.db → zstd, diario 21:30)
 ├── check-setup-completo.sh       # verificación automática (aborta el backup si falla)
 ├── bootstrap-hermes.sh           # atajo al instalador desde limpio
 ├── setup-hermes-completo.sh      # enlace simbólico → sesion-hermes/
@@ -93,15 +94,16 @@ El tarball resultante pesa unos pocos MB (frente a los ~3 GB del directorio comp
 
 ## Perfiles de Hermes (multiperfil)
 
-Antonio tiene **dos perfiles**, y el segundo es intencionado: **no se borra**.
+Antonio tiene **tres perfiles**, y los dos secundarios son intencionados: **no se borran**.
 
 | Perfil | Home | Modelo | Para qué |
 |---|---|---|---|
 | `default` (principal) | `~/.hermes/` | `deepseek-v4.1-flash` (proveedor `opencode-go`) | el de uso diario; **es el único que se respalda** |
 | `nvidia` | `~/.hermes/profiles/nvidia/` | `nvidia/nemotron-3.5-super-vl-120b-a12b` (proveedor `nvidia`) | usar Hermes con nemotron-super-vl de forma **rápida e independiente** del principal |
+| `strata-local` | ~/.hermes/profiles/strata-local/ | `qwen3.8-flash-next-iq3_xxs` (proveedor `custom` → `http://127.0.0.1:8090/v1`) | motor local Strata (17/11/2026) con la compactación al 50 % que pide su fabricante (`compression.threshold_tokens: 66428`) **sin tocar el tope global de 100.000** |
 
 - Se lanza con el atajo **`nvidia`** (`~/.local/bin/nvidia` → `hermes -p nvidia "$@"`) o con
-  `hermes -p nvidia <comando>`. `hermes profile list` muestra ambos y su gateway.
+  `hermes -p nvidia <comando>`. `hermes profile list` muestra los tres y su gateway.
 - `nvidia` tiene su propio `config.yaml`, `state.db` (conversaciones), `memories/`, `skills/` y `cron/`:
   lo que se haga ahí **no** toca al principal, y al revés. Las memorias empezaron como copia del
   principal (23/10/2026) y a partir de ahí divergen a propósito.
@@ -112,6 +114,16 @@ Antonio tiene **dos perfiles**, y el segundo es intencionado: **no se borra**.
   (se regenera al buscar skills). El resto del perfil ronda los 13 MB.
 - El gateway lo atiende el proceso principal (multiplex): **no** hay un `hermes-gateway` propio del
   perfil, así que no hay que arrancar ni parar nada aparte.
+- **`strata-local`** (17/11/2026): atajo **`strata-local`** (`~/.local/bin/strata-local`). Es una copia
+  del principal con el modelo del motor local de Strata; sirve para que la compactación caiga al 50 %
+  del motor (66.428) como recomienda el fabricante, imposible en la config global por el suelo
+  raise-only del compresor (por debajo de 512 K de ventana nunca compacta antes del 75 %). **No se
+  llama `strata` a propósito**: `hermes profile create` crea un atajo con el nombre del perfil y
+  `strata` ya es el binario del motor. Se le retiraron `google_token.json` y `ms_token.json` que copió
+  `--clone-all`: dos copias del mismo token de refresco pueden invalidarse entre sí. Reconstruible con
+  `hermes profile create strata-local --clone-all` + los `hermes -p strata-local config set` de la
+  skill `strata-hermes-local`. Ojo: `--clone-all` copia también caché y perfil de navegador (el perfil
+  ocupa ~9,7 GB).
 
 ---
 
@@ -140,12 +152,24 @@ bash ~/Config/hermes/backup-hermes.sh
 ```
 Antes de copiar nada ejecuta `check-setup-completo.sh`; si el esquema no está correcto, el backup se **aborta** para no guardar un setup defectuoso.
 
-### Sincronización + backup
+### Sincronización + backup (lo normal)
 ```bash
 bash ~/Config/hermes/sync-hermes.sh          # con salida
 bash ~/Config/hermes/sync-hermes.sh --quiet  # vía systemd
 ```
 El respaldo es **siempre** del perfil principal `~/.hermes`. Si `HERMES_HOME` apunta a un perfil secundario (`~/.hermes/profiles/<perfil>`), `sync-hermes.sh` y `backup-hermes.sh` salen con código 3 y no tocan nada; para respaldar un perfil a propósito, `SYNC_PERMITIR_PERFIL=1`. Motivo: un respaldo lanzado desde una sesión de un perfil (24/10/2026) dejó `sesion-hermes/` y el tarball con la configuración de ese perfil.
+
+**Una pasada de `backup-hermes.sh` (y por tanto de `sync-hermes.sh`) hace TODO esto, en orden, y solo termina en verde si todo pasa** (17/11/2026):
+
+| Paso | Qué comprueba |
+|---|---|
+| 0 | `check-setup-completo.sh`: sintaxis, shellcheck, instalador, ficheros origen, permisos y herramientas del esquema. Si falla, no se archiva nada |
+| 1–13 | Refresca `sesion-hermes/`, `documentos/`, `dual-boot/`, `parches/` y `units/`; archiva `~/.hermes` (whitelist de datos, nunca binarios) con credenciales 600; genera `restore.sh`; tarball 600; retención y poda; copia saneada en `dotfiles/hermes/` |
+| 14 | **Verificación dura del tarball contra la config viva**: permisos 600, tamaño, nº de entradas, `config.yaml` y `AGENTS.md` byte a byte iguales a los vivos (sha256), `.env`/`auth.json` con 600, `profiles/` ausente, `sesion-hermes/config.yaml` igual al vivo y copia de dotfiles sin claves de API |
+| 15 | **Espejo del vault de Obsidian** (`espejo-vault.sh`): la documentación de configuración queda copiada al día en el vault |
+| 16 | **Auditoría** (`hermes-auditoria-manual.sh`): manual ↔ espejo ↔ copias ↔ sistema. Debe dar 0 desfases |
+
+Códigos de salida: `0` conforme · `1` fallo del backup/`check-setup` · `3` perfil secundario · `4` documentación desfasada (el backup se hizo, pero el manual miente: corregir y repetir) · `5` espejo de Obsidian fallido (típico: MEGA sin montar) · `6` tarball no conforme a la config viva. Detalle completo de la última pasada en `~/Config/hermes/logs/backup-ultimo.log`; resumen en `~/Config/hermes/sync.log`. El timer `hermes-sync.timer` pasa `--quiet` cada 30 min, así que un código distinto de 0 solo se ve en esos dos logs.
 
 ### Instalación desde limpio
 ```bash
@@ -208,6 +232,7 @@ Unidades de usuario del esquema (copia en `~/Config/hermes/units/`; las del dual
 | Unidad | Qué hace |
 |---|---|
 | `hermes-sync.service` + `.timer` | sincroniza `sesion-hermes/`, la copia saneada de dotfiles y regenera el tarball cada 30 minutos (`OnBootSec=5min`, `OnUnitActiveSec=30min`) |
+| `hermes-conversaciones-backup.service` + `hermes-conversaciones-backup.timer` | respalda el **histórico de conversaciones** (`state.db`, ~200 MB), que no entra en el tarball ni viaja en el dual boot: copia consistente con `sqlite3 .backup` (incluye el WAL), `integrity_check` = ok, zstd -19 (197 MB → 44 MB), sha256, retención de 7 y copia externa en `Backups-Hermes/conversaciones/` del Seagate (fuera de `HermesSync`). Diario 21:30, `Persistent=true`. Script: `backup-conversaciones.sh` (`--forzar` salta el atajo de la hora; sale 3 si `HERMES_HOME` es un perfil secundario) |
 | `lm-studio-app.service` | LM Studio en **modo servicio (sin ventana)**, sirviendo el API local en el 1234 |
 | `lm-studio-gui.service` | LM Studio **con ventana**, a demanda con el atajo `lm-studio-gui` (no se habilita) |
 | `lm-studio-watchdog.service` + `.timer` | vigila el «servidor mudo» de LM Studio cada 5 min |
@@ -222,6 +247,8 @@ Unidades de usuario del esquema (copia en `~/Config/hermes/units/`; las del dual
 ```bash
 systemctl --user status hermes-sync.timer
 systemctl --user list-timers hermes-sync.timer
+systemctl --user list-timers hermes-conversaciones-backup.timer
+tail -20 ~/Config/hermes/logs/conversaciones.log   # histórico de conversaciones (state.db)
 tail -20 ~/Config/hermes/sync.log
 ```
 
@@ -246,11 +273,12 @@ Antonio quiere saber cuándo queda disponible Hermes al encender o reiniciar el 
 - Unidad: `hermes-ready-notify.service` (`oneshot`, `After=hermes-gateway.service`, `WantedBy=default.target`; copia en `units/`).
 - Flujo: espera hasta `HERMES_READY_TIMEOUT` (180 s por defecto) a que el servicio del gateway esté `active` **y** el log muestre la conexión de Telegram posterior al arranque; entonces envía el mensaje por la API de Telegram al `TELEGRAM_HOME_CHANNEL` del `.env`. El token nunca va en `argv` (se pasa a `curl` por stdin) para que no aparezca en `ps` ni en los logs.
 - **No duplica el aviso nativo**: en reinicios planificados (`/restart`, `hermes update`) el propio gateway ya avisa vía `~/.hermes/.restart_notify.json` / `.restart_pending.json`; con esos marcadores el script calla.
-- Prueba real: `systemctl --user start hermes-ready-notify.service` (envía el mensaje) o `DRY_RUN=1 ~/.local/bin/hermes-ready-notify.sh` (lo imprime sin enviarlo). **Nunca reiniciar `hermes-gateway` desde una sesión propia del gateway**: el drain espera al turno en curso y acaba en SIGTERM a los 70 s.
+- Prueba real: `systemctl --user start hermes-ready-notify.service` (envía el mensaje) o `DRY_RUN=1 ~/.local/bin/hermes-ready-notify.sh` (lo imprime sin enviarlo). Para componerlo sin esperar a que el gateway se conecte (p. ej. con el marcador de reinicio nativo presente) hay `HERMES_READY_FORZAR=1`, el equivalente a `HERMES_READY_FORZAR` del aviso de Windows. **Nunca reiniciar `hermes-gateway` desde una sesión propia del gateway**: el drain espera al turno en curso y acaba en SIGTERM a los 70 s.
 - **El aviso lleva además el mantenimiento del arranque** (por eso se revisa siempre al empezar a trabajar y no hay que preguntarlo):
   - `🔄 Update`: resultado de `hermes update --check` (solo lectura: un `git fetch`, no toca nada). «al día (canal stable)» o «⬆️ HAY ACTUALIZACIÓN — N commits behind…». **Quien instala es `hermes-auto-update.timer`** los domingos a las 04:30 (sección «Actualización automática de Hermes»); este aviso sirve para saber que hay release nueva antes de esa fecha.
   - `🤝 Dual boot`: última importación (`~/.hermes/.dual-sync/estado.json`), si `HermesSync/NOTA-PARA-LINUX.md` ha crecido desde el arranque anterior (marca en `~/.hermes/state/arranque-nota.size`; la nota se acepta como vista al avisarla) y cuántos encargos de `HermesSync/linux/encargos/` siguen sin estar en `~/.hermes/state/encargos-hechos.json`.
   - `🛠️ Parche del CLI`: **solo aparece si NO está aplicado** (el resto de arranques callan). El parche local Ctrl+Q/Ctrl+C vive fuera de git: tras un `hermes update` el autostash puede dejarlo aparcado y las teclas dejan de cortar la locución. Se comprueba con `hermes-parche-ctrlq estado` (exit 0 = aplicado) y, si falla, el aviso lo dice con el comando para revisarlo.
+  - `🔄/⚠️ Import de arranque`: si el estado que publicó Windows se **integró** en este arranque. Lo resuelve `~/Config/hermes/dual-boot/verificar-import-arranque.sh` (equivalente Linux de `windows/verificar-import-arranque.ps1`; también como `hermes-verificar-import-arranque`): lee `HermesSync/logs/cachyos.log` desde `uptime -s` y reconoce el `📥 Importando estado de '<equipo>'…` + `✅ Importado`, `Sin novedades de…`, «lo publicó este mismo equipo», `No he podido integrar…` y los avisos de «sin integrar». Códigos 0 (integrado o sin novedades), 1 (pendiente o import sin terminar), 2 (no consta importación desde el arranque), 3 (no se pudo comprobar). El import lo hace `hermes-dual-sync-import.service`, que es `Before=hermes-gateway.service`; aun así el verificador reintenta 30 s por si aún está en curso.
   - Queda registrado en `~/Config/hermes/logs/arranque-linux.log`, que es lo primero que se mira al empezar sesión. Es registro local: `logs/` no viaja en el tarball.
 - Detalle completo: skill `hermes-gateway-startup-alert`.
 
@@ -311,7 +339,7 @@ Los modelos se alternan con `/model <alias>`. Los alias viven en `model.aliases`
 | `lightning` | `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` | whitelist |
 | `local-qwen35` | `lmstudio/qwen3.5-9b` | descargado en LM Studio |
 | `local-gemma` | `lmstudio/google/gemma-4-e4b` | descargado en LM Studio (único con visión) |
-| `multimodal` | `opencode-go/mimo-v2.5` | agente `multimodal` |
+| `multimodal` | `opencode-go/mimo-v2.6-flash` | agente `multimodal` |
 | `nemotron-super-vl` | `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` | whitelist |
 | `bolt` | `nvidia/nvidia/nemotron-3.5-bolt-e4b` | whitelist |
 | `vision` | `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` | — (alias propio de Hermes, 07/11/2026) |
@@ -472,7 +500,7 @@ compartido tras publicar y comprueba notas y `MANIFEST.json` antes de dar la pub
 
 ## Dual boot Linux ↔ Windows
 
-Los dos sistemas comparten **un mismo estado de Hermes** (conversaciones, memoria, skills, cron, kanban) a través de la carpeta `HermesSync/` del disco SEAGATE (`/mnt/seagate/HermesSync` en Linux, `D:\HermesSync` en Windows — la letra puede cambiar entre sesiones: **identificar el volumen por su marca `SEAGATE`**). Nunca están encendidos a la vez, así que la regla es **el último que publica manda**, con historial y copia previa.
+Los dos sistemas comparten **un mismo estado de Hermes** (conversaciones, memoria, skills, cron, notas y kanban) a través de la carpeta `HermesSync/` del disco SEAGATE (`/mnt/seagate/HermesSync` en Linux, `D:\HermesSync` en Windows — la letra puede cambiar entre sesiones: **identificar el volumen por su marca `SEAGATE`**). Nunca están encendidos a la vez, así que la regla es **el último que publica manda**, con historial y copia previa.
 
 - **Definición original del encargo**: `definicion-encargo-dual-boot.html` (la pega de Antonio del 13/10/2026, con los tres objetivos: saber en qué sistema se está antes de leer nada, no perder conversaciones al reiniciar y que cada Hermes toque solo su propio sistema).
 
@@ -489,10 +517,12 @@ Los dos sistemas comparten **un mismo estado de Hermes** (conversaciones, memori
 - El hook vive en `~/.hermes/agent-hooks/dual-sync-publicar.sh` y está declarado en `~/.hermes/config.yaml` en **dos** eventos: `hooks.on_session_end` (al terminar cada turno) y `hooks.on_session_finalize` (**al cerrar la sesión**: app de escritorio, TUI o CLI — añadido el 10/10/2026, tras perderse una conversación de Windows por apagar antes de que publicara la tarea de 5 min). Los dos pares están aprobados en `~/.hermes/shell-hooks-allowlist.json`: si se edita el script hay que volver a aprobarlos (la aprobación guarda su `mtime`). El script publica con `--solo-si-cambia`, así que un disparo de más no cuesta nada.
 - Documento de usuario para Windows: `HermesSync/LEEME.md`.
 - **Nota de traspaso al Hermes de Windows**: `HermesSync/PARA-WINDOWS-backup.md` (copia en `windows/`) le encarga montar su propio esquema de backup con destino en el disco compartido: respaldo canónico en `X:\Linux\Config\Hermes-Win\` y copia saneada sin claves en `X:\Linux\Documentos\dotfiles\hermes-win\`. Al terminar debe dejar constancia en `HermesSync/NOTA-PARA-LINUX.md`.
-- **Ajustes locales de Linux → Windows**: `windows/PARA-WINDOWS-ajustes-linux.md` + `windows/aplicar-ajustes-linux.ps1` (con `parches/ctrl-q-corta-audio.patch`, `alias-modelos.json` y `plugins/model-providers/nvidia/`). Reproducen en el Hermes de Windows el parche Ctrl+Q (corta la locución **sin** interrumpir el turno) y los agentes/modelos: los 11 alias de modelo, el plugin `nvidia` y el whitelist NVIDIA dentro del `opencode.json` de Windows. El script es idempotente y admite `-SoloEstado`; **tras cada `hermes update` en Windows hay que repetirlo** (el actualizador puede dejar el parche aparcado).
+- **Ajustes locales de Linux → Windows**: `windows/PARA-WINDOWS-ajustes-linux.md` + `windows/aplicar-ajustes-linux.ps1` (con `parches/ctrl-q-corta-audio.patch`, `alias-modelos.json` y `plugins/model-providers/nvidia/`). Reproducen en el Hermes de Windows el parche Ctrl+Q (corta la locución **sin** interrumpir el turno) y los agentes/modelos: los 10 alias de modelo de valor simple, el plugin `nvidia` y el whitelist NVIDIA dentro del `opencode.json` de Windows. El script es idempotente y admite `-SoloEstado`; **tras cada `hermes update` en Windows hay que repetirlo** (el actualizador puede dejar el parche aparcado). El `alias-modelos.json` que alimenta ese paso se genera con `dual-boot/windows/exportar-alias-modelos.py` (`/usr/bin/python3`, sanea las `api_key`): lleva en `aliases` **solo los de valor simple** —los que Windows puede aplicar con `config set`—, en `aliases_locales_linux` los de valor objeto (`flashnext`, `strata`, que apuntan a `127.0.0.1` y allí no existen) y la `whitelist_nvidia` leída de `opencode.json`, que es de donde la lee el plugin. `aplicar-ajustes-linux.ps1` salta cualquier alias que no sea cadena (17/11/2026: antes los habría stringificado como basura).
 - **Windows ejecuta su COPIA LOCAL del motor del dual boot, no la distribuida**: `%LOCALAPPDATA%\hermes\dual-boot\hermes-dual-sync.ps1` (decisión del 28/09: así una republicación desde Linux no revierte arreglos hechos en Windows). Publicar el motor en `HermesSync/windows/` **no** lo cambia en Windows: hay que pasarlo con `windows\actualizar-motor-local.ps1` (copia + `.bak-<fecha>`, verifica sha256 y comprueba que el lanzador de la carpeta Inicio sigue importando antes del gateway; `aplicar-ajustes-linux.ps1` avisa del desfase en su paso 3d).
 - **Import con Hermes en marcha (05/10/2026)**: el motor de Windows ya no descarta la importación cuando Hermes está abierto — fusiona las sesiones que falten (`copiar-state.py --fusionar`, sin sustituir `state.db`) y copia los árboles, dejando `kanban.db` para el primer import con Hermes cerrado (`estado.json` lo marca como parcial y no repite trabajo mientras espera). Antes se quedaba en bucle: no importaba con Hermes vivo y, con estado ajeno sin integrar, tampoco publicaba (`-SinImport`) — 10 intentos seguidos el 05/10 de 12:36 a 12:56, y ninguna publicación de Windows desde el 29/09.
 - **Recuentos del manifiesto tomados de la copia publicada (10/10/2026)**: el export contaba `sessions`/`messages` de la base **viva**, que puede llevar alguna sesión más que la copia (una oculta y sin mensajes creada entre la copia y el recuento), y entonces el import del otro equipo abortaba con «state.db remota tiene N sesiones pero el manifiesto declara M: copia incompleta». Ahora los recuentos se toman de **la copia publicada** y el desajuste pasa a ser un **aviso** que no interrumpe el import: la garantía de integridad sigue siendo el **sha256** del manifiesto, que se comprueba aparte.
+
+- **`notas/` viaja desde el 17/11/2026**: la memoria de Hermes son solo dos ficheros con tope (`memories/MEMORY.md` 2 200 chars, `memories/USER.md` 1 375), y los hechos de consulta largos viven en `~/.hermes/notas/` (p. ej. `familia.md`, con los móviles de la familia). Ese árbol **no viajaba**: un puntero de memoria habría llegado al otro sistema apuntando al vacío. Añadido en cuatro puntos del motor (`ARBOLES`, el `find` de `--solo-si-cambia`, `contenido.arboles` del manifiesto y el respaldo local previo al import) y al backup (`backup-hermes.sh`). **En Windows está pendiente** (pedido en `NOTA-PARA-WINDOWS.md`): mientras su motor no publique `notas`, **no editar notas en Windows**, porque el `rsync --delete` del import restauraría la versión publicada desde Linux y la edición desaparecería sin aviso.
 
 Comandos: `hermes-dual-sync estado|import|export|listar-historico|restaurar <equipo> <epoch>` (`--quiet`, `--forzar`, `--reiniciar-gateway`, `--solo-si-cambia`, `--comun <ruta>`).
 
@@ -598,7 +628,7 @@ Se ejecuta a mano antes de dar por bueno un cambio del esquema (y después de to
 
 ## Skills propias
 
-Las skills viven en `~/.hermes/skills/` (entran en el backup). Las de autoría local, todas en `autonomous-ai-agents/`: `hermes-agent`, `hermes-backup-restore`, `hermes-cambio-de-modelo`, `hermes-modelos-proveedores`, `hermes-modelos-viables`, `hermes-dual-boot-sync`, `hermes-voz-local-gpu`, `hermes-gateway-startup-alert`, `hermes-auditoria-sesiones`, `hermes-event-hooks` (hooks de evento y arranque), `hermes-diagnostico-arranque` (errores y avisos al arrancar Hermes), `hermes-actualizaciones` (actualizar Hermes y depurar su arranque), `hermes-aviso-apagado-windows` (cuando no llega el aviso de apagado de Hermes en Windows), `hermes-perfil-real-navegador` (cuando una web pide sesión en el navegador real) y `modelos-locales-dimensionado`. Son la memoria operativa del esquema: ante una tarea de Hermes se carga la skill correspondiente antes de improvisar. El import del dual boot trae además las skills propias del lado Windows —hoy `hermes-voz-kokoro-windows` (voz de Hermes en Windows: «Falló la lectura en voz alta», servidor Kokoro, cambio de voz) y `hermes-backup-windows` (backup y restauración de Hermes en Windows), ambas con `platforms: [windows]`, así que solo aplican allí—; viven aquí porque el estado viaja, pero no deben cargarse en este equipo. Retiradas: `hermes-local-surfaces` y `hermes-upstream-pr` (ya no existen en `skills/`).
+Las skills viven en `~/.hermes/skills/` (entran en el backup). Las de autoría local, todas en `autonomous-ai-agents/`: `hermes-agent`, `hermes-backup-restore`, `hermes-cambio-de-modelo`, `hermes-modelos-proveedores`, `hermes-modelos-viables`, `hermes-dual-boot-sync`, `hermes-voz-local-gpu`, `hermes-gateway-startup-alert`, `hermes-auditoria-sesiones`, `hermes-event-hooks` (hooks de evento y arranque), `hermes-diagnostico-arranque` (errores y avisos al arrancar Hermes), `hermes-actualizaciones` (actualizar Hermes y depurar su arranque), `hermes-aviso-apagado-windows` (cuando no llega el aviso de apagado de Hermes en Windows), `hermes-perfil-real-navegador` (cuando una web pide sesión en el navegador real), `hermes-verificar-canales` (verificar acceso a correo, SMS y WhatsApp) y `modelos-locales-dimensionado`; fuera del prefijo `hermes-`, `strata-hermes-local` (conectar el motor local de Strata a Hermes: proveedor `custom`, alias, perfil `strata-local` y sus trampas). Son la memoria operativa del esquema: ante una tarea de Hermes se carga la skill correspondiente antes de improvisar. El import del dual boot trae además las skills propias del lado Windows —hoy `hermes-voz-kokoro-windows` (voz de Hermes en Windows: «Falló la lectura en voz alta», servidor Kokoro, cambio de voz) y `hermes-backup-windows` (backup y restauración de Hermes en Windows), ambas con `platforms: [windows]`, así que solo aplican allí—; viven aquí porque el estado viaja, pero no deben cargarse en este equipo. Retiradas: `hermes-local-surfaces` y `hermes-upstream-pr` (ya no existen en `skills/`).
 
 ---
 

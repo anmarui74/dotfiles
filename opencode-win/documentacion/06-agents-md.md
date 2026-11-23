@@ -31,7 +31,7 @@
 En Windows vive en:
 
 ```
-C:\Users\evo01\.config\opencode\AGENTS.md
+C:\Users\anmarui74\.config\opencode\AGENTS.md
 ```
 
 ### ¿Cómo se carga?
@@ -202,7 +202,7 @@ Usa la API oficial de AEMET OpenData (predeterminada) para Pechina (municipio 04
 Respaldo si AEMET falla: https://wttr.in/Pechina?format=j1&m&lang=es
 ```
 
-- `AEMET_API_KEY` está en `C:\Users\evo01\.config\opencode\.env`.
+- `AEMET_API_KEY` está en `C:\Users\anmarui74\.config\opencode\.env`.
 - La respuesta de AEMET viene en **ISO-8859-15**: en Windows no hay `iconv`, se decodifica con Python.
 - Para 7 días, cambiar `horaria` por `diaria` en la URL.
 - El respaldo wttr.in (`j1` + `m` + `lang=es`) se usa solo si AEMET no responde.
@@ -268,14 +268,14 @@ Razón: en Linux `sudo` pedía la contraseña por terminal (imposible en la TUI)
 Explica el **sistema de dos directorios**:
 
 ```
-C:\Users\evo01\.config\opencode\   ↑ Activo (el que usa OpenCode)
+C:\Users\anmarui74\.config\opencode\   ↑ Activo (el que usa OpenCode)
 D:\Linux\Config\opencode-win\      ↑ Copia de seguridad (para reinstalar desde limpio)
 ```
 
 #### Flujo de trabajo al modificar algo:
 
 ```
-1. Modificas en C:\Users\evo01\.config\opencode\
+1. Modificas en C:\Users\anmarui74\.config\opencode\
 2. COPIA el archivo a D:\Linux\Config\opencode-win\ (misma estructura)
 3. Actualiza los scripts de instalación/sincronización si es necesario
 4. Ejecuta el backup/sincronización correspondiente
@@ -289,9 +289,9 @@ El instalador `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` es el **i
 
 #### Reglas:
 
-- Cada cambio en `C:\Users\evo01\.config\opencode\` debe reflejarse en el instalador
+- Cada cambio en `C:\Users\anmarui74\.config\opencode\` debe reflejarse en el instalador
 - Antes de un backup, hay que **revisar** que el instalador incluya TODOS los archivos actuales
-- El instalador coloca la configuración en `C:\Users\evo01\.config\opencode\`
+- El instalador coloca la configuración en `C:\Users\anmarui74\.config\opencode\`
 
 > ⚠️ **No aplica en Windows:** el `setup-opencode-completo.sh` con heredocs embebidos es específico de Linux. En Windows se usa el instalador `.ps1`.
 
@@ -305,7 +305,7 @@ El `.env` contiene credenciales y rutas sensibles. En Windows se puede cargar en
 
 ```powershell
 # Cargar el .env en la sesión actual (equivalente a "set -a; source .env; set +a")
-Get-Content "C:\Users\evo01\.config\opencode\.env" | ForEach-Object {
+Get-Content "C:\Users\anmarui74\.config\opencode\.env" | ForEach-Object {
   if ($_ -match '^\s*([^#][^=]+)=(.*)$') {
     Set-Item -Path "Env:$($matches[1].Trim())" -Value $matches[2].Trim()
   }
@@ -346,7 +346,7 @@ El grafo se respalda copiando el archivo activo a la carpeta de backups:
 1. **Copia con fecha** en `D:\Linux\Config\opencode-win\data\memory\mcp-memory-backup-{fecha}.jsonl`
 2. **Retención** de 30 días
 
-El grafo activo vive en `C:\Users\evo01\.config\opencode\data\memory\memory.jsonl`.
+El grafo activo vive en `C:\Users\anmarui74\.config\opencode\data\memory\memory.jsonl`.
 
 > ⚠️ **Nota Windows:** no hay `systemd` ni tarballs automáticos. La copia periódica se programa con el **Programador de tareas** de Windows, que ejecuta un script PowerShell de backup.
 
@@ -361,7 +361,7 @@ Get-ChildItem "D:\Linux\Config\opencode-win\data\memory\mcp-memory-backup-*.json
 
 # 2. Copiar el backup a la ruta activa del grafo (MEMORY_FILE_PATH)
 Copy-Item "D:\Linux\Config\opencode-win\data\memory\mcp-memory-backup-XXXX.jsonl" `
-  "C:\Users\evo01\.config\opencode\data\memory\memory.jsonl" -Force
+  "C:\Users\anmarui74\.config\opencode\data\memory\memory.jsonl" -Force
 ```
 
 Alternativa: reinstalar/restaurar con `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1`, que coloca `data\memory\memory.jsonl` en la ruta activa.
@@ -382,7 +382,7 @@ Al usar `memory_add_observations` o `memory_delete_observations`, **CADA observa
 
 La TUI de OpenCode (Ctrl+X G) solo muestra las últimas ~6 peticiones (límite hardcodeado; el PR #26861 que lo arregla sigue abierto, sin mergear).
 
-En Windows el historial completo lo da `scripts\timeline-completo.ps1` (función `timeline-completo` del perfil), que lee `C:\Users\evo01\.local\share\opencode\opencode.db` con el módulo `sqlite3` de Python:
+En Windows el historial completo lo da `scripts\timeline-completo.ps1` (función `timeline-completo` del perfil), que lee `C:\Users\anmarui74\.local\share\opencode\opencode.db` con el módulo `sqlite3` de Python:
 
 ```powershell
 timeline-completo                 # historial de la sesión actual
@@ -401,10 +401,10 @@ El PR #26861 de OpenCode corrige el límite del timeline. Si se mergea, avisa pa
 
 | Directorio | Contenido |
 |------------|-----------|
-| `C:\Users\evo01\.config\opencode\data\` | Logs, estado |
-| `C:\Users\evo01\.config\opencode\data\memory\` | Grafo de memoria persistente |
+| `C:\Users\anmarui74\.config\opencode\data\` | Logs, estado |
+| `C:\Users\anmarui74\.config\opencode\data\memory\` | Grafo de memoria persistente |
 | `D:\Linux\Config\opencode-win\data\memory\` | Copias de seguridad del grafo |
-| `C:\Users\evo01\.config\opencode\.env` | Variables de entorno seguras |
+| `C:\Users\anmarui74\.config\opencode\.env` | Variables de entorno seguras |
 
 ---
 
@@ -455,7 +455,7 @@ La carga ocurre solo al abrir `ocv`/`opencode` (no hay servicio que cargue el mo
 
 > 📍 **Perfil cloud:** `ocv-cloud` NO carga el modelo local en VRAM.
 
-> ⚠️ **No aplica en Windows:** el lanzador `start-opencode-server.sh` es de Linux. En Windows el arranque lo hace la función **`ocv`** del perfil de PowerShell (`C:\Users\evo01\OneDrive\Documentos\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`).
+> ⚠️ **No aplica en Windows:** el lanzador `start-opencode-server.sh` es de Linux. En Windows el arranque lo hace la función **`ocv`** del perfil de PowerShell (`C:\Users\anmarui74\OneDrive\Documentos\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`).
 
 ### Perfiles por lanzador 
 
@@ -480,7 +480,7 @@ En cloud: agente local desactivado (`agents.local.disabled`) y providers `lmstud
 ocv
 
 # Control manual del servidor LM Studio
-& "C:\Users\evo01\.lmstudio\bin\lms.exe" server start
+& "C:\Users\anmarui74\.lmstudio\bin\lms.exe" server start
 ```
 
 > ⚠️ **No aplica en Windows:** los scripts `start-lmstudio.sh` y `start-lmstudio-server.sh` son de Linux.
@@ -490,7 +490,7 @@ ocv
 Si el modelo se satura, usar:
 
 ```powershell
-& "C:\Users\evo01\.lmstudio\bin\lms.exe" unload --all
+& "C:\Users\anmarui74\.lmstudio\bin\lms.exe" unload --all
 ```
 
 ### Tokens/s (todas las fuentes, sección 4)
@@ -563,7 +563,7 @@ Es una **auto-verificación** que el asistente debe repasar mentalmente antes de
 
 Si quieres modificar AGENTS.md en Windows:
 
-1. Edita `C:\Users\evo01\.config\opencode\AGENTS.md` (el activo: es el único que se toca a mano).
+1. Edita `C:\Users\anmarui74\.config\opencode\AGENTS.md` (el activo: es el único que se toca a mano).
 2. **Sincroniza** con `scripts\sync-opencode.ps1` (o con el backup completo, que lo llama). Deja el fichero en los **dos** destinos del esquema: `config\AGENTS.md` (el desplegable, el que usa el instalador) y `AGENTS.md` en la raíz (espejo plano, lo exige `check-setup-completo.ps1`). **Ya no hay que copiar a mano.**
 3. **Actualiza**, si el cambio afecta a la instalación, `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` (despliega desde `config\`).
 4. **Regenera** la copia de seguridad con `scripts\backup-opencode.ps1`: ejecuta el flujo completo (verifica el setup, comprueba que estos manuales reflejen la configuración real con `check-documentacion.ps1`, sincroniza, refresca el vault de Obsidian, verifica hash a hash, rehace los dotfiles sin claves y publica en `F:`).
@@ -581,5 +581,5 @@ Es una **nota para Antonio** (no para el asistente). Le indica que puede usar em
 
 ---
 
-> 📁 Activo: `C:\Users\evo01\.config\opencode\AGENTS.md` · Copia desplegable: `D:\Linux\Config\opencode-win\config\AGENTS.md` · Copia (espejo plano): `D:\Linux\Config\opencode-win\AGENTS.md` · Manual: `D:\Linux\Config\opencode-win\documentacion\06-agents-md.md`
+> 📁 Activo: `C:\Users\anmarui74\.config\opencode\AGENTS.md` · Copia desplegable: `D:\Linux\Config\opencode-win\config\AGENTS.md` · Copia (espejo plano): `D:\Linux\Config\opencode-win\AGENTS.md` · Manual: `D:\Linux\Config\opencode-win\documentacion\06-agents-md.md`
 

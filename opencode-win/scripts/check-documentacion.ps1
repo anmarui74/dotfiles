@@ -174,6 +174,7 @@ Check $doc05 "AEMET_API_KEY" "variable AEMET"
 Check $doc05 "hardware-query.ps1" "consulta de hardware (CIM)"
 Check $doc05 "check-documentacion.ps1" "verificador de documentacion"
 Check $doc05 "backup-opencode.ps1" "orquestador del backup"
+Check $doc05 "backup-completo.ps1" "orquestador del backup completo"
 
 # 3.6) AGENTS.md al detalle
 Check $doc06 "AEMET" "fuente del tiempo (AEMET)"
@@ -186,6 +187,7 @@ $agentsCfg = Join-Path $ConfigRoot "AGENTS.md"
 if (Test-Path -LiteralPath $agentsCfg) {
   Check $agentsCfg "check-documentacion.ps1" "verificador de documentacion"
   Check $agentsCfg "backup-opencode.ps1" "orquestador del backup"
+  Check $agentsCfg "backup-completo.ps1" "orquestador del backup completo"
 } else {
   ERR2 "Falta AGENTS.md en la configuracion activa"
 }

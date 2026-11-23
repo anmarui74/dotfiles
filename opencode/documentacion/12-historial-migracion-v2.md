@@ -3,7 +3,7 @@ Cronología técnica de la migración V1 → V2, vigilantes retirados y decision
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo (archivo histórico) | 24/10/2026 · rev. 16/11/2026 | Antonio |
+| ✅ Activo (archivo histórico) | 24/10/2026 · rev. 23/11/2026 | Antonio |
 
 > Este documento nace el 24/10/2026 al adelgazar `AGENTS.md` (731 → ~450 líneas):
 > la cronología se movió aquí para no inyectarla en cada petición. `AGENTS.md`
@@ -65,7 +65,47 @@ Antonio migró el **16/09/2026** de OpenCode V1 (1.18.x) a **V2** (2.3.0 a fecha
   devuelva bien. Issues [anomalyco/opencode#55074](https://github.com/anomalyco/opencode/issues/55074),
   [#63053](https://github.com/anomalyco/opencode/issues/63053) y
   [#62902](https://github.com/anomalyco/opencode/issues/62902). Verificar el estado real con la
-  API, no con ese comando.
+  API, no con ese comando. (Los tres se cerraron como duplicados en oct–nov 2026: ver la entrada
+  del 23/11/2026.)
+- **17/11/2026 · compactación recalibrada (cascada en Strata).** Sesión `Monta strata` con
+  `qwen3.8-flash-next-iq3_xxs` (64k): **5 compactaciones automáticas en 4 minutos** y respuesta
+  final vacía. Causa: `buffer: "40%"` reserva 26.214 tokens (compacta a 39.322) y, con
+  `keep.tokens` por defecto (15.000) más los ~22k fijos (AGENTS.md de 44,6 kB + esquemas de
+  herramientas), tras cada compactación solo quedaban **944 tokens** de margen → la siguiente
+  salida de herramienta volvía a compactar. La última petición (41.011 tokens) ya superaba el
+  umbral, así que el presupuesto de salida quedó negativo: el modelo gastó 472 tokens pensando y
+  terminó sin texto (`finish: stop`, razonamiento cortado a media palabra).
+  - `opencode.json`: `keep.tokens: 8000` (el `buffer: "40%"` se mantiene por la medición de
+    latencia en la nube del 07/11/2026). Se elimina `experimental.background_compaction`, que
+    **no existe** en el esquema 2.3.0 (la canónica es `compaction.background`).
+  - `opencode-local.json`: `buffer: "15%"`, `keep.tokens: 4000`, `background: false` → umbral a
+    49.152 y ~20k de margen real en ventanas de 64k.
+  - `buffer` es **global** (no hay ajuste por modelo), así que al cambiar a Strata dentro de una
+    sesión abierta con el perfil base sigue aplicando el 40 %: para trabajo largo con Strata,
+    usar `ocv-local`.
+  Detalle en `04-perfiles-opencode-json.md`.
+- **17/11/2026 · Strata actualizado y a 128K.** `strata update` (feed firmado, secuencia 127):
+  motor **0.1.48 → 0.1.60** (test-start incluido), control **0.1.49.2 → 0.1.61**, app 0.2.15.
+  Con 0.1.60 el motor estrena **draft DFlash2** (`--draft dflash2`, `--spec 6`) y **streaming de
+  KV** (`--kv-resident 32768`). El preset `iq3xxs-64k` pasa a `context: 131072` y
+  `--vram-reserve-mib 960` en `extra`. Verificado con prompts reales: **34.604 tokens en 12,9 s**
+  (~2.870 tok/s) y **111.409 tokens en 26,9 s** (~3.360 tok/s), respuesta correcta, **1.005 MiB
+  de VRAM libres** al cargar y **0 avisos `#2065`**. El KV de este modelo cuesta ~11 KB/token en
+  `int8`, así que la ventana doblada cabe sin tocar el modelo. Actualizados `limit.context` en
+  `opencode.json`, el proveedor `strata` de Hermes (131 072) y el AGENTS.md.
+  ⚠️ El preset se llamaba `iq3xxs-64k` (histórico); **renombrado a `iq3xxs-128k` el 17/11/2026**
+  (con el motor parado, `ExecStart`/`ExecStop` de `strata.service` actualizados y `TimeoutStartSec`
+  subido a 1200 s por la carga en frío).
+- **23/11/2026 · actualización a `opencode 2.3.2-1.1` (pacman).** Verificación tras la actualización:
+  `check-setup-completo.sh` en verde (heredocs y «SE PUEDE HACER EL BACKUP») y configuración intacta
+  (5 MCP, 5 modelos en el whitelist NVIDIA, `strata 0.2.15`). El bug de `opencode mcp list`
+  **sigue igual** en 2.3.2 (imprime «No MCP servers configured» con los 5 servidores declarados):
+  los issues [#55074](https://github.com/anomalyco/opencode/issues/55074),
+  [#63053](https://github.com/anomalyco/opencode/issues/63053) y
+  [#62902](https://github.com/anomalyco/opencode/issues/62902) se cerraron como **duplicados**
+  (14/10 y 10/11/2026) y el seguimiento abierto es
+  [#65522](https://github.com/anomalyco/opencode/issues/65522) (22/11/2026) y
+  [#54192](https://github.com/anomalyco/opencode/issues/54192). La API sigue siendo la fuente fiable.
 
 ---
 

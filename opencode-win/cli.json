@@ -8,7 +8,7 @@
   },
   "plugins": [
     {
-      "package": "C:/Users/evo01/.config/opencode/opencode-voice-modified",
+      "package": "C:/Users/anmarui74/.config/opencode/opencode-voice-modified",
       "options": {
         "endpoint": "http://localhost:4001/v1",
         "model": "qwen3.8-9b"

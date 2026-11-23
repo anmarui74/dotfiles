@@ -38,7 +38,7 @@ Cómo generar un informe completo del equipo (hardware, discos, red, GPU, sensor
 
 ## Herramienta base: `hardware-query.ps1`
 
-El script `C:\Users\evo01\.config\opencode\scripts\hardware-query.ps1` (también accesible como `hw_query` desde el perfil) resume lo esencial sin privilegios:
+El script `C:\Users\anmarui74\.config\opencode\scripts\hardware-query.ps1` (también accesible como `hw_query` desde el perfil) resume lo esencial sin privilegios:
 
 ```powershell
 hw_query            # todo (CPU, GPU, RAM, discos, red)
@@ -52,7 +52,7 @@ Salida en **tablas en español** con decimales en coma. Equivale al `hardware-qu
 
 ## El script `sysinfo.ps1`
 
-El script ya está **desplegado** en `C:\Users\evo01\.config\opencode\scripts\sysinfo.ps1` (se copia también al respaldo con `sync-opencode.ps1`). Agrupa todos los bloques de abajo en **una sola** ejecución (solo lectura) y admite `-OutFile`. Ejemplo resumido de su contenido:
+El script ya está **desplegado** en `C:\Users\anmarui74\.config\opencode\scripts\sysinfo.ps1` (se copia también al respaldo con `sync-opencode.ps1`). Agrupa todos los bloques de abajo en **una sola** ejecución (solo lectura) y admite `-OutFile`. Ejemplo resumido de su contenido:
 
 ```powershell
 # sysinfo.ps1 — Volcado completo del sistema (Windows). Ejecutar como administrador.
@@ -97,8 +97,8 @@ Get-CimInstance Win32_VideoController | Select-Object Name,CurrentHorizontalReso
 # Desde el agente: elevar y volcar a un fichero
 Start-Process powershell -Verb RunAs -ArgumentList `
   '-NoProfile','-ExecutionPolicy','Bypass',`
-  '-File','C:\Users\evo01\.config\opencode\scripts\sysinfo.ps1' `
-  -RedirectStandardOutput 'C:\Users\evo01\informe-sistema-sysinfo.txt'
+  '-File','C:\Users\anmarui74\.config\opencode\scripts\sysinfo.ps1' `
+  -RedirectStandardOutput 'C:\Users\anmarui74\informe-sistema-sysinfo.txt'
 ```
 
 O bien Antonio abre **PowerShell como administrador** y ejecuta:
@@ -108,7 +108,7 @@ O bien Antonio abre **PowerShell como administrador** y ejecuta:
 ```
 
 - Aparece la **ventana de UAC** pidiendo confirmación.
-- El volcado completo queda en `C:\Users\evo01\informe-sistema-sysinfo.txt`.
+- El volcado completo queda en `C:\Users\anmarui74\informe-sistema-sysinfo.txt`.
 
 > 💡 Para SMART detallado de discos concretos hace falta **smartmontools para Windows** (`smartctl -a /dev/sdX` o `smartctl -a -d nvme …`), que no viene de serie.
 
@@ -131,7 +131,7 @@ O bien Antonio abre **PowerShell como administrador** y ejecuta:
 
 ## Estructura del informe resultante
 
-El informe (`C:\Users\evo01\informe-sistema.md`) sigue este orden, todo en **tablas Markdown nativas**:
+El informe (`C:\Users\anmarui74\informe-sistema.md`) sigue este orden, todo en **tablas Markdown nativas**:
 
 1. **Resumen del equipo** · 2. **Sistema operativo y software** · 3. **CPU** · 4. **Memoria RAM** (módulos + pagefile) · 5. **Gráficas** (NVIDIA, iGPU, monitores) · 6. **Almacenamiento** (discos, particiones, salud) · 7. **Red** (WiFi/Ethernet/Bluetooth) · 8. **Audio** · 9. **Sensores** · 10. **Incidencias detectadas** · 11. **Recomendaciones** · **Anexo** con el método.
 
@@ -151,4 +151,4 @@ El informe (`C:\Users\evo01\informe-sistema.md`) sigue este orden, todo en **tab
 
 ---
 
-> 📁 `D:\Linux\Config\opencode-win\documentacion\09-informe-sistema.md` · 🔧 Volcados: `C:\Users\evo01\informe-sistema-sysinfo.txt` 📊 Hardware del equipo: [hardware-info.md](hardware-info.md) · 🔗 Comandos rápidos: [README-hardware.md](README-hardware.md)
+> 📁 `D:\Linux\Config\opencode-win\documentacion\09-informe-sistema.md` · 🔧 Volcados: `C:\Users\anmarui74\informe-sistema-sysinfo.txt` 📊 Hardware del equipo: [hardware-info.md](hardware-info.md) · 🔗 Comandos rápidos: [README-hardware.md](README-hardware.md)

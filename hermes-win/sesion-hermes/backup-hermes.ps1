@@ -395,7 +395,7 @@ foreach ($f in @('config.yaml', 'SOUL.md', 'install_id', 'channel_directory.json
 # Fuera a propósito: state.db* y sessions\ (histórico de conversaciones, viaja por el
 # esquema dual boot), cache\, logs\, runtime\, sandboxes\, terminal-sessions\, tools\,
 # installs\, hermes-agent\ (clon git), clones temporales, pairing\, pending_messages\.
-foreach ($d in @('skills', 'plugins', 'memories', 'scripts', 'hooks', 'agent-hooks', 'skins',
+foreach ($d in @('skills', 'plugins', 'memories', 'notas', 'scripts', 'hooks', 'agent-hooks', 'skins',
                  'tui-widgets', 'desktop-plugins', 'pets')) {
     $o = Join-Path $HermesHome $d
     if (Test-Path $o) {

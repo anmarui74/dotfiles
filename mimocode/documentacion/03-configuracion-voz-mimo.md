@@ -71,11 +71,13 @@ El plugin TUI se registra en `~/.config/mimocode/tui.json` (archivo TUI separado
 | Acción | Atajo |
 |--------|-------|
 | Iniciar/parar STT | `Ctrl+R` |
-| Parar locución TTS | `Ctrl+Q` |
+| Parar locución TTS | `F7` |
 | TTS hablar manual | `Leader+S` |
 | Cambiar modo TTS | `Leader+V` |
 
 >`Ctrl+R` estaba asignado por defecto a renombrar la sesión; se desactiva con `keybinds.session_rename: "none"` en `tui.json` para liberar la tecla para la grabación de voz.
+>
+> **rev. 16/11/2026:** parar TTS era `Ctrl+Q`, pero esa tecla no llegaba a la TUI (el terminal la consumía como XON). `/tts-stop` sí funcionaba; se remapeó a **`F7`**.
 
 Cambios realizados en `lib/stt.js` y `lib/tts.js` para evitar colisiones con MiMoCode.
 

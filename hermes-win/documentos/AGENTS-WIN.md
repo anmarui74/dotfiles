@@ -159,7 +159,7 @@ Hace los 8 pasos: comprueba el sistema → instala Hermes con el instalador ofic
 
 Detalles que importan:
 
-- **El parche Ctrl+Q solo aplica en el commit con el que se hizo.** El repo se clona en HEAD; si el upstream ha movido esos ficheros, el script lo detecta, reintenta fijando el commit que hay en `commit-parche.txt` (hoy `f86276d2eb`) y vuelve a aplicar. Si ni así aplica, hay que portar el parche. Verificado el 03/10/2026: el parche describe exactamente el árbol tanto en `94f3f170d` como en `bd0affe5e` (esas zonas no cambiaron en los 1516 commits), así que el mismo parche sirve para ambos.
+- **El parche Ctrl+Q solo aplica en el commit con el que se hizo.** El repo se clona en HEAD; si el upstream ha movido esos ficheros, el script lo detecta, reintenta fijando el commit que hay en `commit-parche.txt` (hoy `ae2a81ccc0`) y vuelve a aplicar. Si ni así aplica, hay que portar el parche. Verificado el 03/10/2026: el parche describe exactamente el árbol tanto en `94f3f170d` como en `bd0affe5e` (esas zonas no cambiaron en los 1516 commits), así que el mismo parche sirve para ambos.
 - `-Commit <sha>` fuerza el commit de instalación; `-Zip`, `-Disco`, `-HermesHome`, `-InstallDir` permiten apuntar a otro sitio (pruebas aisladas). `-Sin*Ajustes|LMStudio|Tareas|Hermes`, `-DescargarModelo` (hace `lms get` de lo que falte) y `-SoloVerificar` para auditar sin tocar nada.
 - El instalador oficial **añade `<HERMES_HOME>\bin` al PATH del usuario**: hay que abrir una terminal nueva para tener el comando `hermes`.
 - Si un alias `local-*` apunta a un modelo que no está descargado en LM Studio, el script lo dice con el comando exacto (`lms get <modelo>`); no lo descarga solo salvo que se pase `-DescargarModelo`.
@@ -587,7 +587,9 @@ El CLI se parchea en local para que **Ctrl+Q corte la locución sin interrumpir 
 |---|---|
 | Parche vivo | `D:\HermesSync\windows\parches\ctrl-q-corta-audio.patch` |
 | Parches históricos por commit | `D:\HermesSync\windows\parches\ctrl-q-<commit>.patch` |
-| Commit de referencia | `D:\Linux\Config\Hermes-Win\commit-parche.txt` → **`3b42157858`** (16/11/2026) |
+| Commit de referencia | `D:\Linux\Config\Hermes-Win\commit-parche.txt` → **`ae2a81ccc0`** (17/11/2026) |
+
+- **Hay dos copias y no se sincronizan solas.** La que vale es la del canal (`D:\HermesSync\windows\parches\`): es la que usa `instalar-desde-cero.ps1` y la que audita `hermes-auditoria-manual.ps1`. La de `D:\Linux\Config\Hermes-Win\parches\` solo la lee `aplicar-ajustes-linux.ps1`, y se quedó parada en el 18/10/2026: regenerar allí y no en el canal deja la instalación aplicando un parche viejo. Al regenerar, escribir en **las dos** (mismo md5) y actualizar los dos `commit-parche.txt`. Comprobado el 17/11/2026.
 
 - El parche **solo aplica en el commit con el que se hizo**; `instalar-desde-cero.ps1` lo detecta y fija el commit si el upstream movió esos ficheros.
 - Tras un `hermes update`, comprobar que sigue describiendo el árbol y regenerarlo (procedimiento en «Actualizar Hermes» de este documento).

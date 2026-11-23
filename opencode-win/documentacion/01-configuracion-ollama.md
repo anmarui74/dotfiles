@@ -35,9 +35,9 @@ El proxy de Ollama (`ollama-proxy.py`) estaba diseñado para **sortear el bug #3
 
 ## Proxy de Ollama
 
-### Archivo: `C:\Users\evo01\.config\opencode\ollama-proxy.py` (archivado/eliminado)
+### Archivo: `C:\Users\anmarui74\.config\opencode\ollama-proxy.py` (archivado/eliminado)
 
-> ⚠️ Este archivo **ya no existe** en la copia de respaldo `C:\Users\evo01\Config\opencode\` (se eliminó en la limpieza del 09/08/2026). Se documenta aquí solo como referencia histórica del bug #34892. En Windows tampoco se ha portado.
+> ⚠️ Este archivo **ya no existe** en la copia de respaldo `C:\Users\anmarui74\Config\opencode\` (se eliminó en la limpieza del 09/08/2026). Se documenta aquí solo como referencia histórica del bug #34892. En Windows tampoco se ha portado.
 
 ### ¿Qué hace?
 
@@ -74,7 +74,7 @@ El proxy tiene **15 herramientas predefinidas** de fallback (read, write, edit, 
 
 ### Variables de entorno para Ollama
 
-Del archivo `.env` (`C:\Users\evo01\.config\opencode\.env`):
+Del archivo `.env` (`C:\Users\anmarui74\.config\opencode\.env`):
 
 ```ini
 OLLAMA_API_KEY=ollama OLLAMA_PROXY_PORT=4000
@@ -84,7 +84,7 @@ OLLAMA_API_KEY=ollama OLLAMA_PROXY_PORT=4000
 
 ## Configuración LiteLLM
 
-### Archivo: `C:\Users\evo01\.config\opencode\litellm-config.yaml`
+### Archivo: `C:\Users\anmarui74\.config\opencode\litellm-config.yaml`
 
 LiteLLM sirve como **capa de abstracción** para usar modelos de Ollama con interfaz OpenAI-compatible. Define 5 modelos:
 
@@ -171,7 +171,7 @@ Modelos instalados localmente (vía `ollama list`):
 ollama list
 
 # Iniciar el proxy manualmente
-python C:\Users\evo01\Config\opencode\ollama-proxy.py 4000
+python C:\Users\anmarui74\Config\opencode\ollama-proxy.py 4000
 
 # Probar el proxy (PowerShell)
 Invoke-RestMethod http://localhost:4000/v1/models
@@ -192,5 +192,5 @@ nvidia-smi
 
 > **Nota:** Actualmente el provider activo en Windows es **LM Studio** (puerto 1234 + proxy 4001). La configuración de Ollama se mantiene como respaldo histórico.
 
-> 📁 `C:\Users\evo01\.config\opencode\` · `C:\Users\evo01\.lmstudio\`
+> 📁 `C:\Users\anmarui74\.config\opencode\` · `C:\Users\anmarui74\.lmstudio\`
 

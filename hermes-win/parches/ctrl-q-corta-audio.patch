@@ -1,16 +1,16 @@
 diff --git a/hermes_cli/cli_tui_mixin.py b/hermes_cli/cli_tui_mixin.py
-index d311276124..246c68bd19 100644
+index 8c17eca074..91951e0a77 100644
 --- a/hermes_cli/cli_tui_mixin.py
 +++ b/hermes_cli/cli_tui_mixin.py
-@@ -954,6 +954,7 @@ class CLITuiMixin:
-         """Ctrl+C priority: cancel voice recording → cancel foreground UI/overlay prompt →
-         clear a typed draft, even mid-run (a correction must never kill the turn) → interrupt
-         the running agent → force exit (second press within 2s) → when idle and empty, exit."""
+@@ -927,6 +927,7 @@ class CLITuiMixin:
+         """Ctrl+C priority: cancel voice recording → cancel foreground UI/overlay prompt or the wait for a
+         command on its own gateway socket (a plugin command, /cron) → clear a typed draft, even mid-run (a correction must never kill the turn)
+         → interrupt the running agent → force exit (second press within 2s) → when idle and empty, exit."""
 +        self._tui_cut_tts("Ctrl+C")            # parche local: Ctrl+C también calla la locución
          now = time.time()
          if self._tui_cancel_voice_recording(event):
              return
-@@ -977,22 +978,43 @@ class CLITuiMixin:
+@@ -950,22 +951,43 @@ class CLITuiMixin:
          else:
              self._tui_clear_or_exit(event)
  
@@ -70,7 +70,7 @@ index d311276124..246c68bd19 100644
      def _tui_make_clarify_number_handler(self, idx):
          def handler(event):
 diff --git a/tools/voice_mode.py b/tools/voice_mode.py
-index d1d6323aac..6342beee80 100644
+index d48c4d636e..439b5556ac 100644
 --- a/tools/voice_mode.py
 +++ b/tools/voice_mode.py
 @@ -980,6 +980,10 @@ def transcribe_recording(wav_path: str, model: Optional[str] = None) -> dict[str

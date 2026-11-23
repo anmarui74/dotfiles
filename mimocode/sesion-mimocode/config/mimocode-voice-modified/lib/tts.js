@@ -316,7 +316,7 @@ export function registerTTS(api, kv, logger) {
       title: "TTS: stop playback",
       value: "tts.stop",
       description: "Stop current TTS playback",
-      keybind: "ctrl+q",
+      keybind: "f7",
       slash: { name: "tts-stop" },
       onSelect() {
         if (stopSpeech()) toast("TTS stopped");

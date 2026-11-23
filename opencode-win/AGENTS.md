@@ -1,9 +1,9 @@
-﻿# 🛠️ AGENTS.md — Reglas de OpenCode (Windows)
+# 🛠️ AGENTS.md — Reglas de OpenCode (Windows)
 Instrucciones, procedimientos y recuperación del setup de OpenCode en este equipo
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo | 23/10/2026 · rev. 16/11/2026 | Antonio |
+| ✅ Activo | 23/10/2026 · rev. 22/11/2026 | Antonio |
 
 > Documento que OpenCode carga al inicio de cada sesión en Windows. Las reglas de formato de
 > manuales, los procedimientos de backup y la recuperación del grafo están aquí.
@@ -131,10 +131,10 @@ Para preguntas sobre el tiempo, usa la herramienta bash (PowerShell 5.1) con `cu
    ```powershell
    curl.exe -s -X GET "https://opendata.aemet.es/opendata/api/prediccion/especifica/municipio/horaria/04074?api_key=$env:AEMET_API_KEY" -H "accept: application/json"
    ```
-   - `AEMET_API_KEY` está en `C:\Users\evo01\.config\opencode\.env`. En Windows las variables son de usuario (o se leen del `.env` con un helper que las carga en el entorno de la sesión).
+   - `AEMET_API_KEY` está en `C:\Users\anmarui74\.config\opencode\.env`. En Windows las variables son de usuario (o se leen del `.env` con un helper que las carga en el entorno de la sesión).
    - Carga rápida del `.env` en PowerShell:
      ```powershell
-     Get-Content C:\Users\evo01\.config\opencode\.env | ForEach-Object {
+     Get-Content C:\Users\anmarui74\.config\opencode\.env | ForEach-Object {
        if ($_ -match '^\s*([^#=]+?)\s*=\s*(.*)$') { Set-Item "Env:$($matches[1])" $matches[2] }
      }
      ```
@@ -237,7 +237,7 @@ Antes de declarar que algo "falta", "está roto" o "es un problema crítico":
 ---
 
 ## 💾 Sincronización / Backup con Config/opencode-win (OBLIGATORIO)
-- `C:\Users\evo01\.config\opencode\` es la configuración ACTIVA (la que usa OpenCode)
+- `C:\Users\anmarui74\.config\opencode\` es la configuración ACTIVA (la que usa OpenCode)
 - `D:\Linux\Config\opencode-win\` es la copia de SEGURIDAD para instalaciones desde limpio
 - Estructura ordenada de `D:\Linux\Config\opencode-win\`:
   - `config\` → archivos de configuración desplegables (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json`, `cli.json`, `AGENTS.md`, `.env`, `voice\`, `opencode-voice-modified\`, `plugins\`, etc.)
@@ -246,18 +246,19 @@ Antes de declarar que algo "falta", "está roto" o "es un problema crítico":
   - `documentacion\` → documentación en Markdown
   - `data\memory\` → copia del grafo de memoria (`memory.jsonl`, `mcp-memory-backup-*.jsonl`)
 - En Windows **NO hay tarballs ni `restore.sh`**. El backup/despliegue se hace con **scripts PowerShell**; el instalador `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` regenera la instalación desde limpio.
-- Cada vez que modifiques, crees o elimines algo en `C:\Users\evo01\.config\opencode\`:
+- Cada vez que modifiques, crees o elimines algo en `C:\Users\anmarui74\.config\opencode\`:
   1. **Copia el archivo** a `D:\Linux\Config\opencode-win\` (manteniendo la misma estructura).
   2. **Actualiza los scripts** de instalación/backup si es necesario:
      - `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` → instalación desde limpio
-     - `D:\Linux\Config\opencode-win\scripts\backup-opencode.ps1` → copia de seguridad
+     - `D:\Linux\Config\opencode-win\scripts\backup-completo.ps1` → orquestador del backup completo
+     - `D:\Linux\Config\opencode-win\scripts\backup-opencode.ps1` → sync + grafo + auth + dotfiles + `F:`
   3. Si el cambio afecta al proceso de instalación/restauración, modifica los scripts para reflejarlo.
-- Ejecuta `powershell -ExecutionPolicy Bypass -File D:\Linux\Config\opencode-win\scripts\backup-opencode.ps1` para regenerar la copia de seguridad.
-- **Flujo completo (un solo comando)**: `backup-opencode.ps1` ejecuta en orden: verificación del setup (`check-setup-completo.ps1`), verificación de que los manuales reflejen la configuración real (`check-documentacion.ps1`), copia del grafo de memoria + `auth.json`, sincronización de la config + espejo de Obsidian (`sync-opencode.ps1`), verificación hash a hash activo==respaldo (`check-setup-completo.ps1 -CompararActivo`), copia saneada a dotfiles y espejo en `F:`. Los desfases de documentación se informan en `data\documentacion-check.log` (con `-EstrictoDocumentacion` abortan el backup; con `-SinDocs` se omite la comprobación).
+- **Comando principal:** `powershell -ExecutionPolicy Bypass -File D:\Linux\Config\opencode-win\scripts\backup-completo.ps1` regenera la copia de seguridad y la audita.
+- **Flujo completo (un solo comando)**: `backup-completo.ps1` (port del `backup-completo.sh` de Linux) ejecuta en orden y **aborta si un paso falla**: verificación del setup (`check-setup-completo.ps1`), verificación de que los manuales reflejen la configuración real (`check-documentacion.ps1`), sync + grafo de memoria + `auth.json` + dotfiles + `F:` (`backup-opencode.ps1 -SinDocs`), comparación SHA256 activo==respaldo (`check-setup-completo.ps1 -CompararActivo`), comprobación bloqueante del vault de Obsidian (`sync-obsidian.ps1 -Check`) y auditoría final (estructura, secretos en dotfiles, grafo, credenciales y tarea programada). Log persistente en `data\backup-completo.log`, lock anti-concurrencia en `data\backup-completo.lock` y códigos de salida **0 = correcto · 1 = abortado · 2 = con avisos**. Los desfases de documentación se informan en `data\documentacion-check.log` (con `-EstrictoDocumentacion` abortan el backup; con `-SinDocs` se omite la comprobación; con `-SinEspejo` se omite el vault).
 - **Copia a dotfiles sin claves API**: `backup-opencode.ps1` copia automáticamente la configuración saneada desde `D:\Linux\Config\opencode-win\config` a `D:\Linux\Documentos\dotfiles\opencode-win` excluyendo `.env`, `auth.json`, `credenciales/` y `backups/`. Esa copia es la que se puede versionar en git sin riesgo.
-- **Verificación de Obsidian (bloqueante)**: `sync-opencode.ps1` espeja los manuales al vault (`C:\Users\evo01\MEGA\Obsidian\Obsidian\armarui74\OpenCode-win`) y después ejecuta `sync-obsidian.ps1 -Check`. Si queda **cualquier desfase**, el script sale con código 1 y `backup-opencode.ps1` **aborta el backup** (`sync-opencode.ps1 devolvio errores -> BACKUP ABORTADO`).
+- **Verificación de Obsidian (bloqueante)**: `sync-opencode.ps1` espeja los manuales al vault (`C:\Users\anmarui74\MEGA\Obsidian\Obsidian\armarui74\OpenCode-win`) y después ejecuta `sync-obsidian.ps1 -Check`. Si queda **cualquier desfase**, el script sale con código 1 y `backup-opencode.ps1` **aborta el backup** (`sync-opencode.ps1 devolvio errores -> BACKUP ABORTADO`).
   - 🔎 El volcado es **plano**: el contenido de `config\` va directo a la raíz de `dotfiles\opencode-win\` (p. ej. `config\cli.json` → `dotfiles\opencode-win\cli.json`), junto a `bin\`, `scripts\`, `perfil\`, etc. **No** hay subcarpeta `config\` en dotfiles (se limpió el residuo antiguo el 24/09/2026).
-- **Credenciales de proveedores**: el backup debe incluir `C:\Users\evo01\.local\share\opencode\auth.json` (claves de NVIDIA `nvapi-*` y OpenCode GO `sk-*`). Sin él, los agentes en la nube no funcionan tras reinstalar.
+- **Credenciales de proveedores**: el backup debe incluir `C:\Users\anmarui74\.local\share\opencode\auth.json` (claves de NVIDIA `nvapi-*` y OpenCode GO `sk-*`). Sin él, los agentes en la nube no funcionan tras reinstalar.
 - **Publicación en `F:` (partición Linux montada en Windows)**: al terminar, `backup-opencode.ps1` publica un **espejo** (borra lo que sobre) del respaldo y de los dotfiles en `F:` → `F:\@home\antonio\Config\opencode-win` y `F:\@home\antonio\Documentos\dotfiles\opencode-win` (preservando el `.git` del repo de dotfiles). Se puede omitir con el parámetro `-SinF`.
 
 > ⚠️ **No aplica en Windows:** los tarballs `opencode-backup-*.tar.gz`, el `restore.sh`, el timer `opencode-sync.timer` y el enlace simbólico `setup-opencode-completo.sh`. **Alternativa:** scripts PowerShell + instalador, y el Programador de tareas si se quiere automatizar.
@@ -266,16 +267,16 @@ Antes de declarar que algo "falta", "está roto" o "es un problema crítico":
 
 ## ⚙️ Atención al instalador Windows (instalar-opencode-win.ps1) (IMPORTANTE)
 El script `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` es el INSTALADOR COMPLETO desde cero. **No embebe la configuración**: la copia desde su propia carpeta (`config\`, `perfil\`, `scripts\` y `bin\`), que es la fuente única de verdad. Por tanto:
-- **ÚNICA copia en disco**: vive SOLO en `D:\Linux\Config\opencode-win\`. NO debe existir una copia en `C:\Users\evo01\.config\opencode\`.
+- **ÚNICA copia en disco**: vive SOLO en `D:\Linux\Config\opencode-win\`. NO debe existir una copia en `C:\Users\anmarui74\.config\opencode\`.
 - **Acceso directo**: en Windows no se usa enlace simbólico; si se quiere a mano, un acceso directo `.lnk` es suficiente (sin duplicar el script).
 - **No hay `sync-opencode.sh` ni timer systemd**: la sincronización automática sería una **tarea programada de Windows** (pendiente) o manual.
-- El `scripts\backup-opencode.ps1` es el que genera la copia de seguridad.
+- El `scripts\backup-completo.ps1` es el orquestador que genera y audita la copia de seguridad (delega el copiado en `scripts\backup-opencode.ps1`).
 - Cuando Antonio pida un backup, DEBES:
   1. Revisar `instalar-opencode-win.ps1` por completo
-  2. Comprobar que incluye TODOS los archivos actuales de `C:\Users\evo01\.config\opencode\` (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json`, `cli.json`, `AGENTS.md`, `.env`, `lmstudio-proxy.py`, `voice\`, `opencode-voice-modified\`, `plugins\`, y TODOS los scripts) con su contenido real
+  2. Comprobar que incluye TODOS los archivos actuales de `C:\Users\anmarui74\.config\opencode\` (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json`, `cli.json`, `AGENTS.md`, `.env`, `lmstudio-proxy.py`, `voice\`, `opencode-voice-modified\`, `plugins\`, y TODOS los scripts) con su contenido real
   3. Si falta algo o está desactualizado, actualizarlo ANTES del backup en `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1`
-  4. Ejecutar `scripts\backup-opencode.ps1` para regenerar la copia
-  5. Verificar que la copia contiene el setup actualizado y que no hay copias del setup en `C:\Users\evo01\.config\opencode\`
+  4. Ejecutar `scripts\backup-completo.ps1` para regenerar la copia
+  5. Verificar que la copia contiene el setup actualizado y que no hay copias del setup en `C:\Users\anmarui74\.config\opencode\`
 
   ### ✅ CHECKLIST OBLIGATORIO del punto 1 (revisar el setup POR COMPLETO):
   - [ ] Sintaxis del instalador (parseo con `[System.Management.Automation.Language.Parser]::ParseFile(...)`)
@@ -285,7 +286,7 @@ El script `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` es el INSTALA
   - [ ] Estructura completa del instalador (todos los pasos, sin saltos ni duplicados)
 
   ### ⚡ VERIFICACIÓN AUTOMÁTICA: El script `D:\Linux\Config\opencode-win\scripts\check-setup-completo.ps1` realiza la verificación automática (parseo de sintaxis, `PSScriptAnalyzer`, cobertura de los ficheros activos y comparación hash a hash activo/respaldo). Puede ejecutarse manualmente o integrarse en `backup-opencode.ps1` para abortar el backup si algo no cuadra. La coherencia de los manuales se comprueba con `scripts\check-documentacion.ps1`.
-- Al RESTAURAR, el instalador coloca la configuración en `C:\Users\evo01\.config\opencode\` (config activa).
+- Al RESTAURAR, el instalador coloca la configuración en `C:\Users\anmarui74\.config\opencode\` (config activa).
 
 ---
 
@@ -294,9 +295,9 @@ El script `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` es el INSTALA
 ---
 
 ## 🔐 Variables de entorno
-El archivo `.env` contiene la configuración sensible. En Windows está en `C:\Users\evo01\.config\opencode\.env`. Para cargarlo en la sesión de PowerShell:
+El archivo `.env` contiene la configuración sensible. En Windows está en `C:\Users\anmarui74\.config\opencode\.env`. Para cargarlo en la sesión de PowerShell:
 ```powershell
-Get-Content C:\Users\evo01\.config\opencode\.env | ForEach-Object {
+Get-Content C:\Users\anmarui74\.config\opencode\.env | ForEach-Object {
   if ($_ -match '^\s*([^#=]+?)\s*=\s*(.*)$') { Set-Item "Env:$($matches[1])" $matches[2] }
 }
 ```
@@ -319,15 +320,15 @@ Esto comprueba:
 ---
 
 ## 🧠 Backup automático del grafo de memoria
-El grafo de conocimiento (MCP memory) se respalda automáticamente **en cada ejecución de `scripts\backup-opencode.ps1`** (backup manual o tarea programada):
+El grafo de conocimiento (MCP memory) se respalda automáticamente **en cada ejecución de `scripts\backup-completo.ps1`** (que delega el copiado en `backup-opencode.ps1`; backup manual o tarea programada):
 
 1. **Copia con fecha** en `D:\Linux\Config\opencode-win\data\memory\mcp-memory-backup-{fecha}.jsonl` (se conserva la estructura existente)
 2. **Copia del grafo** `data\memory\memory.jsonl` dentro de la carpeta de seguridad (se restaura a la ruta activa al reinstalar)
 3. **Retención**: los backups del grafo se conservan 30 días (según `LOG_RETENTION_DAYS` en `.env`)
 
-El grafo activo vive en `C:\Users\evo01\.config\opencode\data\memory\memory.jsonl`.
+El grafo activo vive en `C:\Users\anmarui74\.config\opencode\data\memory\memory.jsonl`.
 
-> ⚠️ **No aplica en Windows:** la automatización cada 30 min vía `opencode-sync.timer`. **Alternativa:** tarea programada de Windows (`Register-ScheduledTask` / `schtasks`) que ejecute `backup-opencode.ps1`, o lanzarlo a mano.
+> ⚠️ **No aplica en Windows:** la automatización cada 30 min vía `opencode-sync.timer`. **Alternativa:** tarea programada de Windows `OpenCode-Backup` (diaria, ejecuta `backup-completo.ps1`), o lanzarlo a mano.
 
 ---
 
@@ -341,7 +342,7 @@ Si el grafo se pierde o corrompe:
 2. Copiarlo a la ruta de memoria activa:
    ```powershell
    Copy-Item D:\Linux\Config\opencode-win\data\memory\mcp-memory-backup-<fecha>.jsonl `
-     C:\Users\evo01\.config\opencode\data\memory\memory.jsonl -Force
+     C:\Users\anmarui74\.config\opencode\data\memory\memory.jsonl -Force
    ```
 3. Reiniciar OpenCode: el servidor MCP Memory cargará el grafo desde `MEMORY_FILE_PATH` (definido vía `environment` en el bloque `mcp.memory` de los perfiles JSON). ⚠️ El servidor usa `MEMORY_FILE_PATH` (NO `MEMORY_DATA_DIR`).
 4. Alternativa: reinstalar/restaurar con `instalar-opencode-win.ps1` (coloca `data\memory\memory.jsonl` en la ruta activa automáticamente).
@@ -368,14 +369,14 @@ D:\Linux\Config\opencode-win\scripts\timeline-completo.ps1
 - `timeline-completo.ps1 <id_sesión>` → historial de una sesión concreta
 - `timeline-completo.ps1 -Sesiones` → lista las sesiones recientes con su título
 - `timeline-completo.ps1 -Buscar "<texto>"` → busca peticiones en TODAS las sesiones
-Lee directamente de `C:\Users\evo01\.local\share\opencode\opencode.db` con el módulo `sqlite3` de Python (`C:\Python314\python.exe`).
+Lee directamente de `C:\Users\anmarui74\.local\share\opencode\opencode.db` con el módulo `sqlite3` de Python (`C:\Python314\python.exe`).
 > ⚠️ **No aplica en Windows:** el binario `~/.local/bin/timeline-completo` (Linux) y el CLI `sqlite3` (no existe). **Alternativa:** el script `.ps1` + Python `sqlite3`.
 TODAS las peticiones de Antonio están guardadas ahí aunque la TUI no las muestre. Cuando Antonio pregunte por su historial/timeline de peticiones, usa este script.
 
 ---
 
 ## 👁️ Vigilancia del fix del timeline
-El script `D:\Linux\Config\opencode-win\scripts\check-timeline-fix.ps1` comprueba si el PR #26861 de OpenCode (fix del timeline) se ha mergeado. Registra el resultado en `C:\Users\evo01\.config\opencode\data\timeline-fix.log`.
+El script `D:\Linux\Config\opencode-win\scripts\check-timeline-fix.ps1` comprueba si el PR #26861 de OpenCode (fix del timeline) se ha mergeado. Registra el resultado en `C:\Users\anmarui74\.config\opencode\data\timeline-fix.log`.
 - **No hay systemd**: la ejecución automática (cada 3 días) se haría con una **tarea programada de Windows** (`Register-ScheduledTask` / `schtasks`) — o queda **pendiente** si aún no está creada.
 - Si el PR se mergea: se avisa (log + notificación) para retirar `timeline-completo`.
 - Consultar el log si Antonio pregunta por el estado del fix.
@@ -383,12 +384,12 @@ El script `D:\Linux\Config\opencode-win\scripts\check-timeline-fix.ps1` comprueb
 ---
 
 ## 📂 Directorios de datos
-- `C:\Users\evo01\.config\opencode\data\` - Datos de ejecución (logs, estado)
-- `C:\Users\evo01\.config\opencode\data\memory\` - Grafo de memoria persistente (`memory.jsonl`, vía `MEMORY_FILE_PATH`)
-- `C:\Users\evo01\.config\opencode\data\metrics.json` - Métricas del proxy local
+- `C:\Users\anmarui74\.config\opencode\data\` - Datos de ejecución (logs, estado)
+- `C:\Users\anmarui74\.config\opencode\data\memory\` - Grafo de memoria persistente (`memory.jsonl`, vía `MEMORY_FILE_PATH`)
+- `C:\Users\anmarui74\.config\opencode\data\metrics.json` - Métricas del proxy local
 - `D:\Linux\Config\opencode-win\data\memory\` - Backups del grafo de memoria (`mcp-memory-backup-*.jsonl`)
 - `D:\Linux\Config\opencode-win\config\` - Copia de seguridad de la configuración
-- `C:\Users\evo01\.config\opencode\.env` - Variables de entorno seguras
+- `C:\Users\anmarui74\.config\opencode\.env` - Variables de entorno seguras
 
 ---
 
@@ -397,7 +398,7 @@ El script `D:\Linux\Config\opencode-win\scripts\check-timeline-fix.ps1` comprueb
 ---
 
 ## 🌐 PWAs - Cómo abrir
-> ⚠️ **No aplica tal cual en Windows:** no existen los archivos `chrome-<app-id>-Profile_2.desktop`. **Alternativa:** en Windows las PWA se instalan como accesos directos **`.lnk`** en el Escritorio (`C:\Users\evo01\Desktop` o `C:\Users\evo01\OneDrive\Escritorio`).
+> ⚠️ **No aplica tal cual en Windows:** no existen los archivos `chrome-<app-id>-Profile_2.desktop`. **Alternativa:** en Windows las PWA se instalan como accesos directos **`.lnk`** en el Escritorio (`C:\Users\anmarui74\Desktop` o `C:\Users\anmarui74\OneDrive\Escritorio`).
 1. Listar el Escritorio (buscar los `.lnk` de las PWA)
 2. Identificar el acceso directo de la PWA deseada
 3. Ejecutarlo con `Start-Process` (o doble clic)
@@ -413,7 +414,7 @@ El script `D:\Linux\Config\opencode-win\scripts\check-timeline-fix.ps1` comprueb
 ## 🐞 Chrome debug (si no está corriendo)
 ```powershell
 Start-Process "C:\Program Files\Google\Chrome\Application\chrome.exe" -ArgumentList `
-  '--user-data-dir="C:\Users\evo01\AppData\Local\Temp\chrome-debug-profile"', `
+  '--user-data-dir="C:\Users\anmarui74\AppData\Local\Temp\chrome-debug-profile"', `
   '--profile-directory=DebugProfile', `
   '--remote-debugging-port=9222', `
   '--remote-allow-origins=*', `
@@ -428,14 +429,14 @@ Al ejecutar `ocv`, la función PowerShell del perfil carga automáticamente:
 - Modelo Qwen3.8-9B Q6_K con 80k de contexto
 - Proxy en puerto 4001 con métricas de tokens/s
 
-`ocv` verifica primero si el modelo ya está cargado en VRAM con `& "C:\Users\evo01\.lmstudio\bin\lms.exe" ps`. Si está cargado, se omite el `unload/load` para evitar abrir la GUI de LM Studio y recargas innecesarias. Solo se inicia el servidor si no responde y se asegura el proxy.
+`ocv` verifica primero si el modelo ya está cargado en VRAM con `& "C:\Users\anmarui74\.lmstudio\bin\lms.exe" ps`. Si está cargado, se omite el `unload/load` para evitar abrir la GUI de LM Studio y recargas innecesarias. Solo se inicia el servidor si no responde y se asegura el proxy.
 
 En Windows **no hay systemd** (`init-opencode.service` no existe): la carga ocurre solo al abrir `ocv` / `ocv-local`.
 
 ---
 
 ## 🎛️ Perfiles por lanzador (Windows)
-OpenCode **V2 (2.3.0+)** **ignora `OPENCODE_CONFIG`**. El perfil se elige apuntando **`OPENCODE_CONFIG_DIR`** al directorio que contiene su `opencode.jsonc` y arrancando el CLI con **`--standalone`** (servidor privado). Sin `--standalone` el proceso se conecta al **servidor en segundo plano** ya arrancado y usa la config de ese servidor, ignorando la variable. **Nada se copia nunca sobre `opencode.jsonc`** (el global/base).
+OpenCode **V2 (2.3.2+)** **ignora `OPENCODE_CONFIG`**. El perfil se elige apuntando **`OPENCODE_CONFIG_DIR`** al directorio que contiene su `opencode.jsonc` y arrancando el CLI con **`--standalone`** (servidor privado). Sin `--standalone` el proceso se conecta al **servidor en segundo plano** ya arrancado y usa la config de ese servidor, ignorando la variable. **Nada se copia nunca sobre `opencode.jsonc`** (el global/base).
 
 | Comando | Directorio de config | JSON de origen | LM Studio (VRAM) |
 |---------|----------------------|----------------|------------------|
@@ -493,9 +494,9 @@ Desde el **05/09/2026** existe un check automático que aplica la metodología a
   2. Escanea el catálogo real buscando modelos NUEVOS (no vistos antes) y les aplica la metodología completa (velocidad ≥ 10 tok/s + tool calling).
   3. Los que pasan TODO quedan como **CANDIDATOS** (log + notificación) para revisión manual de Antonio — NO se añaden solos.
   4. Reintenta 429/500/503/timeout con margen antes de decidir.
-- **Log:** `C:\Users\evo01\.config\opencode\data\nvidia-whitelist.log`
-- **Estado:** `C:\Users\evo01\.config\opencode\data\nvidia-whitelist-state.json` (modelos vistos, retirados, última ejecución)
-- **API key:** se lee de `C:\Users\evo01\.local\share\opencode\auth.json` (clave `nvidia.key`, formato `nvapi-*`) — no está hardcodeada en el script.
+- **Log:** `C:\Users\anmarui74\.config\opencode\data\nvidia-whitelist.log`
+- **Estado:** `C:\Users\anmarui74\.config\opencode\data\nvidia-whitelist-state.json` (modelos vistos, retirados, última ejecución)
+- **API key:** se lee de `C:\Users\anmarui74\.local\share\opencode\auth.json` (clave `nvidia.key`, formato `nvapi-*`) — no está hardcodeada en el script.
 - Si la tarea avisa de candidatos nuevos, revisar y, si procede, añadirlos al whitelist de los perfiles siguiendo la metodología.
 - Ejecutar manualmente: `powershell -ExecutionPolicy Bypass -File D:\Linux\Config\opencode-win\scripts\check-nvidia-whitelist.ps1`
 - El script se documenta también en `04-perfiles-opencode-json.md`.
@@ -508,10 +509,10 @@ Desde el **05/09/2026** existe un check automático que aplica la metodología a
 ocv
 
 # Solo el servidor LM Studio:
-& "C:\Users\evo01\.lmstudio\bin\lms.exe" server start
+& "C:\Users\anmarui74\.lmstudio\bin\lms.exe" server start
 
 # Proxy (puerto 4001):
-C:\Python314\python.exe C:\Users\evo01\.config\opencode\lmstudio-proxy.py
+C:\Python314\python.exe C:\Users\anmarui74\.config\opencode\lmstudio-proxy.py
 ```
 
 ---
@@ -519,7 +520,7 @@ C:\Python314\python.exe C:\Users\evo01\.config\opencode\lmstudio-proxy.py
 ## 🧹 Liberar VRAM
 Si el modelo se satura, usar:
 ```powershell
-& "C:\Users\evo01\.lmstudio\bin\lms.exe" unload --all
+& "C:\Users\anmarui74\.lmstudio\bin\lms.exe" unload --all
 ```
 
 ---
@@ -532,7 +533,7 @@ La barra lateral de OpenCode la pinta el plugin TUI **`antonio.sidebar-mimo`** (
 > ⚠️ El antiguo plugin npm `opencode-throughput` ya **no está instalado** (aparecía registrado en `tui.json` en docs previas). Su función la cubre la barra MiMo y el propio proxy (puerto 4001).
 
 ### Proxy local (puerto 4001)
-El proxy `lmstudio-proxy.py` (`C:\Users\evo01\.config\opencode\lmstudio-proxy.py`, solo stdlib de Python) registra métricas por request en `data\metrics.json` (`METRICS_EXPORT_PATH` en `.env`, activado con `ENABLE_METRICS=true`) y además inyecta `stats.tokens_per_second` en respuestas no-streaming.
+El proxy `lmstudio-proxy.py` (`C:\Users\anmarui74\.config\opencode\lmstudio-proxy.py`, solo stdlib de Python) registra métricas por request en `data\metrics.json` (`METRICS_EXPORT_PATH` en `.env`, activado con `ENABLE_METRICS=true`) y además inyecta `stats.tokens_per_second` en respuestas no-streaming.
 
 Método rápido por terminal:
 ```powershell
@@ -543,7 +544,7 @@ $r = Invoke-RestMethod -Uri http://localhost:4001/v1/chat/completions -Method Po
 ```
 
 ### Dashboard web (puerto 4200)
-> ⚠️ **Pendiente de portar a Windows:** el servidor `lmstudio-metrics-server.py` y el dashboard en `http://localhost:4200`. **Alternativa:** consultar directamente `C:\Users\evo01\.config\opencode\data\metrics.json`.
+> ⚠️ **Pendiente de portar a Windows:** el servidor `lmstudio-metrics-server.py` y el dashboard en `http://localhost:4200`. **Alternativa:** consultar directamente `C:\Users\anmarui74\.config\opencode\data\metrics.json`.
 
 ---
 
@@ -553,10 +554,10 @@ Resumen del setup de OpenCode en Windows:
 
 | Elemento | Valor |
 |----------|-------|
-| Config activa | `C:\Users\evo01\.config\opencode\` |
+| Config activa | `C:\Users\anmarui74\.config\opencode\` |
 | Copia de seguridad | `D:\Linux\Config\opencode-win\` |
-| Usuario | `C:\Users\evo01` |
-| Perfil PowerShell | `C:\Users\evo01\OneDrive\Documentos\WindowsPowerShell\Microsoft.PowerShell_profile.ps1` |
+| Usuario | `C:\Users\anmarui74` |
+| Perfil PowerShell | `C:\Users\anmarui74\OneDrive\Documentos\WindowsPowerShell\Microsoft.PowerShell_profile.ps1` |
 
 ### Lanzadores (funciones del perfil)
 - **`ocv`** → arranca LM Studio + proxy 4001 + servidor TTS y abre OpenCode con `opencode.jsonc` (global/base V2).
@@ -579,19 +580,19 @@ Resumen del setup de OpenCode en Windows:
 - Reduce la locución de ~2,1 s a ~0,5-1,5 s. Se arranca solo al locutar o al abrir `ocv`/`ocv-local`/`ocv-cloud`.
 
 ### LM Studio y proxy
-- LM Studio: `C:\Users\evo01\.lmstudio` · CLI: `C:\Users\evo01\.lmstudio\bin\lms.exe`
-- Modelo: `C:\Users\evo01\.lmstudio\models\Qwen\Qwen3.8-9B\Qwen3.8-9B-Q6_K.gguf` (alias `qwen3.8-9b`, contexto 80000)
+- LM Studio: `C:\Users\anmarui74\.lmstudio` · CLI: `C:\Users\anmarui74\.lmstudio\bin\lms.exe`
+- Modelo: `C:\Users\anmarui74\.lmstudio\models\Qwen\Qwen3.8-9B\Qwen3.8-9B-Q6_K.gguf` (alias `qwen3.8-9b`, contexto 80000)
 - Servidor: puerto **1234** · Proxy propio: puerto **4001**
-- Proxy: `C:\Users\evo01\.config\opencode\lmstudio-proxy.py` (solo stdlib; inyecta `stats.tokens_per_second` y guarda `data\metrics.json`)
+- Proxy: `C:\Users\anmarui74\.config\opencode\lmstudio-proxy.py` (solo stdlib; inyecta `stats.tokens_per_second` y guarda `data\metrics.json`)
 
 ### Herramientas
 - Python: `C:\Python314\python.exe` (3.14.7)
 - Node: `C:\Program Files\nodejs\node.exe` · npm 11.19.0
-- OpenCode V2 instalado global por npm (paquete `@opencode/cli` **2.3.0**, comandos `opencode` y `opencode2`; binario `cli-windows-x64` con AVX2)
-- App de escritorio V2: **2.3.0** en `%LOCALAPPDATA%\Programs\ai.opencode.desktop` (instalada el 16/11/2026 desde `opencode-desktop-2.3.0-win-x64.exe` en modo silencioso `/S`, sustituyendo a la 2.2.6)
+- OpenCode V2 instalado global por npm (paquete `@opencode/cli` **2.3.2**, comandos `opencode` y `opencode2`; binario `cli-windows-x64` con AVX2)
+- App de escritorio V2: **2.3.2** en `%LOCALAPPDATA%\Programs\ai.opencode.desktop` (actualización preparada el 22/11/2026: `opencode-desktop-2.3.2-win-x64.exe` + tarea `OpenCode-Actualizar-Desktop`, que lo instala en silencio `/S` al cerrar la app; hasta entonces la app seguía en 2.3.0)
 
 ### MCPs configurados
-`context7` (remote), `filesystem` (npx `server-filesystem`, base `C:/Users/evo01`), `memory` (npx `server-memory` con `MEMORY_FILE_PATH`), `fetch` (npx `mcp-fetch-server`), `sequential_thinking` (npx `server-sequential-thinking`).
+`context7` (remote), `filesystem` (npx `server-filesystem`, base `C:/Users/anmarui74`), `memory` (npx `server-memory` con `MEMORY_FILE_PATH`), `fetch` (npx `mcp-fetch-server`), `sequential_thinking` (npx `server-sequential-thinking`).
 
 ### Instalador
 `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` — instala desde cero (Node LTS, Python 3.14, LM Studio, Git vía `winget`; `opencode` vía npm; despliega config, perfil, proxy y modelo; política `RemoteSigned`; tareas programadas opcionales). Se **auto-eleva** por UAC.
@@ -613,4 +614,4 @@ Resumen del setup de OpenCode en Windows:
 
 ---
 
-> 📁 `C:\Users\evo01\.config\opencode\AGENTS.md` · `D:\Linux\Config\opencode-win\config\AGENTS.md`
+> 📁 `C:\Users\anmarui74\.config\opencode\AGENTS.md` · `D:\Linux\Config\opencode-win\config\AGENTS.md`

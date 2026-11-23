@@ -78,7 +78,7 @@ Discos físicos (4 + los dos del espejo):
 | **Aviso de arranque** | `gateway-service\hermes-ready-notify.ps1`, lanzado desde la carpeta Inicio, avisa por Telegram y deja rastro en `logs\ready-notify.log` |
 | **Mantenimiento** | tarea programada `HermesMantenimiento` (mensual, día 1 a las 04:30) → `maintenance\prune-caches.ps1`: poda `cache\pnpm` y `cache\uv` y quita la junction del store de pnpm que falsea el aviso del doctor; log en `logs\mantenimiento-cache.log` |
 | **Telegram** | bot único del perfil `default`; al perfil `nvidia` se le quitó `TELEGRAM_BOT_TOKEN` el 16/11/2026 (respaldo en `backups\avisos-2026-11-16\`) |
-| **Parche local** | Ctrl+Q (corta la locución sin interrumpir el turno) · commit de referencia `3b42157858` |
+| **Parche local** | Ctrl+Q (corta la locución sin interrumpir el turno) · commit de referencia `ae2a81ccc0` |
 | **computer-use** | `cua-driver-0.21.0-win32-x64` instalado |
 
 ### Memoria y skills

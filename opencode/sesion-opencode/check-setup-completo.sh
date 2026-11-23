@@ -95,6 +95,7 @@ archivos = {
     'opencode.json': 'JSONEOF', 'opencode-local.json': 'LOCALEOF', 'opencode-cloud.json': 'CLOUDEOF',
     'cli.json': 'TUIEOF',
     'AGENTS.md': 'AGEOF', '.env': 'ENVEOF',
+    'instructions/contexto-extra.md': 'CTXEXTRAEOF',
     'sync-opencode.sh': 'SYNCEOF',
     'sync-obsidian.sh': 'SYNCOBSEOF',
     'mcp-fetch-fix.js': 'MCPFIXEOF',
@@ -145,6 +146,7 @@ extra_archivos = [
     ('systemd opencode-serve drop-in 10-esperar-red.conf', 'OCSERVEDROPINEOF', '/home/antonio/.config/systemd/user/opencode-serve.service.d/10-esperar-red.conf'),
     ('systemd lmstudio-proxy.service', 'LMPROXYUNITEOF', '/home/antonio/.config/systemd/user/lmstudio-proxy.service'),
     ('systemd qwen-model-load.service', 'QWENLOADEOF', '/home/antonio/.config/systemd/user/qwen-model-load.service'),
+    ('systemd strata.service', 'STRATAEOF', '/home/antonio/.config/systemd/user/strata.service'),
 ]
 
 ok = 0

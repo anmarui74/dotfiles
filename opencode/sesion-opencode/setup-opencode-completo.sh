@@ -358,6 +358,7 @@ cat > "$DIR_CONFIG/opencode.json" << 'JSONEOF'
   "$schema": "https://opencode.ai/config.json",
   "shell": "/usr/bin/zsh",
   "update": "disable",
+  "instructions": ["/home/antonio/.config/opencode/instructions/contexto-extra.md"],
   "model": "opencode-go/deepseek-v4.1-flash",
   "default_agent": "cloud",
   "permissions": [
@@ -547,7 +548,7 @@ cat > "$DIR_CONFIG/opencode.json" << 'JSONEOF'
             ]
           },
           "limit": {
-            "context": 65536,
+            "context": 131072,
             "output": 8192
           }
         }
@@ -599,14 +600,14 @@ cat > "$DIR_CONFIG/opencode.json" << 'JSONEOF'
   },
   "compaction": {
     "auto": true,
-    "buffer": "40%"
+    "keep": {
+      "tokens": 8000
+    },
+    "buffer": "20%"
   },
   "tool_output": {
-    "max_lines": 400,
-    "max_bytes": 8192
-  },
-  "experimental": {
-    "background_compaction": true
+    "max_lines": 1000,
+    "max_bytes": 32768
   }
 }
 JSONEOF
@@ -618,8 +619,11 @@ cat > "$DIR_CONFIG/opencode-cloud.json" << 'CLOUDEOF'
   "default_agent": "cloud",
   "model": "opencode-go/deepseek-v4.1-flash",
   "policies": [
-    { "action": "provider.use", "resource": "lmstudio", "effect": "deny" },
-    { "action": "provider.use", "resource": "local", "effect": "deny" }
+    {
+      "action": "provider.use",
+      "resource": "local",
+      "effect": "deny"
+    }
   ],
   "agents": {
     "title": {
@@ -628,17 +632,6 @@ cat > "$DIR_CONFIG/opencode-cloud.json" << 'CLOUDEOF'
     "local": {
       "description": "Agente local desactivado en perfil cloud",
       "disabled": true
-    }
-  },
-  "providers": {
-    "nvidia": {
-      "whitelist": [
-        "meta/muse-glimmer-30b",
-        "nvidia/nemotron-3.5-bolt-e4b",
-        "nvidia/nemotron-3.5-lightning-30b-a3b",
-        "nvidia/nemotron-3.5-super-vl-120b-a12b",
-        "nvidia/nemotron-3-ultra-550b-a55b"
-      ]
     }
   }
 }
@@ -650,6 +643,13 @@ cat > "$DIR_CONFIG/opencode-local.json" << 'LOCALEOF'
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "strata",
   "model": "strata/qwen3.8-flash-next-iq3_xxs",
+  "compaction": {
+    "keep": {
+      "tokens": 8000
+    },
+    "buffer": "15%",
+    "background": false
+  },
   "mcp": {
     "servers": {
       "context7": {
@@ -666,17 +666,6 @@ cat > "$DIR_CONFIG/opencode-local.json" << 'LOCALEOF'
         ],
         "disabled": true
       }
-    }
-  },
-  "providers": {
-    "nvidia": {
-      "whitelist": [
-        "meta/muse-glimmer-30b",
-        "nvidia/nemotron-3.5-bolt-e4b",
-        "nvidia/nemotron-3.5-lightning-30b-a3b",
-        "nvidia/nemotron-3.5-super-vl-120b-a12b",
-        "nvidia/nemotron-3-ultra-550b-a55b"
-      ]
     }
   },
   "agents": {
@@ -1054,7 +1043,7 @@ rm -f "$SESION_DIR/service.json" "$CONFIG_BACKUP/service.json" 2>/dev/null || tr
 
 # Directorios (sin data/, models/, node_modules/) — sincronizar: borrar destino antes
 # para que la copia refleje exactamente el origen (elimina obsoletos)
-for dir in commands prompts skills skills-disabled plugins; do
+for dir in commands prompts skills skills-disabled plugins instructions; do
     if [ -d "$CONFIG_ACTIVO/$dir" ]; then
         rm -rf "${SESION_DIR:?}/$dir"
         cp -a "$CONFIG_ACTIVO/$dir" "$SESION_DIR/" 2>/dev/null || true
@@ -1346,10 +1335,10 @@ cat > "$DIR_CONFIG/check-nvidia-whitelist.sh" << 'NVIDIA-WL_SHEOF'
 # systemd check-nvidia-whitelist.timer (días 1 y 16 de mes).
 #
 # Qué hace:
-#   1. Verifica que los modelos del whitelist actual (3 perfiles
-#      JSON) siguen operativos con HTTP 200 real.
+#   1. Verifica que los modelos del whitelist actual (opencode.json)
+#      siguen operativos con HTTP 200 real.
 #   2. Los que devuelven HTTP 410 Gone (end of life) se ELIMINAN
-#      del whitelist de los 3 perfiles.
+#      del whitelist.
 #   3. Escanea el catálogo real (GET /v1/models) buscando modelos
 #      NUEVOS (no vistos en la última ejecución).
 #   4. A los nuevos les aplica la metodología completa:
@@ -1370,7 +1359,10 @@ AUTH_FILE="$HOME/.local/share/opencode/auth.json"
 LOG_FILE="$CONFIG_DIR/data/nvidia-whitelist.log"
 STATE_FILE="$CONFIG_DIR/data/nvidia-whitelist-state.json"
 API_URL="https://integrate.api.nvidia.com/v1"
-JSONS=("$CONFIG_DIR/opencode.json" "$CONFIG_DIR/opencode-local.json" "$CONFIG_DIR/opencode-cloud.json")
+# Solo la base: el plugin nvidia-filter lee OPENCODE_CONFIG o, si no existe,
+# opencode.json, y el servicio compartido siempre usa la base. Las copias del
+# whitelist en local/cloud eran inertes (rev. 17/11/2026).
+JSONS=("$CONFIG_DIR/opencode.json")
 MIN_TOKENS_PER_SEC=10
 GENERATION_TOKENS=200
 MAX_NEW_MODELS_PER_RUN=10   # límite de modelos nuevos probados por ejecución
@@ -1578,7 +1570,7 @@ else: print(f'{ct/sec:.1f}')
 }
 
 # ------------------------------------------------------------
-# 6. Actualizar el whitelist en los 3 perfiles JSON
+# 6. Actualizar el whitelist en la base (opencode.json)
 # ------------------------------------------------------------
 update_whitelist() {
     local new_wl="$1"
@@ -1590,9 +1582,13 @@ wl = [m for m in wl if m.strip()]
 print(json.dumps(wl))
 ")
     local ok=1
+    # Backups fuera de la raíz de la config (antes $jf.bak dejaba .bak sueltos).
+    local bdir="$CONFIG_DIR/data/backups"
+    mkdir -p "$bdir" 2>/dev/null || true
     for jf in "${JSONS[@]}"; do
         if [ -f "$jf" ]; then
-            cp "$jf" "$jf.bak" 2>/dev/null
+            local bak="$bdir/$(basename "$jf").bak"
+            cp "$jf" "$bak" 2>/dev/null
             if python3 -c "
 import json
 with open('$jf') as f:
@@ -1605,7 +1601,7 @@ with open('$jf', 'w') as f:
                 log "✅ Whitelist actualizado en $jf"
             else
                 log "❌ ERROR actualizando $jf (restaurando backup)"
-                cp "$jf.bak" "$jf" 2>/dev/null
+                cp "$bak" "$jf" 2>/dev/null
                 ok=0
             fi
         fi
@@ -1720,7 +1716,7 @@ if [ "$CHANGES" = "yes" ]; then
         log "📝 Whitelist actualizado ($(echo "$NEW_WL" | wc -l) modelos):"
         echo "$NEW_WL" | while IFS= read -r m; do log "   - $m"; done
     else
-        log "❌ Error al actualizar los perfiles. Revisar backups .bak."
+        log "❌ Error al actualizar el whitelist. Revisar data/backups/opencode.json.bak."
     fi
 else
     log "ℹ️ Sin retirados: el whitelist no se modifica."
@@ -1983,6 +1979,7 @@ archivos = {
     'opencode.json': 'JSONEOF', 'opencode-local.json': 'LOCALEOF', 'opencode-cloud.json': 'CLOUDEOF',
     'cli.json': 'TUIEOF',
     'AGENTS.md': 'AGEOF', '.env': 'ENVEOF',
+    'instructions/contexto-extra.md': 'CTXEXTRAEOF',
     'sync-opencode.sh': 'SYNCEOF',
     'sync-obsidian.sh': 'SYNCOBSEOF',
     'mcp-fetch-fix.js': 'MCPFIXEOF',
@@ -2033,6 +2030,7 @@ extra_archivos = [
     ('systemd opencode-serve drop-in 10-esperar-red.conf', 'OCSERVEDROPINEOF', '/home/antonio/.config/systemd/user/opencode-serve.service.d/10-esperar-red.conf'),
     ('systemd lmstudio-proxy.service', 'LMPROXYUNITEOF', '/home/antonio/.config/systemd/user/lmstudio-proxy.service'),
     ('systemd qwen-model-load.service', 'QWENLOADEOF', '/home/antonio/.config/systemd/user/qwen-model-load.service'),
+    ('systemd strata.service', 'STRATAEOF', '/home/antonio/.config/systemd/user/strata.service'),
 ]
 
 ok = 0
@@ -2419,6 +2417,31 @@ TimeoutStartSec=900
 WantedBy=default.target
 QWENLOADEOF
 
+# strata.service — motor Strata (Qwen3.8-Flash-Next, :8090).
+# NO se habilita: ocupa ~52 GB de RAM. Se arranca a petición con
+# `systemctl --user start strata` o `STRATA=1 ocv` (el lanzador lo levanta).
+cat > "$HOME/.config/systemd/user/strata.service" << 'STRATAEOF'
+[Unit]
+Description=Strata — Qwen3.8-Flash-Next IQ3_XXS (127.0.0.1:8090)
+Documentation=https://github.com/Niko1221/Strata
+After=network-online.target
+
+[Service]
+# `strata launch --no-tui` arranca el motor y devuelve el control: oneshot + RemainAfterExit.
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/home/antonio/.local/bin/strata launch --preset iq3xxs-128k --no-tui --yes
+ExecStop=/home/antonio/.local/bin/strata launch --stop --preset iq3xxs-128k
+# 1200 s: la carga en frío del motor puede pasar de los 10 min (medido ~946 s).
+TimeoutStartSec=1200
+TimeoutStopSec=180
+# El modelo vive en RAM (43 GB de expertos): que el OOM-killer no lo elija primero.
+OOMScoreAdjust=-500
+
+[Install]
+WantedBy=default.target
+STRATAEOF
+
 systemctl --user daemon-reload 2>/dev/null || true
 systemctl --user disable init-opencode.service 2>/dev/null || true
 systemctl --user enable opencode-sync.timer 2>/dev/null || true
@@ -2642,11 +2665,22 @@ Antes de declarar que algo "falta", "está roto" o "es un problema crítico":
 
 # PROCEDIMIENTOS TÉCNICOS
 
-## 🆕 OpenCode V2 (2.2.x): lo que cambia de facto
-V2 (2.2.5, pacman a 07/11/2026) usa sintaxis canónica (`providers`, `agents`, `permissions`, `mcp.servers`, `policies`)
+## 🆕 OpenCode V2 (2.3.x): lo que cambia de facto
+V2 (2.3.0, pacman a 16/11/2026) usa sintaxis canónica (`providers`, `agents`, `permissions`, `mcp.servers`, `policies`)
 y **fusiona** la config global con la del perfil (`OPENCODE_CONFIG`).
-- Claves V1 que ya **no hacen nada**: `lsp` (V2 no ejecuta LSP), `instructions` y
+- Claves V1 que ya **no hacen nada**: `lsp` (V2 no ejecuta LSP) y
   `provider.nvidia.whitelist` (la aplica el plugin `plugins/nvidia-filter`).
+- ✅ **`instructions` SÍ está viva** en V2.3.0 (clave del esquema raíz y sección propia en
+  la doc oficial): declara rutas, globs o URLs de instrucciones adicionales. Aquí alimenta
+  el bloque «Instrucciones» de la barra lateral vía la ruta **absoluta**
+  `/home/antonio/.config/opencode/instructions/contexto-extra.md`.
+  ⚠️ Las rutas **relativas se resuelven contra el proyecto**, no contra la config: con
+  `instructions/contexto-extra.md` se ignoraba en silencio (comprobado el 17/11/2026).
+  ⚠️ **No** añadir `AGENTS.md` ahí: ya se autodescubre (los dos: el global y el de `$HOME`)
+  y se duplicaría en cada petición.
+- `OPENCODE_ENABLE_EXA=1` es **inerte** en 2.3.0 (la variable no aparece en el binario);
+  el mecanismo actual es la clave `websearch` del esquema. Se dejó comentada en `.zshrc`.
+- 🔴 **Servicio compartido = manda `opencode.json`**: ver «Perfiles por lanzador».
 - Ciclo de agentes en **Shift+Tab**; voz y barra lateral son plugins de `cli.json`.
 - Actualizaciones por **pacman** (updater interno en `"update": "disable"`).
 - Para tipos/lint sin LSP: `basedpyright`, `tsc --noEmit`, `cargo clippy`, `shellcheck`.
@@ -2776,8 +2810,10 @@ y **fusiona** la config global con la del perfil (`OPENCODE_CONFIG`).
   Así que **cualquier cambio en `documentacion/*.md` se refleja solo en el vault**; no hay que lanzarlo a mano.
 - **Revisión de fidelidad (automática desde el 07/11/2026):** `check-documentacion.py` deriva de los
   JSON reales el modelo raíz, los modelos de cada agente, el tamaño del whitelist NVIDIA, el nº de MCP,
-  la versión del CLI y el estado de las dependencias npm, y avisa si un manual no los refleja. También
-  valida la plantilla (H1 + tabla de estado + índice) en los manuales numerados y en el README. Avisa
+  la versión del CLI, la versión de Strata, el kernel real (`uname -r`), los contextos de los modelos
+  locales y el estado de las dependencias npm, y avisa si un manual no los refleja. También detecta
+  frases obsoletas (motores «auto-arrancados», contextos antiguos, backup antiguo) y valida la
+  plantilla (H1 + tabla de estado + índice) en los manuales numerados y en el README. Avisa
   por defecto; con `--estricto` aborta. Log: `data/documentacion-check.log`.
 - **Qué NO se revisa solo:** `check-setup-completo.sh` (en cada backup) compara los **heredocs embebidos
   == archivos activos** y la **cobertura del instalador**; de documentación solo embebe/compara
@@ -2807,6 +2843,14 @@ INSTALADOR COMPLETO desde cero. Contiene toda la configuración embebida. Por ta
      `auth.json` y `.env`, con fecha). El backup lo embebe y avisa si falta alguna.
   3. 🚫 **NO hacer `git commit` ni `git push`**: la copia de dotfiles la deja el backup,
      pero publica **siempre Antonio**. El agente deja todo listo y avisa.
+  > 🔒 **El script lo comprueba TODO y no se fía de la memoria:** refresca el kernel
+  > (manual de hardware + índice + heredoc del instalador), verifica setup, manuales, sync,
+  > hash y espejo, y al final **audita** estructura (sin configs sueltos ni manuales fuera
+  > de `documentacion/`), secretos en dotfiles, permisos `600/700` y contenido del tarball,
+  > grafo de memoria y `api-keys-opencode.md`. Si algo falla, **aborta** (no deja backup a
+  > medias); si solo hay avisos, sale con **rc 2** y hay que corregirlos antes de publicar.
+  > **No ejecutes `backup-opencode.sh` a mano** salvo para un tarball rápido: el camino
+  > correcto es siempre `backup-completo.sh`.
   > El checklist detallado no se reproduce aquí: vive en `check-setup-completo.sh`.
 - El `backup-opencode.sh` ya lo incluye automáticamente desde `~/Config/opencode/sesion-opencode/`
 - Al RESTAURAR desde un tarball, el `restore.sh` coloca el setup en
@@ -2911,6 +2955,7 @@ Los vigilantes `check-timeline-fix`, `check-fix` (#39164), `check-key-l-issue` y
 - `/home/antonio/.config/opencode/data/memory/` - Grafo de memoria persistente (`memory.jsonl`, vía `MEMORY_FILE_PATH`)
 - `/home/antonio/Config/opencode/backups/` - Backups del grafo de memoria (`mcp-memory-backup-*.jsonl`)
 - `/home/antonio/Config/opencode/backups/opencode/` - Tarballs de backup de OpenCode
+- `/home/antonio/.config/opencode/data/backups/` - Respaldos internos: `opencode.json.bak` (check NVIDIA), `setup-opencode-completo.sh.bak-*`, `plugin-meta.json.bak-*` y `strata-launch/` (presets antiguos). Excluido de dotfiles por `**/backups/`.
 - `/home/antonio/.config/opencode/.env` - Variables de entorno seguras
 
 ---
@@ -2992,15 +3037,25 @@ Acceso desde el móvil: `/usr/bin/opencode pair --url http://192.168.31.112:4937
 Manual: `documentacion/13-acceso-movil-servicios.md`.
 
 ## Perfiles por lanzador (sin copias)
-Cada comando usa SU archivo de config vía `OPENCODE_CONFIG`. **Nada se copia
-nunca sobre `opencode.json`**, que es solo el perfil por defecto.
 
-| Comando | Archivo de config | LM Studio (VRAM) |
-|---------|-------------------|------------------|
-| `ocv`, `opencode` | `opencode.json` | ❌ **no se arranca** (solo Strata) |
-| `LMSTUDIO=1 ocv` | `opencode.json` | ✅ Bajo petición (todos los agentes y MCPs activos) |
-| `ocv-local`, `opencode-local` | `opencode-local.json` | ✅ Bajo petición (todos los agentes, MCPs esenciales) |
-| `ocv-cloud`, `opencode-cloud` | `opencode-cloud.json` | ❌ NO carga modelo (`SKIP_LMSTUDIO=1`) |
+> 🔴 **El servicio compartido manda (verificado el 17/11/2026 con la 2.3.0).**
+> `opencode-serve` (`opencode serve --service`, :49374) **no hereda `OPENCODE_CONFIG`** y
+> carga siempre la base `opencode.json`. Los perfiles solo se aplican enteros con
+> `opencode run --standalone` o contra un servicio dedicado (`--server <url>`).
+> Consecuencia práctica: `ocv-local` / `ocv-cloud` cambian el **motor** y el **modelo** de la
+> sesión, pero **no** los MCPs, `permissions`, `compaction` ni `policies` (los decide el
+> servicio con la base). No fijes `OPENCODE_CONFIG` en el servicio con
+> `opencode service set env OPENCODE_CONFIG …`: afectaría a todos los clientes, incluido `ocv`.
+
+Cada comando exporta SU archivo de config vía `OPENCODE_CONFIG` antes de lanzar la TUI.
+**Nada se copia nunca sobre `opencode.json`**, que es la base y el perfil por defecto.
+
+| Comando | Archivo de config | Motor (VRAM) | ¿Perfil completo? |
+|---------|-------------------|--------------|-------------------|
+| `ocv`, `opencode` | `opencode.json` | ❌ **no se arranca** (solo Strata si se pide) | ✅ (es la base) |
+| `LMSTUDIO=1 ocv` | `opencode.json` | ✅ Bajo petición (todos los agentes y MCPs activos) | ✅ (es la base) |
+| `ocv-local`, `opencode-local` | `opencode-local.json` | ✅ Bajo petición (`STRATA=1`; MCPs esenciales) | ⚠️ solo motor/modelo |
+| `ocv-cloud`, `opencode-cloud` | `opencode-cloud.json` | ❌ NO carga modelo (`SKIP_LMSTUDIO=1`) | ⚠️ solo motor/modelo |
 
 - 🧬 **Herencia (11/09/2026):** OpenCode **fusiona** las configs (global `opencode.json`
   primero, luego el `OPENCODE_CONFIG` del perfil). Por eso `opencode.json` es la **base
@@ -3009,12 +3064,20 @@ nunca sobre `opencode.json`**, que es solo el perfil por defecto.
   `opencode-cloud.json` contienen **solo lo que difiere** de esa base.
   El resto se **hereda**. Cambiar los `permissions` o la whitelist solo requiere
   tocar `opencode.json`. Detalle en `documentacion/04-perfiles-opencode-json.md`.
+- ⚠️ La herencia describe cómo se **compone** la config del cliente; con el servicio
+  compartido lo que se ejecuta es la **base** (ver el aviso de arriba).
 - En cloud, el agente local está **desactivado** (`agents.local.disabled`) y el agente `title`
-  apunta a la nube (`agents.title.model` = `opencode-go/deepseek-v4.1-flash`); los providers
-  **LM Studio** (`lmstudio`) y el local (`local`) están bloqueados con `policies`
-  (`action: provider.use` → `effect: deny`).
+  apunta a la nube (`agents.title.model` = `opencode-go/deepseek-v4.1-flash`); el provider
+  `local` (LM Studio por el proxy :4001) está bloqueado con `policies`
+  (`action: provider.use` → `effect: deny`). El ID real del provider es `local`, **no**
+  `lmstudio`: una policy sobre `lmstudio` es inerte (corregido el 17/11/2026).
 - El antiguo `switch-mcp-profile.sh` (copiaba local/cloud sobre `opencode.json`)
   está ELIMINADO desde el 18/08/2026.
+- 🧮 **Compaction y `tool_output` (revisado el 17/11/2026):** `buffer: "20%"` (se mantiene
+  libre un 20 % de la ventana antes de compactar; con 131 072 son ~26 000 tokens),
+  `keep.tokens: 8000`, `tool_output.max_lines: 1000` y `max_bytes: 32768`. Los defaults
+  oficiales son 15 %, 15 000, 2000 y 51 200. Viven en la base, así que afectan a TODAS las
+  sesiones; el `compaction` de `opencode-local.json` no se aplica con el servicio compartido.
 
 ## 🏆 Proveedor NVIDIA: ranking y metodología de selección de modelos (IMPORTANTE)
 Cuando se trabaje con el proveedor `nvidia` (agente `nvidia` o selector `/models`),
@@ -3030,7 +3093,7 @@ Resumen de la metodología (en orden, obligatorio):
 4. **Tool calling (OBLIGATORIO para OpenCode):** petición con `tools: [get_current_time]` + `tool_choice: auto`; exigir `tool_calls` reales en la respuesta. Sin tools = inutilizable en OpenCode.
 5. **Reintentos:** los 429/500/503/timeout se reintentan con más margen antes de decidir.
 
-Whitelist actual (rev. **07/11/2026**): **5 modelos** operativos, con la misma lista en los 3 perfiles. Ese día el check retiró `meta/llama-3.2-11b-vision-instruct` (**HTTP 410 Gone**, fin de vida el 05/11/2026) y dejó como candidato a revisión manual `mistralai/mistral-large-4-1t-a52b` (21,4 tok/s + tool calling OK). El 24/10/2026 salieron `nemotron-3-super-120b-a12b` (HTTP 404), `openai/gpt-oss-20b` (8 tok/s, bajo el mínimo) y `nemotron-3-nano-omni` (503 intermitente); entró `nemotron-3.5-bolt-e4b` (53,9 tok/s). Los retirados devuelven **410 Gone** (end of life) y se eliminan del whitelist. Detalle completo (ranking y descartados) en el markdown citado.
+Whitelist actual (rev. **07/11/2026**): **5 modelos** operativos, y desde el **17/11/2026 viven solo en `opencode.json`** (la base): el plugin `nvidia-filter` lee `OPENCODE_CONFIG` y, si no existe, cae a la base, y el servicio compartido siempre usa la base. `check-nvidia-whitelist.sh` escribe únicamente ahí y guarda el backup en `data/backups/opencode.json.bak`. Ese día el check retiró `meta/llama-3.2-11b-vision-instruct` (**HTTP 410 Gone**, fin de vida el 05/11/2026) y dejó como candidato a revisión manual `mistralai/mistral-large-4-1t-a52b` (21,4 tok/s + tool calling OK). El 24/10/2026 salieron `nemotron-3-super-120b-a12b` (HTTP 404), `openai/gpt-oss-20b` (8 tok/s, bajo el mínimo) y `nemotron-3-nano-omni` (503 intermitente); entró `nemotron-3.5-bolt-e4b` (53,9 tok/s). Los retirados devuelven **410 Gone** (end of life) y se eliminan del whitelist. Detalle completo (ranking y descartados) en el markdown citado.
 
 **Modelos de los agentes:** `cloud` (predeterminado), `build` y `plan` usan el predefinido de OpenCode Go (`opencode-go/deepseek-v4.1-flash`, admite texto + imagen); `multimodal` usa `opencode-go/mimo-v2.6-flash` (MiMo V2.6 Flash, Xiaomi, omnimodal, 1M de contexto; desde el 07/11/2026, antes MiMo V2.5); `local` usa `local/qwen3.8-9b`; `nvidia` usa `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` (Nemotron 3.5 Super VL 120B A12B: **multimodal** texto+imagen, tool calling nativo, ~95 tok/s; desde el 24/10/2026, antes Ultra 550B A55B).
 
@@ -3041,7 +3104,7 @@ Desde el **05/09/2026** existe un check automático que aplica la metodología a
 - **Script:** `~/.config/opencode/check-nvidia-whitelist.sh`
 - **Timer systemd:** `check-nvidia-whitelist.timer` (días 1 y 16 de cada mes a las 10:00, retardo aleatorio 30 min)
 - **Qué hace:**
-  1. Verifica que los modelos del whitelist actual dan HTTP 200 real. Los **410 Gone** se ELIMINAN automáticamente de los 3 perfiles JSON.
+  1. Verifica que los modelos del whitelist actual dan HTTP 200 real. Los **410 Gone** se ELIMINAN automáticamente de `opencode.json`.
   2. Escanea el catálogo real buscando modelos NUEVOS (no vistos antes) y les aplica la metodología completa (velocidad ≥ 10 tok/s + tool calling).
   3. Los que pasan TODO quedan como **CANDIDATOS** (log + notificación) para revisión manual de Antonio — NO se añaden solos.
   4. Reintenta 429/500/503/timeout con margen antes de decidir.
@@ -3074,8 +3137,11 @@ ngram-mod`, mmap perezoso).
 Tras una prueba A/B real (misma tarea de agente en OpenCode, dos bugs y 4 tests), Strata gana
 y pasa a ser el motor por defecto de Qwen3.8-Flash-Next. llama.cpp se queda como respaldo.
 - **Servicio:** `strata.service` (usuario, `oneshot`, **no habilitado**: ocupa ~52 GB de RAM).
-  Arrancar con `systemctl --user start strata` o `strata launch --preset iq3xxs-64k`.
-- **Modelo:** `qwen3.8-flash-next-iq3_xxs` (IQ3_XXS de ISTA-DASLab), 64K, **visión on** (reader CPU).
+  La unidad se despliega desde `setup-opencode-completo.sh` (heredoc `STRATAEOF`, verificado por
+  `check-setup-completo.sh`) y tiene copia en `~/Config/qwen-flash-next/strata.service`.
+  Arrancar con `systemctl --user start strata` o `strata launch --preset iq3xxs-128k`
+  (renombrado desde `iq3xxs-64k` el 17/11/2026; su `context` es **131 072**).
+- **Modelo:** `qwen3.8-flash-next-iq3_xxs` (IQ3_XXS de ISTA-DASLab), **128K**, **visión on** (reader CPU).
 - **Endpoint OpenAI/Anthropic:** `http://127.0.0.1:8090/v1` (el 8080 está ocupado por otro servicio).
 - **Cifras medidas (25/10/2026):** turno de agente **21,2 s vs 89,5 s** de llama.cpp (×4,2);
   decode 80-95 tok/s (vs 28-33); prefill de 26K **2.694 tok/s** (vs 358); VRAM 15,6/16 GB;
@@ -3084,7 +3150,7 @@ y pasa a ser el motor por defecto de Qwen3.8-Flash-Next. llama.cpp se queda como
   (`strata/qwen3.8-flash-next-iq3_xxs`). `flashnext` sigue disponible como respaldo.
 - **Hermes** (replicado el 25/10/2026, verificado con turno real y tool calling):
   alias `strata` (→ `strata/qwen3.8-flash-next-iq3_xxs`, `base_url` `:8090`) + `providers.strata`
-  con ventana 65 536 y `capabilities` visión+herramientas. Uso: `hermes -m strata` o `/model strata`.
+  con ventana 131 072 y `capabilities` visión+herramientas. Uso: `hermes -m strata` o `/model strata`.
   El alias es local de Linux: la exportación `alias-modelos.json` del dual boot no lo lleva.
 - **Instalación:** `~/.local/share/strata` (instalador con SHA-256 + feed firmado, sin root).
 - ⚠️ El selector de la **app de escritorio** NO lista proveedores custom (`providers` con
@@ -3153,6 +3219,24 @@ cat > "$DIR_CONFIG/prompts/read-agents.txt" << 'PROMPTEOF'
 Al inicio de cada sesión, usa la herramienta Read para leer ~/.config/opencode/AGENTS.md y seguir las instrucciones del usuario.
 PROMPTEOF
 info "prompts/read-agents.txt creado"
+
+# instructions/contexto-extra.md: instrucciones adicionales (clave `instructions`).
+# Es lo que muestra el bloque «Instrucciones» de la barra lateral (sidebar-mimo).
+mkdir -p "$DIR_CONFIG/instructions"
+cat > "$DIR_CONFIG/instructions/contexto-extra.md" << 'CTXEXTRAEOF'
+# Contexto del entorno (breve)
+
+- Sistema: CachyOS (Arch) · usuario `antonio` · shell ZSH · fecha dd/mm/aaaa y hora 24 h.
+- Config activa: `~/.config/opencode/` · respaldo canónico en `~/Config/opencode/sesion-opencode/`.
+- Perfiles: `opencode.json` es la base y **la que aplica el servicio compartido** (`opencode-serve`, :49374).
+  `opencode-local.json` y `opencode-cloud.json` solo tienen efecto con `--standalone` o `--server`.
+- Motores locales bajo petición: Strata (:8090, Qwen3.8-Flash-Next IQ3_XXS, 131 072 de contexto) y
+  LM Studio (:4001, Qwen3.8-9B, 81 920). Ninguno arranca solo.
+- Git: el agente nunca ejecuta `git commit` ni `git push`; los hace Antonio a mano.
+- Elevación: el agente usa `pkexec`, nunca `sudo`.
+- Idioma: español de España, con emojis en pantalla; decimales con coma y sistema métrico.
+CTXEXTRAEOF
+info "instructions/contexto-extra.md creado"
 
 # ═══════════════════════════════════════════════════════════
 # PASO 9: Variables de entorno
@@ -7160,19 +7244,19 @@ Información completa del hardware del sistema (índice `data/hardware/index.jso
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo | 16/08/2026 · rev. 23/10/2026 | Antonio |
+| ✅ Activo | 16/08/2026 · rev. 23/11/2026 | Antonio |
 
-> 🕐 **Re-verificado el 11/10/2026** con volcado privilegiado completo (`pkexec`): CPU, RAM, placa, GPU, discos/SMART, red y sensores. El índice `data/hardware/index.json` está actualizado al **11/10/2026**. El **kernel** se refresca a mano cuando cambia de versión (última vez, 23/10/2026). Volcado completo: `hardware-query.py scan` (pide `pkexec`).
+> 🕐 **Re-verificado el 11/10/2026** con volcado privilegiado completo (`pkexec`): CPU, RAM, placa, GPU, discos/SMART, red y sensores. El índice `data/hardware/index.json` está actualizado al **11/10/2026**. El **kernel** y el **driver NVIDIA** se refrescan a mano cuando cambian de versión (última vez, 23/11/2026). Volcado completo: `hardware-query.py scan` (pide `pkexec`).
 
 | 🖥️ Sistema | 🐧 Kernel | 📐 Arquitectura |
 |------------|----------|-----------------|
-| CachyOS (Arch rolling) | 7.3.0-5-cachyos | x86_64 |
+| CachyOS (Arch rolling) | 7.3.5-2-cachyos | x86_64 |
 
 | 🖥️ Escritorio | 🐚 Shell | 🌍 Locale / Zona |
 |---------------|----------|------------------|
-| GNOME 51.0 (Wayland, GDM) | zsh | es_ES.UTF-8 · Europe/Madrid |
+| GNOME 51.1 (Wayland, GDM) | zsh | es_ES.UTF-8 · Europe/Madrid |
 
-> 📊 **Información actualizada:** 11/10/2026 (kernel, 23/10/2026) · Verificada con volcado privilegiado `pkexec` (`inxi`, `dmidecode`, `smartctl`, `nvidia-smi`, `btrfs`, `sensors`)
+> 📊 **Información actualizada:** 11/10/2026 (kernel, 23/11/2026) · Verificada con volcado privilegiado `pkexec` (`inxi`, `dmidecode`, `smartctl`, `nvidia-smi`, `btrfs`, `sensors`)
 
 ---
 
@@ -7227,7 +7311,7 @@ Información completa del hardware del sistema (índice `data/hardware/index.jso
 |---|---|
 | GPU dedicada | NVIDIA GeForce RTX 4070 Ti SUPER (Ada Lovelace, AD103) |
 | VRAM | 16376 MiB (~16 GB GDDR6X) |
-| Driver | nvidia 615.78.08 · CUDA 13.4 · Vulkan 1.4 · PCIe Gen4 x16 |
+| Driver | nvidia 620.73.04 · CUDA 13.5 · Vulkan 1.4 · PCIe Gen4 x16 |
 | iGPU integrada | AMD Radeon 610M (Raphael, RDNA2) · driver amdgpu · bus 71:00.0 |
 | Uso CUDA | LM Studio (Qwen 3.8-9B) y whisper-cpp (transcripción ~0,85 s) |
 
@@ -7448,6 +7532,10 @@ aparezcan en `README.md` y en los manuales correspondientes:
   · nº de servidores LSP (V2 = 0)             → AGENTS.md + 04
   · versión real del CLI (`opencode --version`) → README + 12
   · dependencias npm (`package.json`)         → 04
+  · versión real de Strata                    → README + 11
+  · kernel real (`uname -r`)                  → hardware-info.md + índice
+  · contexto de los modelos locales           → 04 (y Strata en README)
+  · frases obsoletas (motores automáticos, backup antiguo…) → README + manuales
 
 Además valida la plantilla obligatoria de los manuales numerados y del README:
 H1 en la primera línea, tabla `| ⚙️ Estado | 📅 Fecha | 👤 Usuario |` e índice.
@@ -7475,7 +7563,13 @@ LOG = os.path.join(CFG, "data", "documentacion-check.log")
 AGENTS = os.path.join(CFG, "AGENTS.md")
 README = os.path.join(DOCS, "README.md")
 MAN04 = os.path.join(DOCS, "04-perfiles-opencode-json.md")
+MAN05 = os.path.join(DOCS, "05-configuracion-adicional.md")
+MAN11 = os.path.join(DOCS, "11-qwen-flash-next-local.md")
 MAN12 = os.path.join(DOCS, "12-historial-migracion-v2.md")
+MAN13 = os.path.join(DOCS, "13-acceso-movil-servicios.md")
+MAN15 = os.path.join(DOCS, "15-backup-completo-y-verificacion-manuales.md")
+HWINFO = os.path.join(DOCS, "hardware-info.md")
+HWIDX = os.path.join(CFG, "data", "hardware", "index.json")
 
 
 def leer(path):
@@ -7511,6 +7605,36 @@ def version_cli():
     return None
 
 
+def version_strata():
+    """Versión instalada de Strata (`strata --version` → «strata 0.2.15 …»)."""
+    try:
+        out = subprocess.run(
+            ["strata", "--version"], capture_output=True, text=True, timeout=30
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    m = re.search(r"strata\s+(\d+\.\d+\.\d+)", out)
+    return m.group(1) if m else None
+
+
+def kernel_real():
+    try:
+        return subprocess.run(
+            ["uname", "-r"], capture_output=True, text=True, timeout=10
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def numero_en(n, texto):
+    """Acepta 131072, 131 072 y 131 072 con espacio fino (como se escribe en los manuales)."""
+    if n is None:
+        return False
+    variantes = {str(n), f"{n:,}", f"{n:,}".replace(",", " "),
+                 f"{n:,}".replace(",", "\u202f"), f"{n:,}".replace(",", "\u00a0")}
+    return any(v in texto for v in variantes)
+
+
 def main():
     ap = argparse.ArgumentParser(add_help=True)
     ap.add_argument("--estricto", action="store_true", help="aborta (rc 1) si hay desfases")
@@ -7532,8 +7656,13 @@ def main():
 
     txt_readme = leer(README)
     txt_04 = leer(MAN04)
+    txt_11 = leer(MAN11)
     txt_12 = leer(MAN12)
+    txt_13 = leer(MAN13)
+    txt_15 = leer(MAN15)
+    txt_hw = leer(HWINFO)
     txt_agents = leer(AGENTS)
+    idx_hw = leer_json(HWIDX)
 
     ok, desfases, avisos = [], [], []
 
@@ -7601,6 +7730,64 @@ def main():
                "dependencias npm (package.json vacío) documentadas en 04",
                "el manual 04 no documenta que package.json está vacío")
 
+    # Versión real de Strata
+    v_strata = version_strata()
+    if v_strata:
+        exigir(v_strata in txt_readme, f"versión de Strata en README ({v_strata})",
+               f"el README no menciona la versión de Strata {v_strata}")
+        exigir(v_strata in txt_11, f"versión de Strata en 11 ({v_strata})",
+               f"el manual 11 no menciona la versión de Strata {v_strata}")
+    else:
+        avisos.append("no se pudo obtener la versión de Strata (strata --version)")
+
+    # Kernel real → manual de hardware e índice
+    kern = kernel_real()
+    if kern:
+        exigir(kern in txt_hw, f"kernel real en hardware-info.md ({kern})",
+               f"hardware-info.md no refleja el kernel real {kern}")
+        k_idx = (idx_hw.get("os") or {}).get("kernel")
+        exigir(k_idx == kern, f"kernel real en el índice de hardware ({kern})",
+               f"data/hardware/index.json dice «{k_idx or 'nada'}» y el kernel real es {kern}")
+    else:
+        avisos.append("no se pudo obtener el kernel real (uname -r)")
+
+    # Contexto de los modelos locales → 04 (y Strata también en README)
+    providers = base.get("providers", {}) or {}
+    for nombre in ("strata", "flashnext", "local"):
+        conf = providers.get(nombre) or {}
+        for mid, mm in (conf.get("models") or {}).items():
+            ctx = ((mm or {}).get("limit") or {}).get("context")
+            if not ctx:
+                continue
+            exigir(numero_en(ctx, txt_04),
+                   f"contexto {nombre}/{mid} ({ctx}) en 04",
+                   f"el manual 04 no refleja el contexto {ctx} de {nombre}/{mid}")
+            if nombre == "strata":
+                exigir(numero_en(ctx, txt_readme),
+                       f"contexto de Strata ({ctx}) en README",
+                       f"el README no refleja el contexto real de Strata ({ctx})")
+
+    # Frases obsoletas que ya han provocado desfases reales
+    prohibidos = [
+        ("auto-arrancado", "dice que un motor se arranca solo (política 16/11/2026)"),
+        ("Lo arranca `ocv`/`opencode`", "atribuye el arranque de Strata a `ocv`/`opencode`"),
+        ("(64K, visión)", "contexto antiguo de Strata (ahora 131 072)"),
+        ("bash ~/Config/opencode/backup-opencode.sh", "backup manual antiguo (ahora backup-completo.sh)"),
+    ]
+    for pat, motivo in prohibidos:
+        for nombre, texto in (("README", txt_readme), ("04", txt_04), ("05", leer(MAN05)),
+                              ("11", txt_11), ("13", txt_13)):
+            if pat in texto:
+                desfases.append(f"el manual {nombre} {motivo}: «{pat}»")
+
+    # El backup manual recomendado debe ser el orquestador
+    exigir("backup-completo.sh" in txt_readme,
+           "el README recomienda backup-completo.sh",
+           "el README no recomienda backup-completo.sh")
+    exigir("Refresco de datos dinámicos" in txt_15,
+           "el manual 15 documenta el refresco de datos dinámicos",
+           "el manual 15 no documenta el paso 0 (refresco de datos dinámicos)")
+
     # ─── Formato obligatorio de los manuales ───
     objetivos = sorted(glob.glob(os.path.join(DOCS, "[0-9][0-9]-*.md"))) + [README]
     for path in objetivos:
@@ -7661,12 +7848,15 @@ cat > "$DIR_CONFIG/backup-completo.sh" << 'BACKUPCOMPLETOEOF'
 # backup-completo.sh — Backup ORQUESTADO de OpenCode en un solo comando
 #
 # Encadena, en este orden, y aborta si falla un paso:
+#   0. Refresco de datos dinámicos (kernel real → hardware-info.md, índice y heredoc)
 #   1. Verificación del setup (check-setup-completo.sh)
 #   2. Verificación de los manuales (check-documentacion.py)
 #   3. Sync a Config/opencode/ + espejo de Obsidian + tarball + dotfiles
 #      (sync-opencode.sh, que a su vez llama a backup-opencode.sh)
 #   4. Comparación SHA256 activo == respaldo (aborta si algo difiere)
 #   5. Comprobación bloqueante del espejo de Obsidian (--check)
+#   6. Auditoría final: estructura, secretos en dotfiles, tarball (600/700 y
+#      contenido), grafo de memoria y api-keys (aborta si hay fallos)
 #
 # Uso:
 #   bash backup-completo.sh                 # avisa si un manual está desfasado
@@ -7720,12 +7910,94 @@ abortar() { log "❌ $*"; log "❌ BACKUP ABORTADO"; exit 1; }
 
 log "═══════════ BACKUP COMPLETO DE OPENCODE — $(date '+%d/%m/%Y %H:%M') ═══════════"
 
+# ─── 0. Refresco de datos dinámicos (kernel) ───
+# Los manuales se quedan al día solos: el kernel real de `uname -r` se escribe en
+# hardware-info.md, en el índice de hardware y en el heredoc del instalador, para
+# que check-setup-completo.sh siga comparando activo == embebido sin desfases.
+paso "0/7 · Refresco de datos dinámicos (kernel)"
+python3 - "$ACTIVO" "$RESPALDO" << 'PYEOF' || abortar "no se pudieron refrescar los datos dinámicos"
+import datetime, json, os, re, subprocess, sys
+
+activo, respaldo = sys.argv[1], sys.argv[2]
+md_path = os.path.join(activo, "documentacion", "hardware-info.md")
+idx_path = os.path.join(activo, "data", "hardware", "index.json")
+setup_path = os.path.join(respaldo, "sesion-opencode", "setup-opencode-completo.sh")
+hoy = datetime.datetime.now().strftime("%d/%m/%Y")
+
+def salida(cmd):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=20).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+kernel = salida(["uname", "-r"])
+kernel_type = salida(["uname", "-v"])
+if not kernel:
+    print("⚠️  AVISO: no se pudo obtener el kernel real (uname -r)")
+    sys.exit(0)
+
+md = open(md_path, encoding="utf-8").read()
+cambios = []
+
+# Fila de la tabla del sistema: | CachyOS (Arch rolling) | X | x86_64 |
+patron = re.compile(r"^\| (CachyOS[^|]*)\| ([^|]*?) \| x86_64 \|$", re.M)
+m = patron.search(md)
+if not m:
+    print("⚠️  AVISO: no se encontró la fila del kernel en hardware-info.md")
+else:
+    actual = m.group(2).strip()
+    if actual != kernel:
+        md = md.replace(m.group(0), f"| {m.group(1)}| {kernel} | x86_64 |", 1)
+        md = re.sub(r"(última vez, )\d{2}/\d{2}/\d{4}\)", rf"\g<1>{hoy})", md, count=1)
+        md = re.sub(r"(Información actualizada:\*\* \d{2}/\d{2}/\d{4} \(kernel, )\d{2}/\d{2}/\d{4}\)",
+                    rf"\g<1>{hoy})", md, count=1)
+        md = re.sub(r"· rev\. \d{2}/\d{2}/\d{4}", f"· rev. {hoy}", md, count=1)
+        open(md_path, "w", encoding="utf-8").write(md)
+        cambios.append(f"kernel {actual} → {kernel}")
+
+        # El heredoc del instalador debe seguir el manual al pie de la letra
+        if os.path.exists(setup_path):
+            setup = open(setup_path, encoding="utf-8").read()
+            ini = 'cat > "$DIR_CONFIG/documentacion/hardware-info.md" << \'HWINFOEOF\'\n'
+            try:
+                i = setup.index(ini) + len(ini)
+                j = setup.index("\nHWINFOEOF\n", i)
+                if setup[i:j + 1] != md:
+                    setup = setup[:i] + md + setup[j + 1:]
+                    open(setup_path, "w", encoding="utf-8").write(setup)
+                    cambios.append("heredoc HWINFOEOF del instalador sincronizado")
+            except ValueError:
+                print("⚠️  AVISO: heredoc HWINFOEOF no encontrado en el instalador")
+        else:
+            print("⚠️  AVISO: no se encontró setup-opencode-completo.sh")
+    else:
+        cambios.append(f"kernel al día ({kernel})")
+
+# Índice de hardware: mismo dato real
+if os.path.exists(idx_path):
+    try:
+        idx = json.load(open(idx_path, encoding="utf-8"))
+        os_ = idx.setdefault("os", {})
+        if os_.get("kernel") != kernel or os_.get("kernel_type") != kernel_type:
+            os_["kernel"] = kernel
+            os_["kernel_type"] = kernel_type
+            idx.setdefault("meta", {})["note"] = (
+                "Índice regenerado automáticamente con hardware-query.py · "
+                f"kernel refrescado a mano el {hoy} (uname -r)")
+            json.dump(idx, open(idx_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+            cambios.append("índice de hardware actualizado")
+    except (OSError, ValueError) as e:
+        print(f"⚠️  AVISO: no se pudo actualizar el índice de hardware ({e})")
+
+print("✅ " + " · ".join(cambios))
+PYEOF
+
 # ─── 1. Verificación del setup ───
-paso "1/5 · Verificación del setup (check-setup-completo.sh)"
+paso "1/7 · Verificación del setup (check-setup-completo.sh)"
 bash "$ACTIVO/check-setup-completo.sh" || abortar "el setup no pasa la verificación"
 
 # ─── 2. Verificación de los manuales ───
-paso "2/5 · Verificación de los manuales (check-documentacion.py)"
+paso "2/7 · Verificación de los manuales (check-documentacion.py)"
 if [ "$SIN_DOCS" = 1 ]; then
     log "⏭️  Omitida (--sin-docs)"
 else
@@ -7743,12 +8015,12 @@ else
 fi
 
 # ─── 3. Sync + espejo + tarball + dotfiles ───
-paso "3/5 · Sync a Config/opencode/, espejo de Obsidian, tarball y dotfiles"
+paso "3/7 · Sync a Config/opencode/, espejo de Obsidian, tarball y dotfiles"
 bash "$ACTIVO/sync-opencode.sh" || abortar "sync-opencode.sh falló"
 log "✅ Sincronización, tarball y copia en dotfiles completados"
 
 # ─── 4. Comparación activo == respaldo (SHA256) ───
-paso "4/5 · Comparación activo == respaldo (SHA256)"
+paso "4/7 · Comparación activo == respaldo (SHA256)"
 COMP_RESULT=$(python3 - "$ACTIVO" "$RESPALDO" << 'PYEOF'
 import hashlib, os, sys
 
@@ -7823,7 +8095,7 @@ fi
 log "✅ Activo == respaldo (${COMP_N:-0} ficheros idénticos)"
 
 # ─── 5. Espejo de Obsidian bloqueante ───
-paso "5/5 · Comprobación del espejo de Obsidian (sync-obsidian.sh --check)"
+paso "5/7 · Comprobación del espejo de Obsidian (sync-obsidian.sh --check)"
 if [ "$SIN_ESPEJO" = 1 ]; then
     log "⏭️  Omitida (--sin-espejo)"
 else
@@ -7839,13 +8111,202 @@ else
     fi
 fi
 
+# ─── 6. Auditoría final de artefactos y reglas de AGENTS.md ───
+paso "6/7 · Auditoría final (estructura, secretos, tarball, grafo y api-keys)"
+AUD_RESULT=$(python3 - "$ACTIVO" "$RESPALDO" << 'PYEOF'
+import glob, json, os, re, stat, sys, tarfile, time
+
+activo, respaldo = sys.argv[1], sys.argv[2]
+dotfiles = os.path.expanduser("~/Documentos/dotfiles/opencode")
+backup_dir = os.path.join(respaldo, "backups", "opencode")
+fallos, avisos, oks = [], [], []
+
+# 1) Estructura: nada de configs sueltos en la raíz del respaldo
+for patron in ("opencode*.json", "cli.json"):
+    for p in glob.glob(os.path.join(respaldo, patron)):
+        fallos.append(f"config suelto en la raíz del respaldo: {os.path.basename(p)}")
+oks.append("sin configs sueltos en la raíz del respaldo")
+
+enlace = os.path.join(respaldo, "setup-opencode-completo.sh")
+if os.path.islink(enlace):
+    oks.append("enlace simbólico del setup correcto")
+else:
+    fallos.append("falta el enlace simbólico setup-opencode-completo.sh en la raíz del respaldo")
+
+# Manuales numerados solo dentro de documentacion/
+for base in (activo, respaldo):
+    for raiz, dirs, ficheros in os.walk(base):
+        if os.path.basename(raiz) == "documentacion" or "documentacion" in raiz.split(os.sep):
+            continue
+        for f in ficheros:
+            if re.match(r"^\d{2}-.*\.md$", f):
+                fallos.append(f"manual numerado fuera de documentacion/: {os.path.join(raiz, f)}")
+if not any("manual numerado fuera" in f for f in fallos):
+    oks.append("manuales numerados solo en documentacion/")
+
+# 2) Secretos en la copia de dotfiles
+if not os.path.isdir(dotfiles):
+    avisos.append("no existe la copia de dotfiles (¿primer backup?)")
+else:
+    patrones = [
+        re.compile(r"nvapi-[A-Za-z0-9_-]{15,}"),
+        re.compile(r"oc_sk_[A-Za-z0-9_-]{15,}"),
+        re.compile(r"(?<![A-Za-z0-9])sk-[A-Za-z0-9]{25,}"),
+        re.compile(r"AEMET_API_KEY=[A-Za-z0-9]{15,}"),
+    ]
+    encontrados = []
+    for raiz, dirs, ficheros in os.walk(dotfiles):
+        dirs[:] = [d for d in dirs if d not in (".git", "node_modules")]
+        for f in ficheros:
+            if f.endswith(".md"):
+                continue  # los manuales pueden citar patrones; no llevan claves reales
+            p = os.path.join(raiz, f)
+            try:
+                if os.path.getsize(p) > 5 * 1024 * 1024:
+                    continue
+                txt = open(p, encoding="utf-8", errors="ignore").read()
+            except OSError:
+                continue
+            if any(pat.search(txt) for pat in patrones):
+                encontrados.append(os.path.relpath(p, dotfiles))
+    if encontrados:
+        fallos.append("claves de API en dotfiles: " + ", ".join(encontrados))
+    else:
+        oks.append("dotfiles sin claves de API")
+
+    for nombre in ("service.json", ".env", "auth.json"):
+        for p in glob.glob(os.path.join(dotfiles, "**", nombre), recursive=True):
+            fallos.append(f"fichero sensible en dotfiles: {os.path.relpath(p, dotfiles)}")
+
+    gi = os.path.join(os.path.dirname(dotfiles), ".gitignore")
+    try:
+        gitignore = open(gi, encoding="utf-8").read()
+    except OSError:
+        gitignore = ""
+    antes = len(fallos)
+    for regla in ("**/*.env", "**/auth.json", "**/service.json", "**/credenciales/",
+                  "**/backups/**/*.tar.gz"):
+        if regla not in gitignore:
+            fallos.append(f"falta la regla {regla} en el .gitignore de dotfiles")
+    if len(fallos) == antes:
+        oks.append(".gitignore de dotfiles con las reglas obligatorias")
+
+    setup_dot = os.path.join(dotfiles, "sesion-opencode", "setup-opencode-completo.sh")
+    if os.path.exists(setup_dot):
+        txt = open(setup_dot, encoding="utf-8", errors="ignore").read()
+        if "AEMET_API_KEY=TU_CLAVE_AQUI" not in txt:
+            fallos.append("la copia del setup en dotfiles no está saneada (falta TU_CLAVE_AQUI)")
+        elif re.search(r"AEMET_API_KEY=ey[A-Za-z0-9]", txt):
+            fallos.append("la copia del setup en dotfiles contiene la clave AEMET real")
+        else:
+            oks.append("copia del setup en dotfiles saneada")
+    else:
+        avisos.append("no hay copia del setup en dotfiles")
+
+# 3) Tarball más reciente: permisos y contenido
+tars = glob.glob(os.path.join(backup_dir, "*.tar.gz"))
+if not tars:
+    fallos.append("no se encontró ningún tarball de backup")
+else:
+    tar = max(tars, key=os.path.getmtime)
+    if time.time() - os.path.getmtime(tar) > 3600:
+        avisos.append(f"el tarball más reciente tiene más de 1 h: {os.path.basename(tar)}")
+    if stat.S_IMODE(os.stat(tar).st_mode) != 0o600:
+        fallos.append(f"el tarball no tiene permisos 600: {os.path.basename(tar)}")
+    else:
+        oks.append("tarball con permisos 600")
+    if stat.S_IMODE(os.stat(backup_dir).st_mode) != 0o700:
+        fallos.append("el directorio de tarballs no tiene permisos 700")
+    else:
+        oks.append("directorio de tarballs con permisos 700")
+    requeridos = ["credenciales/auth.json", "credenciales/api-keys-opencode.md",
+                  "data/memory/memory.jsonl"]
+    antes = len(fallos)
+    try:
+        with tarfile.open(tar) as tf:
+            nombres = ["/".join(n.split("/")[1:]) if n.startswith("./") else n for n in tf.getnames()]
+        for req in requeridos:
+            if req not in nombres:
+                fallos.append(f"falta {req} dentro del tarball")
+        if not any(n.endswith("-restore.sh") for n in nombres):
+            fallos.append("falta el restore.sh dentro del tarball")
+        if len(fallos) == antes:
+            oks.append("tarball completo (credenciales, api-keys, memoria y restore)")
+    except (OSError, tarfile.TarError):
+        fallos.append("no se pudo leer el tarball")
+
+# 4) Grafo de memoria: activo, respaldo y una sola copia en dotfiles
+mem_act = os.path.join(activo, "data", "memory", "memory.jsonl")
+mem_res = os.path.join(respaldo, "data", "memory", "memory.jsonl")
+if not os.path.exists(mem_act):
+    fallos.append("no existe el grafo de memoria activo")
+elif not os.path.exists(mem_res):
+    fallos.append("no existe la copia estable del grafo en el respaldo")
+else:
+    oks.append("grafo de memoria en activo y respaldo")
+copias = glob.glob(os.path.join(dotfiles, "data", "memory", "*.jsonl"))
+if len(copias) > 1:
+    fallos.append(f"el grafo está duplicado en dotfiles ({len(copias)} copias)")
+elif len(copias) == 1:
+    oks.append("una sola copia del grafo en dotfiles")
+
+# 5) api-keys al día con auth.json y .env
+doc = os.path.expanduser("~/Documentos/api-keys-opencode.md")
+try:
+    txt_doc = open(doc, encoding="utf-8").read()
+except OSError:
+    txt_doc = ""
+if txt_doc:
+    faltan = []
+    try:
+        auth = json.load(open(os.path.expanduser("~/.local/share/opencode/auth.json")))
+        for prov, conf in auth.items():
+            clave = (conf or {}).get("key", "")
+            if clave and clave != "local" and clave not in txt_doc:
+                faltan.append(f"auth.json:{prov}")
+    except (OSError, ValueError):
+        avisos.append("no se pudo leer auth.json")
+    try:
+        env = open(os.path.join(activo, ".env"), encoding="utf-8").read()
+        for var in ("AEMET_API_KEY", "OPENCODE_GO_ONLYOFFICE_KEY"):
+            m = re.search(rf"^{var}=(\S+)$", env, re.M)
+            if m and m.group(1) not in txt_doc:
+                faltan.append(f".env:{var}")
+    except OSError:
+        pass
+    if faltan:
+        avisos.append("api-keys-opencode.md desactualizado: faltan " + ", ".join(faltan))
+    else:
+        oks.append("api-keys-opencode.md al día con auth.json y .env")
+else:
+    avisos.append("no se encontró ~/Documentos/api-keys-opencode.md")
+
+print(f"OKS:{len(oks)}")
+for f in fallos:
+    print(f"FAIL:{f}")
+for a in avisos:
+    print(f"AVISO:{a}")
+sys.exit(1 if fallos else (2 if avisos else 0))
+PYEOF
+)
+rc_aud=$?
+[ -n "$AUD_RESULT" ] && echo "$AUD_RESULT" | while IFS= read -r linea; do log "   $linea"; done
+if [ "$rc_aud" -eq 1 ]; then
+    abortar "la auditoría final ha encontrado fallos (ver líneas ❌ de arriba)"
+elif [ "$rc_aud" -eq 2 ]; then
+    log "⚠️  Auditoría con avisos: revisa y corrige antes de publicar"
+    AVISOS=$((AVISOS+1))
+else
+    log "✅ Auditoría final correcta (estructura, secretos, tarball, grafo y api-keys)"
+fi
+
 # ─── Resumen ───
 log ""
 if [ "$AVISOS" -gt 0 ]; then
     log "⚠️  BACKUP COMPLETADO CON $AVISOS AVISO(S) — revisa $LOG"
     exit 2
 fi
-log "✅✅✅ BACKUP COMPLETO CORRECTO: setup · manuales · sync · hash · espejo · tarball · dotfiles"
+log "✅✅✅ BACKUP COMPLETO CORRECTO: setup · manuales · sync · hash · espejo · auditoría · tarball · dotfiles"
 exit 0
 BACKUPCOMPLETOEOF
 chmod +x "$DIR_CONFIG/backup-completo.sh"

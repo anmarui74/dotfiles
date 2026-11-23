@@ -50,7 +50,7 @@ El esquema de Linux (respaldo canónico, tarball con `restore.sh` dentro, creden
 | `kanban.db` (copia consistente, no el fichero abierto) | `*.lock`, `*.pid`, `*.sock`, temporales |
 | Credenciales: tu `.env` y `auth.json` **dentro de `Hermes-Win`** (con permisos restringidos) | `pairing\`, `pending_messages\`, `state\` |
 
-El zip de Windows debe ser el equivalente del tarball de Linux: **sin estado, con credenciales**, y con permisos restringidos (NTFS: solo el usuario `evo01`; equivalente al 0600/0700 de Linux).
+El zip de Windows debe ser el equivalente del tarball de Linux: **sin estado, con credenciales**, y con permisos restringidos (NTFS: solo el usuario `anmarui74`; equivalente al 0600/0700 de Linux).
 
 Nombre y formato: `Hermes-Win\backups\hermes-win-backup-AAAAMMDD-HHMMSS.zip`, con el script de restauración dentro (`restore-win.cmd`), igual que el `restore.sh` de Linux. Retención: **30 días** + poda de duplicados del mismo día (se conserva el último).
 

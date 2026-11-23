@@ -179,8 +179,8 @@ function Install-WingetPackage {
 function Copy-TextWithPaths {
   param([string]$SrcFile, [string]$DstFile)
   $text = [System.IO.File]::ReadAllText($SrcFile, [System.Text.Encoding]::UTF8)
-  $srcUser = "C:\Users\evo01"
-  $srcUserFwd = "C:/Users/evo01"
+  $srcUser = "C:\Users\anmarui74"
+  $srcUserFwd = "C:/Users/anmarui74"
   $tgtUser = $TargetProfile.TrimEnd('\')
   $tgtUserFwd = $tgtUser.Replace('\', '/')
   if ($tgtUser -ne $srcUser) {
@@ -501,16 +501,21 @@ if ($lms) {
 Write-Host ""
 Write-Step "──────────────── PASO 8/9 · Tareas programadas ────────────────" "DarkCyan"
 if ($WithTasks) {
-  $backupScript = Join-Path $SourceDir "scripts\backup-opencode.ps1"
+  # Orquestador completo (setup + manuales + sync + hash + espejo + auditoria)
+  $backupScript = Join-Path $SourceDir "scripts\backup-completo.ps1"
+  if (-not (Test-Path -LiteralPath $backupScript)) {
+    $backupScript = Join-Path $SourceDir "scripts\backup-opencode.ps1"
+  }
   if (Test-Path -LiteralPath $backupScript) {
     try {
       $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$backupScript`""
       $trigger = New-ScheduledTaskTrigger -Daily -At 20:00
-      Register-ScheduledTask -TaskName "OpenCode-Backup" -Action $action -Trigger $trigger -Force | Out-Null
-      Write-Ok "Tarea programada 'OpenCode-Backup' creada (diaria 20:00)."
+      $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -DontStopIfGoingOnBatteries -AllowStartIfOnBatteries
+      Register-ScheduledTask -TaskName "OpenCode-Backup" -Action $action -Trigger $trigger -Settings $settings -Force | Out-Null
+      Write-Ok "Tarea programada 'OpenCode-Backup' creada (diaria 20:00, $(Split-Path $backupScript -Leaf))."
     } catch { Write-Warn2 "No se pudo crear la tarea de backup: $_" }
   } else {
-    Write-Warn2 "No hay backup-opencode.ps1; se omite la tarea."
+    Write-Warn2 "No hay backup-completo.ps1 ni backup-opencode.ps1; se omite la tarea."
   }
   $nvidiaScript = Join-Path $SourceDir "scripts\check-nvidia-whitelist.ps1"
   if (Test-Path -LiteralPath $nvidiaScript) {

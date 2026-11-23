@@ -21,7 +21,7 @@ Nota del port del plugin `@renjfk/opencode-voice` v0.6.0 (ESM) de Linux a Window
 ## Origen y destino
 
 - **Origen:** `D:\Linux\Config\opencode\sesion-opencode\opencode-voice-modified\`
-- **Destino:** `C:\Users\evo01\.config\opencode\opencode-voice-modified\`
+- **Destino:** `C:\Users\anmarui74\.config\opencode\opencode-voice-modified\`
 
 ---
 
@@ -29,19 +29,19 @@ Nota del port del plugin `@renjfk/opencode-voice` v0.6.0 (ESM) de Linux a Window
 
 ### `lib/stt.js`
 - `WAV_FILE` → `path.join(os.tmpdir(), "opencode-stt.wav")` (temp de Windows).
-- `MODELS_DIRS` → añadida `C:\Users\evo01\.local\models\whisper` como **primera** ruta.
+- `MODELS_DIRS` → añadida `C:\Users\anmarui74\.local\models\whisper` como **primera** ruta.
 - **Grabación** (`startRecording`): se sustituye `sox` por **ffmpeg** con DirectShow:
-  - Ejecutable: `C:\Users\evo01\.local\bin\ffmpeg\bin\ffmpeg.exe`
+  - Ejecutable: `C:\Users\anmarui74\.local\bin\ffmpeg\bin\ffmpeg.exe`
   - Args: `-f dshow -i "audio=<mic>" -r 16000 -ac 1 -c:a pcm_s16le -y <wav>`
   - `mic` por defecto: `Micrófono (TONOR TD510 Air Mic)`
   - `stdio: ["pipe","ignore","pipe"]` (stdin en pipe para poder parar) + `windowsHide`.
 - **Parada** (`stopRecording`): escribe `"q\n"` en `stdin` y lo cierra; además `kill()` como respaldo.
 - **forceKillSox**: eliminado `execSync("pkill ...")`; queda solo `process.kill`.
-- **Transcripción**: `whisper-cli` → `C:\Users\evo01\.local\bin\whisper.cpp-cuda\Release\whisper-cli.exe` con `windowsHide`.
+- **Transcripción**: `whisper-cli` → `C:\Users\anmarui74\.local\bin\whisper.cpp-cuda\Release\whisper-cli.exe` con `windowsHide`.
 
 ### `lib/tts.js`
 - Importados `node:os` y `node:path`.
-- `speakScript` → `C:\Users\evo01\.config\opencode\voice\speak.ps1`.
+- `speakScript` → `C:\Users\anmarui74\.config\opencode\voice\speak.ps1`.
 - Spawn → `powershell.exe -NoProfile -ExecutionPolicy Bypass -File <speak.ps1> -Text <texto>` con `windowsHide`.
 - Eliminado el envío de texto por `stdin` (ya no se usa).
 
@@ -54,11 +54,11 @@ Nota del port del plugin `@renjfk/opencode-voice` v0.6.0 (ESM) de Linux a Window
 
 | Elemento | Ruta |
 |----------|------|
-| ffmpeg | `C:\Users\evo01\.local\bin\ffmpeg\bin\ffmpeg.exe` |
-| whisper-cli (CUDA) | `C:\Users\evo01\.local\bin\whisper.cpp-cuda\Release\whisper-cli.exe` |
-| Modelos whisper | `C:\Users\evo01\.local\models\whisper` |
+| ffmpeg | `C:\Users\anmarui74\.local\bin\ffmpeg\bin\ffmpeg.exe` |
+| whisper-cli (CUDA) | `C:\Users\anmarui74\.local\bin\whisper.cpp-cuda\Release\whisper-cli.exe` |
+| Modelos whisper | `C:\Users\anmarui74\.local\models\whisper` |
 | WAV temporal | `%TEMP%\opencode-stt.wav` |
-| speak.ps1 | `C:\Users\evo01\.config\opencode\voice\speak.ps1` |
+| speak.ps1 | `C:\Users\anmarui74\.config\opencode\voice\speak.ps1` |
 | Micrófono por defecto | `Micrófono (TONOR TD510 Air Mic)` |
 
 ---
@@ -68,4 +68,4 @@ Nota del port del plugin `@renjfk/opencode-voice` v0.6.0 (ESM) de Linux a Window
 - `listInputDevices()` sigue usando `system_profiler` (macOS); en Windows devuelve lista vacía. La grabación funciona igual porque el micrófono por defecto está fijado. El comando `/stt-mic` mostrará "No input devices found".
 - Las rutas Linux/macOS de `MODELS_DIRS` se conservan como respaldo inofensivo (no existen en Windows).
 
-> 📁 `C:\Users\evo01\.config\opencode\opencode-voice-modified\`
+> 📁 `C:\Users\anmarui74\.config\opencode\opencode-voice-modified\`

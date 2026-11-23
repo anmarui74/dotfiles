@@ -64,6 +64,7 @@ for s in backup-hermes.sh sync-hermes.sh check-setup-completo.sh bootstrap-herme
          hermes-modelos-viables.sh hermes-modelos-viables.py hermes-parche-ctrlq.sh \
          lm-studio-watchdog.sh hermes-nvidia-aliases.sh hermes-nvidia-aliases.py \
          hermes-auditoria-manual.sh hermes-auditoria-manual.py \
+         espejo-vault.sh espejo-vault.py \
          lm-studio-gui.sh lm-studio-gui-run.sh; do
     if [ -f "${BACKUP_BASE}/${s}" ]; then
         cp -p "${BACKUP_BASE}/${s}" "${SESION_DIR}/${s}"
@@ -115,7 +116,7 @@ done
 # Excluido a propósito: cache/, installs/, tools/, hermes-agent/ (clon git, ~3 GB),
 # state.db + sessions/ (histórico de conversaciones), logs/, imagen y audio cache,
 # runtime/, sandboxes/, terminal-sessions/, clones temporales.
-for d in skills plugins memories hooks agent-hooks skins tui-widgets desktop-plugins pets scripts; do
+for d in skills plugins memories notas hooks agent-hooks skins tui-widgets desktop-plugins pets scripts; do
     if [ -d "${HERMES_ACTIVO}/${d}" ]; then
         rsync -a --delete --exclude='*.lock' --exclude='*.sock' --exclude='*.pid' \
               --exclude='__pycache__/' --exclude='*.pyc' \
@@ -427,9 +428,148 @@ if [ -d "${DOTFILES_DIR}" ]; then
     fi
 fi
 
+# ─── 14. VERIFICACIÓN DURA del tarball contra la configuración VIVA ───
+# No basta con que el tarball exista: se comprueba que lo que lleva dentro es
+# exactamente lo que hay ahora en ~/.hermes y en ~/Config/hermes.
+echo ""
+echo "🔎 Verificando el tarball contra la configuración viva..."
+TARBALL="${BACKUP_DIR}/${NAME}.tar.gz"
+VERR=0
+v_ok()   { echo "   ✅ $*"; }
+v_fail() { echo "   ❌ $*"; VERR=$((VERR+1)); }
+
+if [ -s "$TARBALL" ]; then v_ok "tarball creado"; else v_fail "el tarball no existe o está vacío"; fi
+PERM_TAR="$(stat -c '%a' "$TARBALL" 2>/dev/null || echo '?')"
+if [ "$PERM_TAR" = "600" ]; then v_ok "permisos 600"; else v_fail "permisos del tarball: ${PERM_TAR} (deben ser 600)"; fi
+BYTES="$(stat -c '%s' "$TARBALL" 2>/dev/null || echo 0)"
+if [ "${BYTES:-0}" -gt 1000000 ]; then v_ok "tamaño $(du -h "$TARBALL" | cut -f1)"; else v_fail "tarball sospechosamente pequeño (${BYTES} bytes)"; fi
+ENTRADAS="$(tar -tzf "$TARBALL" 2>/dev/null | wc -l)" || ENTRADAS=0
+if [ "$ENTRADAS" -gt 100 ]; then v_ok "${ENTRADAS} entradas"; else v_fail "solo ${ENTRADAS} entradas en el tarball"; fi
+
+# Lo de dentro, byte a byte igual a lo vivo (config.yaml y el manual del esquema)
+igual_dentro() { # $1 = ruta dentro del tar · $2 = fichero vivo · $3 = etiqueta
+    if [ ! -f "$2" ]; then v_fail "$3: no existe el original ($2)"; return 0; fi
+    local vivo dentro
+    vivo="$(sha256sum "$2" | cut -d' ' -f1)"
+    dentro="$( tar -xzOf "$TARBALL" "$1" 2>/dev/null | sha256sum | cut -d' ' -f1 )" || dentro=""
+    if [ -n "$dentro" ] && [ "$vivo" = "$dentro" ]; then
+        v_ok "$3 idéntico al vivo"
+    else
+        v_fail "$3 del tarball NO coincide con el vivo (o falta dentro)"
+    fi
+}
+igual_dentro './config.yaml'        "${HERMES_ACTIVO}/config.yaml" 'config.yaml'
+igual_dentro './esquema/AGENTS.md'  "${BACKUP_BASE}/AGENTS.md"     'AGENTS.md (manual del esquema)'
+
+# Credenciales dentro del tarball, siempre 600
+for c in .env auth.json; do
+    LINEA="$(tar -tzvf "$TARBALL" 2>/dev/null | grep -E "credenciales/${c}$" | head -1 || true)"
+    case "$LINEA" in
+        -rw-------*) v_ok "credenciales/${c} (600)" ;;
+        "")          v_fail "falta credenciales/${c} en el tarball" ;;
+        *)           v_fail "credenciales/${c} con permisos ${LINEA%% *} (deben ser 600)" ;;
+    esac
+done
+
+# Los perfiles secundarios NO viajan (nvidia, strata-local…): se reconstruyen aparte
+if tar -tzf "$TARBALL" 2>/dev/null | grep -q '^\./profiles/'; then
+    v_fail "el tarball incluye profiles/ (perfiles secundarios)"
+else
+    v_ok "sin perfiles secundarios"
+fi
+
+# Respaldo canónico (sesion-hermes) al día con lo vivo
+if [ -f "${SESION_DIR}/config.yaml" ] && cmp -s "${SESION_DIR}/config.yaml" "${HERMES_ACTIVO}/config.yaml"; then
+    v_ok "sesion-hermes/config.yaml igual al vivo"
+else
+    v_fail "sesion-hermes/config.yaml NO coincide con ${HERMES_ACTIVO}/config.yaml"
+fi
+
+# La copia de dotfiles no puede llevar claves de API (se commitea a git)
+if [ -d "${DOTFILES_HERMES}" ] && grep -rIlP --exclude='*.md' \
+     '(nvapi-|oc_sk_)[A-Za-z0-9_-]{15,}|(^|[^A-Za-z0-9])sk-[A-Za-z0-9]{25,}|AEMET_API_KEY=[A-Za-z0-9]{15,}|NVIDIA_API_KEY=[A-Za-z0-9_-]{15,}|OPENCODE_GO_API_KEY=[A-Za-z0-9_-]{15,}' \
+     "${DOTFILES_HERMES}" 2>/dev/null | grep -q .; then
+    v_fail "hay posibles claves de API en ${DOTFILES_HERMES/#$HOME/~} (no commitear)"
+else
+    v_ok "copia de dotfiles libre de claves"
+fi
+
+# ─── 15. ESPEJO EN EL VAULT DE OBSIDIAN ───
+# La documentación de configuración vive espejada en el vault; si no se refresca,
+# queda una versión vieja a la vista de Antonio.
+echo ""
+echo "🪞 Actualizando el espejo del vault de Obsidian..."
+ESPEJO_OK=0
+if [ -f "${BACKUP_BASE}/espejo-vault.sh" ]; then
+    if SALIDA_ESPEJO="$(bash "${BACKUP_BASE}/espejo-vault.sh" 2>&1)"; then
+        if echo "$SALIDA_ESPEJO" | grep -q 'el vault no existe'; then
+            echo "   ❌ el vault de Obsidian no está disponible (¿MEGA sin montar?)"
+        elif echo "$SALIDA_ESPEJO" | grep -q 'fin:'; then
+            ESPEJO_OK=1
+            echo "$SALIDA_ESPEJO" | grep -E 'fin:|actualiz' | tail -2 | sed 's/^/   /'
+            echo "   ✅ espejo al día"
+        else
+            echo "$SALIDA_ESPEJO" | tail -5 | sed 's/^/   /'
+            echo "   ❌ el espejo no informó de ninguna pasada (no se puede dar por bueno)"
+        fi
+    else
+        echo "$SALIDA_ESPEJO" | tail -5 | sed 's/^/   /'
+        echo "   ❌ el espejo falló (¿vault de MEGA sin montar?)"
+    fi
+else
+    echo "   ❌ falta espejo-vault.sh en ${BACKUP_BASE}"
+fi
+
+# ─── 16. AUDITORÍA: manual ↔ configuración viva ↔ espejo ↔ copias ───
+# Debe dar 0 desfases. Si no, el backup se ha hecho, pero la documentación
+# miente: hay que corregir AGENTS.md (y sus copias) y volver a ejecutar.
+echo ""
+echo "🧭 Auditando la documentación contra la configuración viva..."
+AUDIT_OK=0
+if [ -f "${BACKUP_BASE}/hermes-auditoria-manual.sh" ]; then
+    if SALIDA_AUDIT="$(bash "${BACKUP_BASE}/hermes-auditoria-manual.sh" 2>&1)"; then
+        if echo "$SALIDA_AUDIT" | grep -q 'SIN DESFASES'; then
+            AUDIT_OK=1
+            echo "$SALIDA_AUDIT" | grep -E 'SIN DESFASES' | tail -1 | sed 's/^/   /'
+        else
+            echo "$SALIDA_AUDIT" | tail -10 | sed 's/^/   /'
+            echo "   ❌ la auditoría no confirmó «SIN DESFASES»"
+        fi
+    else
+        echo "$SALIDA_AUDIT" | tail -15 | sed 's/^/   /'
+        echo "   ❌ la documentación NO refleja la configuración viva (corrige AGENTS.md y repite)"
+    fi
+else
+    echo "   ❌ falta hermes-auditoria-manual.sh en ${BACKUP_BASE}"
+fi
+
 echo ""
 echo "✅ Backup completado."
 echo "   Ubicación: ${BACKUP_DIR}/${NAME}.tar.gz"
 echo "   Para restaurar:"
 echo "     1. mkdir -p /tmp/restore-hermes && tar -xzf ${BACKUP_DIR}/${NAME}.tar.gz -C /tmp/restore-hermes"
 echo "     2. bash /tmp/restore-hermes/${NAME}-restore.sh"
+
+# ─── 17. Veredicto: el backup solo está BIEN si todo lo anterior está BIEN ───
+echo ""
+if [ "$VERR" -ne 0 ]; then
+    echo "❌❌❌ BACKUP NO CONFORME: ${VERR} fallo(s) en la verificación del tarball. ❌❌❌"
+    exit 6
+fi
+if [ "$ESPEJO_OK" -ne 1 ]; then
+    echo "❌❌❌ BACKUP HECHO, PERO EL ESPEJO DE OBSIDIAN NO ESTÁ AL DÍA. ❌❌❌"
+    exit 5
+fi
+if [ "$AUDIT_OK" -ne 1 ]; then
+    echo "❌❌❌ BACKUP HECHO, PERO LA DOCUMENTACIÓN NO REFLEJA LA CONFIG VIVA. ❌❌❌"
+    exit 4
+fi
+echo "╔══════════════════════════════════════════════════════════════╗"
+echo "║  ✅ RESPALDO COMPLETO Y COHERENTE                            ║"
+echo "╚══════════════════════════════════════════════════════════════╝"
+echo "   ✅ tarball verificado contra la config viva (sha256, 600, sin perfiles)"
+echo "   ✅ respaldo canónico sesion-hermes/ y documentos/ al día"
+echo "   ✅ copia saneada sin claves en ~/Documentos/dotfiles/hermes/"
+echo "   ✅ espejo de Obsidian al día"
+echo "   ✅ auditoría sin desfases"
+exit 0
