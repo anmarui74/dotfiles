@@ -69,7 +69,9 @@ plugins:
 # =============================================================================
 # Model Configuration
 # =============================================================================
-  enabled: []
+  enabled:
+    - qqbot
+    - weixin
   disabled:
     - homeassistant
 model:
@@ -2008,3 +2010,6 @@ command_allowlist:
   - Windows cmd destructive delete
   - script execution via -e/-c flag
   - script execution via heredoc
+_default_plugins_installed:
+  - qqbot
+  - weixin

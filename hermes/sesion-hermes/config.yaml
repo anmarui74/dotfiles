@@ -69,7 +69,9 @@ plugins:
 # =============================================================================
 # Model Configuration
 # =============================================================================
-  enabled: []
+  enabled:
+    - qqbot
+    - weixin
   disabled:
     - homeassistant
 model:
@@ -2064,3 +2066,6 @@ providers:
 platforms:
   telegram:
     gateway_restart_notification: false
+_default_plugins_installed:
+  - qqbot
+  - weixin

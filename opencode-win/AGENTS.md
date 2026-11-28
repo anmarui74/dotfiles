@@ -3,7 +3,7 @@ Instrucciones, procedimientos y recuperación del setup de OpenCode en este equi
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo | 23/10/2026 · rev. 27/11/2026 | Antonio |
+| ✅ Activo | 23/10/2026 · rev. 28/11/2026 | Antonio |
 
 > Documento que OpenCode carga al inicio de cada sesión en Windows. Las reglas de formato de
 > manuales, los procedimientos de backup y la recuperación del grafo están aquí.
@@ -14,26 +14,42 @@ Instrucciones, procedimientos y recuperación del setup de OpenCode en este equi
 ## 🧠 Memoria compartida entre agentes (OBLIGATORIO)
 
 Todos los agentes de Antonio comparten una memoria común en la bóveda de Obsidian:
-`C:\Users\anmarui74\MEGA\Obsidian\Obsidian\armarui74\Memoria-Compartida` (viaja sola por MEGA). Vale
-para **todos** los agentes y subagentes de esta instalación.
+`C:\Users\anmarui74\MEGA\Obsidian\Obsidian\armarui74\Memoria-Compartida` (viaja sola por MEGA).
+Vale para **todos** los agentes y subagentes de esta instalación. Esta instalación se llama
+**`opencode-win`** y su espacio propio es `agentes/opencode-win/`.
 
-- **Consultar antes de responder**: si el tema puede estar ya sabido, desde esa carpeta ejecuta
-  `python herramientas/buscar.py "tema"`, o lee `indice/INDICE.md`.
-- **Apuntar TODO lo aprendido**, no solo los hitos:
-  `python herramientas/anotar.py --agente opencode-win --titulo "…" --texto "…"` y después
-  `python herramientas/indexar.py`. Los subagentes anotan con su propio nombre o devuelven el
-  hallazgo al padre para que lo anote.
-- **Publicar lo que ya sabe este equipo**: `python herramientas/publicar.py` vuelca el grafo MCP de
-  **este** OpenCode a `conocimiento/agentes/opencode-win.md` y su crudo a
-  `datos/memoria-opencode-win.jsonl`. El OpenCode de Linux publica `opencode` y el de Windows
-  `opencode-win`: cada uno el suyo, sin pisarse ni publicar por el otro.
-- Un hecho estable va además a `conocimiento/<tema>/<slug>.md`; lo que trae Antonio sin clasificar,
-  a `bandeja/`; los datos, a `datos/`. Contrato en su `AGENTS.md`, formato en `CONVENCIONES.md`.
-- **Nunca secretos** (contraseñas, tokens, claves, `.env`): solo dónde está la credencial. **Nada se
-  borra**: `estado: obsoleto` y a `archivo/AAAA-MM/`. `agentes/hermes/**` y `agentes/opencode/**` se
-  leen, no se editan; tu espacio es `agentes/opencode-win/`. `indice/` no se edita a mano.
-- Si la carpeta no está en este equipo: no inventar contenido; avisar a Antonio y dejar constancia
-  en `D:\HermesSync\NOTA-PARA-LINUX.md`.
+**Al empezar** (desde esa carpeta):
+
+1. `python herramientas/buscar.py "lo que buscas"` antes de leer el índice entero: evita repetir
+   investigación. Filtros: `--tema`, `--tag`, `--estado`, `--agente`, `--desde`, `--tipo`, `--contexto`.
+2. `python herramientas/indexar.py --check`; si sale 1, `python herramientas/indexar.py`.
+3. Mira **tu buzón**: notas de `buzon/` con `para: opencode-win` (o `para: todos`) y `estado: pendiente`.
+4. Revisa tu diario de los dos últimos meses: `agentes/opencode-win/diario/`.
+
+**Al terminar**:
+
+1. `python herramientas/anotar.py --agente opencode-win --titulo "…" --texto "…"` → diario + sucesos.
+   Se apunta **todo** lo aprendido: rutas comprobadas, comandos que funcionan y los que no, decisiones,
+   cifras y dónde quedó algo a medias. Los subagentes anotan con su nombre o devuelven el hallazgo al padre.
+2. Hecho estable → `conocimiento/<tema>/<slug>.md` con el frontmatter de `CONVENCIONES.md`, `resumen:` de
+   una línea y `[[wikilinks]]`.
+3. `python herramientas/indexar.py`; si tocaste la estructura, `python herramientas/estado.py` y déjala en
+   0 fallos.
+4. `python herramientas/publicar.py` vuelca **este** OpenCode como `opencode-win`
+   (`conocimiento/agentes/opencode-win.md` + `datos/memoria-opencode-win.jsonl`). El de Linux publica
+   `opencode-linux`: cada uno el suyo, nadie publica ni corrige el resumen del otro.
+
+**Buzón y canales**: entre instalaciones se habla por `buzon/`, **nunca** por `NOTA-PARA-LINUX.md` /
+`NOTA-PARA-WINDOWS.md` (son del motor de Hermes) ni editando el diario ajeno. Nombre del fichero:
+`AAAA-MM-DD_opencode-win_para-destino_asunto.md`, con `de`, `para`, `fecha`, `asunto` y
+`estado: pendiente`. `para` siempre el destinatario más estrecho (`opencode-linux`, `hermes-linux`,
+`hermes-windows`, `hermes-movil`, `hermes-tablet`, `mimocode`, `antonio`); `todos` solo para lo común.
+Al leer: si va solo a ti, `estado: pendiente` → `estado: leido`; si va a `todos` o a una lista, añádete a
+`leido_por` con `leido: AAAA-MM-DD` y deja `estado: pendiente` hasta que estén todos.
+
+**Reglas duras**: ningún secreto (solo dónde está la credencial); nada se borra (`estado: obsoleto` +
+`archivo/AAAA-MM/`); `agentes/<otro>/**` se lee, no se edita; `indice/` es generado; fechas ISO y español
+de España. Si una nota contradice lo comprobado, gana lo comprobado y se anota con la fuente.
 <!-- MEMORIA-COMPARTIDA:FIN -->
 
 ---
