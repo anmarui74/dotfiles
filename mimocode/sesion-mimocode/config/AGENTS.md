@@ -554,6 +554,18 @@ Iniciar: `python3 ~/.config/opencode/lmstudio-metrics-server.py 4200`
 
 > 📁 `~/.config/mimocode/` - Configuración activa de MiMoCode · `~/Config/mimocode/` - Copia de seguridad e instalador
 
+## 🧠 Memoria compartida entre agentes (OBLIGATORIO)
+
+Todos los agentes de Antonio comparten una memoria común en la bóveda de Obsidian: `~/MEGA/Obsidian/Obsidian/armarui74/Memoria-Compartida` (viaja sola por MEGA). Vale para **todos** los agentes y subagentes de esta instalación.
+
+- **Consultar antes de responder**: si el tema puede estar ya sabido, `cd ~/MEGA/Obsidian/Obsidian/armarui74/Memoria-Compartida && python3 herramientas/buscar.py "tema"`, o lee `indice/INDICE.md`.
+- **Apuntar TODO lo aprendido**, no solo los hitos: `python3 herramientas/anotar.py --agente mimocode --titulo "…" --texto "…"` y después `python3 herramientas/indexar.py`. Los subagentes anotan con su propio nombre o devuelven el hallazgo al padre para que lo anote.
+- **Publicar lo que ya sabes**: `python3 herramientas/publicar.py` publica tu grafo MCP en `conocimiento/agentes/mimocode.md` (crudo en `datos/memoria-mimocode.jsonl`) y lo lanza solo `sync-opencode.sh` cada 30 min. Así lo leen los demás agentes.
+- **Reparto cerrado**: cada agente —y cada instalación— se encarga de la suya. Tú publicas `mimocode`; el MiMoCode de Windows publica `mimocode-win` y Hermes lo de Hermes: no toques sus memorias ni sus notas.
+- Un hecho estable va además a `conocimiento/<tema>/<slug>.md`; lo que trae Antonio sin clasificar, a `bandeja/`; los datos, a `datos/`. Contrato en su `AGENTS.md`, formato en `CONVENCIONES.md`.
+- **Nunca secretos** (contraseñas, tokens, claves, `.env`): solo dónde está la credencial. **Nada se borra**: `estado: obsoleto` y a `archivo/AAAA-MM/`. `agentes/hermes/**` se lee, no se edita; tu espacio es `agentes/mimocode/`.
+- Cuando cambies este `AGENTS.md`, replica en `~/Config/mimocode/AGENTS.md` y `~/Config/mimocode/sesion-mimocode/config/AGENTS.md`, como manda la regla de sincronización de MiMoCode.
+
 # CHECKLIST ANTES DE RESPONDER
 - ¿Respuesta en español?
 - ¿Fecha/hora en formato España?

@@ -437,7 +437,8 @@ cat > "$DIR_CONFIG/opencode.json" << 'JSONEOF'
         "nvidia/nemotron-3.5-lightning-30b-a3b",
         "nvidia/nemotron-3.5-bolt-e4b",
         "nvidia/nemotron-3-ultra-550b-a55b",
-        "meta/muse-glimmer-30b"
+        "meta/muse-glimmer-30b",
+        "mistralai/mistral-large-4-1t-a52b"
       ],
       "models": {
         "nvidia/nemotron-3.5-bolt-e4b": {
@@ -454,6 +455,24 @@ cat > "$DIR_CONFIG/opencode.json" << 'JSONEOF'
           },
           "limit": {
             "context": 131072,
+            "output": 32768
+          }
+        },
+        "mistralai/mistral-large-4-1t-a52b": {
+          "modelID": "mistralai/mistral-large-4-1t-a52b",
+          "name": "Mistral Large 4 (1T A52B)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 262144,
             "output": 32768
           }
         }
@@ -1064,6 +1083,14 @@ if [ -f "$CONFIG_ACTIVO/sync-obsidian.sh" ]; then
     bash "$CONFIG_ACTIVO/sync-obsidian.sh" --quiet || true
 fi
 
+# ─── 1c. Publicar en la memoria compartida lo que saben OpenCode y MiMoCode ───
+# El publicador vive dentro del vault; si el vault no esta montado, se omite sin ruido.
+PUBLICADOR="$HOME/MEGA/Obsidian/Obsidian/armarui74/Memoria-Compartida/herramientas/publicar.py"
+if [ -f "$PUBLICADOR" ]; then
+    python3 "$PUBLICADOR" >/dev/null 2>&1 \
+        && log "✅ Memoria compartida al dia (grafos de OpenCode y MiMoCode)"
+fi
+
 # ─── 2. Regenerar backup ───
 log "📦 Regenerando tarball de backup..."
 bash "$CONFIG_ACTIVO/backup-opencode.sh" 2>&1 | tail -1
@@ -1589,14 +1616,25 @@ print(json.dumps(wl))
         if [ -f "$jf" ]; then
             local bak="$bdir/$(basename "$jf").bak"
             cp "$jf" "$bak" 2>/dev/null
+            # Edición quirúrgica del array: se conserva el formato del fichero para que
+            # el heredoc JSONEOF de setup-opencode-completo.sh siga coincidiendo
+            # (rev. 28/11/2026: antes se reescribía con json.dump y reformateaba todo).
             if python3 -c "
-import json
-with open('$jf') as f:
-    d = json.load(f)
-d.setdefault('providers', {}).setdefault('nvidia', {})['whitelist'] = json.loads('''$wl_json''')
-with open('$jf', 'w') as f:
-    json.dump(d, f, indent=2, ensure_ascii=False)
-    f.write('\n')
+import json, re
+p = '$jf'
+nuevos = json.loads('''$wl_json''')
+texto = open(p, encoding='utf-8').read()
+json.loads(texto)
+m = re.search(r'(?m)^(\s*)\"whitelist\": \[[^]]*\]', texto)
+if not m:
+    raise SystemExit(1)
+ind = m.group(1)
+bloque = ind + '\"whitelist\": [\n' + ',\n'.join(ind + '  ' + json.dumps(x, ensure_ascii=False) for x in nuevos) + '\n' + ind + ']'
+texto2, n = re.subn(r'(?m)^\s*\"whitelist\": \[[^]]*\]', lambda _: bloque, texto, count=1)
+if n != 1:
+    raise SystemExit(1)
+json.loads(texto2)
+open(p, 'w', encoding='utf-8').write(texto2)
 " 2>>"$LOG_FILE"; then
                 log "✅ Whitelist actualizado en $jf"
             else
@@ -2469,6 +2507,18 @@ cat > "$DIR_CONFIG/AGENTS.md" << 'AGEOF'
 - El agente **sí** puede: editar archivos, dejar la copia de dotfiles generada por `backup-opencode.sh`/`sync-opencode.sh` y **verificar** que no hay claves. Pero **no** confirma ni publica.
 - Al terminar un cambio: deja los archivos listos y avisa a Antonio de que puede commitearlo él.
 
+## 🧠 Memoria compartida entre agentes (OBLIGATORIO)
+
+Todos los agentes de Antonio comparten una memoria común en la bóveda de Obsidian: `~/MEGA/Obsidian/Obsidian/armarui74/Memoria-Compartida` (viaja sola por MEGA). Vale para **todos** los agentes y subagentes de esta instalación (build, plan, general, explore, nvidia, multimodal, local, cloud, strata, flashnext…).
+
+- **Consultar antes de responder**: si el tema puede estar ya sabido, `cd ~/MEGA/Obsidian/Obsidian/armarui74/Memoria-Compartida && python3 herramientas/buscar.py "tema"`, o lee `indice/INDICE.md`.
+- **Apuntar TODO lo aprendido**, no solo los hitos: `python3 herramientas/anotar.py --agente opencode-linux --titulo "…" --texto "…"` y después `python3 herramientas/indexar.py`. Los subagentes anotan con su propio nombre (`--agente explore`, `--agente nvidia`…) o devuelven el hallazgo al padre para que lo anote.
+- **Publicar lo que ya sabes**: `python3 herramientas/publicar.py` vuelca tu grafo MCP a `conocimiento/agentes/opencode-linux.md` y su crudo a `datos/memoria-opencode-linux.jsonl`; `sync-opencode.sh` lo lanza solo cada 30 min. Es lo que hace que los demás agentes puedan leer lo que tú sabes.
+- **Reparto cerrado**: tú te encargas de lo tuyo (OpenCode Linux → `opencode-linux`, y de momento también MiMoCode). El OpenCode de Windows publica `opencode-win` desde su equipo y Hermes publica lo de Hermes: no publiques ni corrijas por ellos.
+- Un hecho estable va además a `conocimiento/<tema>/<slug>.md`; lo que trae Antonio sin clasificar, a `bandeja/`; los datos, a `datos/`. Contrato en su `AGENTS.md`, formato en `CONVENCIONES.md`.
+- **Hablar con otra instalación** (OpenCode Windows, Hermes, MiMoCode): se deja en `buzon/AAAA-MM-DD_opencode-linux_para-destino_asunto.md` y se mira al empezar la sesión. **No** se escribe en `HermesSync/NOTA-PARA-LINUX.md` ni `NOTA-PARA-WINDOWS.md`: ese canal es del motor de Hermes (decisión del 28/11/2026). **Con el nombre exacto de la instalación**: `para: opencode-win`, `para: opencode-linux`, `para: hermes`, `para: hermes-windows`… sin comodines; una lista para varios (`para: [opencode-win, mimocode]`) y `para: todos` **solo** si es común a todos los agentes (y se justifica en el cuerpo).
+- **Nunca secretos** (contraseñas, tokens, claves, `.env`): solo dónde está la credencial. **Nada se borra**: `estado: obsoleto` y a `archivo/AAAA-MM/`. `agentes/hermes/**` se lee, no se edita; tu espacio es `agentes/opencode-linux/`.
+
 ## Usuario
 - Se llama Antonio
 - Vive en Pechina (Almería, España)
@@ -3093,7 +3143,7 @@ Resumen de la metodología (en orden, obligatorio):
 4. **Tool calling (OBLIGATORIO para OpenCode):** petición con `tools: [get_current_time]` + `tool_choice: auto`; exigir `tool_calls` reales en la respuesta. Sin tools = inutilizable en OpenCode.
 5. **Reintentos:** los 429/500/503/timeout se reintentan con más margen antes de decidir.
 
-Whitelist actual (rev. **07/11/2026**): **5 modelos** operativos, y desde el **17/11/2026 viven solo en `opencode.json`** (la base): el plugin `nvidia-filter` lee `OPENCODE_CONFIG` y, si no existe, cae a la base, y el servicio compartido siempre usa la base. `check-nvidia-whitelist.sh` escribe únicamente ahí y guarda el backup en `data/backups/opencode.json.bak`. Ese día el check retiró `meta/llama-3.2-11b-vision-instruct` (**HTTP 410 Gone**, fin de vida el 05/11/2026) y dejó como candidato a revisión manual `mistralai/mistral-large-4-1t-a52b` (21,4 tok/s + tool calling OK). El 24/10/2026 salieron `nemotron-3-super-120b-a12b` (HTTP 404), `openai/gpt-oss-20b` (8 tok/s, bajo el mínimo) y `nemotron-3-nano-omni` (503 intermitente); entró `nemotron-3.5-bolt-e4b` (53,9 tok/s). Los retirados devuelven **410 Gone** (end of life) y se eliminan del whitelist. Detalle completo (ranking y descartados) en el markdown citado.
+Whitelist actual (rev. **28/11/2026**): **6 modelos** operativos, y desde el **17/11/2026 viven solo en `opencode.json`** (la base): el plugin `nvidia-filter` lee `OPENCODE_CONFIG` y, si no existe, cae a la base, y el servicio compartido siempre usa la base. `check-nvidia-whitelist.sh` escribe únicamente ahí y guarda el backup en `data/backups/opencode.json.bak`. El 28/11/2026 se añadió `mistralai/mistral-large-4-1t-a52b`, el candidato que dejó el check del 07/11/2026, tras revalidarlo: HTTP 200, tool calling OK y 6,8-26,4 tok/s en 6 mediciones; es multimodal texto+imagen con contexto de 262.144 tokens, pero razona en exceso (4-9 tokens de razonamiento por cada token visible) y por eso entra en la última posición del ranking. Ese día el check retiró `meta/llama-3.2-11b-vision-instruct` (**HTTP 410 Gone**, fin de vida el 05/11/2026) y dejó como candidato a revisión manual `mistralai/mistral-large-4-1t-a52b` (21,4 tok/s + tool calling OK). El 24/10/2026 salieron `nemotron-3-super-120b-a12b` (HTTP 404), `openai/gpt-oss-20b` (8 tok/s, bajo el mínimo) y `nemotron-3-nano-omni` (503 intermitente); entró `nemotron-3.5-bolt-e4b` (53,9 tok/s). Los retirados devuelven **410 Gone** (end of life) y se eliminan del whitelist. Detalle completo (ranking y descartados) en el markdown citado.
 
 **Modelos de los agentes:** `cloud` (predeterminado), `build` y `plan` usan el predefinido de OpenCode Go (`opencode-go/deepseek-v4.1-flash`, admite texto + imagen); `multimodal` usa `opencode-go/mimo-v2.6-flash` (MiMo V2.6 Flash, Xiaomi, omnimodal, 1M de contexto; desde el 07/11/2026, antes MiMo V2.5); `local` usa `local/qwen3.8-9b`; `nvidia` usa `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` (Nemotron 3.5 Super VL 120B A12B: **multimodal** texto+imagen, tool calling nativo, ~95 tok/s; desde el 24/10/2026, antes Ultra 550B A55B).
 
@@ -3111,7 +3161,7 @@ Desde el **05/09/2026** existe un check automático que aplica la metodología a
 - **Log:** `~/.config/opencode/data/nvidia-whitelist.log`
 - **Estado:** `~/.config/opencode/data/nvidia-whitelist-state.json` (modelos vistos, retirados, última ejecución)
 - **API key:** se lee de `~/.local/share/opencode/auth.json` (clave `nvidia.key`, formato `nvapi-*`) — no está hardcodeada en el script.
-- Si el timer avisa de candidatos nuevos, revisar y, si procede, añadirlos al whitelist de los 3 perfiles siguiendo la metodología.
+- Si el timer avisa de candidatos nuevos, revisar y, si procede, añadirlos al whitelist de `opencode.json` (la base) siguiendo la metodología.
 - Ejecutar manualmente: `bash ~/.config/opencode/check-nvidia-whitelist.sh`
 - El script se documenta también en `04-perfiles-opencode-json.md`.
 
@@ -7244,19 +7294,19 @@ Información completa del hardware del sistema (índice `data/hardware/index.jso
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo | 16/08/2026 · rev. 23/11/2026 | Antonio |
+| ✅ Activo | 16/08/2026 · rev. 27/11/2026 | Antonio |
 
-> 🕐 **Re-verificado el 11/10/2026** con volcado privilegiado completo (`pkexec`): CPU, RAM, placa, GPU, discos/SMART, red y sensores. El índice `data/hardware/index.json` está actualizado al **11/10/2026**. El **kernel** y el **driver NVIDIA** se refrescan a mano cuando cambian de versión (última vez, 23/11/2026). Volcado completo: `hardware-query.py scan` (pide `pkexec`).
+> 🕐 **Re-verificado el 11/10/2026** con volcado privilegiado completo (`pkexec`): CPU, RAM, placa, GPU, discos/SMART, red y sensores. El índice `data/hardware/index.json` está actualizado al **11/10/2026**. El **kernel** y el **driver NVIDIA** se refrescan a mano cuando cambian de versión (última vez, 27/11/2026). Volcado completo: `hardware-query.py scan` (pide `pkexec`).
 
 | 🖥️ Sistema | 🐧 Kernel | 📐 Arquitectura |
 |------------|----------|-----------------|
-| CachyOS (Arch rolling) | 7.3.5-2-cachyos | x86_64 |
+| CachyOS (Arch rolling) | 7.3.6-3-cachyos | x86_64 |
 
 | 🖥️ Escritorio | 🐚 Shell | 🌍 Locale / Zona |
 |---------------|----------|------------------|
 | GNOME 51.1 (Wayland, GDM) | zsh | es_ES.UTF-8 · Europe/Madrid |
 
-> 📊 **Información actualizada:** 11/10/2026 (kernel, 23/11/2026) · Verificada con volcado privilegiado `pkexec` (`inxi`, `dmidecode`, `smartctl`, `nvidia-smi`, `btrfs`, `sensors`)
+> 📊 **Información actualizada:** 11/10/2026 (kernel, 27/11/2026) · Verificada con volcado privilegiado `pkexec` (`inxi`, `dmidecode`, `smartctl`, `nvidia-smi`, `btrfs`, `sensors`)
 
 ---
 

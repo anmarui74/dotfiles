@@ -2005,4 +2005,6 @@ providers:
     stale_timeout_seconds: 300
     request_timeout_seconds: 600
 command_allowlist:
+  - Windows cmd destructive delete
   - script execution via -e/-c flag
+  - script execution via heredoc

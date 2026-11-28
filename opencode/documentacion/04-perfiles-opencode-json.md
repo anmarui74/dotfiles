@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 📁 Perfiles | 26/07/2026 · rev. 17/11/2026 | Antonio |
+| 📁 Perfiles | 26/07/2026 · rev. 28/11/2026 | Antonio |
 
 > Perfiles local / cloud / activo, MCPs y proveedores
 
@@ -481,7 +481,7 @@ Proveedores de modelos. Configurados:
 
 - **nvidia** (cloud, desde el **18/08/2026**):
   - **Modelo agente:** `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` (NVIDIA Nemotron 3.5 Super VL 120B A12B; desde el **24/10/2026**; antes Ultra 550B A55B)
-  - **Whitelist:** **5 modelos** operativos (rev. **07/11/2026**). El check quincenal de ese día retiró `meta/llama-3.2-11b-vision-instruct` (**HTTP 410 Gone**, fin de vida el 05/11/2026). Histórico: el 24/10/2026 salieron `nemotron-3-super-120b-a12b` (404), `openai/gpt-oss-20b` (8 tok/s) y `nemotron-3-nano-omni` (503); entró `nemotron-3.5-bolt-e4b`. Vive en `providers.nvidia.whitelist`: V2 **ignora** esta clave (no tiene equivalente V2) y la aplica el plugin `nvidia-filter`. Desde el **17/11/2026 la lista vive solo en `opencode.json`**: el plugin lee `OPENCODE_CONFIG` y cae a la base, y el servicio compartido siempre usa la base; `check-nvidia-whitelist.sh` escribe únicamente ahí (backup en `data/backups/opencode.json.bak`).
+  - **Whitelist:** **6 modelos** operativos (rev. **28/11/2026**). El check quincenal de ese día retiró `meta/llama-3.2-11b-vision-instruct` (**HTTP 410 Gone**, fin de vida el 05/11/2026). Histórico: el 24/10/2026 salieron `nemotron-3-super-120b-a12b` (404), `openai/gpt-oss-20b` (8 tok/s) y `nemotron-3-nano-omni` (503); entró `nemotron-3.5-bolt-e4b`. Vive en `providers.nvidia.whitelist`: V2 **ignora** esta clave (no tiene equivalente V2) y la aplica el plugin `nvidia-filter`. Desde el **17/11/2026 la lista vive solo en `opencode.json`**: el plugin lee `OPENCODE_CONFIG` y cae a la base, y el servicio compartido siempre usa la base; `check-nvidia-whitelist.sh` escribe únicamente ahí (backup en `data/backups/opencode.json.bak`).
   - **Parámetros:** `providers.nvidia.body` = `{temperature: 1, top_p: 0.95}`. ⚠️ V2 **descarta** `temperature`/`top_p` a nivel de agente; hay que ponerlos en el provider, el modelo o una variante.
   - **API Key:** `nvapi-*` (en `auth.json` de OpenCode)
   - **Endpoint:** `https://integrate.api.nvidia.com/v1`
@@ -502,7 +502,7 @@ Proveedores de modelos. Configurados:
 4. **Tool calling:** petición con `tools: [get_current_time]` y `tool_choice: auto`. Se exige que la respuesta contenga `tool_calls` reales.
 5. **Reintento de sobrecarga:** los que fallaron con timeout / 429 / 503 / 500 se reintentaron con más margen antes de decidir.
 
-**Resultado del ranking — revisión completa del 24/10/2026 (6 modelos):**
+**Resultado del ranking — revisión completa del 24/10/2026 (7 modelos, rev. 28/11/2026):**
 
 | # | Modelo | Velocidad | Tool calling | Veredicto |
 |---|--------|-----------|--------------|-----------|
@@ -512,11 +512,12 @@ Proveedores de modelos. Configurados:
 | 4 | `meta/llama-3.2-11b-vision-instruct` | 39,4 tok/s | ✅ | ⭐⭐⭐⭐ |
 | 5 | `nvidia/nemotron-3-ultra-550b-a55b` | 35,0 tok/s | ✅ | ⭐⭐⭐⭐ *(agente nvidia del 24/09 al 24/10/2026)* |
 | 6 | `meta/muse-glimmer-30b` | 11,1 tok/s | ✅ | ⭐⭐⭐ *(agente nvidia del 05/09 al 17/09/2026)* |
+| 7 | `mistralai/mistral-large-4-1t-a52b` | 6,8-26,4 tok/s | ✅ | ⭐⭐ *(añadido el 28/11/2026; multimodal texto+imagen, 262k; razona mucho)* |
 
 > ⚠️ **07/11/2026:** `meta/llama-3.2-11b-vision-instruct` devolvió **HTTP 410 Gone**
 > («reached its end of life on 2026-11-05») y se eliminó del whitelist
-> → quedan **5 modelos**. El mismo chequeo marcó como **candidato** `mistralai/mistral-large-4-1t-a52b`
-> (21,4 tok/s, tool calling OK), **pendiente de revisión manual** de Antonio.
+> → quedan **6 modelos**. El mismo chequeo marcó como **candidato** `mistralai/mistral-large-4-1t-a52b`
+> (21,4 tok/s, tool calling OK), **añadido al whitelist el 28/11/2026** tras revalidarlo.
 
 > 📊 **Metodología aplicada el 24/10/2026 a los 8 modelos de entonces + 1 candidato:** HTTP 200
 > real, generación de ~200 tokens para medir velocidad (mínimo 10 tok/s) y tool calling con
@@ -586,7 +587,7 @@ Esto dejaba inutilizables casi todos los modelos NVIDIA (muse-glimmer, los 4 nem
 | `opencode run --standalone --model nvidia/nvidia/nemotron-3-ultra-550b-a55b "di OK"` | ✅ responde `OK 👍` (exit 0) |
 | Intercepción del body real del provider `nvidia` (proxy local) | ✅ `prompt_cache_key`, `prompt_cache_retention`, `safety_identifier` y `store` **AUSENTES**; solo `messages`, `model`, `stream`, `stream_options`, `temperature`, `top_p` |
 
-> ✅ **Conclusión:** el bug está corregido y **operativo**. El whitelist NVIDIA (hoy **5 modelos**, rev. 07/11/2026) funciona sin el error de `prompt_cache_key`. Se retiró el vigilante `check-nvidia-prompt-cache.sh` + su timer/service systemd (17/09/2026).
+> ✅ **Conclusión:** el bug está corregido y **operativo**. El whitelist NVIDIA (hoy **6 modelos**, rev. 28/11/2026) funciona sin el error de `prompt_cache_key`. Se retiró el vigilante `check-nvidia-prompt-cache.sh` + su timer/service systemd (17/09/2026).
 
 > 🔧 **Truco de diagnóstico:** para interceptar las peticiones del provider `nvidia` built-in basta con `providers.nvidia.settings.baseURL` apuntando a un proxy local. El path de `prompts/` se resuelve relativo al directorio del archivo indicado en `OPENCODE_CONFIG` (si el config está en `/tmp`, copiar `prompts/` allí o da `ConfigInvalidError`).
 

@@ -1,6 +1,6 @@
 {
   "_comentario": "Exportado desde el Hermes de Linux (cachyos) para el Hermes de Windows. Solo nombres de modelos: NINGUNA clave de API.",
-  "generado": "17/11/2026 14:18",
+  "generado": "28/11/2026 07:29",
   "origen": "linux-cachyos",
   "agente_por_defecto": {
     "modelo": "deepseek-v4.1-flash",
@@ -37,7 +37,8 @@
     "nvidia/nemotron-3.5-lightning-30b-a3b",
     "nvidia/nemotron-3.5-bolt-e4b",
     "nvidia/nemotron-3-ultra-550b-a55b",
-    "meta/muse-glimmer-30b"
+    "meta/muse-glimmer-30b",
+    "mistralai/mistral-large-4-1t-a52b"
   ],
   "notas": [
     "aliases -> hermes config set model.aliases.<nombre> <modelo> --force",

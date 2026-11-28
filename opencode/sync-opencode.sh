@@ -111,6 +111,14 @@ if [ -f "$CONFIG_ACTIVO/sync-obsidian.sh" ]; then
     bash "$CONFIG_ACTIVO/sync-obsidian.sh" --quiet || true
 fi
 
+# ─── 1c. Publicar en la memoria compartida lo que saben OpenCode y MiMoCode ───
+# El publicador vive dentro del vault; si el vault no esta montado, se omite sin ruido.
+PUBLICADOR="$HOME/MEGA/Obsidian/Obsidian/armarui74/Memoria-Compartida/herramientas/publicar.py"
+if [ -f "$PUBLICADOR" ]; then
+    python3 "$PUBLICADOR" >/dev/null 2>&1 \
+        && log "✅ Memoria compartida al dia (grafos de OpenCode y MiMoCode)"
+fi
+
 # ─── 2. Regenerar backup ───
 log "📦 Regenerando tarball de backup..."
 bash "$CONFIG_ACTIVO/backup-opencode.sh" 2>&1 | tail -1

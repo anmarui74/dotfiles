@@ -8,7 +8,7 @@ Guía completa del sistema de voz, modelos y herramientas.
 > 📁 Índice de todos los manuales de configuración de OpenCode
 > (`~/.config/opencode/documentacion/`).
 >
-> 📌 Versiones instaladas (23/11/2026): `opencode 2.3.2-1.1` (pacman) · `strata 0.2.15` (control `0.1.61`, motor `0.1.60`).
+> 📌 Versiones instaladas (27/11/2026): `opencode 2.4.2-1.1` (pacman) · `strata 0.2.15` (control `0.1.61`, motor `0.1.60`).
 
 ---
 

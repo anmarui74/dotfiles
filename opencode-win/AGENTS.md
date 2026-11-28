@@ -3,15 +3,44 @@ Instrucciones, procedimientos y recuperación del setup de OpenCode en este equi
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo | 23/10/2026 · rev. 22/11/2026 | Antonio |
+| ✅ Activo | 23/10/2026 · rev. 27/11/2026 | Antonio |
 
 > Documento que OpenCode carga al inicio de cada sesión en Windows. Las reglas de formato de
 > manuales, los procedimientos de backup y la recuperación del grafo están aquí.
 
 ---
 
+<!-- MEMORIA-COMPARTIDA:INICIO -->
+## 🧠 Memoria compartida entre agentes (OBLIGATORIO)
+
+Todos los agentes de Antonio comparten una memoria común en la bóveda de Obsidian:
+`C:\Users\anmarui74\MEGA\Obsidian\Obsidian\armarui74\Memoria-Compartida` (viaja sola por MEGA). Vale
+para **todos** los agentes y subagentes de esta instalación.
+
+- **Consultar antes de responder**: si el tema puede estar ya sabido, desde esa carpeta ejecuta
+  `python herramientas/buscar.py "tema"`, o lee `indice/INDICE.md`.
+- **Apuntar TODO lo aprendido**, no solo los hitos:
+  `python herramientas/anotar.py --agente opencode-win --titulo "…" --texto "…"` y después
+  `python herramientas/indexar.py`. Los subagentes anotan con su propio nombre o devuelven el
+  hallazgo al padre para que lo anote.
+- **Publicar lo que ya sabe este equipo**: `python herramientas/publicar.py` vuelca el grafo MCP de
+  **este** OpenCode a `conocimiento/agentes/opencode-win.md` y su crudo a
+  `datos/memoria-opencode-win.jsonl`. El OpenCode de Linux publica `opencode` y el de Windows
+  `opencode-win`: cada uno el suyo, sin pisarse ni publicar por el otro.
+- Un hecho estable va además a `conocimiento/<tema>/<slug>.md`; lo que trae Antonio sin clasificar,
+  a `bandeja/`; los datos, a `datos/`. Contrato en su `AGENTS.md`, formato en `CONVENCIONES.md`.
+- **Nunca secretos** (contraseñas, tokens, claves, `.env`): solo dónde está la credencial. **Nada se
+  borra**: `estado: obsoleto` y a `archivo/AAAA-MM/`. `agentes/hermes/**` y `agentes/opencode/**` se
+  leen, no se editan; tu espacio es `agentes/opencode-win/`. `indice/` no se edita a mano.
+- Si la carpeta no está en este equipo: no inventar contenido; avisar a Antonio y dejar constancia
+  en `D:\HermesSync\NOTA-PARA-LINUX.md`.
+<!-- MEMORIA-COMPARTIDA:FIN -->
+
+---
+
 ## 📑 Índice
 
+0. [🧠 Memoria compartida entre agentes (OBLIGATORIO)](#memoria-compartida-entre-agentes-obligatorio)
 1. [👤 Usuario](#usuario)
 2. [🗣️ Idioma](#idioma)
 3. [📐 Formato](#formato)

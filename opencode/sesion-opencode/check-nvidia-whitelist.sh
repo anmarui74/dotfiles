@@ -261,14 +261,25 @@ print(json.dumps(wl))
         if [ -f "$jf" ]; then
             local bak="$bdir/$(basename "$jf").bak"
             cp "$jf" "$bak" 2>/dev/null
+            # Edición quirúrgica del array: se conserva el formato del fichero para que
+            # el heredoc JSONEOF de setup-opencode-completo.sh siga coincidiendo
+            # (rev. 28/11/2026: antes se reescribía con json.dump y reformateaba todo).
             if python3 -c "
-import json
-with open('$jf') as f:
-    d = json.load(f)
-d.setdefault('providers', {}).setdefault('nvidia', {})['whitelist'] = json.loads('''$wl_json''')
-with open('$jf', 'w') as f:
-    json.dump(d, f, indent=2, ensure_ascii=False)
-    f.write('\n')
+import json, re
+p = '$jf'
+nuevos = json.loads('''$wl_json''')
+texto = open(p, encoding='utf-8').read()
+json.loads(texto)
+m = re.search(r'(?m)^(\s*)\"whitelist\": \[[^]]*\]', texto)
+if not m:
+    raise SystemExit(1)
+ind = m.group(1)
+bloque = ind + '\"whitelist\": [\n' + ',\n'.join(ind + '  ' + json.dumps(x, ensure_ascii=False) for x in nuevos) + '\n' + ind + ']'
+texto2, n = re.subn(r'(?m)^\s*\"whitelist\": \[[^]]*\]', lambda _: bloque, texto, count=1)
+if n != 1:
+    raise SystemExit(1)
+json.loads(texto2)
+open(p, 'w', encoding='utf-8').write(texto2)
 " 2>>"$LOG_FILE"; then
                 log "✅ Whitelist actualizado en $jf"
             else

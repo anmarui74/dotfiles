@@ -3,7 +3,7 @@ Cronología técnica de la migración V1 → V2, vigilantes retirados y decision
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo (archivo histórico) | 24/10/2026 · rev. 23/11/2026 | Antonio |
+| ✅ Activo (archivo histórico) | 24/10/2026 · rev. 27/11/2026 | Antonio |
 
 > Este documento nace el 24/10/2026 al adelgazar `AGENTS.md` (731 → ~450 líneas):
 > la cronología se movió aquí para no inyectarla en cada petición. `AGENTS.md`
@@ -21,7 +21,7 @@ Cronología técnica de la migración V1 → V2, vigilantes retirados y decision
 
 ## Migración V1 → V2
 
-Antonio migró el **16/09/2026** de OpenCode V1 (1.18.x) a **V2** (2.3.0 a fecha 16/11/2026). Cambios que afectaron a esta configuración:
+Antonio migró el **16/09/2026** de OpenCode V1 (1.18.x) a **V2** (2.3.0 el 16/11/2026, **2.4.2 el 27/11/2026**). Cambios que afectaron a esta configuración:
 
 | Tema | Antes (V1) | Ahora (V2) |
 |---|---|---|
@@ -106,6 +106,13 @@ Antonio migró el **16/09/2026** de OpenCode V1 (1.18.x) a **V2** (2.3.0 a fecha
   (14/10 y 10/11/2026) y el seguimiento abierto es
   [#65522](https://github.com/anomalyco/opencode/issues/65522) (22/11/2026) y
   [#54192](https://github.com/anomalyco/opencode/issues/54192). La API sigue siendo la fuente fiable.
+- **27/11/2026 · actualización a `opencode 2.4.2-1.1` (pacman).** Verificación tras la actualización:
+  `check-setup-completo.sh` en verde (heredocs 59/59 y «SE PUEDE HACER EL BACKUP»), configuración
+  intacta (5 MCP, 5 modelos en el whitelist NVIDIA, `strata 0.2.15`). **El bug de `opencode mcp list`
+  ya está arreglado**: en 2.4.2 lista los **5 servidores como `connected`**
+  (`context7`, `fetch`, `filesystem`, `memory`, `sequential_thinking`), así que deja de ser necesario
+  consultar la API para saber qué MCP hay activos. Kernel de referencia en esa fecha:
+  `7.3.6-3-cachyos`.
 
 ---
 
