@@ -114,12 +114,7 @@ impl Default for Config {
                     exclude_patterns: vec![],
                 },
                 SourceConfig {
-                    path: home.join("start-lmstudio.sh"),
-                    include_hidden: true,
-                    exclude_patterns: vec![],
-                },
-                SourceConfig {
-                    path: home.join("system-info.sh"),
+                    path: home.join("modelos_ia"),
                     include_hidden: true,
                     exclude_patterns: vec![],
                 },

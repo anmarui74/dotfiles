@@ -16,8 +16,6 @@ ORIGENES = [
     "/home/antonio/Vídeos",
     "/home/antonio/Cursos informatica",
     "/home/antonio/Varios Linux",
-    "/home/antonio/start-lmstudio.sh",
-    "/home/antonio/system-info.sh",
     "/home/antonio/modelos_ia",
 ]
 

@@ -41,8 +41,8 @@ directorios personales de Antonio hacia **dos discos**:
 | **MyCloud** (WD, SMB) | Espejo nube "machacar" | Copia, sobrescribe y borra según el home (**sin root**, vía CIFS + rsync) |
 
 Las **fuentes** son: `Config`, `Documentos`, `Descargas`, `Imágenes`, `Vídeos`,
-`Cursos informatica`, `Varios Linux`, `modelos_ia`, `start-lmstudio.sh` y
-`system-info.sh` (todos con archivos ocultos incluidos).
+`Cursos informatica`, `Varios Linux` y `modelos_ia` (todos con archivos ocultos
+incluidos).
 
 Tiene **dos modos complementarios**:
 
@@ -1364,8 +1364,8 @@ debounce_ms = 1000
 recursive = true
 ```
 
-> Nota: la config real de Antonio incluye además las fuentes `Cursos informatica`,
-> `Varios Linux`, `modelos_ia`, `start-lmstudio.sh` y `system-info.sh`, y los
+> Nota: la config real de Antonio añade a este ejemplo las fuentes `Cursos informatica`
+> y `Varios Linux`, y los
 > espejos planos `SEAGATE` (local en `/mnt/seagate/Linux`, sin root) y
 > `NUBE-antonio`/`NUBE-public` (nube SMB, sin root).
 
