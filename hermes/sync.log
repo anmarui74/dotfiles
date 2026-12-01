@@ -3472,3 +3472,255 @@ rsync error: some files/attrs were not transferred (see previous errors) (code 2
 [28/11/2026 17:10:11] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
 [28/11/2026 17:10:11] ✅ Archivos sincronizados
 [28/11/2026 17:10:11] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[28/11/2026 17:10:15] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261128-171011.tar.gz
+[28/11/2026 17:10:15] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[28/11/2026 17:10:15] ─────────────────────────────────────
+[28/11/2026 17:38:56] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[28/11/2026 17:38:56] ✅ Archivos sincronizados
+[28/11/2026 17:38:56] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[28/11/2026 17:39:00] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261128-173856.tar.gz
+[28/11/2026 17:39:00] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[28/11/2026 17:39:00] ─────────────────────────────────────
+[28/11/2026 18:08:56] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[28/11/2026 18:08:56] ✅ Archivos sincronizados
+[28/11/2026 18:08:56] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[28/11/2026 18:09:00] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261128-180856.tar.gz
+[28/11/2026 18:09:00] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[28/11/2026 18:09:00] ─────────────────────────────────────
+[28/11/2026 18:39:08] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[28/11/2026 18:39:08] ✅ Archivos sincronizados
+[28/11/2026 18:39:08] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[28/11/2026 18:39:12] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261128-183908.tar.gz
+[28/11/2026 18:39:12] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[28/11/2026 18:39:12] ─────────────────────────────────────
+[28/11/2026 19:09:56] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[28/11/2026 19:09:56] ✅ Archivos sincronizados
+[28/11/2026 19:09:56] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[28/11/2026 19:10:00] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261128-190956.tar.gz
+[28/11/2026 19:10:00] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[28/11/2026 19:10:00] ─────────────────────────────────────
+[28/11/2026 19:40:08] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[28/11/2026 19:40:08] ✅ Archivos sincronizados
+[28/11/2026 19:40:08] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[28/11/2026 19:40:11] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261128-194008.tar.gz
+[28/11/2026 19:40:11] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[28/11/2026 19:40:11] ─────────────────────────────────────
+[28/11/2026 20:10:56] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[28/11/2026 20:10:56] ✅ Archivos sincronizados
+[28/11/2026 20:10:56] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[28/11/2026 20:11:00] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261128-201056.tar.gz
+[28/11/2026 20:11:00] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[28/11/2026 20:11:00] ─────────────────────────────────────
+[28/11/2026 20:41:08] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[28/11/2026 20:41:08] ✅ Archivos sincronizados
+[28/11/2026 20:41:08] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[28/11/2026 20:41:12] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261128-204108.tar.gz
+[28/11/2026 20:41:12] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[28/11/2026 20:41:12] ─────────────────────────────────────
+[28/11/2026 21:11:56] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[28/11/2026 21:11:56] ✅ Archivos sincronizados
+[28/11/2026 21:11:56] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[28/11/2026 21:12:00] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261128-211156.tar.gz
+[28/11/2026 21:12:00] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[28/11/2026 21:12:00] ─────────────────────────────────────
+[28/11/2026 21:41:56] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[28/11/2026 21:41:56] ✅ Archivos sincronizados
+[28/11/2026 21:41:56] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[28/11/2026 21:42:00] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261128-214156.tar.gz
+[28/11/2026 21:42:00] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[28/11/2026 21:42:00] ─────────────────────────────────────
+[29/11/2026 13:17:23] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[29/11/2026 13:17:24] ✅ Archivos sincronizados
+[29/11/2026 13:17:24] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[29/11/2026 13:17:27] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261129-131724.tar.gz
+[29/11/2026 13:17:27] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[29/11/2026 13:17:27] ─────────────────────────────────────
+[29/11/2026 13:47:52] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[29/11/2026 13:47:52] ✅ Archivos sincronizados
+[29/11/2026 13:47:52] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[29/11/2026 13:47:55] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261129-134752.tar.gz
+[29/11/2026 13:47:55] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[29/11/2026 13:47:55] ─────────────────────────────────────
+[29/11/2026 14:17:52] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[29/11/2026 14:17:52] ✅ Archivos sincronizados
+[29/11/2026 14:17:52] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[29/11/2026 14:17:55] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261129-141752.tar.gz
+[29/11/2026 14:17:55] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[29/11/2026 14:17:55] ─────────────────────────────────────
+[29/11/2026 14:48:20] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[29/11/2026 14:48:20] ✅ Archivos sincronizados
+[29/11/2026 14:48:20] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[29/11/2026 14:48:24] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261129-144820.tar.gz
+[29/11/2026 14:48:24] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[29/11/2026 14:48:24] ─────────────────────────────────────
+[29/11/2026 15:18:20] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[29/11/2026 15:18:20] ✅ Archivos sincronizados
+[29/11/2026 15:18:20] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[29/11/2026 15:18:24] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261129-151820.tar.gz
+[29/11/2026 15:18:24] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[29/11/2026 15:18:24] ─────────────────────────────────────
+[29/11/2026 15:48:20] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[29/11/2026 15:48:20] ✅ Archivos sincronizados
+[29/11/2026 15:48:20] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[29/11/2026 15:48:24] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261129-154820.tar.gz
+[29/11/2026 15:48:24] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[29/11/2026 15:48:24] ─────────────────────────────────────
+[30/11/2026 20:00:05] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[30/11/2026 20:00:05] ✅ Archivos sincronizados
+[30/11/2026 20:00:05] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[30/11/2026 20:00:09] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261130-200005.tar.gz
+[30/11/2026 20:00:09] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[30/11/2026 20:00:09] ─────────────────────────────────────
+[30/11/2026 20:30:05] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[30/11/2026 20:30:05] ✅ Archivos sincronizados
+[30/11/2026 20:30:05] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[30/11/2026 20:30:09] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261130-203005.tar.gz
+[30/11/2026 20:30:09] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[30/11/2026 20:30:09] ─────────────────────────────────────
+[30/11/2026 21:00:05] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[30/11/2026 21:00:05] ✅ Archivos sincronizados
+[30/11/2026 21:00:05] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[30/11/2026 21:00:09] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261130-210005.tar.gz
+[30/11/2026 21:00:09] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[30/11/2026 21:00:09] ─────────────────────────────────────
+[30/11/2026 21:30:08] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[30/11/2026 21:30:08] ✅ Archivos sincronizados
+[30/11/2026 21:30:08] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[30/11/2026 21:30:12] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261130-213008.tar.gz
+[30/11/2026 21:30:12] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[30/11/2026 21:30:12] ─────────────────────────────────────
+[30/11/2026 22:00:08] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[30/11/2026 22:00:08] ✅ Archivos sincronizados
+[30/11/2026 22:00:08] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[30/11/2026 22:00:12] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261130-220008.tar.gz
+[30/11/2026 22:00:12] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[30/11/2026 22:00:12] ─────────────────────────────────────
+[30/11/2026 22:30:57] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[30/11/2026 22:30:57] ✅ Archivos sincronizados
+[30/11/2026 22:30:57] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[30/11/2026 22:31:01] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261130-223057.tar.gz
+[30/11/2026 22:31:01] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[30/11/2026 22:31:01] ─────────────────────────────────────
+[30/11/2026 23:01:05] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[30/11/2026 23:01:05] ✅ Archivos sincronizados
+[30/11/2026 23:01:05] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[30/11/2026 23:01:09] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261130-230105.tar.gz
+[30/11/2026 23:01:09] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[30/11/2026 23:01:09] ─────────────────────────────────────
+[30/11/2026 23:31:05] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[30/11/2026 23:31:05] ✅ Archivos sincronizados
+[30/11/2026 23:31:05] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[30/11/2026 23:31:09] ❌ BACKUP NO CONFORME: el espejo del vault de Obsidian no se actualizó (¿MEGA sin montar?) (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ❌ el vault de Obsidian no está disponible (¿MEGA sin montar?)
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (128 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261130-233105.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261130-233105.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261130-233105-restore.sh
+   
+   ❌❌❌ BACKUP HECHO, PERO EL ESPEJO DE OBSIDIAN NO ESTÁ AL DÍA. ❌❌❌
+[01/12/2026 18:20:41] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[01/12/2026 18:20:41] ✅ Archivos sincronizados
+[01/12/2026 18:20:41] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[01/12/2026 18:20:45] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-182041.tar.gz
+[01/12/2026 18:20:45] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[01/12/2026 18:20:45] ─────────────────────────────────────
+[01/12/2026 18:50:41] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[01/12/2026 18:50:41] ✅ Archivos sincronizados
+[01/12/2026 18:50:41] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[01/12/2026 18:50:45] ❌ BACKUP NO CONFORME: DOCUMENTACIÓN DESFASADA respecto a la config viva (corrige AGENTS.md y sus copias) (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+         - whitelist NVIDIA de opencode.json != export de Windows
+      
+         (144 comprobaciones correctas)
+      ❌ la documentación NO refleja la configuración viva (corrige AGENTS.md y repite)
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-185041.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-185041.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261201-185041-restore.sh
+   
+   ❌❌❌ BACKUP HECHO, PERO LA DOCUMENTACIÓN NO REFLEJA LA CONFIG VIVA. ❌❌❌
+[01/12/2026 18:57:08] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[01/12/2026 18:57:08] ✅ Archivos sincronizados
+[01/12/2026 18:57:08] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[01/12/2026 18:57:12] ❌ BACKUP NO CONFORME: DOCUMENTACIÓN DESFASADA respecto a la config viva (corrige AGENTS.md y sus copias) (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+         - whitelist NVIDIA de opencode.json != export de Windows
+      
+         (144 comprobaciones correctas)
+      ❌ la documentación NO refleja la configuración viva (corrige AGENTS.md y repite)
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-185708.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-185708.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261201-185708-restore.sh
+   
+   ❌❌❌ BACKUP HECHO, PERO LA DOCUMENTACIÓN NO REFLEJA LA CONFIG VIVA. ❌❌❌
+[01/12/2026 19:20:41] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[01/12/2026 19:20:41] ✅ Archivos sincronizados
+[01/12/2026 19:20:41] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[01/12/2026 19:20:45] ❌ BACKUP NO CONFORME: DOCUMENTACIÓN DESFASADA respecto a la config viva (corrige AGENTS.md y sus copias) (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+         - whitelist NVIDIA de opencode.json != export de Windows
+      
+         (144 comprobaciones correctas)
+      ❌ la documentación NO refleja la configuración viva (corrige AGENTS.md y repite)
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-192041.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-192041.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261201-192041-restore.sh
+   
+   ❌❌❌ BACKUP HECHO, PERO LA DOCUMENTACIÓN NO REFLEJA LA CONFIG VIVA. ❌❌❌
+[01/12/2026 19:50:42] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[01/12/2026 19:50:42] ✅ Archivos sincronizados
+[01/12/2026 19:50:42] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[01/12/2026 19:50:46] ❌ BACKUP NO CONFORME: DOCUMENTACIÓN DESFASADA respecto a la config viva (corrige AGENTS.md y sus copias) (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+         - whitelist NVIDIA de opencode.json != export de Windows
+      
+         (144 comprobaciones correctas)
+      ❌ la documentación NO refleja la configuración viva (corrige AGENTS.md y repite)
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-195042.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-195042.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261201-195042-restore.sh
+   
+   ❌❌❌ BACKUP HECHO, PERO LA DOCUMENTACIÓN NO REFLEJA LA CONFIG VIVA. ❌❌❌
+[01/12/2026 20:20:43] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[01/12/2026 20:20:43] ✅ Archivos sincronizados
+[01/12/2026 20:20:43] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[01/12/2026 20:20:47] ❌ BACKUP NO CONFORME: DOCUMENTACIÓN DESFASADA respecto a la config viva (corrige AGENTS.md y sus copias) (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+         - whitelist NVIDIA de opencode.json != export de Windows
+      
+         (144 comprobaciones correctas)
+      ❌ la documentación NO refleja la configuración viva (corrige AGENTS.md y repite)
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-202043.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-202043.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261201-202043-restore.sh
+   
+   ❌❌❌ BACKUP HECHO, PERO LA DOCUMENTACIÓN NO REFLEJA LA CONFIG VIVA. ❌❌❌
+[01/12/2026 20:43:45] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[01/12/2026 20:43:45] ✅ Archivos sincronizados
+[01/12/2026 20:43:45] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[01/12/2026 20:43:49] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-204345.tar.gz
+[01/12/2026 20:43:49] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[01/12/2026 20:43:49] ─────────────────────────────────────
+[01/12/2026 20:50:44] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[01/12/2026 20:50:44] ✅ Archivos sincronizados
+[01/12/2026 20:50:44] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[01/12/2026 20:50:48] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-205044.tar.gz
+[01/12/2026 20:50:48] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[01/12/2026 20:50:48] ─────────────────────────────────────
+[01/12/2026 21:21:41] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[01/12/2026 21:21:41] ✅ Archivos sincronizados
+[01/12/2026 21:21:41] 📦 Regenerando tarball y verificando esquema, espejo y documentación...

@@ -3,7 +3,7 @@ Perfiles global, local y cloud, agentes, MCPs y proveedores en OpenCode V2
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo (V2 · OpenCode 2.3.2 · 3 perfiles) | 10/09/2026 · rev. 22/11/2026 | Antonio |
+| ✅ Activo (V2 · OpenCode 2.4.3 · 3 perfiles) | 10/09/2026 · rev. 22/11/2026 | Antonio |
 
 > Config activa en `C:\Users\anmarui74\.config\opencode\`. Los perfiles usan la **sintaxis canónica V2** (`agents`, `providers`, `permissions`, `mcp.servers`) y se activan por lanzador con `OPENCODE_CONFIG_DIR` + `--standalone`.
 
@@ -29,7 +29,7 @@ Perfiles global, local y cloud, agentes, MCPs y proveedores en OpenCode V2
 
 ## Descripción general
 
-OpenCode **V2 (2.3.2)** no soporta `OPENCODE_CONFIG`: la configuración se resuelve por **directorios** — `%ProgramData%\opencode` (sistema), `~\.config\opencode` (global) y los `opencode.json(c)` del árbol del proyecto, fusionados por precedencia. Para usar un perfil alternativo se apunta la variable **`OPENCODE_CONFIG_DIR`** al directorio que contiene su `opencode.jsonc` y se arranca el CLI con **`--standalone`** (servidor privado). Sin `--standalone` el proceso se conecta al **servidor en segundo plano** ya arrancado y usa la config de *ese* servidor, ignorando la variable.
+OpenCode **V2 (2.4.3)** no soporta `OPENCODE_CONFIG`: la configuración se resuelve por **directorios** — `%ProgramData%\opencode` (sistema), `~\.config\opencode` (global) y los `opencode.json(c)` del árbol del proyecto, fusionados por precedencia. Para usar un perfil alternativo se apunta la variable **`OPENCODE_CONFIG_DIR`** al directorio que contiene su `opencode.jsonc` y se arranca el CLI con **`--standalone`** (servidor privado). Sin `--standalone` el proceso se conecta al **servidor en segundo plano** ya arrancado y usa la config de *ese* servidor, ignorando la variable.
 
 Hay **tres archivos** en `C:\Users\anmarui74\.config\opencode\`, todos en formato V2:
 
@@ -47,7 +47,7 @@ Cada perfil se activa con **su propia función de PowerShell**, que prepara un d
 | `ocv-local` | `opencode-local.json` | `%USERPROFILE%\.config\opencode-profiles\local` | `local` (Qwen local) | ✅ Carga modelo | 3 esenciales | ✅ |
 | `ocv-cloud` | `opencode-cloud.json` | `%USERPROFILE%\.config\opencode-profiles\cloud` | `cloud` | ❌ No carga | Todos (5) | ✅ |
 
-Cada directorio de perfil contiene su `opencode.jsonc` (copia del JSON canónico, refrescada en cada arranque), `tui.json` y `cli.json` (barra lateral propia y plugin de voz con sus atajos, `Ctrl+Q` incluido), y **junctions** a `plugins\`, `voice\`, `scripts\`, `prompts\`, `data\` y `node_modules\` del directorio global.
+Cada directorio de perfil contiene su `opencode.jsonc` (**fusión de la base + el JSON canónico del perfil**, regenerada en cada arranque), `tui.json` y `cli.json` (barra lateral propia y plugin de voz con sus atajos, `Ctrl+Q` incluido), y **junctions** a `plugins\`, `voice\`, `scripts\`, `prompts\`, `data\` y `node_modules\` del directorio global.
 
 > 🔄 **Cambio del 03/10/2026:** la V1 de escritorio (winget) se sustituyó por la **app de escritorio V2** (NSIS desde `opencode.ai/download`, instalada en `%LOCALAPPDATA%\Programs\ai.opencode.desktop`). Al aceptar esquema V2, se unificaron los tres perfiles en V2 y se añadió `lsp` a todos (comando Python corregido a `basedpyright`).
 
@@ -84,15 +84,15 @@ Cada directorio de perfil contiene su `opencode.jsonc` (copia del JSON canónico
   },
   "providers": {
     "nvidia": {
-      "whitelist": [
-        "meta/muse-glimmer-30b",
-        "minimaxai/minimax-m3.1-flash",
-        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
-        "nvidia/nemotron-3-ultra-550b-a55b",
-        "nvidia/nemotron-3.5-bolt-e4b",
-        "nvidia/nemotron-3.5-lightning-30b-a3b",
-        "nvidia/nemotron-3.5-super-vl-120b-a12b"
-      ],
+      "models": {
+        "meta/muse-glimmer-30b": {},
+        "minimaxai/minimax-m3.1-flash": {},
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": {},
+        "nvidia/nemotron-3-ultra-550b-a55b": {},
+        "nvidia/nemotron-3.5-bolt-e4b": {},
+        "nvidia/nemotron-3.5-lightning-30b-a3b": {},
+        "nvidia/nemotron-3.5-super-vl-120b-a12b": {}
+      },
       "settings": { "timeout": 600000, "chunkTimeout": 60000 },
       "body": { "temperature": 1, "top_p": 0.95 }
     },
@@ -133,13 +133,12 @@ Cada directorio de perfil contiene su `opencode.jsonc` (copia del JSON canónico
     "c":          { "command": ["npx", "-y", "clangd"],                                "extensions": [".c", ".h"] },
     "cpp":        { "command": ["npx", "-y", "clangd"],                                "extensions": [".cpp", ".hpp", ".cc", ".cxx"] }
   },
-  "compaction":   { "auto": true, "buffer": "40%" },
-  "tool_output":  { "max_lines": 400, "max_bytes": 8192 },
-  "experimental": { "background_compaction": true }
+  "compaction":   { "auto": true, "background": true, "buffer": "40%" },
+  "tool_output":  { "max_lines": 400, "max_bytes": 8192 }
 }
 ```
 
-> 🧠 **Compactación y contexto (ajuste del 07/11/2026):** `compaction.buffer: "40%"` deja libre el 40 % de la ventana antes de compactar; `tool_output.max_lines: 400` / `max_bytes: 8192` frenan el crecimiento del contexto sin perder información (la salida completa queda en disco); `experimental.background_compaction: true` escribe el resumen en segundo plano sin pausar la sesión. Detalle en `nota-para-windows-ajuste-contexto.md`.
+> 🧠 **Compactación y contexto (ajuste del 07/11/2026, actualizado a 2.4.3):** `compaction.buffer: "40%"` deja libre el 40 % de la ventana antes de compactar; `tool_output.max_lines: 400` / `max_bytes: 8192` frenan el crecimiento del contexto sin perder información (la salida completa queda en disco); `compaction.background: true` escribe el resumen en segundo plano sin pausar la sesión. Desde OpenCode 2.4.3 la antigua `experimental.background_compaction` ya no existe en el esquema. Detalle en `nota-para-windows-ajuste-contexto.md`.
 
 ---
 
@@ -147,7 +146,7 @@ Cada directorio de perfil contiene su `opencode.jsonc` (copia del JSON canónico
 
 ### Archivo: `C:\Users\anmarui74\.config\opencode\opencode-local.json`
 
-Perfil para `ocv` / `ocv-local`. Solo contiene **lo que difiere** de la base: el agente por defecto, el modelo y los MCPs esenciales.
+Perfil para `ocv` / `ocv-local`. Solo contiene **lo que difiere** de la base: el agente por defecto, el modelo y los MCPs esenciales. `Initialize-OcvProfileDir` lo fusiona con la base en cada arranque, porque OpenCode V2 no hereda la configuración global cuando se usa `OPENCODE_CONFIG_DIR`.
 
 ```jsonc
 {
@@ -228,7 +227,7 @@ Perfil para `ocv-cloud`. Bloquea los providers locales y desactiva el agente loc
 }
 ```
 
-El resto (proveedores y MCPs) se hereda de la base. Los agentes `nvidia` y `multimodal` se redeclaran igual que en la base para seguir disponibles en modo cloud.
+El resto (proveedores y MCPs) se hereda de la base **por la fusión que hace `Initialize-OcvProfileDir` en cada arranque** (V2 no hereda solo: el `opencode.jsonc` del perfil es la configuración completa). Los agentes `nvidia` y `multimodal` se redeclaran igual que en la base para seguir disponibles en modo cloud.
 
 ---
 
@@ -417,7 +416,7 @@ Configurados bajo `mcp.servers` (sintaxis V2). En Windows hay **5 MCPs**:
 
 ## LSP
 
-> ✅ **OpenCode V2 2.3.2 sí ejecuta servidores LSP** a través del bloque `lsp` de la configuración.
+> ✅ **OpenCode V2 2.4.3 sí ejecuta servidores LSP** a través del bloque `lsp` de la configuración.
 
 Los tres perfiles (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json`) declaran **11 servidores LSP** lanzados con `npx -y` (bajo demanda, sin instalación global):
 

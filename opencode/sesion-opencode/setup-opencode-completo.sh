@@ -433,12 +433,11 @@ cat > "$DIR_CONFIG/opencode.json" << 'JSONEOF'
   "providers": {
     "nvidia": {
       "whitelist": [
-        "nvidia/nemotron-3.5-super-vl-120b-a12b",
-        "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "mistralai/mistral-large-4-1t-a52b",
         "nvidia/nemotron-3.5-bolt-e4b",
-        "nvidia/nemotron-3-ultra-550b-a55b",
-        "meta/muse-glimmer-30b",
-        "mistralai/mistral-large-4-1t-a52b"
+        "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "nvidia/nemotron-3-ultra-550b-a55b"
       ],
       "models": {
         "nvidia/nemotron-3.5-bolt-e4b": {
@@ -1390,6 +1389,10 @@ API_URL="https://integrate.api.nvidia.com/v1"
 # opencode.json, y el servicio compartido siempre usa la base. Las copias del
 # whitelist en local/cloud eran inertes (rev. 17/11/2026).
 JSONS=("$CONFIG_DIR/opencode.json")
+# Instalador canónico: sus heredocs deben seguir coincidiendo con los ficheros vivos
+# (check-setup-completo.sh lo verifica y el backup se ABORTA si difieren). Como aquí
+# se reescribe opencode.json, tras cada cambio se re-embebe su heredoc.
+SETUP_FILE="$HOME/Config/opencode/sesion-opencode/setup-opencode-completo.sh"
 MIN_TOKENS_PER_SEC=10
 GENERATION_TOKENS=200
 MAX_NEW_MODELS_PER_RUN=10   # límite de modelos nuevos probados por ejecución
@@ -1597,6 +1600,46 @@ else: print(f'{ct/sec:.1f}')
 }
 
 # ------------------------------------------------------------
+# 5b. Re-embeder el JSON vivo en el heredoc del instalador
+# ------------------------------------------------------------
+# Sin esto, cualquier alta/baja del whitelist deja setup-opencode-completo.sh
+# desfasado y check-setup-completo.sh aborta el backup (pasó el 01/12/2026 con
+# la retirada de meta/muse-glimmer-30b).
+sync_setup_heredoc() {
+    local jf="$1"
+    [ -f "$SETUP_FILE" ] || { log "⚠️ Sin instalador canónico: no se re-embebe $jf"; return 0; }
+    python3 - "$SETUP_FILE" "$jf" << 'PYEOF' 2>>"$LOG_FILE"
+import os, sys
+setup, jf = sys.argv[1], sys.argv[2]
+delims = {'opencode.json': 'JSONEOF', 'opencode-local.json': 'LOCALEOF',
+          'opencode-cloud.json': 'CLOUDEOF'}
+delim = delims.get(os.path.basename(jf))
+if not delim:
+    raise SystemExit(0)
+texto = open(setup, encoding='utf-8').read()
+marca = "cat > \"$DIR_CONFIG/%s\" << '%s'\n" % (os.path.basename(jf), delim)
+i = texto.find(marca)
+if i < 0:
+    raise SystemExit(1)
+ini = i + len(marca)
+fin = texto.find("\n" + delim + "\n", ini)
+if fin < 0:
+    raise SystemExit(1)
+nuevo = open(jf, encoding='utf-8').read()
+if not nuevo.endswith('\n'):
+    nuevo += '\n'
+open(setup, 'w', encoding='utf-8').write(texto[:ini] + nuevo + texto[fin + 1:])
+PYEOF
+    local rc
+    rc=$?
+    if [ "$rc" -eq 0 ]; then
+        log "✅ Heredoc $jf re-embebido en setup-opencode-completo.sh"
+    else
+        log "⚠️ No se pudo re-embeder $jf en el instalador (revisar a mano)"
+    fi
+}
+
+# ------------------------------------------------------------
 # 6. Actualizar el whitelist en la base (opencode.json)
 # ------------------------------------------------------------
 update_whitelist() {
@@ -1637,6 +1680,7 @@ json.loads(texto2)
 open(p, 'w', encoding='utf-8').write(texto2)
 " 2>>"$LOG_FILE"; then
                 log "✅ Whitelist actualizado en $jf"
+                sync_setup_heredoc "$jf"
             else
                 log "❌ ERROR actualizando $jf (restaurando backup)"
                 cp "$bak" "$jf" 2>/dev/null
@@ -3143,7 +3187,7 @@ Resumen de la metodología (en orden, obligatorio):
 4. **Tool calling (OBLIGATORIO para OpenCode):** petición con `tools: [get_current_time]` + `tool_choice: auto`; exigir `tool_calls` reales en la respuesta. Sin tools = inutilizable en OpenCode.
 5. **Reintentos:** los 429/500/503/timeout se reintentan con más margen antes de decidir.
 
-Whitelist actual (rev. **28/11/2026**): **6 modelos** operativos, y desde el **17/11/2026 viven solo en `opencode.json`** (la base): el plugin `nvidia-filter` lee `OPENCODE_CONFIG` y, si no existe, cae a la base, y el servicio compartido siempre usa la base. `check-nvidia-whitelist.sh` escribe únicamente ahí y guarda el backup en `data/backups/opencode.json.bak`. El 28/11/2026 se añadió `mistralai/mistral-large-4-1t-a52b`, el candidato que dejó el check del 07/11/2026, tras revalidarlo: HTTP 200, tool calling OK y 6,8-26,4 tok/s en 6 mediciones; es multimodal texto+imagen con contexto de 262.144 tokens, pero razona en exceso (4-9 tokens de razonamiento por cada token visible) y por eso entra en la última posición del ranking. Ese día el check retiró `meta/llama-3.2-11b-vision-instruct` (**HTTP 410 Gone**, fin de vida el 05/11/2026) y dejó como candidato a revisión manual `mistralai/mistral-large-4-1t-a52b` (21,4 tok/s + tool calling OK). El 24/10/2026 salieron `nemotron-3-super-120b-a12b` (HTTP 404), `openai/gpt-oss-20b` (8 tok/s, bajo el mínimo) y `nemotron-3-nano-omni` (503 intermitente); entró `nemotron-3.5-bolt-e4b` (53,9 tok/s). Los retirados devuelven **410 Gone** (end of life) y se eliminan del whitelist. Detalle completo (ranking y descartados) en el markdown citado.
+Whitelist actual (rev. **01/12/2026**): **5 modelos** operativos, y desde el **17/11/2026 viven solo en `opencode.json`** (la base): el plugin `nvidia-filter` lee `OPENCODE_CONFIG` y, si no existe, cae a la base, y el servicio compartido siempre usa la base. `check-nvidia-whitelist.sh` escribe ahí, guarda el backup en `data/backups/opencode.json.bak` y **re-embebe el heredoc `JSONEOF` del instalador** (desde el 01/12/2026, para que el sync no aborte). El 01/12/2026 el chequeo retiró `meta/muse-glimmer-30b` (**HTTP 410 Gone**, fin de vida; era el agente NVIDIA del 05/09 al 17/09/2026). El 28/11/2026 se añadió `mistralai/mistral-large-4-1t-a52b`, el candidato que dejó el check del 07/11/2026, tras revalidarlo: HTTP 200, tool calling OK y 6,8-26,4 tok/s en 6 mediciones; es multimodal texto+imagen con contexto de 262.144 tokens, pero razona en exceso (4-9 tokens de razonamiento por cada token visible) y por eso entra en la última posición del ranking. Ese día el check retiró `meta/llama-3.2-11b-vision-instruct` (**HTTP 410 Gone**, fin de vida el 05/11/2026) y dejó como candidato a revisión manual `mistralai/mistral-large-4-1t-a52b` (21,4 tok/s + tool calling OK). El 24/10/2026 salieron `nemotron-3-super-120b-a12b` (HTTP 404), `openai/gpt-oss-20b` (8 tok/s, bajo el mínimo) y `nemotron-3-nano-omni` (503 intermitente); entró `nemotron-3.5-bolt-e4b` (53,9 tok/s). Los retirados devuelven **410 Gone** (end of life) y se eliminan del whitelist. Detalle completo (ranking y descartados) en el markdown citado.
 
 **Modelos de los agentes:** `cloud` (predeterminado), `build` y `plan` usan el predefinido de OpenCode Go (`opencode-go/deepseek-v4.1-flash`, admite texto + imagen); `multimodal` usa `opencode-go/mimo-v2.6-flash` (MiMo V2.6 Flash, Xiaomi, omnimodal, 1M de contexto; desde el 07/11/2026, antes MiMo V2.5); `local` usa `local/qwen3.8-9b`; `nvidia` usa `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` (Nemotron 3.5 Super VL 120B A12B: **multimodal** texto+imagen, tool calling nativo, ~95 tok/s; desde el 24/10/2026, antes Ultra 550B A55B).
 
@@ -7294,13 +7338,13 @@ Información completa del hardware del sistema (índice `data/hardware/index.jso
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo | 16/08/2026 · rev. 27/11/2026 | Antonio |
+| ✅ Activo | 16/08/2026 · rev. 01/12/2026 | Antonio |
 
-> 🕐 **Re-verificado el 11/10/2026** con volcado privilegiado completo (`pkexec`): CPU, RAM, placa, GPU, discos/SMART, red y sensores. El índice `data/hardware/index.json` está actualizado al **11/10/2026**. El **kernel** y el **driver NVIDIA** se refrescan a mano cuando cambian de versión (última vez, 27/11/2026). Volcado completo: `hardware-query.py scan` (pide `pkexec`).
+> 🕐 **Re-verificado el 11/10/2026** con volcado privilegiado completo (`pkexec`): CPU, RAM, placa, GPU, discos/SMART, red y sensores. El índice `data/hardware/index.json` está actualizado al **11/10/2026**. El **kernel** y el **driver NVIDIA** se refrescan a mano cuando cambian de versión (última vez, 01/12/2026). Volcado completo: `hardware-query.py scan` (pide `pkexec`).
 
 | 🖥️ Sistema | 🐧 Kernel | 📐 Arquitectura |
 |------------|----------|-----------------|
-| CachyOS (Arch rolling) | 7.3.6-3-cachyos | x86_64 |
+| CachyOS (Arch rolling) | 7.3.7-1-cachyos | x86_64 |
 
 | 🖥️ Escritorio | 🐚 Shell | 🌍 Locale / Zona |
 |---------------|----------|------------------|

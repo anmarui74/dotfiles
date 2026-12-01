@@ -117,7 +117,6 @@ model:
   aliases:
     local: lmstudio/qwen3.8-9b
     nvidia: nvidia/nvidia/nemotron-3-ultra-550b-a55b
-    glimmer: nvidia/meta/muse-glimmer-30b
     lightning: nvidia/nvidia/nemotron-3.5-lightning-30b-a3b
     local-qwen35: lmstudio/qwen3.5-9b
     local-gemma: lmstudio/google/gemma-4-e4b
@@ -135,6 +134,7 @@ model:
       base_url: http://127.0.0.1:8090/v1
       api_key: local
     vision: nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b
+    mistral-large-4: nvidia/mistralai/mistral-large-4-1t-a52b
 kanban:
   review_dispatch: true
 
@@ -1182,6 +1182,17 @@ platform_toolsets:
 #     env:
 #       GITHUB_PERSONAL_ACCESS_TOKEN: "ghp_..."
 #
+# --- Google Workspace MCP: Gmail (añadido 30/11/2026) ---
+mcp_servers:
+  gmail:
+    url: https://gmailmcp.googleapis.com/mcp/v1
+    auth: oauth
+    oauth:
+      client_id: "REDACTADO-EN-DOTFILES"
+      client_secret: "REDACTADO-EN-DOTFILES"
+    timeout: 120
+    connect_timeout: 60
+
 # Sampling (server-initiated LLM requests) — enabled by default.
 # Per-server config under the 'sampling' key:
 #   analysis:

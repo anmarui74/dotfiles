@@ -3,13 +3,13 @@ Información completa del hardware del sistema (índice `data/hardware/index.jso
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo | 16/08/2026 · rev. 27/11/2026 | Antonio |
+| ✅ Activo | 16/08/2026 · rev. 01/12/2026 | Antonio |
 
-> 🕐 **Re-verificado el 11/10/2026** con volcado privilegiado completo (`pkexec`): CPU, RAM, placa, GPU, discos/SMART, red y sensores. El índice `data/hardware/index.json` está actualizado al **11/10/2026**. El **kernel** y el **driver NVIDIA** se refrescan a mano cuando cambian de versión (última vez, 27/11/2026). Volcado completo: `hardware-query.py scan` (pide `pkexec`).
+> 🕐 **Re-verificado el 11/10/2026** con volcado privilegiado completo (`pkexec`): CPU, RAM, placa, GPU, discos/SMART, red y sensores. El índice `data/hardware/index.json` está actualizado al **11/10/2026**. El **kernel** y el **driver NVIDIA** se refrescan a mano cuando cambian de versión (última vez, 01/12/2026). Volcado completo: `hardware-query.py scan` (pide `pkexec`).
 
 | 🖥️ Sistema | 🐧 Kernel | 📐 Arquitectura |
 |------------|----------|-----------------|
-| CachyOS (Arch rolling) | 7.3.6-3-cachyos | x86_64 |
+| CachyOS (Arch rolling) | 7.3.7-1-cachyos | x86_64 |
 
 | 🖥️ Escritorio | 🐚 Shell | 🌍 Locale / Zona |
 |---------------|----------|------------------|

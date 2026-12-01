@@ -42,9 +42,31 @@ def carpeta_compartida():
     return None
 
 
-def salir_si_todo_hecho(plan, semana):
+def canales_del_plan(orquestador, plan):
+    """Canales que este plan tiene que tocar, leídos de `canales_de()` del orquestador.
+
+    Es la única fuente de verdad: con el WhatsApp de Alicia cerrado (`WHATSAPP_CERRADO`) el
+    semanal solo lleva SMS, y una fecha señalada puede llevar correo. Tener aquí
+    ("whatsapp", "sms") escrito a mano hacía que el centinela avisara TODAS las noches de que
+    «whatsapp sin hacer» —un canal que ya no existe en el plan— y que el aviso se repitiera
+    aunque la semana estuviera enviada (fallo del 28/11/2026, tras el envío del 27/11).
+    """
+    if not plan:
+        return []
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("mensajes_semanal_orquestador", orquestador)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return list(mod.canales_de(plan))
+    except Exception:
+        # Sin poder consultar al orquestador, solo se exige lo que el plan trae de verdad.
+        return [k for k in ("whatsapp", "sms", "correo") if k in plan]
+
+
+def salir_si_todo_hecho(plan, semana, orquestador):
     if plan and plan.get("semana") == semana \
-            and plan.get("whatsapp", {}).get("hecho") and plan.get("sms", {}).get("hecho"):
+            and all(plan.get(c, {}).get("hecho") for c in canales_del_plan(orquestador, plan)):
         return True
     return False
 
@@ -74,7 +96,7 @@ def main():
     semana = f"{hoy.isocalendar()[0]}-W{hoy.isocalendar()[1]:02d}"
     plan = estado.get("plan")
 
-    if salir_si_todo_hecho(plan, semana):
+    if salir_si_todo_hecho(plan, semana, orquestador):
         return 0                                    # nada que hacer: silencio
 
     # Si la fecha planificada aún no ha llegado (aunque sea de la semana siguiente), no se adelanta.
@@ -132,7 +154,8 @@ def main():
                 nuevo = json.load(f).get("plan") or {}
         except OSError:
             nuevo = {}
-        faltan = [k for k in ("whatsapp", "sms") if not nuevo.get(k, {}).get("hecho")]
+        faltan = [k for k in canales_del_plan(orquestador, nuevo)
+                  if not nuevo.get(k, {}).get("hecho")]
         if faltan:
             print("⚠️ Mensajes semanales: la pasada de última hora no ha enviado "
                   f"({', '.join(faltan)} sin hacer) y no ha dado motivo. Revisar el log.")

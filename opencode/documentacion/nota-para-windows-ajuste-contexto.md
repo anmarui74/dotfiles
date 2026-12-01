@@ -1,9 +1,9 @@
 # 📨 Nota para el OpenCode de Windows — ajuste de contexto del modelo de IA
-Configuración aplicada en Linux el 07/11/2026 que Windows debe replicar en su `opencode.jsonc`
+Ajuste de `compaction`/`tool_output` aplicado en Linux y ya replicado en Windows
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ lista para aplicar en Windows | 07/11/2026 · rev. 07/11/2026 | Antonio |
+| ✅ aplicada en Windows (30/11/2026) | 07/11/2026 · rev. 01/12/2026 | Antonio |
 
 > 📌 Esto **no** es una nota de Hermes ni viaja por `HermesSync`: es un ajuste de **OpenCode**.
 > `opencode.jsonc` es local de cada equipo, así que hay que copiarlo a mano en Windows.
@@ -23,26 +23,26 @@ Configuración aplicada en Linux el 07/11/2026 que Windows debe replicar en su `
 
 ## Qué hay que añadir
 
-**Archivo:** `C:\Users\evo01\.config\opencode\opencode.jsonc` (es JSONC: admite comentarios y comas finales).
+**Archivo:** `C:\Users\anmarui74\.config\opencode\opencode.jsonc` (es JSONC: admite comentarios y comas finales).
 
 Al final del objeto raíz, antes de la última llave:
 
 ```jsonc
-  "compaction":  { "auto": true, "keep": { "tokens": 8000 }, "buffer": "40%" },
-  "tool_output": { "max_lines": 400, "max_bytes": 8192 }
+  "compaction":  { "auto": true, "keep": { "tokens": 8000 }, "buffer": "20%" },
+  "tool_output": { "max_lines": 1000, "max_bytes": 32768 }
 ```
 
 > ⚠️ **Corrección del 17/11/2026 (Linux):** `experimental.background_compaction` **no existe** en
-> el esquema de OpenCode 2.3.0 — es inerte y se ha quitado del `opencode.json` de Linux. Si quieres
-> desactivar la compactación en segundo plano, la clave canónica es `compaction.background`
+> el esquema de OpenCode (2.3.0 y 2.4.3) — es inerte y se ha quitado del `opencode.json` de Linux. Si
+> quieres desactivar la compactación en segundo plano, la clave canónica es `compaction.background`
 > (por defecto `true`). En Linux no se declara: se deja el valor por defecto.
-> En ventanas pequeñas (64k, como Strata) el 40 % deja muy poco margen; el perfil local usa
-> `buffer: "15%"` y `keep.tokens: 4000`.
+> En ventanas pequeñas el 20 % deja menos margen; el perfil local usa `buffer: "15%"` y
+> `keep.tokens: 8000`. Desde el 17/11/2026 Strata tiene **128K** (antes 64k).
 
-> ⚠️ Comprobado el 07/11/2026: el `opencode.jsonc` de Windows usa el mismo modelo
-> (`opencode-go/deepseek-v4.1-flash`) y **no tiene ninguna de las tres claves**, así que
-> ahora mismo corre con los valores por defecto (compactar casi al llenar la ventana,
-> salidas de herramientas de 2.000 líneas / 51 kB y compactación en primer plano).
+> ✅ **Estado en Windows (30/11/2026):** ya replicado. Windows migró a 2.4.3 y dejó
+> `compaction.background: true` (eliminando `experimental.background_compaction`), con
+> `opencode-go/deepseek-v4.1-flash` como modelo. Esta nota queda como referencia de los valores
+> vigentes en Linux (**20 %, 1000, 32768**), que son los que ha documentado también el manual 04.
 
 ---
 
@@ -69,9 +69,9 @@ tamaño de la sesión.
 
 | Clave | Efecto |
 |---|---|
-| `compaction.buffer: "40%"` | Deja libre el 40 % de la ventana → compacta hacia **600k** en vez de acercarse a 930k. Es el cambio que elimina las esperas de 100–208 s |
-| `tool_output.max_lines: 400` / `max_bytes: 8192` | Frena el crecimiento del contexto. Solo afecta al **1,8 %** de las salidas (mediana 269 B; solo 1 de 4.617 llegó al tope viejo de 51 kB) y **no se pierde nada**: la salida completa se guarda en disco y el modelo puede releerla |
-| `experimental.background_compaction: true` | Con la compactación más frecuente, el resumen se escribe **en segundo plano** y no pausa la sesión |
+| `compaction.buffer: "20%"` | Deja libre el 20 % de la ventana (con 1M, ~200k → compacta hacia **800k**). Se probó `"40%"` del 07/11 al 24/11 para compactar hacia 600k y evitar las esperas de 100–208 s; hoy el valor vivo es 20 % |
+| `tool_output.max_lines: 1000` / `max_bytes: 32768` | Frena el crecimiento del contexto. Solo afecta al **1,8 %** de las salidas (mediana 269 B; solo 1 de 4.617 llegó al tope viejo de 51 kB) y **no se pierde nada**: la salida completa se guarda en disco y el modelo puede releerla |
+| `compaction.background: true` | Con la compactación más frecuente, el resumen se escribe **en segundo plano** y no pausa la sesión (Windows lo declara; Linux deja el default) |
 
 ---
 
@@ -95,10 +95,10 @@ ningún motivo para cambiarlo a MiMo.
 ## Cómo comprobar que ha entrado
 
 ```powershell
-opencode debug config | Select-String 'compaction|tool_output|background_compaction'
+opencode debug config | Select-String 'compaction|tool_output|background'
 ```
 
-Debe aparecer `"buffer": "40%"`, `"max_lines": 400` y `"background_compaction": true`.
+Debe aparecer `"buffer": "20%"`, `"max_lines": 1000`, `"max_bytes": 32768` y `background: true`.
 Si el resultado no cambia, reinicia la app/TUI: la configuración se recarga sola, pero una
 petición ya en curso mantiene los valores con los que empezó.
 
@@ -109,7 +109,7 @@ petición ya en curso mantiene los valores con los que empezó.
 1. **Echa en falta detalle** de turnos antiguos en sesiones largas → añadir
    `"compaction": { "auto": true, "buffer": "40%", "keep": { "tokens": 15000 } }`
    para conservar literales los turnos recientes.
-2. **Le molesta el recorte** de salidas → subir a `"max_lines": 800, "max_bytes": 16384`
+2. **Le molesta el recorte** de salidas → subir a `"max_lines": 2000, "max_bytes": 51200`
    (cubre el 99 % de las salidas sin recortar nada).
 3. **Volver atrás del todo** → borrar los tres bloques. Sin más.
 

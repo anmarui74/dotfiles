@@ -3,11 +3,12 @@ Referencia histórica del antiguo proveedor Ollama + LiteLLM — **EN DESUSO**.
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ⚠️ **EN DESUSO** (retirado, se usa LM Studio) | 26/07/2026 · rev. 11/10/2026 | Antonio |
+| ⚠️ **EN DESUSO** (retirado, se usa LM Studio) | 26/07/2026 · rev. 01/12/2026 | Antonio |
 
 > ⚠️ **EN DESUSO.** Antonio migró de Ollama a **LM Studio** (ver `02-configuracion-lmstudio.md`).
 > Este manual se conserva solo como referencia histórica: no describe la configuración activa.
-> El puerto 11434 y los modelos `llama3.1`, `gemma4`, `deepseek-r1` y `qwen3.5` **ya no se usan desde OpenCode** (este usa LM Studio). ⚠️ Ollama **sigue instalado** pero su servicio (`ollama.service`) está **parado y deshabilitado** desde el **11/10/2026**, así que el puerto 11434 ya no escucha.
+> Los ficheros que describe (`ollama-proxy.py` y `litellm-config.yaml`) **ya no existen** en
+> `~/.config/opencode/`; se eliminaron al retirar el provider. El puerto 11434 y los modelos `llama3.1`, `gemma4`, `deepseek-r1` y `qwen3.5` **ya no se usan desde OpenCode** (este usa LM Studio). ⚠️ Ollama **sigue instalado** pero su servicio (`ollama.service`) está **parado y deshabilitado** desde el **11/10/2026**, así que el puerto 11434 ya no escucha.
 
 ---
 

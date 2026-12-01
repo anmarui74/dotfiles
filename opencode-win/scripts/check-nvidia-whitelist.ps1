@@ -132,13 +132,20 @@ function Get-WhitelistActual {
         if (-not (Test-Path $p)) { continue }
         try {
             $cfg = ConvertFrom-JsonC $p
-            # Esquema V2: providers.nvidia.whitelist (se mantiene el fallback V1).
+            # Esquema 2.4.x: providers.nvidia.models (la clave whitelist ya no existe).
+            # Fallback a whitelist (V2 antiguo) y a provider.nvidia.whitelist (V1).
             # Se comprueba la existencia con PSObject.Properties para no fallar bajo
             # StrictMode cuando el perfil no define el bloque (p. ej. opencode-local.json).
             $w = $null
             if ($null -ne $cfg.PSObject.Properties['providers'] -and
                 $null -ne $cfg.providers.PSObject.Properties['nvidia']) {
-                $w = $cfg.providers.nvidia.whitelist
+                $nv = $cfg.providers.nvidia
+                if ($null -ne $nv.PSObject.Properties['models']) {
+                    $w = @($nv.models.PSObject.Properties | ForEach-Object { $_.Name })
+                }
+                if (($null -eq $w -or @($w).Count -eq 0) -and $null -ne $nv.PSObject.Properties['whitelist']) {
+                    $w = $nv.whitelist
+                }
             } elseif ($null -ne $cfg.PSObject.Properties['provider'] -and
                       $null -ne $cfg.provider.PSObject.Properties['nvidia']) {
                 $w = $cfg.provider.nvidia.whitelist

@@ -419,9 +419,68 @@ if [ -d "${DOTFILES_DIR}" ]; then
     find "${DOTFILES_HERMES}" \( -name '*.tar.gz' -o -name '.env' -o -name 'auth.json' \) -delete 2>/dev/null || true
     rm -rf "${DOTFILES_HERMES}/credenciales" "${DOTFILES_HERMES}/shared" 2>/dev/null || true
 
+    # ─── 13-bis. Redacción de credenciales en la copia PUBLICADA ───
+    # El repo de dotfiles es PÚBLICO y GitHub Push Protection rechaza el push
+    # entero si encuentra un secreto (pasó el 01/12/2026 con el client_secret
+    # del MCP de Gmail). Excluir ficheros no basta: config.yaml se copia tal
+    # cual, así que se redactan los valores por NOMBRE de fichero y de clave
+    # (nunca patrones sueltos, para no tocar código publicado).
+    sanear_dotfiles() {
+        local dir="$1"
+        [ -d "$dir" ] || return 0
+        /usr/bin/python3 - "$dir" <<'PY'
+import os, re, sys
+root = sys.argv[1]
+TXT = "REDACTADO-EN-DOTFILES"
+reglas = {
+    "config.yaml": [
+        (re.compile(r'^(\s*client_secret\s*:\s*)"[^"]*"\s*$', re.M), r'\1"' + TXT + '"'),
+        (re.compile(r'^(\s*(?:client_id|api_key|oauth_token|refresh_token)\s*:\s*)"(?!local")[^"]{20,}"\s*$', re.M), r'\1"' + TXT + '"'),
+    ],
+    "rclone.conf": [
+        (re.compile(r'^(client_id\s*=\s*)(?=\S).*$', re.M), r'\1' + TXT),
+        (re.compile(r'^(client_secret\s*=\s*)(?=\S).*$', re.M), r'\1' + TXT),
+        (re.compile(r'^(token\s*=\s*)(?=\S).*$', re.M), r'\1' + TXT),
+    ],
+    "setup-rclone.sh": [
+        (re.compile(r'^(CLIENT_ID=)".*"$', re.M), r'\1"' + TXT + '"'),
+        (re.compile(r'^(CLIENT_SECRET=)".*"$', re.M), r'\1"' + TXT + '"'),
+    ],
+    "credenciales.txt": [
+        (re.compile(r'^(Client ID:\s*).*$', re.M), r'\1' + TXT),
+        (re.compile(r'^(Client Secret:\s*).*$', re.M), r'\1' + TXT),
+    ],
+}
+tocados = []
+for dp, dn, fn in os.walk(root):
+    dn[:] = [d for d in dn if d not in ('.git', '__pycache__')]
+    for f in fn:
+        regs = reglas.get(f)
+        if not regs:
+            continue
+        p = os.path.join(dp, f)
+        try:
+            txt = open(p, encoding='utf-8').read()
+        except (UnicodeDecodeError, OSError):
+            continue
+        nuevo = txt
+        for rx, rep in regs:
+            nuevo = rx.sub(rep, nuevo)
+        if nuevo != txt:
+            open(p, 'w', encoding='utf-8').write(nuevo)
+            tocados.append(os.path.relpath(p, root))
+if tocados:
+    for t in tocados:
+        print(f"   🔐 credenciales redactadas: {t}")
+else:
+    print("   ✅ copia publicada sin credenciales que redactar")
+PY
+    }
+    sanear_dotfiles "${DOTFILES_HERMES}"
+
     # Verificación: la copia de dotfiles NO debe contener ninguna clave
     if grep -rIlP --exclude='*.md' \
-         '(nvapi-|oc_sk_)[A-Za-z0-9_-]{15,}|(^|[^A-Za-z0-9])sk-[A-Za-z0-9]{25,}|AEMET_API_KEY=[A-Za-z0-9]{15,}|NVIDIA_API_KEY=[A-Za-z0-9_-]{15,}|OPENCODE_GO_API_KEY=[A-Za-z0-9_-]{15,}' \
+         '(GOCSPX-|AIza[0-9A-Za-z_-]{30,}|apps\.googleusercontent\.com|MIIE[A-Za-z0-9+/=]{40,}|(nvapi-|oc_sk_)[A-Za-z0-9_-]{15,}|(^|[^A-Za-z0-9])sk-[A-Za-z0-9]{25,}|AEMET_API_KEY=[A-Za-z0-9]{15,}|NVIDIA_API_KEY=[A-Za-z0-9_-]{15,}|OPENCODE_GO_API_KEY=[A-Za-z0-9_-]{15,})' \
          "${DOTFILES_HERMES}" 2>/dev/null | grep -q .; then
         echo "   ⚠️  ATENCIÓN: posibles claves en la copia de dotfiles. Revisar antes de commitear."
     else
@@ -488,7 +547,7 @@ fi
 
 # La copia de dotfiles no puede llevar claves de API (se commitea a git)
 if [ -d "${DOTFILES_HERMES}" ] && grep -rIlP --exclude='*.md' \
-     '(nvapi-|oc_sk_)[A-Za-z0-9_-]{15,}|(^|[^A-Za-z0-9])sk-[A-Za-z0-9]{25,}|AEMET_API_KEY=[A-Za-z0-9]{15,}|NVIDIA_API_KEY=[A-Za-z0-9_-]{15,}|OPENCODE_GO_API_KEY=[A-Za-z0-9_-]{15,}' \
+     '(GOCSPX-|AIza[0-9A-Za-z_-]{30,}|apps\.googleusercontent\.com|MIIE[A-Za-z0-9+/=]{40,}|(nvapi-|oc_sk_)[A-Za-z0-9_-]{15,}|(^|[^A-Za-z0-9])sk-[A-Za-z0-9]{25,}|AEMET_API_KEY=[A-Za-z0-9]{15,}|NVIDIA_API_KEY=[A-Za-z0-9_-]{15,}|OPENCODE_GO_API_KEY=[A-Za-z0-9_-]{15,})' \
      "${DOTFILES_HERMES}" 2>/dev/null | grep -q .; then
     v_fail "hay posibles claves de API en ${DOTFILES_HERMES/#$HOME/~} (no commitear)"
 else

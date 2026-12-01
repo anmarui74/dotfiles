@@ -3,7 +3,7 @@ Instrucciones, procedimientos y recuperación del setup de OpenCode en este equi
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo | 23/10/2026 · rev. 28/11/2026 | Antonio |
+| ✅ Activo | 23/10/2026 · rev. 30/11/2026 | Antonio |
 
 > Documento que OpenCode carga al inicio de cada sesión en Windows. Las reglas de formato de
 > manuales, los procedimientos de backup y la recuperación del grafo están aquí.
@@ -481,7 +481,7 @@ En Windows **no hay systemd** (`init-opencode.service` no existe): la carga ocur
 ---
 
 ## 🎛️ Perfiles por lanzador (Windows)
-OpenCode **V2 (2.3.2+)** **ignora `OPENCODE_CONFIG`**. El perfil se elige apuntando **`OPENCODE_CONFIG_DIR`** al directorio que contiene su `opencode.jsonc` y arrancando el CLI con **`--standalone`** (servidor privado). Sin `--standalone` el proceso se conecta al **servidor en segundo plano** ya arrancado y usa la config de ese servidor, ignorando la variable. **Nada se copia nunca sobre `opencode.jsonc`** (el global/base).
+OpenCode **V2 (2.4.3+)** **ignora `OPENCODE_CONFIG`**. El perfil se elige apuntando **`OPENCODE_CONFIG_DIR`** al directorio que contiene su `opencode.jsonc` y arrancando el CLI con **`--standalone`** (servidor privado). Sin `--standalone` el proceso se conecta al **servidor en segundo plano** ya arrancado y usa la config de ese servidor, ignorando la variable. **Nada se copia nunca sobre `opencode.jsonc`** (el global/base).
 
 | Comando | Directorio de config | JSON de origen | LM Studio (VRAM) |
 |---------|----------------------|----------------|------------------|
@@ -494,7 +494,7 @@ OpenCode **V2 (2.3.2+)** **ignora `OPENCODE_CONFIG`**. El perfil se elige apunta
 - Los tres lanzadores arrancan el **servidor TTS** (`Start-TtsServerIfNeeded`).
 - En cloud, el agente local está **desactivado** (`agents.local.disabled`) y los providers `lmstudio`/`local` están **bloqueados** (`experimental.policies`, `action: provider.use`).
 - En Windows hay **TRES archivos** canónicos: `opencode.jsonc` (global/base), `opencode-local.json` (local) y `opencode-cloud.json` (cloud estricto).
-- `Initialize-OcvProfileDir` (función auxiliar del perfil) prepara cada directorio en cada arranque: copia el JSON como `opencode.jsonc`, refresca `tui.json` y `cli.json` (barra lateral propia + plugin de voz con sus atajos, `Ctrl+Q` incluido) y crea **junctions** a `plugins\`, `voice\`, `scripts\`, `prompts\`, `data\` y `node_modules\` del directorio global.
+- `Initialize-OcvProfileDir` (función auxiliar del perfil) prepara cada directorio en cada arranque: **fusiona** la base (`opencode.jsonc`) con las diferencias del perfil (`opencode-local.json` / `opencode-cloud.json`) y escribe el resultado como `opencode.jsonc`, refresca `tui.json` y `cli.json` (barra lateral propia + plugin de voz con sus atajos, `Ctrl+Q` incluido) y crea **junctions** a `plugins\`, `voice\`, `scripts\`, `prompts\`, `data\` y `node_modules\` del directorio global.
 - Comprobación del perfil realmente activo:
   ```powershell
   opencode debug paths                    # directorio de config del proceso
@@ -516,7 +516,7 @@ Resumen de la metodología (en orden, obligatorio):
 4. **Tool calling (OBLIGATORIO para OpenCode):** petición con `tools: [get_current_time]` + `tool_choice: auto`; exigir `tool_calls` reales en la respuesta. Sin tools = inutilizable en OpenCode.
 5. **Reintentos:** los 429/500/503/timeout se reintentan con más margen antes de decidir.
 
-Whitelist actual (rev. 24/10/2026): 7 modelos operativos en los perfiles. Predeterminado del agente `nvidia`: `nvidia/nemotron-3.5-super-vl-120b-a12b`. Los retirados devuelven **410 Gone** (end of life) y los eliminados del catálogo **404**; ambos se sacan del whitelist.
+Whitelist actual (rev. 30/11/2026): 7 modelos operativos declarados en `providers.nvidia.models` de `opencode.jsonc`. **Ojo con la 2.4.x:** la clave `providers.nvidia.whitelist` ya no existe en el esquema y el binario la descarta en silencio; los modelos se declaran en `models` (mapa modelo → `{}`). Predeterminado del agente `nvidia`: `nvidia/nemotron-3.5-super-vl-120b-a12b`. Los retirados devuelven **410 Gone** (end of life) y los eliminados del catálogo **404**; ambos se sacan de la lista.
 
 | Proveedor/Modelo | tok/s (24/10/2026) |
 |------------------|--------------------|
@@ -535,14 +535,14 @@ Desde el **05/09/2026** existe un check automático que aplica la metodología a
 - **Script (Windows):** `D:\Linux\Config\opencode-win\scripts\check-nvidia-whitelist.ps1` (o **pendiente** si aún no existe)
 - **Programación:** en Linux era el timer systemd `check-nvidia-whitelist.timer` (días 1 y 16 de cada mes a las 10:00, retardo aleatorio 30 min). En Windows sería una **tarea programada** (`Register-ScheduledTask` / `schtasks`).
 - **Qué hace:**
-  1. Verifica que los modelos del whitelist actual dan HTTP 200 real. Los **410 Gone** se ELIMINAN automáticamente de los perfiles JSON.
+  1. Verifica que los modelos NVIDIA declarados dan HTTP 200 real. Los **410 Gone** se ELIMINAN automáticamente de los perfiles JSON.
   2. Escanea el catálogo real buscando modelos NUEVOS (no vistos antes) y les aplica la metodología completa (velocidad ≥ 10 tok/s + tool calling).
   3. Los que pasan TODO quedan como **CANDIDATOS** (log + notificación) para revisión manual de Antonio — NO se añaden solos.
   4. Reintenta 429/500/503/timeout con margen antes de decidir.
 - **Log:** `C:\Users\anmarui74\.config\opencode\data\nvidia-whitelist.log`
 - **Estado:** `C:\Users\anmarui74\.config\opencode\data\nvidia-whitelist-state.json` (modelos vistos, retirados, última ejecución)
 - **API key:** se lee de `C:\Users\anmarui74\.local\share\opencode\auth.json` (clave `nvidia.key`, formato `nvapi-*`) — no está hardcodeada en el script.
-- Si la tarea avisa de candidatos nuevos, revisar y, si procede, añadirlos al whitelist de los perfiles siguiendo la metodología.
+- Si la tarea avisa de candidatos nuevos, revisar y, si procede, añadirlos a `providers.nvidia.models` de los perfiles siguiendo la metodología.
 - Ejecutar manualmente: `powershell -ExecutionPolicy Bypass -File D:\Linux\Config\opencode-win\scripts\check-nvidia-whitelist.ps1`
 - El script se documenta también en `04-perfiles-opencode-json.md`.
 
@@ -633,8 +633,8 @@ Resumen del setup de OpenCode en Windows:
 ### Herramientas
 - Python: `C:\Python314\python.exe` (3.14.7)
 - Node: `C:\Program Files\nodejs\node.exe` · npm 11.19.0
-- OpenCode V2 instalado global por npm (paquete `@opencode/cli` **2.3.2**, comandos `opencode` y `opencode2`; binario `cli-windows-x64` con AVX2)
-- App de escritorio V2: **2.3.2** en `%LOCALAPPDATA%\Programs\ai.opencode.desktop` (actualización preparada el 22/11/2026: `opencode-desktop-2.3.2-win-x64.exe` + tarea `OpenCode-Actualizar-Desktop`, que lo instala en silencio `/S` al cerrar la app; hasta entonces la app seguía en 2.3.0)
+- OpenCode V2 instalado global por npm (paquete `@opencode/cli` **2.4.3**, comandos `opencode` y `opencode2`; binario `cli-windows-x64` con AVX2)
+- App de escritorio V2: **2.4.3** en `%LOCALAPPDATA%\Programs\ai.opencode.desktop` (actualizada el 29/11/2026; ya no quedan la tarea `OpenCode-Actualizar-Desktop` ni instaladores pendientes)
 
 ### MCPs configurados
 `context7` (remote), `filesystem` (npx `server-filesystem`, base `C:/Users/anmarui74`), `memory` (npx `server-memory` con `MEMORY_FILE_PATH`), `fetch` (npx `mcp-fetch-server`), `sequential_thinking` (npx `server-sequential-thinking`).

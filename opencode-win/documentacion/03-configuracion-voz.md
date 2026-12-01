@@ -5,7 +5,7 @@ Stack de voz en Windows con GPU: STT whisper.cpp (CUDA) → OpenCode → TTS Kok
 |-----------|----------|------------|
 | ✅ Implementado y optimizado (GPU) | 10/09/2026 · rev. 22/11/2026 | Antonio |
 
-> ✅ **Operativo en OpenCode V2 (2.3.2).** STT con **whisper.cpp build CUDA** (RTX 4070 Ti SUPER, ~12-15x tiempo real) y TTS con **Kokoro v1.0 ONNX en GPU**. Desde el **24/09/2026** el TTS usa un **servidor persistente** que mantiene el modelo cargado y reduce cada locución de ~2,1 s a ~0,5-1,5 s.
+> ✅ **Operativo en OpenCode V2 (2.4.3).** STT con **whisper.cpp build CUDA** (RTX 4070 Ti SUPER, ~12-15x tiempo real) y TTS con **Kokoro v1.0 ONNX en GPU**. Desde el **24/09/2026** el TTS usa un **servidor persistente** que mantiene el modelo cargado y reduce cada locución de ~2,1 s a ~0,5-1,5 s.
 
 > 📁 Scripts: `C:\Users\anmarui74\.config\opencode\voice\` (`stt.ps1`, `speak.ps1`, `kokoro-tts.py`, `kokoro-server.py`, `tts-server.ps1`) · Plugin: `C:\Users\anmarui74\.config\opencode\opencode-voice-modified\` · Instalación: `D:\Linux\Config\opencode-win\scripts\setup-voz.ps1`
 
@@ -100,7 +100,7 @@ opencode-voice-modified/
 
 OpenCode V2 cambió la API de plugins. `tui.js` expone a `lib/stt.js` y `lib/tts.js` la misma superficie que esperaban de la V1 (`api.kv`, `api.ui`, `api.event`, `api.route`, `api.state.session`, `api.client`), sin tocar la lógica de `lib/`.
 
-Adaptaciones específicas de V2 (verificadas con el binario 2.0.16 y vigentes en 2.3.2):
+Adaptaciones específicas de V2 (verificadas con el binario 2.0.16 y vigentes en 2.4.3):
 
 | Necesidad | V1 (lib/) | V2 (evento real del servidor) |
 |-----------|-----------|-------------------------------|

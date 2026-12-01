@@ -57,6 +57,66 @@ function tts-server {
 #  perfil y enlaces (junctions) a plugins/voice/scripts/... globales.
 #  Requiere --standalone para que el servidor privado use ese directorio.
 # ---------------------------------------------------------------------
+
+# Fusion de la configuracion base (opencode.jsonc) con las diferencias de
+# cada perfil (opencode-local.json / opencode-cloud.json). V2 NO hereda la
+# configuracion global cuando se usa OPENCODE_CONFIG_DIR: el opencode.jsonc
+# del perfil es la configuracion COMPLETA. Sin esta fusion el perfil local
+# se quedaria sin provider `local` (Qwen en LM Studio), sin los modelos
+# NVIDIA declarados solo en la base, sin compaction/tool_output y cloud sin MCPs.
+function ConvertTo-OcvHashtable {
+    param($Node)
+    if ($null -eq $Node) { return $null }
+    if ($Node -is [System.Management.Automation.PSCustomObject]) {
+        $map = [ordered]@{}
+        foreach ($p in $Node.PSObject.Properties) { $map[$p.Name] = ConvertTo-OcvHashtable $p.Value }
+        return $map
+    }
+    if ($Node -is [System.Collections.IEnumerable] -and $Node -isnot [string]) {
+        $list = New-Object System.Collections.ArrayList
+        foreach ($item in $Node) { [void]$list.Add((ConvertTo-OcvHashtable $item)) }
+        return ,$list
+    }
+    return $Node
+}
+
+function Merge-OcvDeep {
+    param($Base, $Override)
+    if ($null -eq $Override) { return $Base }
+    if (($Base -is [System.Collections.IDictionary]) -and ($Override -is [System.Collections.IDictionary])) {
+        $out = [ordered]@{}
+        foreach ($k in $Base.Keys) { $out[$k] = $Base[$k] }
+        foreach ($k in $Override.Keys) {
+            if ($out.Contains($k)) { $out[$k] = Merge-OcvDeep -Base $out[$k] -Override $Override[$k] }
+            else { $out[$k] = $Override[$k] }
+        }
+        return $out
+    }
+    return ,$Override
+}
+
+function Read-OcvJsonc {
+    param([string]$Path)
+    $txt = Get-Content -LiteralPath $Path -Raw -Encoding UTF8
+    $txt = [regex]::Replace($txt, '(?m)^\s*//.*$', '')
+    return ($txt | ConvertFrom-Json)
+}
+
+function New-OcvMergedProfileJson {
+    param([string]$BasePath, [string]$ProfilePath)
+    $base = ConvertTo-OcvHashtable (Read-OcvJsonc $BasePath)
+    $prof = ConvertTo-OcvHashtable (Read-OcvJsonc $ProfilePath)
+    $merged = Merge-OcvDeep -Base $base -Override $prof
+
+    # Canonical V2: experimental.policies -> policies (evita el alias antiguo).
+    if (($merged.Contains('experimental')) -and ($merged['experimental'] -is [System.Collections.IDictionary]) -and ($merged['experimental'].Contains('policies'))) {
+        $merged['policies'] = $merged['experimental']['policies']
+        $merged['experimental'].Remove('policies')
+        if ($merged['experimental'].Count -eq 0) { [void]$merged.Remove('experimental') }
+    }
+    return ($merged | ConvertTo-Json -Depth 100)
+}
+
 function Initialize-OcvProfileDir {
     param(
         [Parameter(Mandatory)]
@@ -83,9 +143,12 @@ function Initialize-OcvProfileDir {
         }
     }
 
-    # El JSON canonico del perfil se refresca en cada arranque.
-    $src = Join-Path $global:OpenCodeConfigDir "opencode-$Name.json"
-    Copy-Item -LiteralPath $src -Destination (Join-Path $dir 'opencode.jsonc') -Force
+    # El JSON del perfil se REFRESCA en cada arranque fusionando la base
+    # (opencode.jsonc) con las diferencias del perfil (opencode-<perfil>.json).
+    $baseFile = Join-Path $global:OpenCodeConfigDir 'opencode.jsonc'
+    $profFile = Join-Path $global:OpenCodeConfigDir "opencode-$Name.json"
+    $json = New-OcvMergedProfileJson -BasePath $baseFile -ProfilePath $profFile
+    [System.IO.File]::WriteAllText((Join-Path $dir 'opencode.jsonc'), $json, (New-Object System.Text.UTF8Encoding($false)))
     return $dir
 }
 

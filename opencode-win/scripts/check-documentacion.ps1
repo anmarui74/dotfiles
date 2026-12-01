@@ -71,8 +71,22 @@ if ($null -eq $cfg) {
 
 $rootModel   = [string]$cfg.model
 $defAgent    = [string]$cfg.default_agent
-$whitelist   = @($cfg.providers.nvidia.whitelist)
-$wlCount     = $whitelist.Count
+# OpenCode 2.4.x: los modelos NVIDIA se declaran en providers.nvidia.models
+# (la clave providers.nvidia.whitelist ya no existe en el esquema). Se mantiene
+# el fallback a whitelist para perfiles antiguos.
+$nvidiaModels = @()
+try {
+  if ($null -ne $cfg.providers.PSObject.Properties['nvidia']) {
+    $nv = $cfg.providers.nvidia
+    if ($null -ne $nv.PSObject.Properties['models']) {
+      $nvidiaModels = @($nv.models.PSObject.Properties | ForEach-Object { $_.Name })
+    }
+    if ($nvidiaModels.Count -eq 0 -and $null -ne $nv.PSObject.Properties['whitelist']) {
+      $nvidiaModels = @($nv.whitelist)
+    }
+  }
+} catch { }
+$wlCount     = $nvidiaModels.Count
 $nvidiaModel = [string]$cfg.agents.nvidia.model
 $mmModel     = [string]$cfg.agents.multimodal.model
 $mcpNames    = @($cfg.mcp.servers.PSObject.Properties | ForEach-Object { $_.Name })
@@ -151,7 +165,7 @@ Check $doc04 ([string]$mcpCount + " MCPs") "numero de MCPs"
 Check $doc04 ([string]$lspCount + " servidores LSP") "numero de servidores LSP"
 Check $doc04 "compaction" "compactacion del contexto"
 Check $doc04 "tool_output" "limite de salida de herramientas"
-Check $doc04 "background_compaction" "compactacion en segundo plano"
+Check $doc04 "compaction.background" "compactacion en segundo plano"
 if ($pluginPkg) { Check $doc04 "opencode-voice-modified" "plugin de voz registrado" }
 if ($ver) { Check $doc04 $ver "version de OpenCode" }
 

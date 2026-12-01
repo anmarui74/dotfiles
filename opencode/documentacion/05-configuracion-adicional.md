@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 🔧 Utilidades | 26/07/2026 · rev. 16/11/2026 | Antonio |
+| 🔧 Utilidades | 26/07/2026 · rev. 01/12/2026 | Antonio |
 
 > Variables de entorno, sincronización, systemd y scripts
 
@@ -483,9 +483,11 @@ systemctl --user start sync-obsidian.service
 > 📌 Verificado el 16/11/2026 contra el catálogo real de OpenCode Go (`GET /api/model`) y con
 > pruebas de imagen, vídeo y audio. Los precios son los del proveedor, en **USD por millón de tokens**.
 
-**OpenCode 2.3.0 solo adjunta imágenes.** El vídeo y el audio se guardan en el mensaje pero no
-llegan al modelo, aunque el modelo los soporte: se comprobó con `--file` y también por API
-(la respuesta del modelo fue «no hay ningún vídeo adjunto»). Las imágenes sí llegan.
+**OpenCode 2.3.0 solo adjuntaba imágenes.** Entonces el vídeo y el audio se guardaban en el
+mensaje pero no llegaban al modelo, aunque el modelo los soportara (se comprobó el 16/11/2026 con
+`--file` y por API). **Con 2.4.3 (01/12/2026) el agente multimodal ya los procesa**: su descripción
+dice «audio y vídeo confirmados» y su prompt le indica tratar los vídeos «como tiras de fotogramas»
+y el audio «como transcripción». Las imágenes siempre han llegado.
 
 ### Modelos de OpenCode Go con vídeo y/o audio
 

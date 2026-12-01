@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 📜 Reglas del sistema | 10/09/2026 · rev. 07/11/2026 | Antonio |
+| 📜 Reglas del sistema | 10/09/2026 · rev. 28/11/2026 | Antonio |
 
 > Instrucciones del sistema que OpenCode carga al inicio de cada sesión. Esta versión documenta el **equivalente en Windows** (PowerShell 5.1) del setup original de Linux.
 
@@ -14,13 +14,14 @@
 
 
 1. [¿Qué es AGENTS.md?](#qué-es-agentsmd)
-2. [Estructura general del archivo](#estructura-general)
-3. [Sección 1: REGLAS OBLIGATORIAS](#sección-1-reglas-obligatorias)
-4. [Sección 2: PROCEDIMIENTOS TÉCNICOS](#sección-2-procedimientos-técnicos)
-5. [Sección 3: PERSISTENCIA DE DATOS Y RECUPERACIÓN](#sección-3-persistencia-de-datos-y-recuperación)
-6. [Sección 4: AVANZADO](#sección-4-avanzado)
-7. [Sección 5: CHECKLIST](#sección-5-checklist)
-8. [Cómo interpretar las reglas](#cómo-interpretar-las-reglas)
+2. [Memoria compartida entre agentes](#memoria-compartida-entre-agentes)
+3. [Estructura general del archivo](#estructura-general)
+4. [Sección 1: REGLAS OBLIGATORIAS](#sección-1-reglas-obligatorias)
+5. [Sección 2: PROCEDIMIENTOS TÉCNICOS](#sección-2-procedimientos-técnicos)
+6. [Sección 3: PERSISTENCIA DE DATOS Y RECUPERACIÓN](#sección-3-persistencia-de-datos-y-recuperación)
+7. [Sección 4: AVANZADO](#sección-4-avanzado)
+8. [Sección 5: CHECKLIST](#sección-5-checklist)
+9. [Cómo interpretar las reglas](#cómo-interpretar-las-reglas)
 
 ---
 
@@ -50,12 +51,32 @@ Define **TODO** el comportamiento del asistente:
 
 ---
 
+## Memoria compartida entre agentes
+
+El AGENTS.md abre con un bloque **`🧠 Memoria compartida entre agentes (OBLIGATORIO)`** (apartado 0 del índice) delimitado por `<!-- MEMORIA-COMPARTIDA:INICIO -->` y `<!-- MEMORIA-COMPARTIDA:FIN -->`. Es común a todos los agentes de Antonio y vive en la bóveda:
+
+```
+C:\Users\anmarui74\MEGA\Obsidian\Obsidian\armarui74\Memoria-Compartida
+```
+
+| Momento | Qué exige |
+|---------|-----------|
+| Al empezar | `python herramientas\buscar.py "…"` (filtros `--tema`, `--tag`, `--estado`, `--agente`, `--desde`, `--tipo`, `--contexto`) · `indexar.py --check` · mirar el buzón (`para: opencode-win` o `todos`) · revisar el diario de los dos últimos meses |
+| Al terminar | `anotar.py --agente opencode-win` (diario + sucesos) · hecho estable a `conocimiento/<tema>/<slug>.md` · `indexar.py` · `publicar.py` vuelca **esta** instalación como `opencode-win` (`conocimiento\agentes\opencode-win.md` + `datos\memoria-opencode-win.jsonl`) |
+
+- Esta instalación se llama **`opencode-win`** y su espacio propio es `agentes\opencode-win\`; la de Linux publica `opencode-linux` y nadie corrige el resumen del otro.
+- **Buzón y canales:** entre instalaciones se habla por `buzon\` (nombre `AAAA-MM-DD_opencode-win_para-destino_asunto.md`, con `de`, `para`, `fecha`, `asunto` y `estado`), **nunca** por `NOTA-PARA-LINUX.md` / `NOTA-PARA-WINDOWS.md` (son del motor de Hermes) ni editando el diario ajeno.
+- **Reglas duras:** ningún secreto (solo dónde está la credencial), nada se borra (`estado: obsoleto` + `archivo/AAAA-MM/`), `agentes\<otro>\**` se lee pero no se edita, `indice\` es generado, fechas ISO y español de España. Si una nota contradice lo comprobado, gana lo comprobado y se anota con la fuente.
+
+---
+
 ## Estructura general
 
-El archivo abre con una **cabecera de estado** y un **índice de 36 apartados** (con enlaces ancla), y luego los desarrolla. Bloques principales:
+El archivo abre con una **cabecera de estado** y un **índice de 37 apartados** (con enlaces ancla), y luego los desarrolla. Bloques principales:
 
 ```text
-AGENTS.md (rev. 07/11/2026)
+AGENTS.md (rev. 28/11/2026)
+├── Memoria compartida entre agentes (OBLIGATORIO)
 ├── Usuario / Idioma / Formato / Formato de manuales y README
 ├── Consultar el tiempo (AEMET) · Consultar hardware (CIM) · Uso de herramientas
 ├── Shell PowerShell 5.1 · Pronunciación (entrada por voz) · Elevación (UAC)
@@ -281,7 +302,7 @@ D:\Linux\Config\opencode-win\      ↑ Copia de seguridad (para reinstalar desde
 4. Ejecuta el backup/sincronización correspondiente
 ```
 
-> ⚠️ **No aplica en Windows:** el flujo original usaba `backup-opencode.sh`, `bootstrap-ocv.sh` y `restore.sh` (Bash + tarball `.tar.gz`). En Windows no hay tarballs: el instalador es `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` y la sincronización se hace copiando ficheros (`Copy-Item`). El flujo completo lo orquesta `scripts\backup-opencode.ps1`.
+> ⚠️ **No aplica en Windows:** el flujo original usaba `backup-opencode.sh`, `bootstrap-ocv.sh` y `restore.sh` (Bash + tarball `.tar.gz`). En Windows no hay tarballs: el instalador es `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` y la sincronización se hace copiando ficheros (`Copy-Item`). El flujo completo lo orquesta `scripts\backup-completo.ps1` (setup + manuales + sync + grafo + `auth.json` + dotfiles + `F:` + espejo del vault + auditoría final), que delega el copiado en `scripts\backup-opencode.ps1`; el comando `sync-opencode.ps1` es el sync de config y el espejo de Obsidian.
 
 ### Atención al instalador  — IMPORTANTE
 
@@ -566,13 +587,13 @@ Si quieres modificar AGENTS.md en Windows:
 1. Edita `C:\Users\anmarui74\.config\opencode\AGENTS.md` (el activo: es el único que se toca a mano).
 2. **Sincroniza** con `scripts\sync-opencode.ps1` (o con el backup completo, que lo llama). Deja el fichero en los **dos** destinos del esquema: `config\AGENTS.md` (el desplegable, el que usa el instalador) y `AGENTS.md` en la raíz (espejo plano, lo exige `check-setup-completo.ps1`). **Ya no hay que copiar a mano.**
 3. **Actualiza**, si el cambio afecta a la instalación, `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` (despliega desde `config\`).
-4. **Regenera** la copia de seguridad con `scripts\backup-opencode.ps1`: ejecuta el flujo completo (verifica el setup, comprueba que estos manuales reflejen la configuración real con `check-documentacion.ps1`, sincroniza, refresca el vault de Obsidian, verifica hash a hash, rehace los dotfiles sin claves y publica en `F:`).
+4. **Regenera** la copia de seguridad con `scripts\backup-completo.ps1`: ejecuta el flujo completo (verifica el setup, comprueba que estos manuales reflejen la configuración real con `check-documentacion.ps1`, sincroniza, refresca el vault de Obsidian, verifica hash a hash, rehace los dotfiles sin claves y publica en `F:`). El copiado lo hace `scripts\backup-opencode.ps1`.
 
 > ⚠️ **No aplica en Windows:** el paso original "regenerar backup con `bash ~/Config/opencode/backup-opencode.sh`" es de Linux.
 
 ### Notas sobre el "locucionero"
 
-El término aparece en la línea 14:
+El término aparece en la línea 114:
 > "Mi locucionero filtra estos iconos automáticamente antes del TTS, sin necesidad de configuración extra"
 
 Es una **nota para Antonio** (no para el asistente). Le indica que puede usar emojis con libertad porque el sistema de voz los filtra automáticamente.

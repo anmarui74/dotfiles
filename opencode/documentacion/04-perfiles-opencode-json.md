@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 📁 Perfiles | 26/07/2026 · rev. 28/11/2026 | Antonio |
+| 📁 Perfiles | 26/07/2026 · rev. 01/12/2026 | Antonio |
 
 > Perfiles local / cloud / activo, MCPs y proveedores
 
@@ -95,13 +95,32 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
   "$schema": "https://opencode.ai/config.json",
   "shell": "/usr/bin/zsh",
   "update": "disable",
+  "instructions": [
+    "/home/antonio/.config/opencode/instructions/contexto-extra.md"
+  ],
   "model": "opencode-go/deepseek-v4.1-flash",
   "default_agent": "cloud",
   "permissions": [
-    { "action": "edit", "resource": "*", "effect": "ask" },
-    { "action": "shell", "resource": "*", "effect": "ask" },
-    { "action": "shell", "resource": "sudo *", "effect": "deny" },
-    { "action": "shell", "resource": "pkexec *", "effect": "allow" }
+    {
+      "action": "edit",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "sudo *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "pkexec *",
+      "effect": "allow"
+    }
   ],
   "agents": {
     "title": {
@@ -125,7 +144,11 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
       "mode": "primary",
       "model": "opencode-go/deepseek-v4.1-flash",
       "permissions": [
-        { "action": "subagent", "resource": "*", "effect": "allow" }
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "allow"
+        }
       ]
     },
     "nvidia": {
@@ -134,29 +157,62 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
       "model": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b"
     },
     "multimodal": {
-      "description": "Agente multimodal - MiMo V2.6 Flash (Xiaomi, omnimodal texto + imagen, 1M de contexto). Usable como primario (Shift+Tab) y como subagente delegado. Actualizado el 07/11/2026 (antes MiMo V2.5)",
+      "description": "Agente multimodal - MiMo V2.6 Flash (Xiaomi, omnimodal texto + imagen + audio + vídeo, 1M de contexto). Usable como primario (Shift+Tab) y como subagente delegado. Actualizado el 16/11/2026 (audio y vídeo confirmados)",
       "mode": "all",
       "model": "opencode-go/mimo-v2.6-flash",
-      "system": "Eres un asistente multimodal experto. Analiza imágenes, screenshots y documentos junto con el texto. Para contextos largos, resume, extrae key points y responde con referencias precisas."
+      "system": "Eres un asistente multimodal experto. Analiza imágenes, screenshots, documentos, vídeos (como tiras de fotogramas) y audio (como transcripción) junto con el texto. Para contextos largos, resume, extrae key points y responde con referencias precisas."
     },
-    "flashnext": { "model": "flashnext/qwen3.8-flash-next" },
-    "strata": { "model": "strata/qwen3.8-flash-next-iq3_xxs" }
+    "flashnext": {
+      "model": "flashnext/qwen3.8-flash-next"
+    },
+    "strata": {
+      "model": "strata/qwen3.8-flash-next-iq3_xxs"
+    }
   },
   "providers": {
     "nvidia": {
       "whitelist": [
-        "nvidia/nemotron-3.5-super-vl-120b-a12b",
-        "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "mistralai/mistral-large-4-1t-a52b",
         "nvidia/nemotron-3.5-bolt-e4b",
-        "nvidia/nemotron-3-ultra-550b-a55b",
-        "meta/muse-glimmer-30b"
+        "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "nvidia/nemotron-3-ultra-550b-a55b"
       ],
       "models": {
         "nvidia/nemotron-3.5-bolt-e4b": {
           "modelID": "nvidia/nemotron-3.5-bolt-e4b",
           "name": "Nemotron 3.5 Bolt E4B",
-          "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
-          "limit": { "context": 131072, "output": 32768 }
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 131072,
+            "output": 32768
+          }
+        },
+        "mistralai/mistral-large-4-1t-a52b": {
+          "modelID": "mistralai/mistral-large-4-1t-a52b",
+          "name": "Mistral Large 4 (1T A52B)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          }
         }
       },
       "settings": {
@@ -170,7 +226,9 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
     },
     "local": {
       "name": "LM Studio (Qwen 3.8)",
-      "env": ["LMSTUDIO_API_KEY"],
+      "env": [
+        "LMSTUDIO_API_KEY"
+      ],
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "http://localhost:4001/v1",
@@ -179,8 +237,19 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
       "models": {
         "qwen3.8-9b": {
           "name": "Qwen 3.8 - Tool Calling Excellence",
-          "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
-          "limit": { "context": 81920, "output": 8192 }
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 81920,
+            "output": 8192
+          }
         }
       }
     },
@@ -196,8 +265,20 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
       "models": {
         "qwen3.8-flash-next": {
           "name": "Qwen3.8-Flash-Next IQ3_XXS (local)",
-          "capabilities": { "tools": true, "input": ["text", "image"], "output": ["text"] },
-          "limit": { "context": 65536, "output": 8192 }
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 65536,
+            "output": 8192
+          }
         }
       }
     },
@@ -213,8 +294,20 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
       "models": {
         "qwen3.8-flash-next-iq3_xxs": {
           "name": "Qwen3.8-Flash-Next IQ3_XXS (Strata)",
-          "capabilities": { "tools": true, "input": ["text", "image"], "output": ["text"] },
-          "limit": { "context": 131072, "output": 8192 }
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 131072,
+            "output": 8192
+          }
         }
       }
     }
@@ -227,25 +320,52 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
       },
       "filesystem": {
         "type": "local",
-        "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "/home/antonio"]
+        "command": [
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-filesystem",
+          "/home/antonio"
+        ]
       },
       "memory": {
         "type": "local",
-        "command": ["npx", "-y", "@modelcontextprotocol/server-memory"],
-        "environment": {"MEMORY_FILE_PATH": "/home/antonio/.config/opencode/data/memory/memory.jsonl"}
+        "command": [
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-memory"
+        ],
+        "environment": {
+          "MEMORY_FILE_PATH": "/home/antonio/.config/opencode/data/memory/memory.jsonl"
+        }
       },
       "fetch": {
         "type": "local",
-        "command": ["node", "/home/antonio/.config/opencode/mcp-fetch-fix.js"]
+        "command": [
+          "node",
+          "/home/antonio/.config/opencode/mcp-fetch-fix.js"
+        ]
       },
       "sequential_thinking": {
         "type": "local",
-        "command": ["npx", "-y", "@modelcontextprotocol/server-sequential-thinking"]
+        "command": [
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-sequential-thinking"
+        ]
       }
     }
   },
-  "compaction": { "auto": true, "keep": { "tokens": 8000 }, "buffer": "40%" },
-  "tool_output": { "max_lines": 400, "max_bytes": 8192 }
+  "compaction": {
+    "auto": true,
+    "keep": {
+      "tokens": 8000
+    },
+    "buffer": "20%"
+  },
+  "tool_output": {
+    "max_lines": 1000,
+    "max_bytes": 32768
+  }
 }
 ```
 
@@ -260,8 +380,15 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
-  "default_agent": "local",
-  "model": "local/qwen3.8-9b",
+  "default_agent": "strata",
+  "model": "strata/qwen3.8-flash-next-iq3_xxs",
+  "compaction": {
+    "keep": {
+      "tokens": 8000
+    },
+    "buffer": "15%",
+    "background": false
+  },
   "mcp": {
     "servers": {
       "context7": {
@@ -271,9 +398,18 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
       },
       "sequential_thinking": {
         "type": "local",
-        "command": ["npx", "-y", "@modelcontextprotocol/server-sequential-thinking"],
+        "command": [
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-sequential-thinking"
+        ],
         "disabled": true
       }
+    }
+  },
+  "agents": {
+    "title": {
+      "model": "strata/qwen3.8-flash-next-iq3_xxs"
     }
   }
 }
@@ -299,8 +435,13 @@ Solo contiene lo que **difiere** de `opencode.json` (el resto se hereda):
 {
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "cloud",
+  "model": "opencode-go/deepseek-v4.1-flash",
   "policies": [
-    { "action": "provider.use", "resource": "local", "effect": "deny" }
+    {
+      "action": "provider.use",
+      "resource": "local",
+      "effect": "deny"
+    }
   ],
   "agents": {
     "title": {
@@ -415,10 +556,10 @@ Esquema de validación JSON. OpenCode lo usa para autocompletado y validación.
 Modelo por defecto de la sesión: `opencode-go/deepseek-v4.1-flash` en base/cloud y `local/qwen3.8-9b` en local. Se añadió el **21/09/2026** para fijarlo explícitamente.
 
 ### `agents.title.model` (antes `small_model`)
-Modelo del agente oculto `title`, usado para tareas **ligeras** (título de sesión, resúmenes rápidos, clasificaciones): `local/qwen3.8-9b` en `opencode.json` y en local; `opencode-go/deepseek-v4.1-flash` en cloud. Sustituye a la clave V1 `small_model` (canonizado el 21/09/2026).
+Modelo del agente oculto `title`, usado para tareas **ligeras** (título de sesión, resúmenes rápidos, clasificaciones): `local/qwen3.8-9b` en `opencode.json`; `strata/qwen3.8-flash-next-iq3_xxs` en local (desde el 16/11/2026, con el perfil local apuntando a Strata); `opencode-go/deepseek-v4.1-flash` en cloud. Sustituye a la clave V1 `small_model` (canonizado el 21/09/2026).
 
 ### `instructions` — ✅ viva (corregido el 17/11/2026)
-En **V2.3.0** `instructions` **sí se carga**: es una clave del esquema raíz («Additional
+En **V2.3.0 y posteriores (2.4.3)** `instructions` **sí se carga**: es una clave del esquema raíz («Additional
 paths or URLs supplying ambient instructions») y tiene sección propia en la doc oficial.
 Acepta rutas, globs y URLs; se suma a los `AGENTS.md` autodescubiertos.
 ⚠️ **No** declarar ahí `AGENTS.md`: ya se cargan los dos (el global y el de `$HOME`) y se
@@ -429,7 +570,7 @@ que muestra el bloque «Instrucciones» de la barra lateral (`sidebar-mimo`).
 las relativas se resuelven contra el proyecto y se ignoran en silencio (comprobado el 17/11/2026
 con una sesión real: con ruta relativa no se cargaba; con absoluta, sí).
 > 📌 Se retiró el 19/09/2026 creyendo que era inerte; la comprobación del 17/11/2026 contra el
-> esquema y el binario de la 2.3.0 demostró lo contrario.
+> esquema y el binario (2.3.0, y sigue igual en 2.4.3) demostró lo contrario.
 
 ### `default_agent`
 Agente que se usa por defecto cuando no se especifica otro.
@@ -481,7 +622,7 @@ Proveedores de modelos. Configurados:
 
 - **nvidia** (cloud, desde el **18/08/2026**):
   - **Modelo agente:** `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` (NVIDIA Nemotron 3.5 Super VL 120B A12B; desde el **24/10/2026**; antes Ultra 550B A55B)
-  - **Whitelist:** **6 modelos** operativos (rev. **28/11/2026**). El check quincenal de ese día retiró `meta/llama-3.2-11b-vision-instruct` (**HTTP 410 Gone**, fin de vida el 05/11/2026). Histórico: el 24/10/2026 salieron `nemotron-3-super-120b-a12b` (404), `openai/gpt-oss-20b` (8 tok/s) y `nemotron-3-nano-omni` (503); entró `nemotron-3.5-bolt-e4b`. Vive en `providers.nvidia.whitelist`: V2 **ignora** esta clave (no tiene equivalente V2) y la aplica el plugin `nvidia-filter`. Desde el **17/11/2026 la lista vive solo en `opencode.json`**: el plugin lee `OPENCODE_CONFIG` y cae a la base, y el servicio compartido siempre usa la base; `check-nvidia-whitelist.sh` escribe únicamente ahí (backup en `data/backups/opencode.json.bak`).
+  - **Whitelist:** **5 modelos** operativos (rev. **01/12/2026**). El check quincenal de ese día retiró `meta/muse-glimmer-30b` (**HTTP 410 Gone**, fin de vida). Antes, el 28/11/2026, retiró `meta/llama-3.2-11b-vision-instruct` (410 Gone, fin de vida el 05/11/2026). Histórico: el 24/10/2026 salieron `nemotron-3-super-120b-a12b` (404), `openai/gpt-oss-20b` (8 tok/s) y `nemotron-3-nano-omni` (503); entró `nemotron-3.5-bolt-e4b`. Vive en `providers.nvidia.whitelist`: V2 **ignora** esta clave (no tiene equivalente V2) y la aplica el plugin `nvidia-filter`. Desde el **17/11/2026 la lista vive solo en `opencode.json`**: el plugin lee `OPENCODE_CONFIG` y cae a la base, y el servicio compartido siempre usa la base; `check-nvidia-whitelist.sh` escribe ahí (backup en `data/backups/opencode.json.bak`) y **re-embebe el heredoc `JSONEOF` del instalador** para que `check-setup-completo.sh` no aborte el backup.
   - **Parámetros:** `providers.nvidia.body` = `{temperature: 1, top_p: 0.95}`. ⚠️ V2 **descarta** `temperature`/`top_p` a nivel de agente; hay que ponerlos en el provider, el modelo o una variante.
   - **API Key:** `nvapi-*` (en `auth.json` de OpenCode)
   - **Endpoint:** `https://integrate.api.nvidia.com/v1`
@@ -502,21 +643,25 @@ Proveedores de modelos. Configurados:
 4. **Tool calling:** petición con `tools: [get_current_time]` y `tool_choice: auto`. Se exige que la respuesta contenga `tool_calls` reales.
 5. **Reintento de sobrecarga:** los que fallaron con timeout / 429 / 503 / 500 se reintentaron con más margen antes de decidir.
 
-**Resultado del ranking — revisión completa del 24/10/2026 (7 modelos, rev. 28/11/2026):**
+**Resultado del ranking — revisión completa del 24/10/2026 (7 modelos entonces; hoy 5, rev. 01/12/2026):**
 
 | # | Modelo | Velocidad | Tool calling | Veredicto |
 |---|--------|-----------|--------------|-----------|
 | 1 | `nvidia/nemotron-3.5-super-vl-120b-a12b` | **93,8 tok/s** | ✅ | ⭐⭐⭐⭐⭐ *(agente nvidia desde el 24/10/2026 · multimodal texto+imagen)* |
 | 2 | `nvidia/nemotron-3.5-lightning-30b-a3b` | 81,1 tok/s | ✅ | ⭐⭐⭐⭐⭐ |
 | 3 | `nvidia/nemotron-3.5-bolt-e4b` | 53,9 tok/s | ✅ | ⭐⭐⭐⭐ *(añadido el 24/10/2026)* |
-| 4 | `meta/llama-3.2-11b-vision-instruct` | 39,4 tok/s | ✅ | ⭐⭐⭐⭐ |
+| 4 | ~~`meta/llama-3.2-11b-vision-instruct`~~ | 39,4 tok/s | ✅ | ❌ **retirado el 07/11/2026** (HTTP 410 Gone) |
 | 5 | `nvidia/nemotron-3-ultra-550b-a55b` | 35,0 tok/s | ✅ | ⭐⭐⭐⭐ *(agente nvidia del 24/09 al 24/10/2026)* |
-| 6 | `meta/muse-glimmer-30b` | 11,1 tok/s | ✅ | ⭐⭐⭐ *(agente nvidia del 05/09 al 17/09/2026)* |
+| 6 | ~~`meta/muse-glimmer-30b`~~ | 11,1 tok/s | ✅ | ❌ **retirado el 01/12/2026** (HTTP 410 Gone) |
 | 7 | `mistralai/mistral-large-4-1t-a52b` | 6,8-26,4 tok/s | ✅ | ⭐⭐ *(añadido el 28/11/2026; multimodal texto+imagen, 262k; razona mucho)* |
 
+> ⚠️ **01/12/2026:** `meta/muse-glimmer-30b` devolvió **HTTP 410 Gone** y se eliminó del whitelist
+> → quedan **5 modelos**. El script ya re-embebe el heredoc del instalador, así que la bajada no
+> rompe el `sync-opencode.sh` (antes eso abortaba el backup).
+>
 > ⚠️ **07/11/2026:** `meta/llama-3.2-11b-vision-instruct` devolvió **HTTP 410 Gone**
 > («reached its end of life on 2026-11-05») y se eliminó del whitelist
-> → quedan **6 modelos**. El mismo chequeo marcó como **candidato** `mistralai/mistral-large-4-1t-a52b`
+> → quedaron **6 modelos**. El mismo chequeo marcó como **candidato** `mistralai/mistral-large-4-1t-a52b`
 > (21,4 tok/s, tool calling OK), **añadido al whitelist el 28/11/2026** tras revalidarlo.
 
 > 📊 **Metodología aplicada el 24/10/2026 a los 8 modelos de entonces + 1 candidato:** HTTP 200
@@ -587,7 +732,7 @@ Esto dejaba inutilizables casi todos los modelos NVIDIA (muse-glimmer, los 4 nem
 | `opencode run --standalone --model nvidia/nvidia/nemotron-3-ultra-550b-a55b "di OK"` | ✅ responde `OK 👍` (exit 0) |
 | Intercepción del body real del provider `nvidia` (proxy local) | ✅ `prompt_cache_key`, `prompt_cache_retention`, `safety_identifier` y `store` **AUSENTES**; solo `messages`, `model`, `stream`, `stream_options`, `temperature`, `top_p` |
 
-> ✅ **Conclusión:** el bug está corregido y **operativo**. El whitelist NVIDIA (hoy **6 modelos**, rev. 28/11/2026) funciona sin el error de `prompt_cache_key`. Se retiró el vigilante `check-nvidia-prompt-cache.sh` + su timer/service systemd (17/09/2026).
+> ✅ **Conclusión:** el bug está corregido y **operativo**. El whitelist NVIDIA (hoy **5 modelos**, rev. 01/12/2026) funciona sin el error de `prompt_cache_key`. Se retiró el vigilante `check-nvidia-prompt-cache.sh` + su timer/service systemd (17/09/2026).
 
 > 🔧 **Truco de diagnóstico:** para interceptar las peticiones del provider `nvidia` built-in basta con `providers.nvidia.settings.baseURL` apuntando a un proxy local. El path de `prompts/` se resuelve relativo al directorio del archivo indicado en `OPENCODE_CONFIG` (si el config está en `/tmp`, copiar `prompts/` allí o da `ConfigInvalidError`).
 
@@ -689,7 +834,7 @@ timestamp=2026-10-25T11:47:56Z message="mcp connected" server=context7 tools=2 d
 > comparan 1:1 y el propio `check-setup-completo.sh` se re-embebe en el instalador, así que las tres
 > copias (activa · respaldo `sesion-opencode/` · heredoc del setup) quedan idénticas.
 
-### `compaction`, `tool_output` y `experimental` — ⏱️ anti-cuelgue (07/11/2026, rev. 17/11/2026)
+### `compaction`, `tool_output` y `experimental` — ⏱️ anti-cuelgue (07/11/2026, rev. 01/12/2026)
 
 Añadidos al `opencode.json` global (heredados por local y cloud) tras medir por qué la TUI
 se quedaba **con el spinner girando sin texto**:
@@ -697,10 +842,15 @@ se quedaba **con el spinner girando sin texto**:
 | Clave | Valor | Por qué |
 |---|---|---|
 | `compaction.auto` | `true` | Compactación automática al llenarse la ventana (viene por defecto; se declara explícito) |
-| `compaction.buffer` | `"40%"` | Deja **libre el 40 %** de la ventana (1M) antes de compactar → las sesiones se compactan en ~600k en vez de llegar a 930k |
+| `compaction.buffer` | `"20%"` | Deja **libre el 20 %** de la ventana antes de compactar (con 1M son ~200k → compacta en ~800k; con los 131 072 de Strata, ~26 000 tokens) |
 | `compaction.keep.tokens` | `8000` | Tramos recientes que se conservan junto al resumen (por defecto 15.000). Con un modelo de 64k, 15k de cola dejaban **~900 tokens** de margen y encadenaban compactaciones |
-| `tool_output.max_lines` | `400` | Recorta salidas de herramientas (por defecto 2.000 líneas) → el contexto crece mucho más lento |
-| `tool_output.max_bytes` | `8192` | Ídem en bytes (por defecto 51.200) |
+| `tool_output.max_lines` | `1000` | Recorta salidas de herramientas (por defecto 2.000 líneas) → el contexto crece más lento |
+| `tool_output.max_bytes` | `32768` | Ídem en bytes (por defecto 51.200) |
+
+> 📌 **Rev. 01/12/2026 — valores reales del JSON.** El manual decía `buffer: "40%"`, `max_lines: 400`
+> y `max_bytes: 8192`: eran valores antiguos. El `opencode.json` vivo (y el heredoc del instalador)
+> llevan **20 %, 1000 y 32768**, que son los que documenta ahora la tabla. El 40 % se probó del
+> 07/11 al 24/11 para forzar la compactación antes de los contextos de 600k (ver la medición de abajo).
 
 > ⚠️ **Rev. 17/11/2026 — `experimental.background_compaction` eliminado.** Esa clave **no existe**
 > en el esquema de 2.3.0 (`opencode.ai/config.json`): es inerte. La canónica es
@@ -715,7 +865,7 @@ se quedaba **con el spinner girando sin texto**:
 >
 > ✅ **17/11/2026: Strata pasa a 128K.** El KV de este modelo cuesta ~11 KB/token en `int8`
 > (45 KB en fp32), así que 131.072 tokens caben con *streaming* de KV (32.768 celdas en VRAM +
-> 1,55 GiB en RAM fijada). Con esa ventana el 40 % del perfil base compacta a **78.643** y el
+> 1,55 GiB en RAM fijada). Con esa ventana el 20 % del perfil base compacta a **104.858** y el
 > 15 % del local a **111.411**: ya no hace falta una calibración especial para 64k, y el margen
 > tras compactar pasa de ~900 tokens a decenas de miles.
 
@@ -723,7 +873,9 @@ se quedaba **con el spinner girando sin texto**:
 > la espera hasta el primer token crece con el tamaño del contexto — p95 de **17,0 s** por
 > debajo de 100k tokens, **29,3 s** entre 300–600k y **100,4 s** por encima de 600k (máximo
 > 208,3 s el 22/10/2026). El 22,8 % de los turnos corría con más de 300k tokens. Con el buffer
-> al 40 % esos contextos de 600k+ dejan de producirse.
+> al 40 % esos contextos de 600k+ dejaban de producirse; **con el 20 % actual** (rev. 01/12/2026)
+> en la nube la compactación llega a ~800k, así que los contextos de 600k+ vuelven a ser posibles:
+> si reaparece el cuelgue, subir `compaction.buffer` a `"40%"`.
 
 > 📖 Docs: https://opencode.ai/docs/config/#compaction · `/models` (variantes de esfuerzo
 > `#low`/`#high`/`#max` del modelo, aún **no** modificadas: se dejó el esfuerzo por defecto).

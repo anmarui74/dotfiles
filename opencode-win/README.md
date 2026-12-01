@@ -45,7 +45,7 @@ Configuración activa de OpenCode en Windows: agentes, perfiles, proveedores, MC
 | `scripts\` | 🛠️ Utilidades portadas: `timeline-completo`, `hardware-query`, `check-nvidia-whitelist`, `sync-opencode`, `backup-completo`, `backup-opencode`, `setup-voz` |
 | `voice\` | 🎤 Voz: `stt.ps1` (whisper.cpp **CUDA**), `speak.ps1` (TTS), `kokoro-tts.py` (Kokoro GPU modo frío), `kokoro-server.py` (**servidor TTS persistente**, puerto 4210), `tts-server.ps1` (gestión) |
 | `opencode-voice-modified\` | 🗣️ Plugin de voz de OpenCode (portado a Windows), registrado en `cli.json` |
-| `lsp` (en los perfiles) | ✅ **11 servidores LSP** (`npx -y`): Python `basedpyright`, TypeScript, JSON, YAML, Bash/Zsh, Markdown, Go, Rust, C/C++. **OpenCode V2 sí los ejecuta** (2.2.6) |
+| `lsp` (en los perfiles) | ✅ **11 servidores LSP** (`npx -y`): Python `basedpyright`, TypeScript, JSON, YAML, Bash/Zsh, Markdown, Go, Rust, C/C++. **OpenCode V2 sí los ejecuta** (2.4.3) |
 | `data\memory\memory.jsonl` | 🧠 Grafo de memoria persistente del MCP `memory` (`MEMORY_FILE_PATH`) |
 | `data\metrics.json` | 📊 Métricas del proxy local (últimas 500 peticiones + media de tokens/s) |
 | `AGENTS.md` · `README.md` | 📚 Reglas e índice (este documento) |
@@ -184,7 +184,7 @@ En `cli.json` se **desactivan** los bloques nativos `opencode.sidebar.context` y
 
 ### ✅ LSP en OpenCode V2
 
-> ✅ **OpenCode V2 (2.3.2) sí ejecuta servidores LSP** a través del bloque `lsp`. Se lanzan con `npx -y` (bajo demanda, sin instalación global) y corren en segundo plano: **no aparecen** en la barra lateral MiMo y se activan al abrir archivos de la extensión correspondiente.
+> ✅ **OpenCode V2 (2.4.3) sí ejecuta servidores LSP** a través del bloque `lsp`. Se lanzan con `npx -y` (bajo demanda, sin instalación global) y corren en segundo plano: **no aparecen** en la barra lateral MiMo y se activan al abrir archivos de la extensión correspondiente.
 
 Los **tres perfiles** (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json`) declaran los **mismos 11 servidores**:
 

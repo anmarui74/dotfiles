@@ -3,12 +3,12 @@ Guía completa del sistema de voz, modelos y herramientas.
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Índice de documentación | 26/07/2026 · rev. 23/11/2026 | Antonio |
+| ✅ Índice de documentación | 26/07/2026 · rev. 01/12/2026 | Antonio |
 
 > 📁 Índice de todos los manuales de configuración de OpenCode
 > (`~/.config/opencode/documentacion/`).
 >
-> 📌 Versiones instaladas (27/11/2026): `opencode 2.4.2-1.1` (pacman) · `strata 0.2.15` (control `0.1.61`, motor `0.1.60`).
+> 📌 Versiones instaladas (01/12/2026): `opencode 2.4.3-1.1` (pacman, 30/11/2026) · `strata 0.2.15` (control `0.1.61`, motor `0.1.60`).
 
 ---
 
@@ -97,7 +97,7 @@ start-opencode-server.sh  (política 16/11/2026: ningún motor local se arranca 
   └─ exec /usr/bin/opencode   (sin esos flags: 0 GB de VRAM y 0 GB de RAM extra)
 ```
 
-> ⚠️ **Un motor cada vez:** Strata ocupa 14,6 de 16 GB de VRAM, así que el 9B no cabe a la vez.
+> ⚠️ **Un motor cada vez:** Strata ocupa 15,6 de 16 GB de VRAM, así que el 9B no cabe a la vez.
 > `ocv`/`opencode` → sin motor local · `ocv-local` o `STRATA=1 ocv` → **Strata** (`:8090`) · `LMSTUDIO=1 ocv` → 9B.
 
 ---
@@ -111,7 +111,7 @@ start-opencode-server.sh  (política 16/11/2026: ningún motor local se arranca 
 | `Leader+R` | Grabar, transcribir y enviar |
 | `Leader+V` | Activar / desactivar TTS automático |
 | `Leader+S` | Leer la última respuesta |
-| `Escape` | Detener reproducción TTS |
+| `Ctrl+Q` | Detener reproducción TTS |
 | `F8` | Renombrar sesión |
 
 ---
@@ -119,6 +119,11 @@ start-opencode-server.sh  (política 16/11/2026: ningún motor local se arranca 
 ## Skills de OpenCode
 
 ### ✨ 4 skills activas (desde 24/10/2026)
+
+> 📌 Son las **4 de usuario** que viven en `skills/`. OpenCode añade además **3 skills
+> integradas** en el propio binario (`browser`, `opencode`, `report`), así que el modelo ve
+> **7 en total**; no ocupan carpeta en `~/.config/opencode/skills/` y no se pueden desactivar
+> como las demás.
 
 > 🕓 Antes había **50 activas**. La auditoría del 24/10/2026 demostró que en 14.157 mensajes
 > no se había invocado **ninguna**: solo ocupaban contexto (6.100 tokens por petición). Las

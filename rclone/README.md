@@ -52,12 +52,30 @@ Remote `gdrive` usa Client ID propio de Google Cloud para evitar el retiro del c
 5. **APIs y servicios → Credenciales → + Crear credenciales → ID de cliente de OAuth**
    * Tipo: Aplicación de escritorio
    * Copia **Client ID** y **Client Secret**
-6. Actualiza el script `setup-rclone.sh` con los nuevos valores y ejecuta de nuevo
+6. Guarda los valores en `~/Config/rclone/credenciales.txt` (permisos 600) y en `setup-rclone.sh` **local**; nunca en el repo.
 
 > Guarda las credenciales en un lugar seguro. Nunca las compartas.
 
 **Ubicación segura en este sistema**
-Las credenciales están guardadas en `~/Config/rclone/credenciales.txt` con permisos 600. No incluir en el README para evitar exposición.
+
+| Dónde | Qué | ¿Se versiona? |
+|-------|-----|---------------|
+| `~/.config/rclone/rclone.conf` | Config viva con `client_secret` y `token` (permisos 600) | No |
+| `~/Config/rclone/rclone.conf` + `rclone.conf.*` | Copias de seguridad con fecha (600) | No |
+| `~/Config/rclone/credenciales.txt` | Client ID y Secret del proyecto (600) | **No** |
+| `rclone/rclone.conf` en el repo | Plantilla **vacía** (solo la estructura) | Sí |
+
+⚠️ **Este repo es público.** El `refresh_token` de Google Drive da acceso completo a la cuenta, así que no se copia nunca: `rclone/credenciales.txt` y `rclone/*.conf.*` están en `.gitignore` y el hook `scripts/pre-commit-secretos.sh` aborta el commit si aparece un `GOCSPX-`, un `apps.googleusercontent.com` o un `refresh_token`.
+
+### Incidente del 01/12/2026
+
+El 25/09/2026 se publicó por error `rclone/rclone.conf` con el `refresh_token` completo. Estuvo accesible en el repo público hasta el 01/12/2026, cuando se detectó al revisar un rechazo de GitHub Push Protection. Se purgó la historia con `git filter-repo` (`main` reescrita) y se añadieron el `.gitignore` y el hook. **El token se considera comprometido: hay que revocarlo en https://myaccount.google.com/permissions (acción pendiente) y reconectar.**
+
+```bash
+# Tras revocar, reconectar el montaje:
+rclone config reconnect gdrive:
+systemctl --user restart rclone-gdrive.service
+```
 
 ## 🗓️ Backup automático
 

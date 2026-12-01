@@ -3,7 +3,7 @@ Trabajar con OpenCode V2 desde el móvil (interfaz web) y mantener el servidor d
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo (LAN) · remoto desactivado | 25/10/2026 · rev. 17/11/2026 | Antonio |
+| ✅ Activo (LAN) · remoto desactivado | 25/10/2026 · rev. 01/12/2026 | Antonio |
 
 > La V2 sirve una interfaz web desde el mismo servidor que usa la TUI. Con
 > `opencode pair` se obtiene un enlace de un solo uso (5 minutos) y la sesión
@@ -77,13 +77,17 @@ Y permitir el puerto en el cortafuegos **solo para la red de casa**:
 pkexec ufw allow from 192.168.31.0/24 to any port 49374 proto tcp comment 'OpenCode web (LAN)'
 ```
 
-| 🛠️ Ajuste | Comando |
+| Ajuste | Comando |
 |---|---|
 | Escuchar en toda la LAN | `service set hostname 0.0.0.0` |
 | Volver a solo local | `service set hostname 127.0.0.1` |
 | Puerto fijo | `service set port 49374` |
 | Contraseña propia | `service set password "..."` |
 | Ver configuración | `service get` (vacío `{}` = todo por defecto) |
+
+> 📌 **Estado real en este equipo (01/12/2026):** el servicio escucha en **`0.0.0.0:49374`**
+> (`service.json` → `url: http://0.0.0.0:49374`) y el emparejamiento por OpenTunnel está
+> desactivado. Comprobación: `ss -ltnp | grep 49374` y `cat ~/.local/state/opencode/service.json`.
 
 > ⚠️ Cualquier `service set` **para** el servidor en segundo plano; hay que
 > relanzarlo con `service start` (o `systemctl --user restart opencode-serve`).

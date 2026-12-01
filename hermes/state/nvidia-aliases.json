@@ -1,10 +1,10 @@
 {
   "gestionados": {
-    "nemotron-super-vl": "nvidia/nemotron-3.5-super-vl-120b-a12b",
-    "lightning": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "mistral-large-4": "mistralai/mistral-large-4-1t-a52b",
     "bolt": "nvidia/nemotron-3.5-bolt-e4b",
-    "nvidia": "nvidia/nemotron-3-ultra-550b-a55b",
-    "glimmer": "meta/muse-glimmer-30b"
+    "lightning": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "nemotron-super-vl": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "nvidia": "nvidia/nemotron-3-ultra-550b-a55b"
   },
-  "actualizado": "2026-11-17T13:10:12"
+  "actualizado": "2026-12-01T18:41:58"
 }

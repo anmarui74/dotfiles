@@ -4,7 +4,7 @@
 #   - Toma los manuales de D:\Linux\Config\opencode-win\documentacion\ (+ AGENTS.md,
 #     README.md y PORT-WINDOWS.md de la config) y los escribe en la carpeta
 #     del vault (OpenCode-win), con el mismo criterio que Linux:
-#       * manuales 01-09 numerados, notas sin numero, config con prefijo "Windows - ".
+#       * manuales 01-10 numerados, notas sin numero, config con prefijo "Windows - ".
 #   - Transformacion: anade una linea en blanco al inicio y reescribe los enlaces
 #     relativos .md al nombre de la nota en Obsidian (espacios como %20).
 #   - Borra del destino los "Windows NN ..." que ya no correspondan (espejo).
@@ -49,6 +49,7 @@ $map = [ordered]@{
     (Join-Path $DocDir '07-playbook-recuperacion.md')    = "$E Windows 07 Playbook de Recuperación.md"
     (Join-Path $DocDir '08-incidencia-gpu-xid79.md')     = "$E Windows 08 Incidencia GPU Xid 79.md"
     (Join-Path $DocDir '09-informe-sistema.md')          = "$E Windows 09 Informe del sistema.md"
+    (Join-Path $DocDir '10-backup-completo.md')          = "$E Windows 10 Backup completo.md"
     (Join-Path $DocDir 'hardware-info.md')               = "$E Windows Hardware del equipo.md"
     (Join-Path $DocDir 'notas-opencode-go.md')           = "$E Windows Notas OpenCode Go.md"
     (Join-Path $DocDir 'README-hardware.md')             = "$E Windows README hardware.md"
@@ -156,7 +157,7 @@ function Add-Tabla($titulo, $items) {
     }
     [void]$sb.AppendLine('')
 }
-Add-Tabla '## 📑 Manuales (01–09)' $manuales
+Add-Tabla '## 📑 Manuales (01–10)' $manuales
 Add-Tabla '## 📊 Notas y hardware' $notas
 Add-Tabla '## ⚙️ Configuración' $conf
 [void]$sb.AppendLine('---')

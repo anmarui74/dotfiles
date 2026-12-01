@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 📜 Reglas del sistema | 26/07/2026 · rev. 16/11/2026 | Antonio |
+| 📜 Reglas del sistema | 26/07/2026 · rev. 01/12/2026 | Antonio |
 
 > Instrucciones del sistema que OpenCode carga al inicio de cada sesión
 >
@@ -32,8 +32,14 @@
 ### ¿Cómo se carga?
 
 OpenCode **descubre `AGENTS.md` automáticamente** en la raíz de su configuración
-(`~/.config/opencode/AGENTS.md`). La clave `instructions` se **retiró** de `opencode.json`
-el 19/09/2026: V2 la acepta pero **no carga sus entradas** (era inerte).
+(`~/.config/opencode/AGENTS.md`). Además, desde el **17/11/2026** la clave `instructions`
+**sí está activa** en `opencode.json` y apunta a la ruta **absoluta**
+`/home/antonio/.config/opencode/instructions/contexto-extra.md` (alimenta el bloque
+«Instrucciones» de la barra lateral). Historia: se retiró el 19/09/2026 creyendo que era inerte,
+pero la comprobación del 17/11/2026 contra el esquema y el binario demostró que **sí carga sus
+entradas**. ⚠️ Las rutas **relativas** se resuelven contra el proyecto (no contra la config) y se
+ignoran en silencio, y **no** hay que añadir `AGENTS.md` ahí: se autodescubre (global y `$HOME`) y
+se duplicaría en cada petición.
 
 ### ¿Por qué es importante?
 
@@ -242,20 +248,20 @@ Razón: `sudo` pide la contraseña por terminal, pero el agente se ejecuta en un
 
 ## Sección 2: PROCEDIMIENTOS TÉCNICOS
 
-### OpenCode V2 (2.3.x) — resumen operativo
+### OpenCode V2 (2.4.x) — resumen operativo
 
 > 🕓 **24/10/2026:** la cronología completa de la migración V1→V2 (fechas, PRs, issues y
 > decisiones) se movió a `12-historial-migracion-v2.md` para no inyectarla en cada petición.
 > En `AGENTS.md` queda solo el resumen que cambia el día a día.
 
-AGENTS.md documenta lo esencial de **V2 (2.3.0)**:
+AGENTS.md documenta lo esencial de **V2 (2.4.3, 30/11/2026)**:
 
 - Config TUI: `tui.json` → **`cli.json`**; los plugins TUI V1 no funcionan (los nuevos van en `plugins/<nombre>/tui.tsx`).
 - Ciclo de agentes primarios: **`Shift+Tab`** (ya no `Tab`); fallback `Ctrl+X → A`.
 - Sintaxis canónica V2 (`providers`, `agents`, `permissions`, `mcp.servers`, `system`, `disabled`); `small_model` → `agents.title.model` y `disabled_providers` → `policies` (`experimental.policies` quedó deprecada en V2).
 - NVIDIA: `providers.nvidia.whitelist` la aplica el plugin `nvidia-filter` (V2 ignora esa clave).
 - LSP: V2 **no ejecuta** servidores LSP (bloque retirado; usar `basedpyright`, `tsc --noEmit`, `shellcheck`… por terminal).
-- `instructions` retirado (V2 no carga sus entradas); `AGENTS.md` se **autodescubre**.
+- `instructions` **sí carga** (clave del esquema raíz): hoy apunta a `instructions/contexto-extra.md` con ruta absoluta; `AGENTS.md` se **autodescubre** y no debe repetirse ahí.
 
 ### Sincronización con Config/opencode — OBLIGATORIO
 

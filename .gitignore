@@ -9,3 +9,17 @@
 **/backups/**/*.tar.gz
 **/mcp-memory-backup-*.jsonl
 **/mimocode-memory-backup-*.jsonl
+
+# ─── rclone: el token da acceso COMPLETO a Google Drive ───
+# Solo viven en ~/.config/rclone/rclone.conf y ~/Config/rclone/ (permisos 600).
+# El 01/12/2026 se revocó un refresh_token que estuvo publicado en este repo
+# desde el 25/09/2026. La plantilla vacía rclone/rclone.conf sí se versiona.
+rclone/credenciales.txt
+rclone/rclone.conf.*
+rclone/*.conf.[0-9]*
+rclone/setup-rclone.local.sh
+
+# ─── Credenciales de cliente OAuth de Google ───
+**/google_client_secret.json
+**/client_secret*.json
+**/google_token.json

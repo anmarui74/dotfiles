@@ -134,14 +134,18 @@ Antonio tiene **tres perfiles**, y los dos secundarios son intencionados: **no s
 - Las de **Google** son tres ficheros sueltos en la raíz del perfil y viajan a `credenciales/` con 0600: `google_token.json` (sin él no hay Gmail, Calendar, Drive ni Docs), `google_client_secret.json` (sin él no se puede volver a consentir) y, si existe, `gmail-app-password.txt` (contraseña de aplicación del plan B por SMTP; en Linux puede no estar y entonces el plan B simplemente no se activa). `restore.sh` los devuelve a su sitio con 0600.
 - **SÍ deben estar** dentro del tarball de `~/Config/hermes/backups/hermes/`: es la copia de restauración y las necesita. Por eso el tarball se crea con `umask 077` + `chmod 600` y su directorio con `chmod 700`.
 - **NUNCA** deben estar en `~/Documentos/dotfiles/`. Esa es la frontera real.
+- **Ojo con `config.yaml`**: es el único fichero que se copia a dotfiles byte a byte y aun así puede llevar credenciales (p. ej. el bloque `mcp_servers.gmail` con `client_id`/`client_secret`). Desde el 01/12/2026 la sección 13 de `backup-hermes.sh` los **redacta** en la copia publicada (`REDACTADO-EN-DOTFILES`) por nombre de fichero y de clave. La copia de `~/Config/hermes/` sigue intacta: el `cmp -s` de la verificación 14 no se toca.
+- `~/scripts/pre-commit-secretos.sh` del repo (enlazado a `.git/hooks/pre-commit`) **bloquea el commit** si lo preparado lleva credenciales. Cualquier `git commit` que se salte ese aviso es un error: primero se sanea, luego se commitea.
 - Antes de commitear la copia de dotfiles, verificar:
 
 ```bash
 cd ~/Documentos/dotfiles
-git grep -nIP '(nvapi-|oc_sk_)[A-Za-z0-9_-]{15,}|(^|[^A-Za-z0-9])sk-[A-Za-z0-9]{25,}|AEMET_API_KEY=[A-Za-z0-9]{15,}|NVIDIA_API_KEY=[A-Za-z0-9_-]{15,}|OPENCODE_GO_API_KEY=[A-Za-z0-9_-]{15,}' -- ':(exclude)*.md'
+git grep -nIP '(GOCSPX-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{30,}|[0-9]{10,}-[a-z0-9]{25,}\.apps\.googleusercontent\.com|(nvapi-|oc_sk_)[A-Za-z0-9_-]{15,}|(^|[^A-Za-z0-9])sk-[A-Za-z0-9]{25,}|AEMET_API_KEY=[A-Za-z0-9]{15,}|NVIDIA_API_KEY=[A-Za-z0-9_-]{15,}|OPENCODE_GO_API_KEY=[A-Za-z0-9_-]{15,}|"refresh_token"[[:space:]]*:)' -- ':(exclude)*.md'
 ```
 
-Si devuelve algo, NO hacer commit/push y borrar el fichero.
+Si devuelve algo, NO hacer commit/push y sanear el fichero.
+
+**Incidente del 01/12/2026 (para que no se repita)**: GitHub Push Protection rechazó un push porque `hermes/sesion-hermes/config.yaml` llevaba el `client_secret` del MCP de Gmail; el filtro de entonces no buscaba `GOCSPX-`. Y desde el 25/09/2026 había un `refresh_token` de Google Drive (acceso completo) en la historia pública de `rclone/`. Se purgó con `git filter-repo` (rama `main` reescrita, 42 commits) y la refuerza el hook. Lección: **un secreto que llegó a un repo público se considera comprometido**; se revoca, no se confía en borrarlo.
 
 ---
 
@@ -336,7 +340,6 @@ Los modelos se alternan con `/model <alias>`. Los alias viven en `model.aliases`
 |---|---|---|
 | `local` | `lmstudio/qwen3.8-9b` | proveedor `local` (agentes `local`, `title`) |
 | `nvidia` | `nvidia/nvidia/nemotron-3-ultra-550b-a55b` | agente `nvidia` |
-| `glimmer` | `nvidia/meta/muse-glimmer-30b` | whitelist |
 | `lightning` | `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` | whitelist |
 | `local-qwen35` | `lmstudio/qwen3.5-9b` | descargado en LM Studio |
 | `local-gemma` | `lmstudio/google/gemma-4-e4b` | descargado en LM Studio (único con visión) |
@@ -344,6 +347,9 @@ Los modelos se alternan con `/model <alias>`. Los alias viven en `model.aliases`
 | `nemotron-super-vl` | `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` | whitelist |
 | `bolt` | `nvidia/nvidia/nemotron-3.5-bolt-e4b` | whitelist |
 | `vision` | `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` | — (alias propio de Hermes, 07/11/2026) |
+| `mistral-large-4` | `nvidia/mistralai/mistral-large-4-1t-a52b` | whitelist |
+
+El alias `glimmer` (`nvidia/meta/muse-glimmer-30b`) se retiró del whitelist y de `model.aliases`; la auditoría del 01/12/2026 lo detectó aún citado en esta tabla y se quitó. No se vuelve a añadir sin que vuelva a estar en `opencode.json`.
 
 > **Los dos alias de valor objeto viven fuera de esta tabla** (no los lee el script de auditoría ni viajan en el export a Windows): `flashnext` → `qwen3.8-flash-next` en `:1919` (llama.cpp) y `strata` → `qwen3.8-flash-next-iq3_xxs` en `:8090` (llama.cpp). **`vision` (restaurado el 07/11/2026 a petición de Antonio) apunta al mismo modelo que `nemotron-super-vl`**, porque el histórico `meta/llama-3.2-11b-vision-instruct` ya no existe en el catálogo de NVIDIA y su sucesor `meta/llama-3.2-90b-vision-instruct` está en catálogo pero devuelve 504/timeout con imagen (probado con un PNG 256×256). El `120b-a12b` contesta a la imagen en ~1,4 s y acierta; Hermes lo marca `supports_vision = True`. No lo retira `hermes-nvidia-aliases` (no está en su estado `state/nvidia-aliases.json`, que gestiona solo los 5 del whitelist).
 

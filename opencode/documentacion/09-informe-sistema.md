@@ -3,9 +3,9 @@ Cómo generar un informe completo del equipo (hardware, SMART, btrfs, sensores) 
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo | 10/10/2026 · rev. 23/10/2026 | Antonio |
+| ✅ Activo | 10/10/2026 · rev. 01/12/2026 | Antonio |
 
-> Procedimiento empleado para generar/revisar `~/Documentos/informe-sistema.md` el **10/10/2026**, con volcado privilegiado verificado (1.463 líneas).
+> Procedimiento empleado para generar/revisar `~/Documentos/informe-sistema.md` el **10/10/2026**, con volcado privilegiado verificado (**399 líneas**, 13 secciones).
 
 ---
 
@@ -96,7 +96,7 @@ wc -l /tmp/opencode/sysinfo-privado.txt
 
 - Aparece la **ventana de polkit** pidiendo la contraseña.
 - El volcado completo queda en `/tmp/opencode/sysinfo-privado.txt`.
-- Salida de referencia del 10/10/2026: **Exit 0**, **1.463 líneas**.
+- Salida de referencia del 10/10/2026: **Exit 0**, **399 líneas** y 13 secciones.
 
 > 💡 El índice de hardware (`data/hardware/index.json`) se regenera con `python3 ~/.config/opencode/hardware-query.py scan` (usa `dmidecode` vía `pkexec`; necesita el mismo export del entorno GNOME).
 

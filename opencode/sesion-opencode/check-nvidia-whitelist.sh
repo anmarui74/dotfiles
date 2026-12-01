@@ -35,6 +35,10 @@ API_URL="https://integrate.api.nvidia.com/v1"
 # opencode.json, y el servicio compartido siempre usa la base. Las copias del
 # whitelist en local/cloud eran inertes (rev. 17/11/2026).
 JSONS=("$CONFIG_DIR/opencode.json")
+# Instalador canónico: sus heredocs deben seguir coincidiendo con los ficheros vivos
+# (check-setup-completo.sh lo verifica y el backup se ABORTA si difieren). Como aquí
+# se reescribe opencode.json, tras cada cambio se re-embebe su heredoc.
+SETUP_FILE="$HOME/Config/opencode/sesion-opencode/setup-opencode-completo.sh"
 MIN_TOKENS_PER_SEC=10
 GENERATION_TOKENS=200
 MAX_NEW_MODELS_PER_RUN=10   # límite de modelos nuevos probados por ejecución
@@ -242,6 +246,46 @@ else: print(f'{ct/sec:.1f}')
 }
 
 # ------------------------------------------------------------
+# 5b. Re-embeder el JSON vivo en el heredoc del instalador
+# ------------------------------------------------------------
+# Sin esto, cualquier alta/baja del whitelist deja setup-opencode-completo.sh
+# desfasado y check-setup-completo.sh aborta el backup (pasó el 01/12/2026 con
+# la retirada de meta/muse-glimmer-30b).
+sync_setup_heredoc() {
+    local jf="$1"
+    [ -f "$SETUP_FILE" ] || { log "⚠️ Sin instalador canónico: no se re-embebe $jf"; return 0; }
+    python3 - "$SETUP_FILE" "$jf" << 'PYEOF' 2>>"$LOG_FILE"
+import os, sys
+setup, jf = sys.argv[1], sys.argv[2]
+delims = {'opencode.json': 'JSONEOF', 'opencode-local.json': 'LOCALEOF',
+          'opencode-cloud.json': 'CLOUDEOF'}
+delim = delims.get(os.path.basename(jf))
+if not delim:
+    raise SystemExit(0)
+texto = open(setup, encoding='utf-8').read()
+marca = "cat > \"$DIR_CONFIG/%s\" << '%s'\n" % (os.path.basename(jf), delim)
+i = texto.find(marca)
+if i < 0:
+    raise SystemExit(1)
+ini = i + len(marca)
+fin = texto.find("\n" + delim + "\n", ini)
+if fin < 0:
+    raise SystemExit(1)
+nuevo = open(jf, encoding='utf-8').read()
+if not nuevo.endswith('\n'):
+    nuevo += '\n'
+open(setup, 'w', encoding='utf-8').write(texto[:ini] + nuevo + texto[fin + 1:])
+PYEOF
+    local rc
+    rc=$?
+    if [ "$rc" -eq 0 ]; then
+        log "✅ Heredoc $jf re-embebido en setup-opencode-completo.sh"
+    else
+        log "⚠️ No se pudo re-embeder $jf en el instalador (revisar a mano)"
+    fi
+}
+
+# ------------------------------------------------------------
 # 6. Actualizar el whitelist en la base (opencode.json)
 # ------------------------------------------------------------
 update_whitelist() {
@@ -282,6 +326,7 @@ json.loads(texto2)
 open(p, 'w', encoding='utf-8').write(texto2)
 " 2>>"$LOG_FILE"; then
                 log "✅ Whitelist actualizado en $jf"
+                sync_setup_heredoc "$jf"
             else
                 log "❌ ERROR actualizando $jf (restaurando backup)"
                 cp "$bak" "$jf" 2>/dev/null
