@@ -3740,3 +3740,19 @@ rsync error: some files/attrs were not transferred (see previous errors) (code 2
 [01/12/2026 21:51:41] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
 [01/12/2026 21:51:41] ✅ Archivos sincronizados
 [01/12/2026 21:51:41] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[01/12/2026 21:51:45] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (147 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-215141.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-215141.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261201-215141-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[01/12/2026 22:21:42] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[01/12/2026 22:21:42] ✅ Archivos sincronizados
+[01/12/2026 22:21:42] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
