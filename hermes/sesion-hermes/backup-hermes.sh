@@ -478,8 +478,9 @@ PY
     }
     sanear_dotfiles "${DOTFILES_HERMES}"
 
-    # Verificación: la copia de dotfiles NO debe contener ninguna clave
-    if grep -rIlP --exclude='*.md' \
+    # Verificación: la copia de dotfiles NO debe contener ninguna clave.
+    # Se excluye backup-hermes.sh: lleva el patrón literal del escáner y se detectaba a sí mismo.
+    if grep -rIlP --exclude='*.md' --exclude='backup-hermes.sh' \
          '(GOCSPX-|AIza[0-9A-Za-z_-]{30,}|apps\.googleusercontent\.com|MIIE[A-Za-z0-9+/=]{40,}|(nvapi-|oc_sk_)[A-Za-z0-9_-]{15,}|(^|[^A-Za-z0-9])sk-[A-Za-z0-9]{25,}|AEMET_API_KEY=[A-Za-z0-9]{15,}|NVIDIA_API_KEY=[A-Za-z0-9_-]{15,}|OPENCODE_GO_API_KEY=[A-Za-z0-9_-]{15,})' \
          "${DOTFILES_HERMES}" 2>/dev/null | grep -q .; then
         echo "   ⚠️  ATENCIÓN: posibles claves en la copia de dotfiles. Revisar antes de commitear."
@@ -545,8 +546,9 @@ else
     v_fail "sesion-hermes/config.yaml NO coincide con ${HERMES_ACTIVO}/config.yaml"
 fi
 
-# La copia de dotfiles no puede llevar claves de API (se commitea a git)
-if [ -d "${DOTFILES_HERMES}" ] && grep -rIlP --exclude='*.md' \
+# La copia de dotfiles no puede llevar claves de API (se commitea a git).
+# backup-hermes.sh se excluye: contiene el patrón del escáner y se detectaba a sí mismo.
+if [ -d "${DOTFILES_HERMES}" ] && grep -rIlP --exclude='*.md' --exclude='backup-hermes.sh' \
      '(GOCSPX-|AIza[0-9A-Za-z_-]{30,}|apps\.googleusercontent\.com|MIIE[A-Za-z0-9+/=]{40,}|(nvapi-|oc_sk_)[A-Za-z0-9_-]{15,}|(^|[^A-Za-z0-9])sk-[A-Za-z0-9]{25,}|AEMET_API_KEY=[A-Za-z0-9]{15,}|NVIDIA_API_KEY=[A-Za-z0-9_-]{15,}|OPENCODE_GO_API_KEY=[A-Za-z0-9_-]{15,})' \
      "${DOTFILES_HERMES}" 2>/dev/null | grep -q .; then
     v_fail "hay posibles claves de API en ${DOTFILES_HERMES/#$HOME/~} (no commitear)"

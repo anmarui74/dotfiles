@@ -48,7 +48,7 @@ Comprobación de que los manuales y la copia de seguridad coinciden con la confi
 | Whitelist NVIDIA | 7 modelos (rev. 24/10/2026) |
 | Provider local | `local/qwen3.8-9b` vía proxy `http://localhost:4001/v1` · límite 81.920 / salida 8.192 |
 | MCPs | 5 (`context7`, `filesystem`, `memory`, `fetch`, `sequential_thinking`) |
-| LSP | 11 servidores (`npx -y`) |
+| LSP | 10 servidores (5 `npx -y` + 5 binarios: Go, Rust, C/C++, Markdown) |
 | Compactación | `compaction.buffer: "40%"` · `tool_output`: 400 líneas / 8.192 B · `background_compaction: true` |
 | Dependencias de plugins | `@opencode/plugin` ^2.1.4 · `@opencode/theme` ^2.1.4 · `@opentui/*` ^0.6.8 · `solid-js` ^1.9.12 |
 

@@ -3,6 +3,25 @@
   "shell": "powershell.exe",
   "model": "opencode-go/deepseek-v4.1-flash",
   "default_agent": "cloud",
+  "timezone": "Europe/Madrid",
+  "update": "auto",
+  "watcher": {
+    "ignore": [
+      "node_modules/**",
+      "**/node_modules/**",
+      ".git/**",
+      "**/.git/**",
+      "AppData/**",
+      "MEGA/**",
+      ".lmstudio/**",
+      ".cache/**",
+      ".local/**",
+      ".config/opencode/data/**",
+      "dist/**",
+      "build/**",
+      "**/*.gguf"
+    ]
+  },
   "permissions": [
     {
       "action": "edit",
@@ -22,20 +41,18 @@
     {
       "action": "shell",
       "resource": "pkexec *",
-      "effect": "allow"
+      "effect": "deny"
     }
   ],
   "agents": {
     "title": {
-      "model": "local/qwen3.8-9b"
+      "model": "opencode-go/deepseek-v4.1-flash"
     },
     "build": {
-      "model": "opencode-go/deepseek-v4.1-flash",
-      "system": "{file:./prompts/read-agents.txt}"
+      "model": "opencode-go/deepseek-v4.1-flash"
     },
     "plan": {
-      "model": "opencode-go/deepseek-v4.1-flash",
-      "system": "{file:./prompts/read-agents.txt}"
+      "model": "opencode-go/deepseek-v4.1-flash"
     },
     "local": {
       "description": "Agente local - Qwen 3.8 Q6_K optimizado (80k contexto)",
@@ -110,7 +127,7 @@
             ]
           },
           "limit": {
-            "context": 81920,
+            "context": 80000,
             "output": 8192
           }
         }
@@ -123,15 +140,6 @@
         "type": "remote",
         "url": "https://mcp.context7.com/mcp"
       },
-      "filesystem": {
-        "type": "local",
-        "command": [
-          "npx",
-          "-y",
-          "@modelcontextprotocol/server-filesystem",
-          "C:/Users/anmarui74"
-        ]
-      },
       "memory": {
         "type": "local",
         "command": [
@@ -142,22 +150,6 @@
         "environment": {
           "MEMORY_FILE_PATH": "C:/Users/anmarui74/.config/opencode/data/memory/memory.jsonl"
         }
-      },
-      "fetch": {
-        "type": "local",
-        "command": [
-          "npx",
-          "-y",
-          "mcp-fetch-server"
-        ]
-      },
-      "sequential_thinking": {
-        "type": "local",
-        "command": [
-          "npx",
-          "-y",
-          "@modelcontextprotocol/server-sequential-thinking"
-        ]
       }
     }
   },
@@ -226,35 +218,9 @@
         ".bash"
       ]
     },
-    "zsh": {
-      "command": [
-        "npx",
-        "-y",
-        "bash-language-server",
-        "start"
-      ],
-      "extensions": [
-        ".zsh",
-        ".zshrc"
-      ]
-    },
-    "markdown": {
-      "command": [
-        "npx",
-        "-y",
-        "vscode-markdown-language-server",
-        "--stdio"
-      ],
-      "extensions": [
-        ".md",
-        ".markdown"
-      ]
-    },
     "go": {
       "command": [
-        "npx",
-        "-y",
-        "gopls"
+        "C:/Users/anmarui74/go/bin/gopls.exe"
       ],
       "extensions": [
         ".go"
@@ -262,9 +228,7 @@
     },
     "rust": {
       "command": [
-        "npx",
-        "-y",
-        "rust-analyzer"
+        "C:/Users/anmarui74/.cargo/bin/rust-analyzer.exe"
       ],
       "extensions": [
         ".rs"
@@ -272,9 +236,7 @@
     },
     "c": {
       "command": [
-        "npx",
-        "-y",
-        "clangd"
+        "C:/Program Files/LLVM/bin/clangd.exe"
       ],
       "extensions": [
         ".c",
@@ -283,9 +245,7 @@
     },
     "cpp": {
       "command": [
-        "npx",
-        "-y",
-        "clangd"
+        "C:/Program Files/LLVM/bin/clangd.exe"
       ],
       "extensions": [
         ".cpp",
@@ -293,15 +253,28 @@
         ".cc",
         ".cxx"
       ]
+    },
+    "markdown": {
+      "command": [
+        "C:/Users/anmarui74/AppData/Local/Programs/marksman/marksman.exe",
+        "server"
+      ],
+      "extensions": [
+        ".md",
+        ".markdown"
+      ]
     }
   },
   "compaction": {
     "auto": true,
     "background": true,
-    "buffer": "40%"
+    "keep": {
+      "tokens": 15000
+    },
+    "buffer": "20%"
   },
   "tool_output": {
-    "max_lines": 400,
-    "max_bytes": 8192
+    "max_lines": 1500,
+    "max_bytes": 32768
   }
 }

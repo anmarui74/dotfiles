@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # hermes-parche-ctrlq.sh — estado / aplicar / revertir el parche local del CLI de Hermes.
 #
-# El parche (parches/ctrl-q-corta-audio.patch) toca DOS ficheros y hace tres cosas:
+# El parche (parches/ctrl-q-corta-audio.patch) toca DOS ficheros de código y hace tres cosas:
 #   1. Ctrl+Q y Ctrl+C cortan la reproducción de audio en curso (el CLI de serie no lo hacía).
 #   2. Ctrl+Q deja de interrumpir el turno: SOLO calla la locución. Interrumpir sigue siendo Ctrl+C.
-#   3. tools/voice_mode.py: un corte deliberado ya no reintenta la cadena de reproductores
-#      (tras matar ffplay, aplay volvía a arrancar la MISMA frase desde el principio: se oía un
-#      chasquido y parecía que la tecla no callaba la voz; hacía falta pulsar dos veces).
+#   3. speech/voice/mode.py (antes tools/voice_mode.py): un corte deliberado ya no reintenta la
+#      cadena de reproductores (tras matar ffplay, aplay volvía a arrancar la MISMA frase desde el
+#      principio: se oía un chasquido y parecía que la tecla no callaba la voz; hacía falta pulsar
+#      dos veces). Desde v0.23.6 el módulo de voz vive en speech/voice/mode.py.
+# Además incluye apps/desktop/src/lib/voice-playback.{ts,test.ts}, que solo se aplican al
+# reempaquetar la app de escritorio (`hermes desktop --build-only --force-build`).
 # Prueba funcional del reparto de teclas: scripts/test-ctrlq-solo-tts.py de la skill
 # hermes-voz-local-gpu (hay que reiniciar Hermes para que el cambio entre en una sesión nueva).
 #
@@ -23,7 +26,7 @@ set -euo pipefail
 
 REPO="${HERMES_REPO:-$HOME/.hermes/hermes-agent}"
 PARCHE="${HERMES_PARCHE:-$HOME/Config/hermes/parches/ctrl-q-corta-audio.patch}"
-FICHERO="hermes_cli/cli_tui_mixin.py tools/voice_mode.py"
+FICHERO="hermes_cli/cli_tui_mixin.py speech/voice/mode.py"
 
 LOG_DIR="${HERMES_PARCHE_LOG_DIR:-$HOME/Config/hermes/logs}"
 log() {

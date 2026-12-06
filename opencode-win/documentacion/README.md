@@ -56,9 +56,9 @@ Todos en **esquema V2** (`permissions`, `agents`, `providers`, `mcp`, `lsp`):
 
 | Archivo | Uso | LSP | MCP |
 |---------|-----|-----|-----|
-| `opencode.jsonc` | `ocv` + app de escritorio (global/base) | ✅ 11 | Todos (5) |
-| `opencode-local.json` | `ocv-local` | ✅ 11 | Esenciales (3) |
-| `opencode-cloud.json` | `ocv-cloud` | ✅ 11 | Todos (5) |
+| `opencode.jsonc` | `ocv` + app de escritorio (global/base) | ✅ 10 | Todos (2) |
+| `opencode-local.json` | `ocv-local` | ✅ 10 | Esencial (1) |
+| `opencode-cloud.json` | `ocv-cloud` | ✅ 10 | Todos (2) |
 
 | Lanzador | Config | LM Studio |
 |----------|--------|-----------|
@@ -67,7 +67,7 @@ Todos en **esquema V2** (`permissions`, `agents`, `providers`, `mcp`, `lsp`):
 | `ocv-cloud` | `opencode-cloud.json` | ❌ No carga |
 | `ocv-status` | — | Estado de componentes |
 
-> 🖥️ **App de escritorio V2** (2.4.3; instalación silenciosa preparada el 22/11/2026, se aplica al cerrar la app): se instala desde `opencode.ai/download` (NSIS) en `%LOCALAPPDATA%\Programs\ai.opencode.desktop`. La V1 de `winget` fue desinstalada. El CLI V2 (`@opencode/cli`) está en **2.4.3**. Los LSP se lanzan con `npx -y` (Python vía `basedpyright`) y **no** aparecen en la barra lateral: corren en segundo plano.
+> 🖥️ **App de escritorio V2** (2.4.4, con la 2.4.5 preparada y aplicándose al cerrar la app): se instala desde `opencode.ai/download` (NSIS) en `%LOCALAPPDATA%\Programs\ai.opencode.desktop`. La V1 de `winget` fue desinstalada. El CLI V2 (`@opencode/cli`) está en **2.4.5**. Los LSP se lanzan con `npx -y` (Python vía `basedpyright`, TS, JSON, YAML, Bash) o con binario local (Go/Rust/C/C++/Markdown) y **no** aparecen en la barra lateral: corren en segundo plano.
 
 ---
 
@@ -93,7 +93,7 @@ Flujo de **voz → texto → IA → respuesta** (STT/TTS **implementado en Windo
 | **Proxy OpenCode ↔ LM Studio** | `http://localhost:4001` | `lmstudio-proxy.py` — intermediario con métricas (tokens/s) |
 | **Servidor TTS (Kokoro)** | `http://127.0.0.1:4210` | `kokoro-server.py` — TTS persistente (modelo cargado en GPU) |
 | **OpenCode Go (cloud)** | `https://opencode.ai` | Agentes `cloud` + `build`: `deepseek-v4.1-flash` |
-| **NVIDIA NIM (cloud)** | `https://integrate.api.nvidia.com/v1` | Agente `nvidia`: Nemotron 3.5 Super VL 120B (whitelist de 7 modelos) |
+| **NVIDIA NIM (cloud)** | `https://integrate.api.nvidia.com/v1` | Agente `nvidia`: Nemotron 3.5 Super VL 120B (whitelist de 8 modelos) |
 | **Ollama** _(en desuso)_ | `http://localhost:11434` | Solo Linux; en Windows se instalaría con `winget install Ollama.Ollama` |
 
 **Secuencia de arranque (`ocv`):**
@@ -126,7 +126,7 @@ ocv  (función del perfil de PowerShell)
 ```powershell
 # Lanzar OpenCode (necesita una ventana NUEVA de PowerShell para cargar el perfil)
 ocv            # LM Studio + modelo + proxy + TTS + OpenCode con opencode.jsonc (global)
-ocv-local      # Igual, pero perfil LOCAL (solo fetch, filesystem, memory)
+ocv-local      # Igual, pero perfil LOCAL (solo memory)
 ocv-cloud      # OpenCode en modo CLOUD (sin LM Studio, providers locales bloqueados)
 ocv-status     # Estado de LM Studio, modelo en VRAM, proxy y servidor TTS
 

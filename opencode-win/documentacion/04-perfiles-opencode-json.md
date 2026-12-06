@@ -3,7 +3,7 @@ Perfiles global, local y cloud, agentes, MCPs y proveedores en OpenCode V2
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo (V2 · OpenCode 2.4.3 · 3 perfiles) | 10/09/2026 · rev. 22/11/2026 | Antonio |
+| ✅ Activo (V2 · OpenCode 2.4.5 · 3 perfiles) | 10/09/2026 · rev. 06/12/2026 | Antonio |
 
 > Config activa en `C:\Users\anmarui74\.config\opencode\`. Los perfiles usan la **sintaxis canónica V2** (`agents`, `providers`, `permissions`, `mcp.servers`) y se activan por lanzador con `OPENCODE_CONFIG_DIR` + `--standalone`.
 
@@ -29,23 +29,23 @@ Perfiles global, local y cloud, agentes, MCPs y proveedores en OpenCode V2
 
 ## Descripción general
 
-OpenCode **V2 (2.4.3)** no soporta `OPENCODE_CONFIG`: la configuración se resuelve por **directorios** — `%ProgramData%\opencode` (sistema), `~\.config\opencode` (global) y los `opencode.json(c)` del árbol del proyecto, fusionados por precedencia. Para usar un perfil alternativo se apunta la variable **`OPENCODE_CONFIG_DIR`** al directorio que contiene su `opencode.jsonc` y se arranca el CLI con **`--standalone`** (servidor privado). Sin `--standalone` el proceso se conecta al **servidor en segundo plano** ya arrancado y usa la config de *ese* servidor, ignorando la variable.
+OpenCode **V2 (2.4.5)** no soporta `OPENCODE_CONFIG`: la configuración se resuelve por **directorios** — `%ProgramData%\opencode` (sistema), `~\.config\opencode` (global) y los `opencode.json(c)` del árbol del proyecto, fusionados por precedencia. Para usar un perfil alternativo se apunta la variable **`OPENCODE_CONFIG_DIR`** al directorio que contiene su `opencode.jsonc` y se arranca el CLI con **`--standalone`** (servidor privado). Sin `--standalone` el proceso se conecta al **servidor en segundo plano** ya arrancado y usa la config de *ese* servidor, ignorando la variable.
 
 Hay **tres archivos** en `C:\Users\anmarui74\.config\opencode\`, todos en formato V2:
 
 | Archivo | Propósito |
 |---------|-----------|
 | `opencode.jsonc` | **GLOBAL / base común** · agente `cloud` por defecto · agentes, proveedores, MCPs y `lsp` |
-| `opencode-local.json` | **LOCAL** · agente `local` (Qwen 3.8 en LM Studio) · MCPs esenciales (`fetch`, `filesystem`, `memory`) y `lsp` |
+| `opencode-local.json` | **LOCAL** · agente `local` (Qwen 3.8 en LM Studio) · MCP esencial (`memory`) y `lsp` |
 | `opencode-cloud.json` | **CLOUD estricto** · agente `cloud` · bloquea los providers `lmstudio` y `local`, desactiva el agente local y mantiene `lsp` |
 
 Cada perfil se activa con **su propia función de PowerShell**, que prepara un directorio de perfil (`~\.config\opencode-profiles\<perfil>\`) y lo selecciona con `OPENCODE_CONFIG_DIR` + `--standalone`.
 
 | Función | JSON de origen | Directorio de config | Agente por defecto | LM Studio | MCPs | LSP |
 |---------|----------------|----------------------|--------------------|-----------|------|-----|
-| `ocv` | `opencode.jsonc` | `%USERPROFILE%\.config\opencode` (global) | `cloud` | ✅ Carga modelo | Todos (5) | ✅ |
-| `ocv-local` | `opencode-local.json` | `%USERPROFILE%\.config\opencode-profiles\local` | `local` (Qwen local) | ✅ Carga modelo | 3 esenciales | ✅ |
-| `ocv-cloud` | `opencode-cloud.json` | `%USERPROFILE%\.config\opencode-profiles\cloud` | `cloud` | ❌ No carga | Todos (5) | ✅ |
+| `ocv` | `opencode.jsonc` | `%USERPROFILE%\.config\opencode` (global) | `cloud` | ✅ Carga modelo | Todos (2) | ✅ |
+| `ocv-local` | `opencode-local.json` | `%USERPROFILE%\.config\opencode-profiles\local` | `local` (Qwen local) | ✅ Carga modelo | 1 esencial | ✅ |
+| `ocv-cloud` | `opencode-cloud.json` | `%USERPROFILE%\.config\opencode-profiles\cloud` | `cloud` | ❌ No carga | Todos (2) | ✅ |
 
 Cada directorio de perfil contiene su `opencode.jsonc` (**fusión de la base + el JSON canónico del perfil**, regenerada en cada arranque), `tui.json` y `cli.json` (barra lateral propia y plugin de voz con sus atajos, `Ctrl+Q` incluido), y **junctions** a `plugins\`, `voice\`, `scripts\`, `prompts\`, `data\` y `node_modules\` del directorio global.
 
@@ -105,7 +105,7 @@ Cada directorio de perfil contiene su `opencode.jsonc` (**fusión de la base + e
         "qwen3.8-9b": {
           "name": "Qwen 3.8 - Tool Calling Excellence",
           "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
-          "limit": { "context": 81920, "output": 8192 }
+          "limit": { "context": 80000, "output": 8192 }
         }
       }
     }
@@ -113,11 +113,8 @@ Cada directorio de perfil contiene su `opencode.jsonc` (**fusión de la base + e
   "mcp": {
     "servers": {
       "context7":            { "type": "remote", "url": "https://mcp.context7.com/mcp" },
-      "filesystem":          { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "C:/Users/anmarui74"] },
       "memory":              { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-memory"],
-                               "environment": { "MEMORY_FILE_PATH": "C:/Users/anmarui74/.config/opencode/data/memory/memory.jsonl" } },
-      "fetch":               { "type": "local", "command": ["npx", "-y", "mcp-fetch-server"] },
-      "sequential_thinking": { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-sequential-thinking"] }
+                               "environment": { "MEMORY_FILE_PATH": "C:/Users/anmarui74/.config/opencode/data/memory/memory.jsonl" } }
     }
   },
   "lsp": {
@@ -126,19 +123,18 @@ Cada directorio de perfil contiene su `opencode.jsonc` (**fusión de la base + e
     "json":       { "command": ["npx", "-y", "vscode-json-languageserver", "--stdio"], "extensions": [".json", ".jsonc"] },
     "yaml":       { "command": ["npx", "-y", "yaml-language-server", "--stdio"],       "extensions": [".yaml", ".yml"] },
     "bash":       { "command": ["npx", "-y", "bash-language-server", "start"],         "extensions": [".sh", ".bash"] },
-    "zsh":        { "command": ["npx", "-y", "bash-language-server", "start"],         "extensions": [".zsh", ".zshrc"] },
-    "markdown":   { "command": ["npx", "-y", "vscode-markdown-language-server", "--stdio"], "extensions": [".md", ".markdown"] },
-    "go":         { "command": ["npx", "-y", "gopls"],                                 "extensions": [".go"] },
-    "rust":       { "command": ["npx", "-y", "rust-analyzer"],                         "extensions": [".rs"] },
-    "c":          { "command": ["npx", "-y", "clangd"],                                "extensions": [".c", ".h"] },
-    "cpp":        { "command": ["npx", "-y", "clangd"],                                "extensions": [".cpp", ".hpp", ".cc", ".cxx"] }
+    "go":         { "command": ["C:/Users/anmarui74/go/bin/gopls.exe"],                              "extensions": [".go"] },
+    "rust":       { "command": ["C:/Users/anmarui74/.cargo/bin/rust-analyzer.exe"],                  "extensions": [".rs"] },
+    "c":          { "command": ["C:/Program Files/LLVM/bin/clangd.exe"],                            "extensions": [".c", ".h"] },
+    "cpp":        { "command": ["C:/Program Files/LLVM/bin/clangd.exe"],                            "extensions": [".cpp", ".hpp", ".cc", ".cxx"] },
+    "markdown":   { "command": ["C:/Users/anmarui74/AppData/Local/Programs/marksman/marksman.exe", "server"], "extensions": [".md", ".markdown"] }
   },
-  "compaction":   { "auto": true, "background": true, "buffer": "40%" },
-  "tool_output":  { "max_lines": 400, "max_bytes": 8192 }
+  "compaction":   { "auto": true, "background": true, "keep": { "tokens": 15000 }, "buffer": "20%" },
+  "tool_output":  { "max_lines": 1500, "max_bytes": 32768 }
 }
 ```
 
-> 🧠 **Compactación y contexto (ajuste del 07/11/2026, actualizado a 2.4.3):** `compaction.buffer: "40%"` deja libre el 40 % de la ventana antes de compactar; `tool_output.max_lines: 400` / `max_bytes: 8192` frenan el crecimiento del contexto sin perder información (la salida completa queda en disco); `compaction.background: true` escribe el resumen en segundo plano sin pausar la sesión. Desde OpenCode 2.4.3 la antigua `experimental.background_compaction` ya no existe en el esquema. Detalle en `nota-para-windows-ajuste-contexto.md`.
+> 🧠 **Compactación y contexto (revisión del 02/12/2026 sobre 2.4.3):** `compaction.buffer: "20%"` deja libre el 20 % de la ventana antes de compactar (con 1M de contexto, compacta hacia los 800k; se bajó del 40 % para perder menos detalle); `keep.tokens: 15000` conserva la conversación reciente junto al resumen; `tool_output.max_lines: 1500` / `max_bytes: 32768` acotan la salida de las herramientas sin truncar de más (se subió de 400/8192, que obligaba a releer); `compaction.background: true` escribe el resumen en segundo plano sin pausar la sesión. Desde OpenCode 2.4.3 la antigua `experimental.background_compaction` ya no existe en el esquema. Detalle en `nota-para-windows-ajuste-contexto.md`.
 
 ---
 
@@ -157,11 +153,8 @@ Perfil para `ocv` / `ocv-local`. Solo contiene **lo que difiere** de la base: el
   "mcp": {
     "servers": {
       "context7":            { "type": "remote", "url": "https://mcp.context7.com/mcp", "disabled": true },
-      "sequential_thinking": { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-sequential-thinking"], "disabled": true },
-      "filesystem":          { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "C:/Users/anmarui74"] },
       "memory":              { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-memory"],
-                               "environment": { "MEMORY_FILE_PATH": "C:/Users/anmarui74/.config/opencode/data/memory/memory.jsonl" } },
-      "fetch":               { "type": "local", "command": ["npx", "-y", "mcp-fetch-server"] }
+                               "environment": { "MEMORY_FILE_PATH": "C:/Users/anmarui74/.config/opencode/data/memory/memory.jsonl" } }
     }
   },
   "lsp": {
@@ -170,14 +163,14 @@ Perfil para `ocv` / `ocv-local`. Solo contiene **lo que difiere** de la base: el
     "json":       { "command": ["npx", "-y", "vscode-json-languageserver", "--stdio"], "extensions": [".json", ".jsonc"] },
     "yaml":       { "command": ["npx", "-y", "yaml-language-server", "--stdio"],       "extensions": [".yaml", ".yml"] },
     "bash":       { "command": ["npx", "-y", "bash-language-server", "start"],         "extensions": [".sh", ".bash"] },
-    "zsh":        { "command": ["npx", "-y", "bash-language-server", "start"],         "extensions": [".zsh", ".zshrc"] },
-    "markdown":   { "command": ["npx", "-y", "vscode-markdown-language-server", "--stdio"], "extensions": [".md", ".markdown"] },
-    "go":         { "command": ["npx", "-y", "gopls"],                                 "extensions": [".go"] },
-    "rust":       { "command": ["npx", "-y", "rust-analyzer"],                         "extensions": [".rs"] },
-    "c":          { "command": ["npx", "-y", "clangd"],                                "extensions": [".c", ".h"] },
-    "cpp":        { "command": ["npx", "-y", "clangd"],                                "extensions": [".cpp", ".hpp", ".cc", ".cxx"] }
+    "go":         { "command": ["C:/Users/anmarui74/go/bin/gopls.exe"],                              "extensions": [".go"] },
+    "rust":       { "command": ["C:/Users/anmarui74/.cargo/bin/rust-analyzer.exe"],                  "extensions": [".rs"] },
+    "c":          { "command": ["C:/Program Files/LLVM/bin/clangd.exe"],                            "extensions": [".c", ".h"] },
+    "cpp":        { "command": ["C:/Program Files/LLVM/bin/clangd.exe"],                            "extensions": [".cpp", ".hpp", ".cc", ".cxx"] },
+    "markdown":   { "command": ["C:/Users/anmarui74/AppData/Local/Programs/marksman/marksman.exe", "server"], "extensions": [".md", ".markdown"] }
   },
   "agents": {
+    "title":      { "model": "local/qwen3.8-9b" },
     "nvidia":     { "model": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b", "mode": "all" },
     "multimodal": { "model": "opencode-go/mimo-v2.6-flash", "mode": "all" }
   }
@@ -199,12 +192,10 @@ Perfil para `ocv-cloud`. Bloquea los providers locales y desactiva el agente loc
   "$schema": "https://opencode.ai/config.json",
   "shell": "powershell.exe",
   "default_agent": "cloud",
-  "experimental": {
-    "policies": [
-      { "action": "provider.use", "resource": "lmstudio", "effect": "deny" },
-      { "action": "provider.use", "resource": "local",    "effect": "deny" }
-    ]
-  },
+  "policies": [
+    { "action": "provider.use", "resource": "lmstudio", "effect": "deny" },
+    { "action": "provider.use", "resource": "local",    "effect": "deny" }
+  ],
   "agents": {
     "title":      { "model": "opencode-go/deepseek-v4.1-flash" },
     "local":      { "description": "Agente local desactivado en perfil cloud", "disabled": true },
@@ -217,12 +208,11 @@ Perfil para `ocv-cloud`. Bloquea los providers locales y desactiva el agente loc
     "json":       { "command": ["npx", "-y", "vscode-json-languageserver", "--stdio"], "extensions": [".json", ".jsonc"] },
     "yaml":       { "command": ["npx", "-y", "yaml-language-server", "--stdio"],       "extensions": [".yaml", ".yml"] },
     "bash":       { "command": ["npx", "-y", "bash-language-server", "start"],         "extensions": [".sh", ".bash"] },
-    "zsh":        { "command": ["npx", "-y", "bash-language-server", "start"],         "extensions": [".zsh", ".zshrc"] },
-    "markdown":   { "command": ["npx", "-y", "vscode-markdown-language-server", "--stdio"], "extensions": [".md", ".markdown"] },
-    "go":         { "command": ["npx", "-y", "gopls"],                                 "extensions": [".go"] },
-    "rust":       { "command": ["npx", "-y", "rust-analyzer"],                         "extensions": [".rs"] },
-    "c":          { "command": ["npx", "-y", "clangd"],                                "extensions": [".c", ".h"] },
-    "cpp":        { "command": ["npx", "-y", "clangd"],                                "extensions": [".cpp", ".hpp", ".cc", ".cxx"] }
+    "go":         { "command": ["C:/Users/anmarui74/go/bin/gopls.exe"],                              "extensions": [".go"] },
+    "rust":       { "command": ["C:/Users/anmarui74/.cargo/bin/rust-analyzer.exe"],                  "extensions": [".rs"] },
+    "c":          { "command": ["C:/Program Files/LLVM/bin/clangd.exe"],                            "extensions": [".c", ".h"] },
+    "cpp":        { "command": ["C:/Program Files/LLVM/bin/clangd.exe"],                            "extensions": [".cpp", ".hpp", ".cc", ".cxx"] },
+    "markdown":   { "command": ["C:/Users/anmarui74/AppData/Local/Programs/marksman/marksman.exe", "server"], "extensions": [".md", ".markdown"] }
   }
 }
 ```
@@ -238,10 +228,9 @@ El resto (proveedores y MCPs) se hereda de la base **por la fusión que hace `In
 | **Agente por defecto** | `cloud` | `local` | `cloud` |
 | **Modelo raíz** | `opencode-go/deepseek-v4.1-flash` | `local/qwen3.8-9b` | (heredado) |
 | **Agente local** | ✅ disponible | ✅ activo (primario) | ❌ desactivado |
-| **Providers locales** | ✅ permitidos | ✅ permitidos | ❌ bloqueados (`experimental.policies`) |
+| **Providers locales** | ✅ permitidos | ✅ permitidos | ❌ bloqueados (`policies`) |
 | **context7** | ✅ | ❌ deshabilitado | ✅ (heredado) |
-| **sequential_thinking** | ✅ | ❌ deshabilitado | ✅ (heredado) |
-| **filesystem / memory / fetch** | ✅ | ✅ | ✅ (heredado) |
+| **memory** | ✅ | ✅ | ✅ (heredado) |
 | **LM Studio (VRAM)** | ❌ No carga | ✅ Carga modelo | ❌ No carga |
 
 ### ¿Cuándo usar cada perfil?
@@ -341,7 +330,7 @@ opencode --standalone debug config
 
 ## Proveedores
 
-- **nvidia** — `https://integrate.api.nvidia.com/v1` · API key `nvapi-*` en `auth.json`. Whitelist manual de 7 modelos (ver más abajo).
+- **nvidia** — `https://integrate.api.nvidia.com/v1` · API key `nvapi-*` en `auth.json`. Whitelist manual de 8 modelos (ver más abajo).
 - **local** — LM Studio a través del proxy `http://localhost:4001/v1` · paquete `@opencode/ai/providers/openai-compatible` · modelo `qwen3.8-9b`.
 
 > 💡 En V2 el id `lmstudio` no resuelve (choca con el builtin); se usa un provider propio llamado `local`.
@@ -360,7 +349,7 @@ opencode --standalone debug config
 4. **Tool calling (obligatorio):** petición con `tools: [get_current_time]` + `tool_choice: auto` y un **prompt imperativo** («usa la herramienta, no respondas de memoria»); exigir `tool_calls` reales. Un prompt genérico da falsos negativos.
 5. **Reintentos:** los 429/500/503/timeout se reintentan con más margen antes de decidir.
 
-**Whitelist actual (7 modelos, rev. 24/10/2026):**
+**Whitelist actual (8 modelos, rev. 02/12/2026):**
 
 | # | Modelo | tok/s | Tool calling |
 |---|--------|-------|--------------|
@@ -384,18 +373,17 @@ opencode --standalone debug config
 
 ## MCPs
 
-Configurados bajo `mcp.servers` (sintaxis V2). En Windows hay **5 MCPs**:
+Configurados bajo `mcp.servers` (sintaxis V2). En Windows hay **2 MCPs**:
 
 | MCP | Tipo | Comando / URL | Qué hace |
 |-----|------|---------------|----------|
 | **context7** | Remote | `https://mcp.context7.com/mcp` | Documentación técnica actualizada |
-| **filesystem** | Local | `@modelcontextprotocol/server-filesystem` | Leer/escribir archivos (raíz `C:/Users/anmarui74`) |
 | **memory** | Local | `@modelcontextprotocol/server-memory` | Grafo de conocimiento persistente (`MEMORY_FILE_PATH`) |
-| **fetch** | Local | `mcp-fetch-server` | Obtener contenido web |
-| **sequential_thinking** | Local | `@modelcontextprotocol/server-sequential-thinking` | Razonamiento estructurado paso a paso |
 
-- **Global y cloud:** los 5 activos.
-- **Local:** `filesystem`, `memory` y `fetch` activos; `context7` y `sequential_thinking` deshabilitados (`disabled: true`).
+- **Global y cloud:** los 2 activos.
+- **Local:** `memory` activo; `context7` deshabilitado (`disabled: true`).
+
+> 🔎 **Recorte del 02/12/2026:** se retiraron `filesystem`, `fetch` y `sequential_thinking`. La guía oficial de MCP advierte de que cada servidor consume contexto y arranque, y sus funciones ya las cubren las herramientas nativas: `filesystem` → `read`/`write`/`edit`/`glob`/`grep`; `fetch` → `webfetch`/`websearch`; `sequential_thinking` → el razonamiento del propio modelo. Además, `filesystem` escribía en todo el home sin pasar por las reglas `edit`.
 
 ---
 
@@ -406,19 +394,19 @@ Configurados bajo `mcp.servers` (sintaxis V2). En Windows hay **5 MCPs**:
   { "action": "edit",  "resource": "*",         "effect": "ask" },
   { "action": "shell", "resource": "*",         "effect": "ask" },
   { "action": "shell", "resource": "sudo *",    "effect": "deny" },
-  { "action": "shell", "resource": "pkexec *",  "effect": "allow" }
+  { "action": "shell", "resource": "pkexec *",  "effect": "deny" }
 ]
 ```
 
-> ⚠️ **No aplica en Windows:** `sudo` y `pkexec` no existen; se conservan por compatibilidad con el setup de Linux. La elevación en Windows se hace por **UAC** (`Start-Process -Verb RunAs` o «Ejecutar como administrador»).
+> ⚠️ **No aplica en Windows:** `sudo` y `pkexec` no existen; se conservan **denegados** por compatibilidad con el setup de Linux (antes `pkexec` estaba en `allow`, corregido el 02/12/2026). La elevación en Windows se hace por **UAC** (`Start-Process -Verb RunAs` o «Ejecutar como administrador»), que ya pasa por la regla genérica `shell * → ask`.
 
 ---
 
 ## LSP
 
-> ✅ **OpenCode V2 2.4.3 sí ejecuta servidores LSP** a través del bloque `lsp` de la configuración.
+> ✅ **OpenCode V2 2.4.5 sí ejecuta servidores LSP** a través del bloque `lsp` de la configuración.
 
-Los tres perfiles (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json`) declaran **11 servidores LSP** lanzados con `npx -y` (bajo demanda, sin instalación global):
+Los tres perfiles (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json`) declaran **10 servidores LSP**: cinco con `npx -y` (bajo demanda) y cinco con binario local instalado:
 
 | Servidor | Comando | Extensiones |
 |----------|---------|-------------|
@@ -427,12 +415,26 @@ Los tres perfiles (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json
 | `json` | `npx -y vscode-json-languageserver --stdio` | `.json`, `.jsonc` |
 | `yaml` | `npx -y yaml-language-server --stdio` | `.yaml`, `.yml` |
 | `bash` | `npx -y bash-language-server start` | `.sh`, `.bash` |
-| `zsh` | `npx -y bash-language-server start` | `.zsh`, `.zshrc` |
-| `markdown` | `npx -y vscode-markdown-language-server --stdio` | `.md`, `.markdown` |
-| `go` | `npx -y gopls` | `.go` |
-| `rust` | `npx -y rust-analyzer` | `.rs` |
-| `c` | `npx -y clangd` | `.c`, `.h` |
-| `cpp` | `npx -y clangd` | `.cpp`, `.hpp`, `.cc`, `.cxx` |
+| `go` | `C:/Users/anmarui74/go/bin/gopls.exe` | `.go` |
+| `rust` | `C:/Users/anmarui74/.cargo/bin/rust-analyzer.exe` | `.rs` |
+| `c` | `C:/Program Files/LLVM/bin/clangd.exe` | `.c`, `.h` |
+| `cpp` | `C:/Program Files/LLVM/bin/clangd.exe` | `.cpp`, `.hpp`, `.cc`, `.cxx` |
+| `markdown` | `.../marksman/marksman.exe server` | `.md`, `.markdown` |
+
+### Toolchains instalados (02/12/2026)
+
+| Herramienta | Versión | Instalación | Ruta |
+|---|---|---|---|
+| Go | 1.27.4 | `winget GoLang.Go` (máquina, UAC) | `C:\Program Files\Go\bin\go.exe` |
+| gopls | 0.24.0 | `go install golang.org/x/tools/gopls@latest` | `%USERPROFILE%\go\bin\gopls.exe` |
+| LLVM / clangd | 23.1.7 | `winget LLVM.LLVM` (máquina, UAC) | `C:\Program Files\LLVM\bin\clangd.exe` |
+| rustup / Rust | 1.29.3 / 1.100.1 | `winget Rustlang.Rustup` (usuario) | `%USERPROFILE%\.cargo\bin\` |
+| rust-analyzer | 1.100.1 | `rustup component add rust-analyzer` | `%USERPROFILE%\.cargo\bin\rust-analyzer.exe` |
+| marksman | 2026-02-08 | binario portable (GitHub) | `%LOCALAPPDATA%\Programs\marksman\marksman.exe` |
+
+> 🔎 **Historial del 02/12/2026:** primero se retiraron `zsh`, `go`, `rust`, `c`, `cpp` y `markdown` porque sus paquetes npm no servían (`gopls` y `rust-analyzer` son *security holding packages* `0.0.1-security*`, `clangd` un stub de 391 bytes sin binario y `vscode-markdown-language-server` no existe) y el equipo no tenía los toolchains. Después se instalaron de verdad (tabla superior) y se reactivaron apuntando al binario. `zsh` sigue fuera: no existe en Windows.
+>
+> ⚠️ `clangd` y `go` se instalan a nivel de máquina con UAC; el paso **1b** de `instalar-opencode-win.ps1` los reproduce en una instalación desde cero.
 
 > ⚠️ El servidor Python es **`basedpyright`** (paquete npm real). El nombre `@basedpyright/language-server` **no existe** y devuelve error 404 en npm.
 

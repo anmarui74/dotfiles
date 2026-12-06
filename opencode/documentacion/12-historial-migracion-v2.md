@@ -21,7 +21,7 @@ Cronología técnica de la migración V1 → V2, vigilantes retirados y decision
 
 ## Migración V1 → V2
 
-Antonio migró el **16/09/2026** de OpenCode V1 (1.18.x) a **V2** (2.3.0 el 16/11/2026, **2.4.2 el 27/11/2026**, **2.4.3 el 30/11/2026**). Cambios que afectaron a esta configuración:
+Antonio migró el **16/09/2026** de OpenCode V1 (1.18.x) a **V2** (2.3.0 el 16/11/2026, **2.4.2 el 27/11/2026**, **2.4.3 el 30/11/2026**, **2.4.4 el 04/12/2026**). Cambios que afectaron a esta configuración:
 
 | Tema | Antes (V1) | Ahora (V2) |
 |---|---|---|
@@ -117,6 +117,10 @@ Antonio migró el **16/09/2026** de OpenCode V1 (1.18.x) a **V2** (2.3.0 el 16/1
   pasó a `2.4.3-1` esa misma tarde (19:57). Sin cambios de esquema obligatorios: la config sigue
   siendo válida y `check-setup-completo.sh` en verde. Kernel de referencia el 01/12/2026:
   `7.3.7-1-cachyos`.
+- **04/12/2026 · actualización a `opencode 2.4.4-1.1` (pacman, 00:48).** La app de escritorio
+  pasó a `2.4.4-1` a la vez (y a `2.4.5-1` el 06/12/2026). Sin cambios de esquema obligatorios: la
+  config sigue siendo válida y `check-setup-completo.sh` en verde. Kernel de referencia el
+  06/12/2026: `7.3.7-2-cachyos`.
 - **01/12/2026 · el chequeo NVIDIA retiró `meta/muse-glimmer-30b` (HTTP 410 Gone).** Al bajar el
   whitelist a **5 modelos**, el `sync-opencode.sh` de las 18:50 falló: el heredoc `JSONEOF` del
   instalador seguía teniendo el modelo retirado y `check-setup-completo.sh` abortaba el backup

@@ -6,7 +6,7 @@
 
 > Servidor de inferencia local con proxy en puerto 4001 · equivalente Windows del setup Linux
 
-> ⚠️ **OpenCode V2 2.4.3**: configuración CLI via cli.json (copiado a cada directorio de perfil), `tui.json` obsoleto.
+> ⚠️ **OpenCode V2 2.4.5**: configuración CLI via cli.json (copiado a cada directorio de perfil), `tui.json` obsoleto.
 
 ---
 
@@ -101,7 +101,7 @@ En Windows no hay scripts `.sh` ni symlinks: los lanzadores son **funciones del 
 | Comando | Qué hace |
 |---------|----------|
 | `ocv` | Ejecuta `start-lmstudio.ps1` + servidor TTS y abre OpenCode con el directorio global (`~\.config\opencode`, perfil base) |
-| `ocv-local` | Igual, pero con el perfil `local` (`opencode-local.json` → `~\.config\opencode-profiles\local`, agente `local`, MCPs `fetch`, `filesystem`, `memory`) |
+| `ocv-local` | Igual, pero con el perfil `local` (`opencode-local.json` → `~\.config\opencode-profiles\local`, agente `local`, MCP `memory`) |
 | `ocv-cloud` | Abre OpenCode con el perfil `cloud` (`opencode-cloud.json` → `~\.config\opencode-profiles\cloud`, agente `cloud`, providers locales bloqueados, sin LM Studio) |
 | `ocv-status` | Muestra estado del servidor (1234), modelo en VRAM, proxy (4001) y servidor TTS (4210) |
 | `tts-server` | Gestiona el servidor TTS persistente (`status`/`start`/`stop`/`restart`) |
@@ -146,7 +146,7 @@ El proxy y el modelo se configuran en el bloque `providers.local` de `opencode.j
     "qwen3.8-9b": {
       "name": "Qwen 3.8 - Tool Calling Excellence",
       "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
-      "limit": { "context": 81920, "output": 8192 }
+      "limit": { "context": 80000, "output": 8192 }
     }
   }
 }
@@ -197,7 +197,7 @@ powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\opencode-win\instalar-
 | Propiedad | Valor |
 |-----------|-------|
 | **Modelo** | `qwen3.8-9b` (Qwen 3.8 - 9B parámetros, Q6_K, 7,04 GB) |
-| **Contexto** | 80.000 tokens cargados (`lms load -c 80000`; límite declarado en el provider: 81.920) |
+| **Contexto** | 80.000 tokens cargados (`lms load -c 80000`; límite declarado en el provider: 80.000, corregido el 02/12/2026 para que coincida con LM Studio) |
 | **Output máximo** | 8.192 tokens (config) |
 | **Razonamiento** | ✅ Sí (`reasoning_content`) |
 | **Tool calling** | ✅ Sí |

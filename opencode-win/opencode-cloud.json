@@ -2,20 +2,18 @@
   "$schema": "https://opencode.ai/config.json",
   "shell": "powershell.exe",
   "default_agent": "cloud",
-  "experimental": {
-    "policies": [
-      {
-        "action": "provider.use",
-        "resource": "lmstudio",
-        "effect": "deny"
-      },
-      {
-        "action": "provider.use",
-        "resource": "local",
-        "effect": "deny"
-      }
-    ]
-  },
+  "policies": [
+    {
+      "action": "provider.use",
+      "resource": "lmstudio",
+      "effect": "deny"
+    },
+    {
+      "action": "provider.use",
+      "resource": "local",
+      "effect": "deny"
+    }
+  ],
   "agents": {
     "title": {
       "model": "opencode-go/deepseek-v4.1-flash"
@@ -101,35 +99,9 @@
         ".bash"
       ]
     },
-    "zsh": {
-      "command": [
-        "npx",
-        "-y",
-        "bash-language-server",
-        "start"
-      ],
-      "extensions": [
-        ".zsh",
-        ".zshrc"
-      ]
-    },
-    "markdown": {
-      "command": [
-        "npx",
-        "-y",
-        "vscode-markdown-language-server",
-        "--stdio"
-      ],
-      "extensions": [
-        ".md",
-        ".markdown"
-      ]
-    },
     "go": {
       "command": [
-        "npx",
-        "-y",
-        "gopls"
+        "C:/Users/anmarui74/go/bin/gopls.exe"
       ],
       "extensions": [
         ".go"
@@ -137,9 +109,7 @@
     },
     "rust": {
       "command": [
-        "npx",
-        "-y",
-        "rust-analyzer"
+        "C:/Users/anmarui74/.cargo/bin/rust-analyzer.exe"
       ],
       "extensions": [
         ".rs"
@@ -147,9 +117,7 @@
     },
     "c": {
       "command": [
-        "npx",
-        "-y",
-        "clangd"
+        "C:/Program Files/LLVM/bin/clangd.exe"
       ],
       "extensions": [
         ".c",
@@ -158,15 +126,23 @@
     },
     "cpp": {
       "command": [
-        "npx",
-        "-y",
-        "clangd"
+        "C:/Program Files/LLVM/bin/clangd.exe"
       ],
       "extensions": [
         ".cpp",
         ".hpp",
         ".cc",
         ".cxx"
+      ]
+    },
+    "markdown": {
+      "command": [
+        "C:/Users/anmarui74/AppData/Local/Programs/marksman/marksman.exe",
+        "server"
+      ],
+      "extensions": [
+        ".md",
+        ".markdown"
       ]
     }
   }

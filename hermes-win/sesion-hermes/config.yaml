@@ -7,7 +7,7 @@
 # Schema version of this file. The installers copy it to seed config.yaml, and
 # `hermes update` uses it to know which one-time migrations the file already
 # has. Hermes manages it: do not copy it into another config.
-_config_version: 54
+_config_version: 56
 
 # =============================================================================
 # Database Configuration
@@ -117,7 +117,6 @@ model:
   aliases:
     local: lmstudio/qwen3.8-9b
     nvidia: nvidia/nvidia/nemotron-3-ultra-550b-a55b
-    glimmer: nvidia/meta/muse-glimmer-30b
     lightning: nvidia/nvidia/nemotron-3.5-lightning-30b-a3b
     vision: nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b
     local-qwen35: lmstudio/qwen3.5-9b
@@ -125,6 +124,7 @@ model:
     multimodal: opencode-go/mimo-v2.6-flash
     nemotron-super-vl: nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b
     bolt: nvidia/nvidia/nemotron-3.5-bolt-e4b
+    mistral-large-4: nvidia/mistralai/mistral-large-4-1t-a52b
 kanban:
   review_dispatch: true
 
@@ -501,7 +501,7 @@ compression:
   # the provider's prompt-cache prefix — the min_reclaim gate below keeps
   # those cache breaks episodic (like a compression boundary) instead of
   # per-turn.
-  proactive_prune_tokens: 0
+  proactive_prune_tokens: 120000
 
   # The prune's summarize pass only touches tool results larger than this many
   # characters (clamped to >= 200 so a generated summary can't be
@@ -538,7 +538,7 @@ compression:
 # Anthropic supports two TTL tiers for cached prefixes: "5m" (default) and
 # "1h". Other values are ignored and "5m" is used.
 #
-  threshold_tokens: 100000
+  threshold_tokens: 300000
 memory:
   # Agent's personal notes: environment facts, conventions, things learned
   memory_enabled: true
@@ -547,8 +547,8 @@ memory:
   user_profile_enabled: true
 
   # Character limits (~2.75 chars per token, model-independent)
-  memory_char_limit: 2200   # ~800 tokens
-  user_char_limit: 1375     # ~500 tokens
+  memory_char_limit: 3000   # ~800 tokens
+  user_char_limit: 1800     # ~500 tokens
 
   # Periodic memory nudge: remind the agent to consider saving memories
   # every N user turns. Set to 0 to disable. Only active when memory is enabled.
@@ -1745,7 +1745,7 @@ updates:
   # Create a full HERMES_HOME zip before every `hermes update`.
   # Backups land in ~/.hermes/backups/ and can be restored with `hermes import`.
   # Off by default because large homes can add minutes to every update.
-  pre_update_backup: false
+  pre_update_backup: "quick"
 
   # Number of pre-update backup zips to retain.
   backup_keep: 5
@@ -1917,7 +1917,7 @@ fallback_providers:
   - provider: nvidia
     model: nvidia/nemotron-3-ultra-550b-a55b
   - provider: nvidia
-    model: meta/muse-glimmer-30b
+    model: nvidia/nvidia/nemotron-3.5-lightning-30b-a3b
 tts:
   edge:
     voice: es-ES-XimenaNeural
@@ -1974,7 +1974,7 @@ voice:
   auto_tts: true
   thinking_sound: false
   record_key: ctrl+b
-  silence_duration: 86400
+  silence_duration: 3
 hooks:
   on_session_finalize:
     - command: C:\Users\anmarui74\AppData\Local\hermes\agent-hooks\dual-sync-publicar.sh
@@ -2013,3 +2013,6 @@ command_allowlist:
 _default_plugins_installed:
   - qqbot
   - weixin
+checkpoints:
+  enabled: true
+  retention_days: 2

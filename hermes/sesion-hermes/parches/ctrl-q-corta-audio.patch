@@ -1,16 +1,16 @@
 diff --git a/hermes_cli/cli_tui_mixin.py b/hermes_cli/cli_tui_mixin.py
-index 95a2f2b9e5..295511ef16 100644
+index a65361a5678..e4b64eafda1 100644
 --- a/hermes_cli/cli_tui_mixin.py
 +++ b/hermes_cli/cli_tui_mixin.py
-@@ -917,6 +917,7 @@ class CLITuiMixin:
-         """Ctrl+C priority: cancel voice recording → cancel foreground UI/overlay prompt or the wait for a
-         command on its own gateway socket (a plugin command, /cron) → clear a typed draft, even mid-run (a correction must never kill the turn)
-         → interrupt the running agent → force exit (second press within 2s) → when idle and empty, exit."""
+@@ -930,6 +930,7 @@ class CLITuiMixin:
+         """Ctrl+C priority: cancel voice recording → foreground UI/overlay prompt or the newest wait on the gateway
+         (stop_newest_wait) → clear a typed draft, even mid-run (a correction must never kill the turn) →
+         interrupt the running agent → force exit (second press within 2s) → when idle and empty, exit."""
 +        self._tui_cut_tts("Ctrl+C")            # parche local: Ctrl+C también calla la locución
          now = time.time()
          if self._tui_cancel_voice_recording(event):
              return
-@@ -940,22 +941,43 @@ class CLITuiMixin:
+@@ -953,22 +954,44 @@ class CLITuiMixin:
          else:
              self._tui_clear_or_exit(event)
  
@@ -23,14 +23,15 @@ index 95a2f2b9e5..295511ef16 100644
 +        efectos colaterales cuando no se está reproduciendo nada.
 +        """
 +        try:
-+            from tools.voice_mode import is_audio_output_active, stop_playback
++            from speech.voice.mode import is_audio_output_active, stop_playback
 +            _done = getattr(self, "_voice_tts_done", None)
 +            if _done is not None and _done.is_set() and not is_audio_output_active():
 +                return
-+            from tools.tts_streaming import mark_speech_interrupted
++            from speech.synthesis.streaming import mark_speech_interrupted
 +            mark_speech_interrupted()
-+            if self._voice_tts_stop is not None:
-+                self._voice_tts_stop.set()
++            _stop = getattr(self, "_voice_tts_stop", None)
++            if _stop is not None:
++                _stop.set()
 +            stop_playback()
 +            if _done is not None:
 +                _done.set()
@@ -69,17 +70,17 @@ index 95a2f2b9e5..295511ef16 100644
  
      def _tui_make_clarify_number_handler(self, idx):
          def handler(event):
-diff --git a/tools/voice_mode.py b/tools/voice_mode.py
-index d1d6323aac..6342beee80 100644
---- a/tools/voice_mode.py
-+++ b/tools/voice_mode.py
+diff --git a/speech/voice/mode.py b/speech/voice/mode.py
+index 82e899d4a31..bafab0569d1 100644
+--- a/speech/voice/mode.py
++++ b/speech/voice/mode.py
 @@ -980,6 +980,10 @@ def transcribe_recording(wav_path: str, model: Optional[str] = None) -> dict[str
  # ── Audio playback (interruptable) ──
  _active_playback: Optional[subprocess.Popen] = None  # so stop_playback can interrupt it
  _playback_lock = threading.Lock()
-+# Deliberate cuts (Ctrl+Q/Ctrl+C, barge-in): the player chain must NOT fall through to the
-+# next candidate after the current one is killed — otherwise aplay restarts the SAME
-+# sentence from the beginning, so the user hears a click and the voice "won't stop".
++# Cortes deliberados (Ctrl+Q/Ctrl+C, barge-in): tras matar el reproductor en curso, la cadena NO
++# debe pasar al siguiente candidato — si no, aplay vuelve a empezar la MISMA frase y el usuario
++# oye un clic y la voz "no se para". Parche local de Antonio.
 +_playback_interrupted = threading.Event()
  
  
@@ -92,20 +93,19 @@ index d1d6323aac..6342beee80 100644
      with _playback_lock:
          proc = _active_playback
          _active_playback = None
-@@ -1109,6 +1114,12 @@ def _run_system_player(cmd: list[str]) -> bool:
+@@ -1109,6 +1114,11 @@ def _run_system_player(cmd: list[str]) -> bool:
          rc = proc.returncode
          if rc == 0:
              return True
 +        if rc < 0:
-+            # Killed by a signal (stop_playback's terminate): a deliberate cut, not a device
-+            # failure — trying the next player would restart the same sentence. Latch it so
-+            # the caller stops walking the candidate list.
++            # Matado por una señal (el terminate de stop_playback): es un corte deliberado, no un
++            # fallo del dispositivo; probar el siguiente reproductor reiniciaría la misma frase.
 +            _playback_interrupted.set()
 +            return False
          # e.g. WSL ffplay/aplay with no audio device — fall through to the next player.
          logger.debug("System player %s exited with code %d, trying next", cmd[0], rc)
      except subprocess.TimeoutExpired:
-@@ -1130,7 +1141,11 @@ def _play_audio_file_impl(file_path: str) -> bool:
+@@ -1130,7 +1140,11 @@ def _play_audio_file_impl(file_path: str) -> bool:
      # macOS skips sounddevice output (TCC media-library prompt); afplay handles all formats.
      if file_path.endswith(".wav") and _sounddevice_output_allowed() and _play_wav_via_sounddevice(file_path):
          return True
@@ -117,3 +117,116 @@ index d1d6323aac..6342beee80 100644
          if shutil.which(cmd[0]) and _run_system_player(cmd):
              return True
      logger.warning("No audio player available for %s", file_path)
+diff --git a/apps/desktop/src/lib/voice-playback.test.ts b/apps/desktop/src/lib/voice-playback.test.ts
+index 5abcde247e..9cfcf17e59 100644
+--- a/apps/desktop/src/lib/voice-playback.test.ts
++++ b/apps/desktop/src/lib/voice-playback.test.ts
+@@ -260,7 +260,11 @@ describe('voice-playback teardown (#91991)', () => {
+     expect(FakeAudio.instances[0]?.src).toBe('')
+     expect(FakeAudio.instances[0]?.load).toHaveBeenCalled()
+     expect($voicePlayback.get().status).toBe('idle')
+-    await expect(playback).resolves.toBe(false)
++    // A barge is a deliberate silence, NOT a failed playback: reporting false
++    // here is what made auto-speak release its "already voiced" mark and read
++    // the whole reply again on the idle edge ("paro la locución y me la vuelve
++    // a leer entera"). The idle state already tells the UI it stopped.
++    await expect(playback).resolves.toBe(true)
+   })
+ 
+   it('one stop drains BOTH of two overlapping streaming sessions (#91991)', async () => {
+diff --git a/apps/desktop/src/lib/voice-playback.ts b/apps/desktop/src/lib/voice-playback.ts
+index eea3b501b9..95a53d9ef8 100644
+--- a/apps/desktop/src/lib/voice-playback.ts
++++ b/apps/desktop/src/lib/voice-playback.ts
+@@ -249,7 +249,15 @@ function openClientDirectSpeechSession(tts: DirectTtsConfig, options: VoicePlayb
+   // queued audio never resumes. Registered until settle, so a barge always
+   // reaches this session even while another playback is live alongside it
+   // (#91991).
+-  const stop = () => settle(started ? 'done' : 'fallback')
++  //
++  // A stop settles 'done' even before the first clip has started. Reporting
++  // 'fallback' there made a deliberate Stop look like a synthesis failure: the
++  // auto-speak caller released its "already spoken" claim
++  // (releaseUnplayedSpokenReply), the playback store went idle, and the idle
++  // wake read the same reply again from the top — the reply the user had just
++  // silenced started over. The relay session below has always settled 'done'
++  // on stop; this branch now matches it.
++  const stop = () => settle('done')
+ 
+   const done = new Promise<'done' | 'fallback'>(resolve => {
+     settle = value => {
+@@ -644,8 +652,11 @@ async function playSpeechDataUrl(
+ ): Promise<boolean> {
+   const response = await speakText(speakableText, options)
+ 
++  // Stopped while the clip was being synthesized: nothing to play, but this is
++  // a deliberate stop, not a failed playback — never report it as un-played or
++  // the caller re-reads the whole reply.
+   if (!isCurrent()) {
+-    return false
++    return true
+   }
+ 
+   const audio = new Audio(response.data_url)
+@@ -716,8 +727,12 @@ async function playSpeechDataUrl(
+     })
+   })
+ 
++  // Played to the end, or silenced by stopVoicePlayback(): either way the
++  // caller must not treat the reply as un-played and read it again.
+   if (!isCurrent()) {
+-    return false
++    currentAudio = null
++
++    return true
+   }
+ 
+   currentAudio = null
+@@ -780,8 +795,12 @@ async function startSpeechText(text: string, options: VoicePlaybackOptions): Pro
+       const outcome = await session.done
+ 
+       if (outcome === 'done') {
++        // A stop landed while this clip was playing (or before its first
++        // sentence): the reply WAS spoken — reporting `false` here makes
++        // use-auto-speak-replies release its "already read" mark and start the
++        // whole reply again on the playback-idle edge.
+         if (!isCurrent()) {
+-          return false
++          return true
+         }
+ 
+         setVoicePlaybackState(currentState('idle'))
+@@ -791,7 +810,7 @@ async function startSpeechText(text: string, options: VoicePlaybackOptions): Pro
+     }
+ 
+     if (!isCurrent()) {
+-      return false
++      return true
+     }
+ 
+     const streamUrl = options.syncOnly ? null : await resolveSpeakStreamUrl(options)
+@@ -801,7 +820,7 @@ async function startSpeechText(text: string, options: VoicePlaybackOptions): Pro
+ 
+       if (outcome === 'played') {
+         if (!isCurrent()) {
+-          return false
++          return true
+         }
+ 
+         setVoicePlaybackState(currentState('idle'))
+@@ -811,7 +830,7 @@ async function startSpeechText(text: string, options: VoicePlaybackOptions): Pro
+     }
+ 
+     if (!isCurrent()) {
+-      return false
++      return true
+     }
+ 
+     const played = await playSpeechDataUrl(speakableText, options, isCurrent)
+@@ -854,4 +873,4 @@ export function takeVoicePlaybackInterrupted(): boolean {
+   interruptedAt = null
+ 
+   return at !== null && Date.now() - at < INTERRUPT_TTL_MS
+-}
++}
+\ No newline at end of file

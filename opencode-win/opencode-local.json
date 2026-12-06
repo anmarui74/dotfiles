@@ -10,24 +10,6 @@
         "url": "https://mcp.context7.com/mcp",
         "disabled": true
       },
-      "sequential_thinking": {
-        "type": "local",
-        "command": [
-          "npx",
-          "-y",
-          "@modelcontextprotocol/server-sequential-thinking"
-        ],
-        "disabled": true
-      },
-      "filesystem": {
-        "type": "local",
-        "command": [
-          "npx",
-          "-y",
-          "@modelcontextprotocol/server-filesystem",
-          "C:/Users/anmarui74"
-        ]
-      },
       "memory": {
         "type": "local",
         "command": [
@@ -38,14 +20,6 @@
         "environment": {
           "MEMORY_FILE_PATH": "C:/Users/anmarui74/.config/opencode/data/memory/memory.jsonl"
         }
-      },
-      "fetch": {
-        "type": "local",
-        "command": [
-          "npx",
-          "-y",
-          "mcp-fetch-server"
-        ]
       }
     }
   },
@@ -114,35 +88,9 @@
         ".bash"
       ]
     },
-    "zsh": {
-      "command": [
-        "npx",
-        "-y",
-        "bash-language-server",
-        "start"
-      ],
-      "extensions": [
-        ".zsh",
-        ".zshrc"
-      ]
-    },
-    "markdown": {
-      "command": [
-        "npx",
-        "-y",
-        "vscode-markdown-language-server",
-        "--stdio"
-      ],
-      "extensions": [
-        ".md",
-        ".markdown"
-      ]
-    },
     "go": {
       "command": [
-        "npx",
-        "-y",
-        "gopls"
+        "C:/Users/anmarui74/go/bin/gopls.exe"
       ],
       "extensions": [
         ".go"
@@ -150,9 +98,7 @@
     },
     "rust": {
       "command": [
-        "npx",
-        "-y",
-        "rust-analyzer"
+        "C:/Users/anmarui74/.cargo/bin/rust-analyzer.exe"
       ],
       "extensions": [
         ".rs"
@@ -160,9 +106,7 @@
     },
     "c": {
       "command": [
-        "npx",
-        "-y",
-        "clangd"
+        "C:/Program Files/LLVM/bin/clangd.exe"
       ],
       "extensions": [
         ".c",
@@ -171,9 +115,7 @@
     },
     "cpp": {
       "command": [
-        "npx",
-        "-y",
-        "clangd"
+        "C:/Program Files/LLVM/bin/clangd.exe"
       ],
       "extensions": [
         ".cpp",
@@ -181,9 +123,22 @@
         ".cc",
         ".cxx"
       ]
+    },
+    "markdown": {
+      "command": [
+        "C:/Users/anmarui74/AppData/Local/Programs/marksman/marksman.exe",
+        "server"
+      ],
+      "extensions": [
+        ".md",
+        ".markdown"
+      ]
     }
   },
   "agents": {
+    "title": {
+      "model": "local/qwen3.8-9b"
+    },
     "nvidia": {
       "description": "Agente NVIDIA - NVIDIA Nemotron 3.5 Super VL 120B (A12B): tool calling nativo, gratis vía NIM. Predeterminado del agente nvidia desde el 24/10/2026 (antes Nemotron 3 Ultra 550B). Usable como primario (Shift+Tab) y como subagente delegado por DeepSeek",
       "mode": "all",

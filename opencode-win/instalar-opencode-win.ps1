@@ -6,6 +6,7 @@
 .DESCRIPTION
   Deja OpenCode totalmente operativo instalando y configurando todo lo necesario:
     1. Requisitos: Node.js LTS, Python 3.14, LM Studio y Git (via winget)
+    1b. Toolchains de los LSP: Go (+gopls), LLVM/clangd, rustup (+rust-analyzer) y marksman
     2. OpenCode V2 (paquete npm @opencode/cli)
     3. Configuracion de OpenCode (opencode.jsonc, opencode-local.json,
        opencode-cloud.json, cli.json, AGENTS.md, prompts) en %USERPROFILE%\.config\opencode
@@ -162,6 +163,18 @@ function Resolve-Python {
 
 function Test-Winget { [bool](Get-Command winget -ErrorAction SilentlyContinue) }
 
+# Anade un directorio al PATH del USUARIO (idempotente, sin duplicar y sin UAC).
+function Add-UserPath([string]$Dir) {
+  if (-not $Dir -or -not (Test-Path -LiteralPath $Dir)) { return }
+  $cur = [Environment]::GetEnvironmentVariable('Path', 'User')
+  $parts = @($cur -split ';' | Where-Object { $_ })
+  if ($parts -notcontains $Dir) {
+    [Environment]::SetEnvironmentVariable('Path', (($parts + $Dir) -join ';'), 'User')
+    Write-Ok "PATH de usuario: + $Dir"
+  }
+  if (($env:Path -split ';') -notcontains $Dir) { $env:Path = "$env:Path;$Dir" }
+}
+
 function Install-WingetPackage {
   param([string]$Id, [string]$Name)
   Write-Warn2 "Instalando $Name ($Id)..."
@@ -246,6 +259,113 @@ if ($SkipPrereqs) {
 }
 
 Refresh-Path
+
+# =====================================================================
+#  PASO 1b: Toolchains de los LSP (Go, Rust, LLVM/clangd y marksman)
+#  Se instalan por separado del nucleo: si fallan, OpenCode sigue
+#  arrancando (los LSP de esos lenguajes simplemente no se activan).
+# =====================================================================
+Write-Host ""
+Write-Step "──────────────── PASO 1b · Toolchains LSP ────────────────" "DarkCyan"
+
+# Rutas canonicas que usa el bloque `lsp` de la configuracion (verificadas al final del paso).
+$gopls        = Join-Path $env:USERPROFILE 'go\bin\gopls.exe'
+$clangd       = 'C:\Program Files\LLVM\bin\clangd.exe'
+$rustAnalyzer = Join-Path $env:USERPROFILE '.cargo\bin\rust-analyzer.exe'
+$marksmanDir  = Join-Path $env:LOCALAPPDATA 'Programs\marksman'
+$marksmanExe  = Join-Path $marksmanDir 'marksman.exe'
+
+if ($SkipPrereqs) {
+  Write-Warn2 "Omitido por -SkipPrereqs."
+} elseif (-not (Test-Winget)) {
+  Write-Warn2 "Sin winget: no se instalan Go, LLVM ni rustup."
+} else {
+  # Go + gopls (LSP de .go)
+  if (Get-Command go -ErrorAction SilentlyContinue) {
+    Write-Ok "Go ya instalado ($(go version))."
+  } else {
+    Install-WingetPackage -Id "GoLang.Go" -Name "Go"
+    Refresh-Path
+  }
+  if (Get-Command go -ErrorAction SilentlyContinue) {
+    # La ruta de gopls no siempre es %USERPROFILE%\go\bin (depende de GOBIN/GOPATH).
+    $goBin = ''
+    try { $goBin = (& go env GOBIN).Trim() } catch {}
+    if (-not $goBin) {
+      try { $goBin = Join-Path ((& go env GOPATH).Trim()) 'bin' } catch {}
+    }
+    if ($goBin) {
+      $gopls = Join-Path $goBin 'gopls.exe'
+      Add-UserPath $goBin
+    }
+    if (Test-Path $gopls) {
+      Write-Ok "gopls ya instalado ($gopls)."
+    } else {
+      Write-Log "go install golang.org/x/tools/gopls@latest"
+      & go install golang.org/x/tools/gopls@latest 2>&1 | Out-Null
+      if (Test-Path $gopls) {
+        Write-Ok "gopls instalado ($gopls)."
+      } else {
+        $found = Get-Command gopls -ErrorAction SilentlyContinue
+        if ($found) { Write-Warn2 "gopls quedo en $($found.Source); actualiza la ruta del bloque lsp." }
+        else { Write-Warn2 "No se pudo instalar gopls." }
+      }
+    }
+  }
+
+  # LLVM / clangd (LSP de .c y .cpp). El MSI no lo anade al PATH: lo
+  # anadimos al PATH de usuario y la configuracion usa la ruta absoluta.
+  if (Test-Path $clangd) {
+    Write-Ok "LLVM/clangd ya instalado."
+  } else {
+    Install-WingetPackage -Id "LLVM.LLVM" -Name "LLVM"
+  }
+  Add-UserPath 'C:\Program Files\LLVM\bin'
+
+  # Rust + rust-analyzer (LSP de .rs)
+  if (Get-Command rustup -ErrorAction SilentlyContinue) {
+    Write-Ok "rustup ya instalado."
+  } else {
+    Install-WingetPackage -Id "Rustlang.Rustup" -Name "rustup"
+    Refresh-Path
+  }
+  if (Test-Path $rustAnalyzer) {
+    Write-Ok "rust-analyzer ya instalado."
+  } elseif (Get-Command rustup -ErrorAction SilentlyContinue) {
+    Write-Log "rustup component add rust-analyzer"
+    & rustup component add rust-analyzer 2>&1 | Out-Null
+    if (Test-Path $rustAnalyzer) { Write-Ok "rust-analyzer instalado." } else { Write-Warn2 "No se pudo instalar rust-analyzer." }
+  }
+}
+
+# marksman (LSP de .md): binario portable por usuario, sin administrador.
+if (Test-Path $marksmanExe) {
+  Write-Ok "marksman ya instalado."
+} else {
+  try {
+    New-Item -ItemType Directory -Path $marksmanDir -Force | Out-Null
+    Invoke-WebRequest -Uri "https://github.com/artempyanykh/marksman/releases/download/2026-02-08/marksman.exe" `
+      -OutFile $marksmanExe -UseBasicParsing
+    Write-Ok "marksman instalado."
+  } catch {
+    Write-Warn2 "No se pudo descargar marksman: $($_.Exception.Message)"
+  }
+}
+Add-UserPath $marksmanDir
+
+# Verificacion: estas rutas son las que usa el bloque `lsp` de la configuracion.
+foreach ($t in @(
+    @{ Name = 'gopls';         Path = $gopls },
+    @{ Name = 'clangd';        Path = $clangd },
+    @{ Name = 'rust-analyzer'; Path = $rustAnalyzer },
+    @{ Name = 'marksman';      Path = $marksmanExe }
+  )) {
+  if ($t.Path -and (Test-Path $t.Path)) {
+    Write-Ok "$($t.Name): $($t.Path)"
+  } else {
+    Write-Warn2 "$($t.Name) no encontrado en '$($t.Path)': el LSP de ese lenguaje no se activara."
+  }
+}
 
 # =====================================================================
 #  PASO 2: OpenCode (npm)

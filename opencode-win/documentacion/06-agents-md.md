@@ -490,7 +490,7 @@ Cada comando del perfil de PowerShell cumple una función distinta:
 | `ocv-status` | — | — | Muestra el estado del sistema (LM Studio, proxy y TTS) |
 | `tts-server` | — | — | Gestiona el servidor TTS persistente |
 
-En cloud: agente local desactivado (`agents.local.disabled`) y providers `lmstudio`/`local` bloqueados (`experimental.policies`).
+En cloud: agente local desactivado (`agents.local.disabled`) y providers `lmstudio`/`local` bloqueados (`policies`).
 
 > ⚠️ **Nota Windows:** las funciones disponibles son `ocv` (global), `ocv-local` (local con MCPs esenciales), `ocv-cloud` (cloud estricto), `ocv-status` y `tts-server`.
 

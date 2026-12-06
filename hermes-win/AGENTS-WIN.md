@@ -524,11 +524,11 @@ Los dos arreglos están en `kokoro-server.py` **y** en `kokoro-tts.py` (respaldo
 | `local-qwen35` | `lmstudio/qwen3.5-9b` |
 | `local-gemma` | `lmstudio/google/gemma-4-e4b` |
 | `nvidia` | `nvidia/nvidia/nemotron-3-ultra-550b-a55b` |
-| `glimmer` | `nvidia/meta/muse-glimmer-30b` |
 | `lightning` | `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b` |
 | `vision` | `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` |
 | `nemotron-super-vl` | `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` |
 | `bolt` | `nvidia/nvidia/nemotron-3.5-bolt-e4b` |
+| `mistral-large-4` | `nvidia/mistralai/mistral-large-4-1t-a52b` |
 | `multimodal` | `opencode-go/mimo-v2.6-flash` |
 
 - **Reparto de modelos (16/11/2026, replicado del parte de Linux).** Principal sin cambios: `deepseek-v4.1-flash` con `opencode-go`. Lo multimedia va a `auxiliary.vision` → `opencode-go` + `mimo-v2.6-flash`, y `agent.image_input_mode: auto`; con el auxiliar configurado en explícito, `decide_image_input_mode()` devuelve `text`, así que las imágenes se describen con mimo y deepseek solo recibe texto. El alias anterior, `mimo-v2.5`, devolvía **410 ModelDeprecated**; verificado a mano con `hermes -m multimodal -z "ok" --usage-file`: resuelve a `mimo-v2.6-flash`, 1 llamada, 0 fallos.
@@ -536,7 +536,7 @@ Los dos arreglos están en `kokoro-server.py` **y** en `kokoro-tts.py` (respaldo
 
 - Son **10 alias**, los que define `model.aliases` en el `config.yaml` de este equipo (contrastado el 08/11/2026 con el export `HermesSync\windows\alias-modelos.json` de Linux: faltan, sobran y distintos = ninguno). La tabla se audita con `hermes-auditoria-manual.ps1`: si se añade o retira un alias, hay que actualizarla aquí o el auditor sale en rojo.
 - El alias `vision` apuntaba a `nvidia/meta/llama-3.2-11b-vision-instruct`, **retirado por NVIDIA** (la API responde `HTTP 410` y el id ya no está en el catálogo de 84 modelos de la cuenta). Desde el 08/11/2026 apunta al VL vigente, `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b`, probado de punta a punta con `hermes -m vision`.
-- Los alias `nemotron-super`, `gpt-oss` y `nano-omni` que listaba esta tabla **ya no están definidos** en este equipo: `/model <alias>` no los resuelve. Si se recuperan, vuelven a la tabla.
+- Los alias `nemotron-super`, `gpt-oss`, `nano-omni` y `glimmer` que listaba esta tabla **ya no están definidos** en este equipo: `/model <alias>` no los resuelve. Si se recuperan, vuelven a la tabla.
 - El catálogo de NVIDIA lo filtra el plugin `model-providers` con el whitelist de `~/.config/opencode/opencode.json`; los alias NVIDIA se recomponen con `hermes-nvidia-aliases` en Linux, no aquí.
 - Los alias `local-*` apuntan a LM Studio (`http://127.0.0.1:1234`): si el modelo no está descargado, la llamada falla. *(Instantánea 10/10/2026: en Windows solo está `Qwen/Qwen3.8-9B`.)*
 

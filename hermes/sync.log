@@ -3756,3 +3756,437 @@ rsync error: some files/attrs were not transferred (see previous errors) (code 2
 [01/12/2026 22:21:42] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
 [01/12/2026 22:21:42] ✅ Archivos sincronizados
 [01/12/2026 22:21:42] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[01/12/2026 22:21:46] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (147 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-222142.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-222142.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261201-222142-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[01/12/2026 22:51:44] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[01/12/2026 22:51:44] ✅ Archivos sincronizados
+[01/12/2026 22:51:44] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[01/12/2026 22:51:48] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (147 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-225144.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-225144.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261201-225144-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[01/12/2026 23:22:41] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[01/12/2026 23:22:41] ✅ Archivos sincronizados
+[01/12/2026 23:22:41] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[01/12/2026 23:22:45] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (147 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-232241.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-232241.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261201-232241-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[01/12/2026 23:52:44] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[01/12/2026 23:52:44] ✅ Archivos sincronizados
+[01/12/2026 23:52:44] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[01/12/2026 23:52:48] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (147 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-235244.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261201-235244.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261201-235244-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[02/12/2026 00:22:44] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[02/12/2026 00:22:44] ✅ Archivos sincronizados
+[02/12/2026 00:22:44] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[02/12/2026 00:22:48] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (147 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-002244.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-002244.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261202-002244-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[02/12/2026 11:24:47] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[02/12/2026 11:24:48] ✅ Archivos sincronizados
+[02/12/2026 11:24:48] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[02/12/2026 11:24:51] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (148 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-112448.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-112448.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261202-112448-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[02/12/2026 11:54:48] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[02/12/2026 11:54:48] ✅ Archivos sincronizados
+[02/12/2026 11:54:48] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[02/12/2026 11:54:51] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (148 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-115448.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-115448.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261202-115448-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[02/12/2026 12:24:57] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[02/12/2026 12:24:58] ✅ Archivos sincronizados
+[02/12/2026 12:24:58] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[02/12/2026 12:25:01] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (148 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-122458.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-122458.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261202-122458-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[02/12/2026 12:55:16] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[02/12/2026 12:55:16] ✅ Archivos sincronizados
+[02/12/2026 12:55:16] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[02/12/2026 12:55:19] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (148 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-125516.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-125516.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261202-125516-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[02/12/2026 13:25:48] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[02/12/2026 13:25:48] ✅ Archivos sincronizados
+[02/12/2026 13:25:48] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[02/12/2026 13:25:51] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (148 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-132548.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-132548.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261202-132548-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[02/12/2026 13:55:57] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[02/12/2026 13:55:58] ✅ Archivos sincronizados
+[02/12/2026 13:55:58] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[02/12/2026 13:56:01] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (148 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-135558.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-135558.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261202-135558-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[02/12/2026 14:26:48] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[02/12/2026 14:26:48] ✅ Archivos sincronizados
+[02/12/2026 14:26:48] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[02/12/2026 14:26:51] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (148 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-142648.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-142648.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261202-142648-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[02/12/2026 14:56:57] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[02/12/2026 14:56:58] ✅ Archivos sincronizados
+[02/12/2026 14:56:58] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[02/12/2026 14:57:01] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (148 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-145658.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-145658.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261202-145658-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[02/12/2026 15:27:12] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[02/12/2026 15:27:12] ✅ Archivos sincronizados
+[02/12/2026 15:27:12] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[02/12/2026 15:27:16] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (148 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-152712.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-152712.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261202-152712-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[02/12/2026 15:57:22] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[02/12/2026 15:57:22] ✅ Archivos sincronizados
+[02/12/2026 15:57:22] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[02/12/2026 15:57:26] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (148 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-155722.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-155722.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261202-155722-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[02/12/2026 16:27:48] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[02/12/2026 16:27:48] ✅ Archivos sincronizados
+[02/12/2026 16:27:48] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[02/12/2026 16:27:52] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (148 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-162748.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-162748.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261202-162748-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[02/12/2026 16:57:48] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[02/12/2026 16:57:48] ✅ Archivos sincronizados
+[02/12/2026 16:57:48] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[02/12/2026 16:57:51] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (148 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-165748.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-165748.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261202-165748-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[02/12/2026 17:27:57] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[02/12/2026 17:27:58] ✅ Archivos sincronizados
+[02/12/2026 17:27:58] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[02/12/2026 17:28:01] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (148 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-172758.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-172758.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261202-172758-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[02/12/2026 17:58:32] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[02/12/2026 17:58:32] ✅ Archivos sincronizados
+[02/12/2026 17:58:32] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[02/12/2026 17:58:36] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (148 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-175832.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-175832.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261202-175832-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[02/12/2026 18:28:48] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[02/12/2026 18:28:48] ✅ Archivos sincronizados
+[02/12/2026 18:28:48] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[02/12/2026 18:28:51] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (148 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-182848.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-182848.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261202-182848-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[02/12/2026 18:58:48] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[02/12/2026 18:58:49] ✅ Archivos sincronizados
+[02/12/2026 18:58:49] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[02/12/2026 18:58:52] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (148 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-185849.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-185849.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261202-185849-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[02/12/2026 19:28:49] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[02/12/2026 19:28:49] ✅ Archivos sincronizados
+[02/12/2026 19:28:49] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[02/12/2026 19:28:53] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (148 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-192849.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-192849.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261202-192849-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[02/12/2026 19:58:57] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[02/12/2026 19:58:58] ✅ Archivos sincronizados
+[02/12/2026 19:58:58] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[02/12/2026 19:59:01] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (148 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-195858.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261202-195858.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261202-195858-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[04/12/2026 00:46:37] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[04/12/2026 00:46:37] ✅ Archivos sincronizados
+[04/12/2026 00:46:37] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[04/12/2026 00:46:41] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (148 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261204-004637.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261204-004637.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261204-004637-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[06/12/2026 07:39:08] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[06/12/2026 07:39:08] ✅ Archivos sincronizados
+[06/12/2026 07:39:08] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[06/12/2026 07:39:12] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+         - parche Ctrl+Q NO aplicado (hermes-parche-ctrlq aplicar)
+      
+         (147 comprobaciones correctas)
+      ❌ la documentación NO refleja la configuración viva (corrige AGENTS.md y repite)
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261206-073908.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261206-073908.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261206-073908-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[06/12/2026 07:52:39] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[06/12/2026 07:52:40] ✅ Archivos sincronizados
+[06/12/2026 07:52:40] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[06/12/2026 07:52:43] ❌ BACKUP NO CONFORME: el tarball no pasa la verificación contra la config viva (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+      ✅ espejo al día
+   
+   🧭 Auditando la documentación contra la configuración viva...
+      ✅ SIN DESFASES (148 comprobaciones): manual, espejo, copias y sistema coherentes
+   
+   ✅ Backup completado.
+      Ubicación: /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261206-075240.tar.gz
+      Para restaurar:
+        1. mkdir -p /tmp/restore-hermes && tar -xzf /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261206-075240.tar.gz -C /tmp/restore-hermes
+        2. bash /tmp/restore-hermes/hermes-backup-20261206-075240-restore.sh
+   
+   ❌❌❌ BACKUP NO CONFORME: 1 fallo(s) en la verificación del tarball. ❌❌❌
+[06/12/2026 07:53:06] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[06/12/2026 07:53:06] ✅ Archivos sincronizados
+[06/12/2026 07:53:06] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[06/12/2026 07:53:09] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261206-075306.tar.gz
+[06/12/2026 07:53:09] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[06/12/2026 07:53:09] ─────────────────────────────────────
+[06/12/2026 08:09:32] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[06/12/2026 08:09:33] ✅ Archivos sincronizados
+[06/12/2026 08:09:33] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[06/12/2026 08:09:36] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261206-080933.tar.gz
+[06/12/2026 08:09:36] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[06/12/2026 08:09:36] ─────────────────────────────────────
+[06/12/2026 08:39:40] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[06/12/2026 08:39:40] ✅ Archivos sincronizados
+[06/12/2026 08:39:40] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[06/12/2026 08:39:43] ✅ Backup regenerado: ✅ Tarball creado (13M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261206-083940.tar.gz
+[06/12/2026 08:39:43] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[06/12/2026 08:39:43] ─────────────────────────────────────
+[06/12/2026 08:57:34] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[06/12/2026 08:57:35] ✅ Archivos sincronizados
+[06/12/2026 08:57:35] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
