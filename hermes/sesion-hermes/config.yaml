@@ -7,7 +7,7 @@
 # Schema version of this file. The installers copy it to seed config.yaml, and
 # `hermes update` uses it to know which one-time migrations the file already
 # has. Hermes manages it: do not copy it into another config.
-_config_version: 56
+_config_version: 57
 
 # =============================================================================
 # Database Configuration
@@ -40,7 +40,7 @@ database:
 # hard limit and never lowers an already higher soft limit. Set to 0, false, or
 # null to disable the adjustment. Default: 4096.
 runtime:
-  nofile_soft_limit: 4096
+  nofile_soft_limit: 16384
 
 # =============================================================================
 # Attachments
@@ -70,6 +70,8 @@ plugins:
 # Model Configuration
 # =============================================================================
   enabled:
+    - google
+    - hermes-mobile-app-connector
     - qqbot
     - weixin
   disabled:
@@ -166,7 +168,6 @@ terminal:
   #   profile - force HERMES_HOME/home for strict per-profile CLI config isolation
   home_mode: "auto"
   docker_mount_cwd_to_workspace: false  # SECURITY: off by default. Opt in to mount the launch cwd into Docker /workspace.
-  lifetime_seconds: 300
   # sudo_password: "hunter2"  # Optional: pipe a sudo password via sudo -S. SECURITY WARNING: plaintext.
   # sudo_password: ""         # Explicit empty password: try empty and never open the interactive sudo prompt.
 
@@ -319,14 +320,14 @@ terminal:
 browser:
   # Inactivity timeout in seconds - browser sessions are automatically closed
   # after this period of no activity between agent loops (default: 120 = 2 minutes)
-  inactivity_timeout: 120
+  inactivity_timeout: 300
   # Let an authenticated browser extension register as the controller for an
   # existing Hermes session. Disabled by default. Local API registration also
   # requires the API server bearer key to be configured.
   use_real_profile: true
 tool_loop_guardrails:
   warnings_enabled: true
-  hard_stop_enabled: false
+  hard_stop_enabled: true
   non_interactive_hard_stop_enabled: true
   warn_after:
     exact_failure: 2
@@ -422,7 +423,7 @@ compression:
   # Number of most-recent messages to always preserve (default: 20 ≈ 10 full turns)
   # Higher values keep more recent conversation intact at the cost of more aggressive
   # compression of older turns.
-  protect_last_n: 10
+  protect_last_n: 20
 
   # Minimum number of REAL (actionable) user messages guaranteed to survive in
   # the uncompressed tail (default: 1 = the existing single last-user anchor,
@@ -431,7 +432,7 @@ compression:
   # platform echoes, compaction handoffs, and synthetic continuation rows never
   # count toward N. The tail can exceed the token budget when this pulls the
   # cut back; the guarantee wins over the budget by design.
-  min_tail_user_messages: 1
+  min_tail_user_messages: 2
 
   # Compression retry rounds before a turn gives up with "max compression
   # attempts reached" (default: 3, same as the previous hardcoded value).
@@ -549,7 +550,8 @@ compression:
 # Anthropic supports two TTL tiers for cached prefixes: "5m" (default) and
 # "1h". Other values are ignored and "5m" is used.
 #
-  threshold_tokens: 100000
+  threshold_tokens: 256000
+  context_timeout_seconds: 300
 memory:
   # Agent's personal notes: environment facts, conventions, things learned
   memory_enabled: true
@@ -558,8 +560,8 @@ memory:
   user_profile_enabled: true
 
   # Character limits (~2.75 chars per token, model-independent)
-  memory_char_limit: 2200   # ~800 tokens
-  user_char_limit: 1375     # ~500 tokens
+  memory_char_limit: 4000   # ~800 tokens
+  user_char_limit: 2000     # ~500 tokens
 
   # Periodic memory nudge: remind the agent to consider saving memories
   # every N user turns. Set to 0 to disable. Only active when memory is enabled.
@@ -720,7 +722,7 @@ agent:
   # Maximum tool-calling iterations per conversation (default: 500)
   # Higher = more room for complex tasks, but costs more tokens
   # Recommended: 20-30 for focused tasks, 50-100 for open exploration
-  max_turns: 500
+  max_turns: 200
 
   # Inactivity timeout for gateway agent runs (seconds, 0 = unlimited).
   # The agent can run indefinitely when actively calling tools or receiving
@@ -852,7 +854,7 @@ agent:
   #   reasoning_effort:
   #     enabled: true
   #     effort: thinking
-  reasoning_effort: "medium"
+  reasoning_effort: "high"
 
   # Per-model reasoning effort overrides (optional dict)
   # Key: any sensible model spelling works (exact, dots↔dashes interchangeable,
@@ -895,8 +897,8 @@ agent:
   reasoning_overrides:
     qwen3.8-flash-next: low
     qwen3.8-flash-next-iq3_xxs: low
-  api_max_retries: 1
-  auto_recovery_cycles: 2
+  api_max_retries: 3
+  auto_recovery_cycles: 5
 gateway:
   signal_interrupt_grace_timeout: 1
   delivery_ledger: true
@@ -918,7 +920,7 @@ gateway:
   auto_multiplex_migration: true
   profile_routes: []
   scale_to_zero:
-    idle_timeout_minutes: 2
+    idle_timeout_minutes: 10
   restart_loop_guard:
     max_restarts: 3
     window_seconds: 60
@@ -1400,8 +1402,7 @@ code_execution:
 # =============================================================================
 # The delegate_task tool spawns child agents with isolated context.
 # Supports single tasks and batch mode (default 3 parallel, configurable).
-delegation:
-  max_iterations: 250                         # Max tool-calling turns per child (default: 250)
+delegation: {}
   # max_concurrent_children: 10               # Max parallel child agents per batch (default: 10, floor: 1, no ceiling).
                                               # WARNING: values above 10 multiply API cost linearly.
   # max_spawn_depth: 1                        # Delegation tree depth cap (range: 1-3, default: 1 = flat).
@@ -2002,7 +2003,7 @@ voice:
   auto_tts: true
   thinking_sound: false
   record_key: ctrl+b
-  silence_duration: 86400
+  silence_duration: 30
 hooks:
   on_session_end:
     - command: /home/antonio/.hermes/agent-hooks/dual-sync-publicar.sh
@@ -2016,7 +2017,7 @@ approvals:
   destructive_slash_confirm: false
 checkpoints:
   enabled: true
-  retention_days: 2
+  retention_days: 7
 command_allowlist:
   - delete in root path
   - script execution via -e/-c flag
@@ -2030,8 +2031,10 @@ auxiliary:
     provider: opencode-go
     model: mimo-v2.6-flash
     timeout: 240
+    reasoning_effort: none
   compression:
     model: glm-5.3-flash
+    reasoning_effort: low
   approval:
     model: glm-5.3-flash
   mcp:
@@ -2040,7 +2043,7 @@ auxiliary:
     model: glm-5.3-flash
 providers:
   opencode-go:
-    stale_timeout_seconds: 300
+    stale_timeout_seconds: 480
     request_timeout_seconds: 600
   flashnext:
     api: http://127.0.0.1:1919/v1
@@ -2079,5 +2082,7 @@ platforms:
   telegram:
     gateway_restart_notification: false
 _default_plugins_installed:
+  - google
+  - hermes-mobile-app-connector
   - qqbot
   - weixin

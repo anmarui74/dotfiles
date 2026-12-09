@@ -134,9 +134,11 @@ function Initialize-OcvProfileDir {
         }
     }
 
-    # tui.json (barra lateral propia) y cli.json (plugin de voz con sus atajos,
-    # p. ej. Ctrl+Q = tts-stop) se refrescan en cada arranque.
-    foreach ($file in @('tui.json', 'cli.json')) {
+    # tui.json (barra lateral propia), cli.json (plugin de voz con sus atajos,
+    # p. ej. Ctrl+Q = tts-stop) y AGENTS.md (reglas globales: desde 2.5.0 el
+    # servidor resuelve las instrucciones contra el directorio de config activo,
+    # que en los perfiles es este; sin esta copia no se cargan).
+    foreach ($file in @('tui.json', 'cli.json', 'AGENTS.md')) {
         $src = Join-Path $global:OpenCodeConfigDir $file
         if (Test-Path -LiteralPath $src) {
             Copy-Item -LiteralPath $src -Destination (Join-Path $dir $file) -Force

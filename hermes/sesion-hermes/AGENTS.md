@@ -101,7 +101,7 @@ Antonio tiene **tres perfiles**, y los dos secundarios son intencionados: **no s
 |---|---|---|---|
 | `default` (principal) | `~/.hermes/` | `deepseek-v4.1-flash` (proveedor `opencode-go`) | el de uso diario; **es el único que se respalda** |
 | `nvidia` | `~/.hermes/profiles/nvidia/` | `nvidia/nemotron-3.5-super-vl-120b-a12b` (proveedor `nvidia`) | usar Hermes con nemotron-super-vl de forma **rápida e independiente** del principal |
-| `strata-local` | ~/.hermes/profiles/strata-local/ | `qwen3.8-flash-next-iq3_xxs` (proveedor `custom` → `http://127.0.0.1:8090/v1`) | motor local Strata (17/11/2026) con la compactación al 50 % que pide su fabricante (`compression.threshold_tokens: 66428`) **sin tocar el tope global de 100.000** |
+| `strata-local` | ~/.hermes/profiles/strata-local/ | `qwen3.8-flash-next-iq3_xxs` (proveedor `custom` → `http://127.0.0.1:8090/v1`) | motor local Strata (17/11/2026) con la compactación al 50 % que pide su fabricante (`compression.threshold_tokens: 66428`) **sin tocar el tope global de 256.000** |
 
 - Se lanza con el atajo **`nvidia`** (`~/.local/bin/nvidia` → `hermes -p nvidia "$@"`) o con
   `hermes -p nvidia <comando>`. `hermes profile list` muestra los tres y su gateway.
@@ -243,6 +243,8 @@ Unidades de usuario del esquema (copia en `~/Config/hermes/units/`; las del dual
 | `lm-studio-watchdog.service` + `.timer` | vigila el «servidor mudo» de LM Studio cada 5 min |
 | `hermes-nvidia-aliases.path` + `.service` | recompone los alias NVIDIA cuando cambia el whitelist de OpenCode |
 | `hermes-ready-notify.service` | aviso por Telegram cuando el gateway está listo (sección propia más abajo) |
+| `hermes-cierre-notify.service` | vigilante: avisa por Telegram cuando el gateway se cierra (sección «Aviso de cierre del gateway») |
+| `hermes-cierre-apagado.service` | aviso por Telegram al apagar, reiniciar o cerrar sesión (misma sección) |
 | `hermes-auto-update.service` + `.timer` | actualiza Hermes solo los domingos de madrugada: comprueba release, actualiza con snapshot previo, re-niega la telemetría y avisa por Telegram (sección propia más abajo) |
 | `hermes-dual-sync-{import,export,apagado}.service` + `.timer` | estado compartido con Windows (ver «Dual boot») |
 | `hermes-renumerar.service` + `hermes-renumerar.timer` | renumera el orden de las sesiones cada minuto (`display_order`) para que la app no «corte» la conversación (ver «Dual boot») |
@@ -286,6 +288,39 @@ Antonio quiere saber cuándo queda disponible Hermes al encender o reiniciar el 
   - `🔄/⚠️ Import de arranque`: si el estado que publicó Windows se **integró** en este arranque. Lo resuelve `~/Config/hermes/dual-boot/verificar-import-arranque.sh` (equivalente Linux de `windows/verificar-import-arranque.ps1`; también como `hermes-verificar-import-arranque`): lee `HermesSync/logs/cachyos.log` desde `uptime -s` y reconoce el `📥 Importando estado de '<equipo>'…` + `✅ Importado`, `Sin novedades de…`, «lo publicó este mismo equipo», `No he podido integrar…` y los avisos de «sin integrar». Códigos 0 (integrado o sin novedades), 1 (pendiente o import sin terminar), 2 (no consta importación desde el arranque), 3 (no se pudo comprobar). El import lo hace `hermes-dual-sync-import.service`, que es `Before=hermes-gateway.service`; aun así el verificador reintenta 30 s por si aún está en curso.
   - Queda registrado en `~/Config/hermes/logs/arranque-linux.log`, que es lo primero que se mira al empezar sesión. Es registro local: `logs/` no viaja en el tarball.
 - Detalle completo: skill `hermes-gateway-startup-alert`.
+
+## Aviso de cierre del gateway
+
+El mismo aviso de cierre que Antonio ya tenía en Windows (09/12/2026): cuando el gateway se cierra
+llega un mensaje a Telegram, y también al apagar o reiniciar el equipo. Hermes **no tiene evento de
+cierre** (`gateway/hooks.py` solo ofrece `gateway:startup`, `session:*` y `agent:*`), así que se
+observa desde fuera con dos piezas:
+
+- `hermes-cierre-notify.sh` + `hermes-cierre-notify.service` (`simple`, `Restart=always`): vigilante.
+  Mira **presencia** (`pgrep -f 'gateway run'` sin filtrar por nombre de ejecutable, más el estado
+  del servicio) y, cuando el gateway desaparece, espera 30 s; si no vuelve, avisa «Hermes se ha
+  cerrado en Linux». Si vuelve, era un reinicio (`hermes update`, `/restart`) y calla. Al terminar se
+  rearma solo, así que no hace falta lanzador en el arranque. Log común: `~/.hermes/logs/cierre-notify.log`.
+- `hermes-cierre-apagado.sh` + `hermes-cierre-apagado.service`: aviso de apagado/reinicio/cierre de
+  sesión. La unidad está activa toda la sesión (`oneshot` + `RemainAfterExit=yes` + `ExecStart=/bin/true`)
+  y su **`ExecStop`** es el que envía; `Before=shutdown.target hermes-gateway.service`, para que salga
+  antes de que paren el gateway. Equivale a la ventana `WM_QUERYENDSESSION` del vigilante de Windows.
+  - **`WantedBy=shutdown.target` NO se ejecuta en el user manager.** Comprobado en el apagado del
+    09/12/2026 a las 08:35: `shutdown.target` se alcanzó y la unidad que colgaba de él
+    (`hermes-dual-sync-apagado.service`) no llegó a arrancar. Por eso el aviso va por el `ExecStop` de
+    una unidad ya activa, que systemd para como a todas.
+  - **Guardas**: marca con el `boot_id` (un mensaje por arranque), y solo avisa si en la cola hay un
+    `shutdown.target` (`systemctl --user list-jobs`); sin él es una parada a mano y calla. Deja
+    `~/.hermes/state/cierre-aviso.ts` para que el vigilante no mande un segundo «se ha cerrado».
+  - Presupuesto corto a propósito (2 intentos, `--max-time 5`, `TimeoutStopSec=20`): no puede
+    retrasar el apagado.
+- **Probar sin apagar**: `touch ~/.hermes/state/cierre-prueba` + `systemctl --user stop
+  hermes-cierre-apagado.service` (el mensaje sale etiquetado «PRUEBA (no es un apagado real)» y **no**
+  consume la marca del arranque; borrar el fichero después). Para el vigilante, `DRY_RUN=1` y
+  `CIERRE_PATRON`/`CIERRE_UNIDAD` apuntando a un `sleep` con argv falso. Toda prueba va etiquetada:
+  un mensaje que llega no demuestra nada si no se cruzan hora, `message_id` y log.
+- Límite real, sin adornos: un apagón seco (botón mantenido, corte de luz) no avisa; hibernar tampoco,
+  y es correcto. Detalle completo y trampas: skill `hermes-gateway-startup-alert`.
 
 ## Actualización automática de Hermes
 
@@ -651,7 +686,8 @@ Las skills viven en `~/.hermes/skills/` (entran en el backup). Las de autoría l
 8. Los scripts que viven fuera de `~/.hermes` (stack de voz y `hermes-ready-notify.sh`) viajan SIEMPRE en `extras/bin/` del tarball y de `sesion-hermes/`: sin ellos la instalación desde limpio se queda muda y sin aviso de arranque.
 9. Al cambiar una pieza del esquema, actualizar a la vez este documento y la skill que la documenta (`hermes-*`), que es lo que se carga en las sesiones.
 10. **Los commits y el push los hace Antonio, nunca el agente** (regla suya, 22/10/2026). No se ejecuta `git add`, `git commit`, `git push` ni `git tag` en **ningún** repo suyo (`~/Documentos/dotfiles`, `~/.hermes/hermes-agent`, …). El agente deja la copia saneada, actualizada y sin claves y ahí termina: si hace falta, se le dice qué ha cambiado y qué queda listo para commitear. El motivo es que dotfiles es **público** y un commit con una clave o un dato personal no se deshace con un `rm`. Los parches locales del clon de Hermes se quedan sin commitear a propósito.
-11. **Tope de contexto en `~/.hermes/config.yaml`**: `compression.threshold_tokens: 100000` y `protect_last_n: 10`. Sin el tope se usa el 50 % de la ventana del modelo, y con un modelo de 1 M eso son peticiones de ~430.000 tokens: el primer trozo tarda 60-140 s, sale el aviso «waiting for the first stream chunk» y cada compactación resume 430.000 tokens (85 s, medido el 22/10/2026). El suelo real es el rabo protegido (~19.000 con 10 mensajes) más el resumen (~9.000).
+11. **Tope de contexto en `~/.hermes/config.yaml`**: `compression.threshold_tokens: 256000`, `protect_last_n: 20`, `min_tail_user_messages: 2` y `context_timeout_seconds: 300` (09/12/2026). Sin tope se usa el 50 % de la ventana del modelo, y con uno de 1 M eso son peticiones de ~500.000 tokens: el primer trozo tarda 60-140 s, sale el aviso «waiting for the first stream chunk» y cada compactación resume medio millón de tokens. El tope anterior de 100.000 compactaba al 10 % de lo que admite el modelo: medido en `state.db`, de 226 sesiones vivas 25 pasaban de 100K, 12 de 150K y solo 1 de 256K (pico 301K), y el log registró tres compactaciones en veinte minutos. Con 256K el suelo real es el rabo protegido (~25.000-40.000 con 20 mensajes) más el resumen (~9.000). El perfil `strata-local` conserva su 66.428 propio.
+12. **Límites de trabajo, razonamiento y voz** (09/12/2026): `agent.max_turns: 200` con `tool_loop_guardrails.hard_stop_enabled: true` (el corte por bucle lo da el guardrail —5 fallos iguales u 8 de la misma herramienta—, no el número de turnos); `agent.reasoning_effort: high`, porque opencode-go solo publica `low/high/max` para `deepseek-v4.1-flash` y un `medium` llegaba redondeado a `low` (los modelos locales conservan su override `low`); `voice.silence_duration: 30` s, que antes valía 86 400 y equivalía a no auto-parar nunca; y `auxiliary.compression.reasoning_effort: low` con `auxiliary.vision.reasoning_effort: none` para no gastar razonamiento en tareas mecánicas.
 
 ## Encargos automáticos del dual boot (gateway:startup)
 

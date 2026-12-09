@@ -1,0 +1,105 @@
+diff --git a/apps/desktop/src/lib/voice-playback.test.ts b/apps/desktop/src/lib/voice-playback.test.ts
+index 5abcde247e3..9cfcf17e59e 100644
+--- a/apps/desktop/src/lib/voice-playback.test.ts
++++ b/apps/desktop/src/lib/voice-playback.test.ts
+@@ -260,7 +260,11 @@ describe('voice-playback teardown (#91991)', () => {
+     expect(FakeAudio.instances[0]?.src).toBe('')
+     expect(FakeAudio.instances[0]?.load).toHaveBeenCalled()
+     expect($voicePlayback.get().status).toBe('idle')
+-    await expect(playback).resolves.toBe(false)
++    // A barge is a deliberate silence, NOT a failed playback: reporting false
++    // here is what made auto-speak release its "already voiced" mark and read
++    // the whole reply again on the idle edge ("paro la locución y me la vuelve
++    // a leer entera"). The idle state already tells the UI it stopped.
++    await expect(playback).resolves.toBe(true)
+   })
+ 
+   it('one stop drains BOTH of two overlapping streaming sessions (#91991)', async () => {
+diff --git a/apps/desktop/src/lib/voice-playback.ts b/apps/desktop/src/lib/voice-playback.ts
+index eea3b501b93..eeb92f9b0b2 100644
+--- a/apps/desktop/src/lib/voice-playback.ts
++++ b/apps/desktop/src/lib/voice-playback.ts
+@@ -249,7 +249,14 @@ function openClientDirectSpeechSession(tts: DirectTtsConfig, options: VoicePlayb
+   // queued audio never resumes. Registered until settle, so a barge always
+   // reaches this session even while another playback is live alongside it
+   // (#91991).
+-  const stop = () => settle(started ? 'done' : 'fallback')
++  //
++  // A deliberate stop is ALWAYS 'done', never 'fallback', even when it lands
++  // before the first sentence has played: 'fallback' means "no audio was ever
++  // produced", and the caller answers it by re-spending the whole text down
++  // the next rung (relay / POST) — the reply the user just silenced starts
++  // over from the beginning. Reported as "paro la locución y me la vuelve a
++  // leer entera".
++  const stop = () => settle('done')
+ 
+   const done = new Promise<'done' | 'fallback'>(resolve => {
+     settle = value => {
+@@ -644,8 +651,11 @@ async function playSpeechDataUrl(
+ ): Promise<boolean> {
+   const response = await speakText(speakableText, options)
+ 
++  // Stopped while the clip was being synthesized: nothing to play, but this is
++  // a deliberate stop, not a failed playback — never report it as un-played or
++  // the caller re-reads the whole reply.
+   if (!isCurrent()) {
+-    return false
++    return true
+   }
+ 
+   const audio = new Audio(response.data_url)
+@@ -716,8 +726,12 @@ async function playSpeechDataUrl(
+     })
+   })
+ 
++  // Played to the end, or silenced by stopVoicePlayback(): either way the
++  // caller must not treat the reply as un-played and read it again.
+   if (!isCurrent()) {
+-    return false
++    currentAudio = null
++
++    return true
+   }
+ 
+   currentAudio = null
+@@ -780,8 +794,12 @@ async function startSpeechText(text: string, options: VoicePlaybackOptions): Pro
+       const outcome = await session.done
+ 
+       if (outcome === 'done') {
++        // A stop landed while this clip was playing (or before its first
++        // sentence): the reply WAS spoken — reporting `false` here makes
++        // use-auto-speak-replies release its "already read" mark and start the
++        // whole reply again on the playback-idle edge.
+         if (!isCurrent()) {
+-          return false
++          return true
+         }
+ 
+         setVoicePlaybackState(currentState('idle'))
+@@ -791,7 +809,7 @@ async function startSpeechText(text: string, options: VoicePlaybackOptions): Pro
+     }
+ 
+     if (!isCurrent()) {
+-      return false
++      return true
+     }
+ 
+     const streamUrl = options.syncOnly ? null : await resolveSpeakStreamUrl(options)
+@@ -801,7 +819,7 @@ async function startSpeechText(text: string, options: VoicePlaybackOptions): Pro
+ 
+       if (outcome === 'played') {
+         if (!isCurrent()) {
+-          return false
++          return true
+         }
+ 
+         setVoicePlaybackState(currentState('idle'))
+@@ -811,7 +829,7 @@ async function startSpeechText(text: string, options: VoicePlaybackOptions): Pro
+     }
+ 
+     if (!isCurrent()) {
+-      return false
++      return true
+     }
+ 
+     const played = await playSpeechDataUrl(speakableText, options, isCurrent)

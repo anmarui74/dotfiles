@@ -3,7 +3,7 @@ Modelo MoE de 125B (6B activos): **Strata** en `127.0.0.1:8090` (principal) y ll
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo (Strata principal · llama.cpp respaldo) | 24/10/2026 · rev. 17/11/2026 | Antonio |
+| ✅ Activo (Strata principal · llama.cpp respaldo) | 24/10/2026 · rev. 09/12/2026 | Antonio |
 
 > Servidor propio (no LM Studio) para el modelo abierto más grande que cabe en este equipo:
 > 3 shards `UD-IQ3_XXS` (82 GB) + `mmproj` de visión, repartidos entre VRAM, RAM y NVMe.
@@ -490,10 +490,11 @@ estén autenticados en `auth.json`. La **TUI (`opencode` en terminal) sí los mu
 igual que la CLI con `--model`. Comprobado el 25/10/2026: el servidor expone el modelo
 (`opencode models`) y la TUI lo usa, pero la app no lo pinta.
 
-Es un **bug abierto en el repo de OpenCode**: issue
+Es un **bug del repo de OpenCode**, ya cerrado: issue
 [#50726](https://github.com/anomalyco/opencode/issues/50726) *«desktop: custom provider models
-missing from /models dialog»* (relacionados: #57997, #50650, #57325). No hay nada que configurar
-de nuestro lado: la app no pinta los modelos de proveedores personalizados.
+missing from /models dialog»* (relacionados: #57997, #50650, #57325) figura como **`completed`**
+desde diciembre de 2026 (verificado con `gh api` el 09/12/2026). Nada que configurar de nuestro
+lado mientras la app no lo pinte.
 
 Mientras no se corrija en la app, la vía para el modelo local es la TUI o:
 

@@ -1,0 +1,28 @@
+[Unit]
+# Aviso de que Hermes se va con el equipo: al apagar, reiniciar o cerrar sesión, el user manager
+# para TODAS las unidades activas. Esta unidad está activa toda la sesión y su ExecStop es el que
+# manda el mensaje, así que el aviso sale por un camino que systemd recorre siempre.
+#
+# Por qué no se usa «WantedBy=shutdown.target»: comprobado el 09/12/2026 en el apagado de las
+# 08:35 —shutdown.target se alcanzó, pero la unidad que colgaba de él
+# (hermes-dual-sync-apagado.service) no se ejecutó. Una unidad activa con ExecStop, en cambio, se
+# para como todas las demás y su ExecStop corre antes de shutdown.target.
+#
+# Equivale a la ventana WM_QUERYENDSESSION del vigilante de Windows: el vigilante
+# (hermes-cierre-notify.service) necesita 30 s de ventana de gracia y en el apagado no los tiene.
+Description=Hermes — aviso de apagado del gateway en Telegram
+Documentation=file:///home/antonio/Config/hermes/hermes-cierre-apagado.sh
+DefaultDependencies=no
+Before=shutdown.target hermes-gateway.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/bin/true
+RemainAfterExit=yes
+ExecStop=/home/antonio/.local/bin/hermes-cierre-apagado.sh
+TimeoutStartSec=20
+TimeoutStopSec=20
+
+[Install]
+WantedBy=default.target

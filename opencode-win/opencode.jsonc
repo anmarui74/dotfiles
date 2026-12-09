@@ -19,7 +19,13 @@
       ".config/opencode/data/**",
       "dist/**",
       "build/**",
-      "**/*.gguf"
+      "**/*.gguf",
+      "OneDrive/**",
+      "**/.venv/**",
+      "**/venv/**",
+      "**/__pycache__/**",
+      "**/target/**",
+      "**/.pytest_cache/**"
     ]
   },
   "permissions": [

@@ -121,6 +121,9 @@ Antonio migró el **16/09/2026** de OpenCode V1 (1.18.x) a **V2** (2.3.0 el 16/1
   pasó a `2.4.4-1` a la vez (y a `2.4.5-1` el 06/12/2026). Sin cambios de esquema obligatorios: la
   config sigue siendo válida y `check-setup-completo.sh` en verde. Kernel de referencia el
   06/12/2026: `7.3.7-2-cachyos`.
+- **08–09/12/2026 · actualización a `opencode 2.4.6-2.1` (pacman).** La app pasó a `2.4.6-1`
+  el 08/12 y el CLI a `2.4.6-2.1` el 09/12. Sin cambios de esquema obligatorios: la config sigue
+  siendo válida y `check-setup-completo.sh` en verde. Kernel de referencia: `7.3.8-1-cachyos`.
 - **01/12/2026 · el chequeo NVIDIA retiró `meta/muse-glimmer-30b` (HTTP 410 Gone).** Al bajar el
   whitelist a **5 modelos**, el `sync-opencode.sh` de las 18:50 falló: el heredoc `JSONEOF` del
   instalador seguía teniendo el modelo retirado y `check-setup-completo.sh` abortaba el backup

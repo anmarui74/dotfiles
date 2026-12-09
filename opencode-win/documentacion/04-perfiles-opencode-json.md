@@ -3,7 +3,7 @@ Perfiles global, local y cloud, agentes, MCPs y proveedores en OpenCode V2
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo (V2 · OpenCode 2.4.5 · 3 perfiles) | 10/09/2026 · rev. 06/12/2026 | Antonio |
+| ✅ Activo (V2 · OpenCode 2.5.0 · 3 perfiles) | 10/09/2026 · rev. 09/12/2026 | Antonio |
 
 > Config activa en `C:\Users\anmarui74\.config\opencode\`. Los perfiles usan la **sintaxis canónica V2** (`agents`, `providers`, `permissions`, `mcp.servers`) y se activan por lanzador con `OPENCODE_CONFIG_DIR` + `--standalone`.
 
@@ -29,7 +29,7 @@ Perfiles global, local y cloud, agentes, MCPs y proveedores en OpenCode V2
 
 ## Descripción general
 
-OpenCode **V2 (2.4.5)** no soporta `OPENCODE_CONFIG`: la configuración se resuelve por **directorios** — `%ProgramData%\opencode` (sistema), `~\.config\opencode` (global) y los `opencode.json(c)` del árbol del proyecto, fusionados por precedencia. Para usar un perfil alternativo se apunta la variable **`OPENCODE_CONFIG_DIR`** al directorio que contiene su `opencode.jsonc` y se arranca el CLI con **`--standalone`** (servidor privado). Sin `--standalone` el proceso se conecta al **servidor en segundo plano** ya arrancado y usa la config de *ese* servidor, ignorando la variable.
+OpenCode **V2 (2.5.0)** no soporta `OPENCODE_CONFIG`: la configuración se resuelve por **directorios** — `%ProgramData%\opencode` (sistema), `~\.config\opencode` (global) y los `opencode.json(c)` del árbol del proyecto, fusionados por precedencia. Para usar un perfil alternativo se apunta la variable **`OPENCODE_CONFIG_DIR`** al directorio que contiene su `opencode.jsonc` y se arranca el CLI con **`--standalone`** (servidor privado). Sin `--standalone` el proceso se conecta al **servidor en segundo plano** ya arrancado y usa la config de *ese* servidor, ignorando la variable.
 
 Hay **tres archivos** en `C:\Users\anmarui74\.config\opencode\`, todos en formato V2:
 
@@ -47,7 +47,7 @@ Cada perfil se activa con **su propia función de PowerShell**, que prepara un d
 | `ocv-local` | `opencode-local.json` | `%USERPROFILE%\.config\opencode-profiles\local` | `local` (Qwen local) | ✅ Carga modelo | 1 esencial | ✅ |
 | `ocv-cloud` | `opencode-cloud.json` | `%USERPROFILE%\.config\opencode-profiles\cloud` | `cloud` | ❌ No carga | Todos (2) | ✅ |
 
-Cada directorio de perfil contiene su `opencode.jsonc` (**fusión de la base + el JSON canónico del perfil**, regenerada en cada arranque), `tui.json` y `cli.json` (barra lateral propia y plugin de voz con sus atajos, `Ctrl+Q` incluido), y **junctions** a `plugins\`, `voice\`, `scripts\`, `prompts\`, `data\` y `node_modules\` del directorio global.
+Cada directorio de perfil contiene su `opencode.jsonc` (**fusión de la base + el JSON canónico del perfil**, regenerada en cada arranque), `tui.json`, `cli.json` (barra lateral propia y plugin de voz con sus atajos, `Ctrl+Q` incluido) y `AGENTS.md` (copia de las reglas globales, ver nota de 2.5.0 más abajo), y **junctions** a `plugins\`, `voice\`, `scripts\`, `prompts\`, `data\` y `node_modules\` del directorio global.
 
 > 🔄 **Cambio del 03/10/2026:** la V1 de escritorio (winget) se sustituyó por la **app de escritorio V2** (NSIS desde `opencode.ai/download`, instalada en `%LOCALAPPDATA%\Programs\ai.opencode.desktop`). Al aceptar esquema V2, se unificaron los tres perfiles en V2 y se añadió `lsp` a todos (comando Python corregido a `basedpyright`).
 
@@ -135,6 +135,8 @@ Cada directorio de perfil contiene su `opencode.jsonc` (**fusión de la base + e
 ```
 
 > 🧠 **Compactación y contexto (revisión del 02/12/2026 sobre 2.4.3):** `compaction.buffer: "20%"` deja libre el 20 % de la ventana antes de compactar (con 1M de contexto, compacta hacia los 800k; se bajó del 40 % para perder menos detalle); `keep.tokens: 15000` conserva la conversación reciente junto al resumen; `tool_output.max_lines: 1500` / `max_bytes: 32768` acotan la salida de las herramientas sin truncar de más (se subió de 400/8192, que obligaba a releer); `compaction.background: true` escribe el resumen en segundo plano sin pausar la sesión. Desde OpenCode 2.4.3 la antigua `experimental.background_compaction` ya no existe en el esquema. Detalle en `nota-para-windows-ajuste-contexto.md`.
+
+> 🧹 **Watcher (09/12/2026):** como el *Location* habitual es la home entera (`C:\Users\anmarui74`), `watcher.ignore` excluye `node_modules`, `.git`, `AppData`, `MEGA`, `OneDrive`, `.lmstudio`, `.cache`, `.local`, los datos de OpenCode, `dist`/`build`, `*.gguf` y los artefactos de Python/Rust (`.venv`, `venv`, `__pycache__`, `.pytest_cache`, `target`). Así el vigilante no recorre la sincronización de OneDrive/MEGA ni los modelos.
 
 ---
 
@@ -286,7 +288,9 @@ function ocv-local {
 }
 ```
 
-`Initialize-OcvProfileDir` (función auxiliar del perfil) crea el directorio del perfil si falta, refresca `opencode.jsonc`, `tui.json` y `cli.json`, y crea las **junctions** a `plugins\`, `voice\`, `scripts\`, `prompts\`, `data\` y `node_modules\` del directorio global. Es idempotente: se ejecuta en cada arranque.
+`Initialize-OcvProfileDir` (función auxiliar del perfil) crea el directorio del perfil si falta, refresca `opencode.jsonc`, `tui.json`, `cli.json` y `AGENTS.md`, y crea las **junctions** a `plugins\`, `voice\`, `scripts\`, `prompts\`, `data\` y `node_modules\` del directorio global. Es idempotente: se ejecuta en cada arranque.
+
+> 🧠 **Cambio de 2.5.0 (09/12/2026):** el servidor resuelve las instrucciones contra el **directorio de config activo**, que en los perfiles es `opencode-profiles\<perfil>`. Sin un `AGENTS.md` ahí, las reglas globales dejaban de cargarse. Por eso `Initialize-OcvProfileDir` copia ahora `AGENTS.md` a cada perfil (el original sigue en `~\.config\opencode\AGENTS.md`).
 
 Comprobación del perfil realmente activo:
 
@@ -404,7 +408,7 @@ Configurados bajo `mcp.servers` (sintaxis V2). En Windows hay **2 MCPs**:
 
 ## LSP
 
-> ✅ **OpenCode V2 2.4.5 sí ejecuta servidores LSP** a través del bloque `lsp` de la configuración.
+> ✅ **OpenCode V2 2.5.0 sí ejecuta servidores LSP** a través del bloque `lsp` de la configuración.
 
 Los tres perfiles (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json`) declaran **10 servidores LSP**: cinco con `npx -y` (bajo demanda) y cinco con binario local instalado:
 

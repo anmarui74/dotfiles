@@ -3,12 +3,12 @@ Guía completa del sistema de voz, modelos y herramientas.
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Índice de documentación | 26/07/2026 · rev. 01/12/2026 | Antonio |
+| ✅ Índice de documentación | 26/07/2026 · rev. 09/12/2026 | Antonio |
 
 > 📁 Índice de todos los manuales de configuración de OpenCode
 > (`~/.config/opencode/documentacion/`).
 >
-> 📌 Versiones instaladas (06/12/2026): `opencode 2.4.4-1.1` (pacman, 04/12/2026) · `strata 0.2.15` (control `0.1.61`, motor `0.1.60`).
+> 📌 Versiones instaladas (09/12/2026): `opencode 2.4.6-2.1` (pacman, 09/12/2026) · `strata 0.2.15` (control `0.1.61`, motor `0.1.60`).
 
 ---
 
@@ -69,7 +69,7 @@ Flujo de **voz → texto → IA → respuesta**:
 | 1️⃣ | 🎤 **Tú (Antonio)** | Hablas o escribes |
 | 2️⃣ | **STT** — `sox` + `whisper-cpp` | Audio capturado y transcrito en **GPU** |
 | 3️⃣ | **TUI de OpenCode** | Teclado + comandos `/stt-*` |
-| 4️⃣ | **OpenCode** | Agentes: `cloud`/`build`/`plan` **deepseek-v4.1-flash** + `local` Qwen 3.8-9B + `nvidia` Nemotron 3.5 Super VL 120B + `multimodal` MiMo V2.6 Flash + `strata`/`flashnext` (motor local grande) · 5 MCP · 4 skills activas |
+| 4️⃣ | **OpenCode** | Agentes: `cloud`/`build`/`plan` **deepseek-v4.1-flash** + `local` Qwen 3.8-9B + `nvidia` Nemotron 3.5 Super VL 120B + `multimodal` MiMo V2.6 Flash + `strata`/`flashnext` (motor local grande) · 5 MCP · 5 skills activas |
 | 5️⃣ | **TTS** — `Kokoro GPU` → `paplay` + **Pantalla** | 🔊 Audio por voz · 📄 Texto en pantalla |
 
 ---
@@ -118,11 +118,11 @@ start-opencode-server.sh  (política 16/11/2026: ningún motor local se arranca 
 
 ## Skills de OpenCode
 
-### ✨ 4 skills activas (desde 24/10/2026)
+### ✨ 5 skills activas (4 desde el 24/10/2026 + `analisis-multimodal` el 09/12/2026)
 
-> 📌 Son las **4 de usuario** que viven en `skills/`. OpenCode añade además **3 skills
+> 📌 Son las **5 de usuario** que viven en `skills/`. OpenCode añade además **3 skills
 > integradas** en el propio binario (`browser`, `opencode`, `report`), así que el modelo ve
-> **7 en total**; no ocupan carpeta en `~/.config/opencode/skills/` y no se pueden desactivar
+> **8 en total**; no ocupan carpeta en `~/.config/opencode/skills/` y no se pueden desactivar
 > como las demás.
 
 > 🕓 Antes había **50 activas**. La auditoría del 24/10/2026 demostró que en 14.157 mensajes
@@ -136,6 +136,7 @@ start-opencode-server.sh  (política 16/11/2026: ningún motor local se arranca 
 | `debugging-wizard` | Diagnóstico de fallos, uso más frecuente |
 | `cli-developer` | Scripts, argv, completions |
 | `prompt-engineer` | Prompts de agentes (Hermes, OpenCode) |
+| `analisis-multimodal` | Guía del agente `multimodal`: OCR, UI, storyboard de vídeo y citas con marcas de tiempo (09/12/2026) |
 
 ### 🚫 64 skills desactivadas
 

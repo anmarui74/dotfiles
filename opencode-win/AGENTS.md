@@ -3,7 +3,7 @@ Instrucciones, procedimientos y recuperación del setup de OpenCode en este equi
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo | 23/10/2026 · rev. 06/12/2026 | Antonio |
+| ✅ Activo | 23/10/2026 · rev. 09/12/2026 | Antonio |
 
 > Documento que OpenCode carga al inicio de cada sesión en Windows. Las reglas de formato de
 > manuales, los procedimientos de backup y la recuperación del grafo están aquí.
@@ -481,7 +481,7 @@ En Windows **no hay systemd** (`init-opencode.service` no existe): la carga ocur
 ---
 
 ## 🎛️ Perfiles por lanzador (Windows)
-OpenCode **V2 (2.4.5+)** **ignora `OPENCODE_CONFIG`**. El perfil se elige apuntando **`OPENCODE_CONFIG_DIR`** al directorio que contiene su `opencode.jsonc` y arrancando el CLI con **`--standalone`** (servidor privado). Sin `--standalone` el proceso se conecta al **servidor en segundo plano** ya arrancado y usa la config de ese servidor, ignorando la variable. **Nada se copia nunca sobre `opencode.jsonc`** (el global/base).
+OpenCode **V2 (2.5.0+)** **ignora `OPENCODE_CONFIG`**. El perfil se elige apuntando **`OPENCODE_CONFIG_DIR`** al directorio que contiene su `opencode.jsonc` y arrancando el CLI con **`--standalone`** (servidor privado). Sin `--standalone` el proceso se conecta al **servidor en segundo plano** ya arrancado y usa la config de ese servidor, ignorando la variable. **Nada se copia nunca sobre `opencode.jsonc`** (el global/base).
 
 | Comando | Directorio de config | JSON de origen | LM Studio (VRAM) |
 |---------|----------------------|----------------|------------------|
@@ -494,7 +494,7 @@ OpenCode **V2 (2.4.5+)** **ignora `OPENCODE_CONFIG`**. El perfil se elige apunta
 - Los tres lanzadores arrancan el **servidor TTS** (`Start-TtsServerIfNeeded`).
 - En cloud, el agente local está **desactivado** (`agents.local.disabled`) y los providers `lmstudio`/`local` están **bloqueados** (`policies`, `action: provider.use`).
 - En Windows hay **TRES archivos** canónicos: `opencode.jsonc` (global/base), `opencode-local.json` (local) y `opencode-cloud.json` (cloud estricto).
-- `Initialize-OcvProfileDir` (función auxiliar del perfil) prepara cada directorio en cada arranque: **fusiona** la base (`opencode.jsonc`) con las diferencias del perfil (`opencode-local.json` / `opencode-cloud.json`) y escribe el resultado como `opencode.jsonc`, refresca `tui.json` y `cli.json` (barra lateral propia + plugin de voz con sus atajos, `Ctrl+Q` incluido) y crea **junctions** a `plugins\`, `voice\`, `scripts\`, `prompts\`, `data\` y `node_modules\` del directorio global.
+- `Initialize-OcvProfileDir` (función auxiliar del perfil) prepara cada directorio en cada arranque: **fusiona** la base (`opencode.jsonc`) con las diferencias del perfil (`opencode-local.json` / `opencode-cloud.json`) y escribe el resultado como `opencode.jsonc`, refresca `tui.json`, `cli.json` (barra lateral propia + plugin de voz con sus atajos, `Ctrl+Q` incluido) y `AGENTS.md` (desde 2.5.0 las instrucciones se resuelven contra el directorio de config activo) y crea **junctions** a `plugins\`, `voice\`, `scripts\`, `prompts\`, `data\` y `node_modules\` del directorio global.
 - Comprobación del perfil realmente activo:
   ```powershell
   opencode debug paths                    # directorio de config del proceso
@@ -634,8 +634,8 @@ Resumen del setup de OpenCode en Windows:
 - Python: `C:\Python314\python.exe` (3.14.7)
 - Node: `C:\Program Files\nodejs\node.exe` · npm 11.19.0
 - Go 1.27.4 (`C:\Program Files\Go\bin\go.exe`) + `gopls 0.24.0` (`%USERPROFILE%\go\bin\gopls.exe`), LLVM/clangd 23.1.7 (`C:\Program Files\LLVM\bin\clangd.exe`), Rust 1.100.1 + `rust-analyzer` (`%USERPROFILE%\.cargo\bin\`), marksman 2026-02-08 (`%LOCALAPPDATA%\Programs\marksman\marksman.exe`). Instalados el 02/12/2026 para los LSP de Go/Rust/C/C++/Markdown; los cuatro responden a `initialize`.
-- OpenCode V2 instalado global por npm (paquete `@opencode/cli` **2.4.5**, comandos `opencode` y `opencode2`; binario `cli-windows-x64` con AVX2)
-- App de escritorio V2: **2.4.4** en `%LOCALAPPDATA%\Programs\ai.opencode.desktop`, con la actualización a **2.4.5** ya descargada en `@opencodedesktop-updater\pending\` (se aplica al cerrar la app)
+- OpenCode V2 instalado global por npm (paquete `@opencode/cli` **2.5.0**, comandos `opencode` y `opencode2`; binario `cli-windows-x64` con AVX2)
+- App de escritorio V2: **2.5.0** en `%LOCALAPPDATA%\Programs\ai.opencode.desktop` (aplicada al cerrar la app el 09/12/2026)
 
 ### MCPs configurados
 `context7` (remote), `memory` (npx `server-memory` con `MEMORY_FILE_PATH`). Los MCP `filesystem`, `fetch` y `sequential_thinking` se retiraron el 02/12/2026 por redundantes (los cubren `read`/`write`/`edit`/`glob`/`grep`, `webfetch`/`websearch` y el razonamiento del modelo).

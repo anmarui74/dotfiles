@@ -67,7 +67,7 @@ Todos en **esquema V2** (`permissions`, `agents`, `providers`, `mcp`, `lsp`):
 | `ocv-cloud` | `opencode-cloud.json` | ❌ No carga |
 | `ocv-status` | — | Estado de componentes |
 
-> 🖥️ **App de escritorio V2** (2.4.4, con la 2.4.5 preparada y aplicándose al cerrar la app): se instala desde `opencode.ai/download` (NSIS) en `%LOCALAPPDATA%\Programs\ai.opencode.desktop`. La V1 de `winget` fue desinstalada. El CLI V2 (`@opencode/cli`) está en **2.4.5**. Los LSP se lanzan con `npx -y` (Python vía `basedpyright`, TS, JSON, YAML, Bash) o con binario local (Go/Rust/C/C++/Markdown) y **no** aparecen en la barra lateral: corren en segundo plano.
+> 🖥️ **App de escritorio V2** (2.5.0, aplicada el 09/12/2026): se instala desde `opencode.ai/download` (NSIS) en `%LOCALAPPDATA%\Programs\ai.opencode.desktop`. La V1 de `winget` fue desinstalada. El CLI V2 (`@opencode/cli`) está en **2.5.0**. Los LSP se lanzan con `npx -y` (Python vía `basedpyright`, TS, JSON, YAML, Bash) o con binario local (Go/Rust/C/C++/Markdown) y **no** aparecen en la barra lateral: corren en segundo plano.
 
 ---
 

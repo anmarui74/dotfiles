@@ -621,11 +621,21 @@ Cada comando exporta SU archivo de config vía `OPENCODE_CONFIG` antes de lanzar
   `lmstudio`: una policy sobre `lmstudio` es inerte (corregido el 17/11/2026).
 - El antiguo `switch-mcp-profile.sh` (copiaba local/cloud sobre `opencode.json`)
   está ELIMINADO desde el 18/08/2026.
-- 🧮 **Compaction y `tool_output` (revisado el 17/11/2026):** `buffer: "20%"` (se mantiene
-  libre un 20 % de la ventana antes de compactar; con 131 072 son ~26 000 tokens),
-  `keep.tokens: 8000`, `tool_output.max_lines: 1000` y `max_bytes: 32768`. Los defaults
-  oficiales son 15 %, 15 000, 2000 y 51 200. Viven en la base, así que afectan a TODAS las
-  sesiones; el `compaction` de `opencode-local.json` no se aplica con el servicio compartido.
+- 🧮 **Compaction y `tool_output` (rev. 09/12/2026):** `buffer: 600000` **tokens** fijos (no
+  porcentaje: con la ventana real de 1M un 20 % compactaba a ~800k y volvían los turnos de 600k+;
+  con 600 000 compacta a ~400k, y en ventanas menores —Strata 131 072, 9B 81 920— se ignora y se
+  aplica el 15 % por defecto), `keep.tokens: 8000`, `tool_output.max_lines: 1000` y
+  `max_bytes: 32768`. Los defaults oficiales son 15 %, 15 000, 2000 y 51 200. Viven en la base,
+  así que afectan a TODAS las sesiones; el `compaction` de `opencode-local.json` solo aplica con
+  `--standalone`.
+- 🧹 **Ajustes del 09/12/2026 (revisión contra la wiki V2):** `build` y `plan` ya no llevan `system`
+  propio (ese campo **sustituye** el prompt nativo de OpenCode; AGENTS.md se autodescubre igual);
+  `agents.title.model` pasa a `opencode-go/deepseek-v4.1-flash` (antes `local/qwen3.8-9b`, que
+  dependía de un LM Studio apagado); `filesystem` y `sequential_thinking` quedan `disabled` en la
+  base (de 32 a 17 herramientas MCP por petición); `watcher.ignore` excluye `modelos/`, `MEGA/`,
+  `Descargas/`, `node_modules`, `.git`, cachés y backups; el `chunkTimeout` de NVIDIA sube a
+  180 000 ms (60 s cortaba a los modelos que razonan); y `multimodal` deja de llevar `system`
+  (la guía de análisis pasa a la skill `analisis-multimodal` y conserva el prompt base).
 
 ## 🏆 Proveedor NVIDIA: ranking y metodología de selección de modelos (IMPORTANTE)
 Cuando se trabaje con el proveedor `nvidia` (agente `nvidia` o selector `/models`),

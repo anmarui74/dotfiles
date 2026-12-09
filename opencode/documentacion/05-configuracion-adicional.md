@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 🔧 Utilidades | 26/07/2026 · rev. 01/12/2026 | Antonio |
+| 🔧 Utilidades | 26/07/2026 · rev. 09/12/2026 | Antonio |
 
 > Variables de entorno, sincronización, systemd y scripts
 
@@ -925,11 +925,12 @@ Estos comandos implementan una **metodología de desarrollo** completa con fases
 │   ├── execution/
 │   └── retrospectives/
 │
-├── skills/                   # Skills activas (4 desde 24/10/2026)
+├── skills/                   # Skills activas (5 desde 09/12/2026)
 │   ├── python-pro/
 │   ├── debugging-wizard/
 │   ├── cli-developer/
-│   └── prompt-engineer/
+│   ├── prompt-engineer/
+│   └── analisis-multimodal/
 │
 ├── skills-disabled/          # Skills desactivadas (64) — recuperables con mv
 │

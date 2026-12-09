@@ -4,7 +4,7 @@ Error fatal en TUI MiMoCode 0.1.14 relacionado con `A.replace(/\n$/,"")` en el b
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ⚠️ abierto | 09/09/2026 · rev. 16/11/2026 | Antonio |
+| ⚠️ abierto | 09/09/2026 · rev. 09/12/2026 | Antonio |
 
 > Reporte inicial a partir de stack trace de OpenCode 0.1.14. MiMoCode es fork y comparte la TUI.
 
@@ -53,10 +53,13 @@ Reiniciar sesión, forzar agente build, monitorear logs activos.
 
 ---
 
-## Estado a 16/11/2026
+## Estado a 09/12/2026
 
-- La CLI instalada está en **0.1.15** (binario del 22/09/2026); la **última publicada** es **v0.1.17** (13/11/2026).
-- El patrón `replace(/\n$/, "")` **sigue presente** en el bundle (`~/.mimocode/bin/mimo`), así que el fallo no se puede dar por resuelto por cambio de versión.
+- La CLI instalada está en **0.1.18** (binario del 27/11/2026); la **última publicada** es
+  **v0.1.18** (27/11/2026), así que está al día. (Antes: 0.1.15 instalada, v0.1.17 publicada.)
+- El patrón `replace(/\n$/, "")` **sigue presente** en el bundle (`~/.mimocode/bin/mimo`, 3
+  apariciones comprobadas el 09/12/2026), así que el fallo no se puede dar por resuelto por
+  cambio de versión.
 - Sin cambios en el diagnóstico ni en la mitigación (forzar `build`, reiniciar sesión).
 
 ---

@@ -6,7 +6,7 @@
 
 > Servidor de inferencia local con proxy en puerto 4001 · equivalente Windows del setup Linux
 
-> ⚠️ **OpenCode V2 2.4.5**: configuración CLI via cli.json (copiado a cada directorio de perfil), `tui.json` obsoleto.
+> ⚠️ **OpenCode V2 2.5.0**: configuración CLI via cli.json (copiado a cada directorio de perfil), `tui.json` obsoleto.
 
 ---
 

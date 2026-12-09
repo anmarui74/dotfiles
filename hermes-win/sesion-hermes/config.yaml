@@ -7,7 +7,7 @@
 # Schema version of this file. The installers copy it to seed config.yaml, and
 # `hermes update` uses it to know which one-time migrations the file already
 # has. Hermes manages it: do not copy it into another config.
-_config_version: 56
+_config_version: 57
 
 # =============================================================================
 # Database Configuration
@@ -70,6 +70,8 @@ plugins:
 # Model Configuration
 # =============================================================================
   enabled:
+    - google
+    - hermes-mobile-app-connector
     - qqbot
     - weixin
   disabled:
@@ -309,7 +311,7 @@ terminal:
 browser:
   # Inactivity timeout in seconds - browser sessions are automatically closed
   # after this period of no activity between agent loops (default: 120 = 2 minutes)
-  inactivity_timeout: 120
+  inactivity_timeout: 300
   # Let an authenticated browser extension register as the controller for an
   # existing Hermes session. Disabled by default. Local API registration also
   # requires the API server bearer key to be configured.
@@ -547,7 +549,7 @@ memory:
   user_profile_enabled: true
 
   # Character limits (~2.75 chars per token, model-independent)
-  memory_char_limit: 3000   # ~800 tokens
+  memory_char_limit: 4000   # ~800 tokens
   user_char_limit: 1800     # ~500 tokens
 
   # Periodic memory nudge: remind the agent to consider saving memories
@@ -1375,8 +1377,7 @@ code_execution:
 # =============================================================================
 # The delegate_task tool spawns child agents with isolated context.
 # Supports single tasks and batch mode (default 3 parallel, configurable).
-delegation:
-  max_iterations: 250                         # Max tool-calling turns per child (default: 250)
+delegation: {}
   # max_concurrent_children: 10               # Max parallel child agents per batch (default: 10, floor: 1, no ceiling).
                                               # WARNING: values above 10 multiply API cost linearly.
   # max_spawn_depth: 1                        # Delegation tree depth cap (range: 1-3, default: 1 = flat).
@@ -2011,6 +2012,8 @@ command_allowlist:
   - script execution via -e/-c flag
   - script execution via heredoc
 _default_plugins_installed:
+  - google
+  - hermes-mobile-app-connector
   - qqbot
   - weixin
 checkpoints:

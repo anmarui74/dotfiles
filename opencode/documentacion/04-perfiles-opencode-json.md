@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 📁 Perfiles | 26/07/2026 · rev. 01/12/2026 | Antonio |
+| 📁 Perfiles | 26/07/2026 · rev. 09/12/2026 | Antonio |
 
 > Perfiles local / cloud / activo, MCPs y proveedores
 
@@ -124,15 +124,13 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
   ],
   "agents": {
     "title": {
-      "model": "local/qwen3.8-9b"
+      "model": "opencode-go/deepseek-v4.1-flash"
     },
     "build": {
-      "model": "opencode-go/deepseek-v4.1-flash",
-      "system": "{file:./prompts/read-agents.txt}"
+      "model": "opencode-go/deepseek-v4.1-flash"
     },
     "plan": {
-      "model": "opencode-go/deepseek-v4.1-flash",
-      "system": "{file:./prompts/read-agents.txt}"
+      "model": "opencode-go/deepseek-v4.1-flash"
     },
     "local": {
       "description": "Agente local - Qwen 3.8 Q6_K optimizado (80k contexto)",
@@ -159,8 +157,7 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
     "multimodal": {
       "description": "Agente multimodal - MiMo V2.6 Flash (Xiaomi, omnimodal texto + imagen + audio + vídeo, 1M de contexto). Usable como primario (Shift+Tab) y como subagente delegado. Actualizado el 16/11/2026 (audio y vídeo confirmados)",
       "mode": "all",
-      "model": "opencode-go/mimo-v2.6-flash",
-      "system": "Eres un asistente multimodal experto. Analiza imágenes, screenshots, documentos, vídeos (como tiras de fotogramas) y audio (como transcripción) junto con el texto. Para contextos largos, resume, extrae key points y responde con referencias precisas."
+      "model": "opencode-go/mimo-v2.6-flash"
     },
     "flashnext": {
       "model": "flashnext/qwen3.8-flash-next"
@@ -217,7 +214,7 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
       },
       "settings": {
         "timeout": 600000,
-        "chunkTimeout": 60000
+        "chunkTimeout": 180000
       },
       "body": {
         "temperature": 1,
@@ -226,9 +223,6 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
     },
     "local": {
       "name": "LM Studio (Qwen 3.8)",
-      "env": [
-        "LMSTUDIO_API_KEY"
-      ],
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "http://localhost:4001/v1",
@@ -325,7 +319,8 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
           "-y",
           "@modelcontextprotocol/server-filesystem",
           "/home/antonio"
-        ]
+        ],
+        "disabled": true
       },
       "memory": {
         "type": "local",
@@ -351,7 +346,8 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
           "npx",
           "-y",
           "@modelcontextprotocol/server-sequential-thinking"
-        ]
+        ],
+        "disabled": true
       }
     }
   },
@@ -360,7 +356,20 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
     "keep": {
       "tokens": 8000
     },
-    "buffer": "20%"
+    "buffer": 600000
+  },
+  "watcher": {
+    "ignore": [
+      "modelos/**",
+      "MEGA/**",
+      "Descargas/**",
+      "**/node_modules/**",
+      "**/.git/**",
+      ".cache/**",
+      ".local/share/**",
+      ".local/state/**",
+      "Config/opencode/backups/**"
+    ]
   },
   "tool_output": {
     "max_lines": 1000,
@@ -463,7 +472,7 @@ Diferencias respecto a `opencode.json` (por defecto):
   > ⚠️ Hasta el 17/11/2026 había una segunda entrada con `resource: "lmstudio"`: era
   > **inerte**, porque ese ID no existe (los providers reales son `nvidia`, `local`,
   > `flashnext`, `strata`, `opencode-go`). Se eliminó.
-- `agents.title.model`: el agente oculto `title` apunta a la nube (en `opencode.json` usa `local/qwen3.8-9b`)
+- `agents.title.model`: el agente oculto `title` apunta a la nube en los tres perfiles (en `opencode.json` también desde el 09/12/2026; antes usaba `local/qwen3.8-9b` y dependía de un LM Studio apagado)
 - Agente `local`: `disabled: true` (en `opencode.json` es el agente activo)
 
 ---
@@ -480,10 +489,10 @@ Diferencias respecto a `opencode.json` (por defecto):
 | **Agente multimodal** | ✅ primario/subagente MiMo V2.6 Flash (`opencode-go/mimo-v2.6-flash`) | ✅ primario/subagente (heredado de global) | ✅ primario/subagente (heredado de global) |
 | **Agentes Flash-Next/Strata** | ✅ `flashnext` + `strata` heredados | ✅ heredados (requieren el servidor local encendido) | ⚠️ heredados (requieren el servidor local encendido; **no** están denegados todavía) |
 | **context7** | ✅ | ❌ | ✅ |
-| **filesystem** | ✅ | ✅ | ✅ |
+| **filesystem** | 🔴 desactivado | 🔴 | 🔴 |
 | **memory** | ✅ | ✅ | ✅ |
 | **fetch** | ✅ | ✅ | ✅ |
-| **sequential_thinking** | ✅ | ❌ | ✅ |
+| **sequential_thinking** | 🔴 desactivado | ❌ | 🔴 |
 | **LSPs** | ❌ (V2 no los ejecuta; bloque `lsp` retirado) | — | — |
 | **Motor local (VRAM)** | ❌ ninguno por defecto (`STRATA=1` para Strata) | ✅ Strata `:8090` (perfil local) | ❌ No carga |
 | **Uso típico** | Uso general con todo activo | Tareas locales sin internet (9B) | Todo en la nube, sin ocupar VRAM |
@@ -556,7 +565,14 @@ Esquema de validación JSON. OpenCode lo usa para autocompletado y validación.
 Modelo por defecto de la sesión: `opencode-go/deepseek-v4.1-flash` en base/cloud y `local/qwen3.8-9b` en local. Se añadió el **21/09/2026** para fijarlo explícitamente.
 
 ### `agents.title.model` (antes `small_model`)
-Modelo del agente oculto `title`, usado para tareas **ligeras** (título de sesión, resúmenes rápidos, clasificaciones): `local/qwen3.8-9b` en `opencode.json`; `strata/qwen3.8-flash-next-iq3_xxs` en local (desde el 16/11/2026, con el perfil local apuntando a Strata); `opencode-go/deepseek-v4.1-flash` en cloud. Sustituye a la clave V1 `small_model` (canonizado el 21/09/2026).
+Modelo del agente oculto `title`, usado para tareas **ligeras** (título de sesión, resúmenes rápidos, clasificaciones): `opencode-go/deepseek-v4.1-flash` en base/cloud (desde el 09/12/2026; antes, `local/qwen3.8-9b`, que fallaba con LM Studio apagado) y `strata/qwen3.8-flash-next-iq3_xxs` en local (desde el 16/11/2026). Sustituye a la clave V1 `small_model` (canonizado el 21/09/2026).
+
+### `agents.<id>.system` — ⚠️ sustituye, no añade
+La doc V2 (*Agents → System*) es explícita: un `system` no vacío **reemplaza el prompt base** de OpenCode
+(las reglas del harness, la guía de herramientas y el bloque `# Your Model`). Los `AGENTS.md`, skills y
+referencias se siguen añadiendo aparte. Por eso `build`, `plan` y `multimodal` **no** declaran `system`:
+su comportamiento específico va en `AGENTS.md` o en una skill (`analisis-multimodal`). Si en el futuro se
+añade un `system` a un agente, hay que asumir esa pérdida o replicar lo esencial a mano.
 
 ### `instructions` — ✅ viva (corregido el 17/11/2026)
 En **V2.3.0 y posteriores (2.4.3)** `instructions` **sí se carga**: es una clave del esquema raíz («Additional
@@ -602,7 +618,7 @@ Define agentes (personas/modos del asistente):
 - **local:** Agente local, usa el modelo Qwen 3.8 Q6_K vía LM Studio (puerto 4001). Es **primario** en el perfil activo y en el perfil local; **desactivado** (`disabled: true`) en el perfil cloud
 - **cloud:** Agente principal del perfil activo, usa **OpenCode Go** (`opencode-go/deepseek-v4.1-flash`). Desde el **09/09/2026** tiene la regla `{ "action": "subagent", "resource": "*", "effect": "allow" }`, lo que le permite **delegar automáticamente** a los subagentes (nvidia, multimodal, general, explore)
 - **nvidia:** `mode: all` (primario y subagente), usa por defecto **NVIDIA Nemotron 3.5 Super VL 120B A12B** (`nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b`) desde el **24/10/2026** (antes Nemotron 3 Ultra 550B A55B). Multimodal (texto + imagen), tool calling nativo y ~95 tok/s. DeepSeek lo invoca automáticamente para código pesado
-- **multimodal:** `mode: all` (solo en `opencode.json`; heredado por fusión en local y cloud), usa **MiMo V2.6 Flash** (`opencode-go/mimo-v2.6-flash`, Xiaomi, omnimodal, 1M de contexto) desde el 07/11/2026 (antes MiMo V2.5) con prompt optimizado para imagen + texto y recuperación de contexto largo. (Antes usaba `opencode-go/deepseek-v4.1-flash#multimodal`.)
+- **multimodal:** `mode: all` (solo en `opencode.json`; heredado por fusión en local y cloud), usa **MiMo V2.6 Flash** (`opencode-go/mimo-v2.6-flash`, Xiaomi, omnimodal, 1M de contexto) desde el 07/11/2026 (antes MiMo V2.5). **Desde el 09/12/2026 no lleva `system`**: ese campo sustituye el prompt base de OpenCode, así que la guía de análisis (OCR, storyboard de vídeo, transcripciones con marcas de tiempo) vive en la skill `analisis-multimodal` y el agente conserva el prompt nativo y el bloque `# Your Model`. (Antes usaba `opencode-go/deepseek-v4.1-flash#multimodal`.)
 - **flashnext:** agente local para **Qwen3.8-Flash-Next 125B MoE** servido con **llama.cpp** (`flashnext/qwen3.8-flash-next`, puerto 1919). Solo define `model`; requiere el servidor local encendido. Heredado por fusión en local y cloud
 - **strata:** ídem servido con **Strata** (`strata/qwen3.8-flash-next-iq3_xxs`, puerto 8090): **motor principal desde el 25/10/2026** (A/B real: turno de agente 21,2 s vs 89,5 s de llama.cpp). Solo define `model`. 📄 Manual: `11-qwen-flash-next-local.md`
 
@@ -755,10 +771,10 @@ Servidores MCP (Model Context Protocol), bajo `mcp.servers`. Cada uno proporcion
 | MCP | Tipo | Comando/URL | Qué hace |
 |-----|------|-------------|----------|
 | **context7** | Remote | `https://mcp.context7.com/mcp` | Documentación técnica actualizada |
-| **filesystem** | Local | `@modelcontextprotocol/server-filesystem` | Leer/escribir archivos |
+| **filesystem** | Local | `@modelcontextprotocol/server-filesystem` | Leer/escribir archivos — **desactivado en la base el 09/12/2026** (duplicaba las herramientas nativas de V2) |
 | **memory** | Local | `@modelcontextprotocol/server-memory` | Grafo de conocimiento persistente |
 | **fetch** | Local | `mcp-fetch-fix.js` (proxy de `mcp-fetch-server`) | Obtener contenido web (HTML, Markdown, texto, JSON, YouTube) |
-| **sequential_thinking** | Local | `@modelcontextprotocol/server-sequential-thinking` | Razonamiento estructurado paso a paso |
+| **sequential_thinking** | Local | `@modelcontextprotocol/server-sequential-thinking` | Razonamiento estructurado paso a paso — **desactivado en la base el 09/12/2026** (se usaba poco y ocupaba esquema en cada petición) |
 
 > 🩹 **Fix MCP fetch (11/09/2026):** el servidor `mcp-fetch-server` (zcaceres/fetch v1.1.2) declara la capability `resources` sin implementarla y responde `-32601` (Method not found), lo que OpenCode registra como *"failed to get resources"*. Para conservar las 6 tools y eliminar el warning se usa el proxy `~/.config/opencode/mcp-fetch-fix.js`, que arranca `npx -y mcp-fetch-server` y quita la clave `resources` del mensaje `initialize`. El maintainer del servidor lo considera "expected behavior" (issue #26), así que no se corrige upstream.
 
@@ -842,15 +858,19 @@ se quedaba **con el spinner girando sin texto**:
 | Clave | Valor | Por qué |
 |---|---|---|
 | `compaction.auto` | `true` | Compactación automática al llenarse la ventana (viene por defecto; se declara explícito) |
-| `compaction.buffer` | `"20%"` | Deja **libre el 20 %** de la ventana antes de compactar (con 1M son ~200k → compacta en ~800k; con los 131 072 de Strata, ~26 000 tokens) |
+| `compaction.buffer` | `600000` | Tokens **libres** antes de compactar. En la nube (1M) compacta a **~400k**; en ventanas menores que 600k (Strata 131 072, 9B 81 920) el valor se ignora y se aplica el **15 % por defecto** (Strata compacta a ~111k) |
 | `compaction.keep.tokens` | `8000` | Tramos recientes que se conservan junto al resumen (por defecto 15.000). Con un modelo de 64k, 15k de cola dejaban **~900 tokens** de margen y encadenaban compactaciones |
 | `tool_output.max_lines` | `1000` | Recorta salidas de herramientas (por defecto 2.000 líneas) → el contexto crece más lento |
 | `tool_output.max_bytes` | `32768` | Ídem en bytes (por defecto 51.200) |
 
 > 📌 **Rev. 01/12/2026 — valores reales del JSON.** El manual decía `buffer: "40%"`, `max_lines: 400`
-> y `max_bytes: 8192`: eran valores antiguos. El `opencode.json` vivo (y el heredoc del instalador)
-> llevan **20 %, 1000 y 32768**, que son los que documenta ahora la tabla. El 40 % se probó del
-> 07/11 al 24/11 para forzar la compactación antes de los contextos de 600k (ver la medición de abajo).
+> y `max_bytes: 8192`: eran valores antiguos. El 40 % se probó del 07/11 al 24/11 para forzar la
+> compactación antes de los contextos de 600k (ver la medición de abajo).
+>
+> 📌 **Rev. 09/12/2026 — buffer en tokens.** Se sustituye `"20%"` por **`600000` tokens** porque el
+> porcentaje se recalcula con la ventana real de 1M y volvía a compactar a ~800k, justo lo que la
+> medición del 07/11 desaconseja. Con un número fijo, la nube compacta a ~400k y los modelos locales
+> (ventana menor de 600k) caen al 15 % por defecto, que es lo que ya buscaba `opencode-local.json`.
 
 > ⚠️ **Rev. 17/11/2026 — `experimental.background_compaction` eliminado.** Esa clave **no existe**
 > en el esquema de 2.3.0 (`opencode.ai/config.json`): es inerte. La canónica es
@@ -873,9 +893,9 @@ se quedaba **con el spinner girando sin texto**:
 > la espera hasta el primer token crece con el tamaño del contexto — p95 de **17,0 s** por
 > debajo de 100k tokens, **29,3 s** entre 300–600k y **100,4 s** por encima de 600k (máximo
 > 208,3 s el 22/10/2026). El 22,8 % de los turnos corría con más de 300k tokens. Con el buffer
-> al 40 % esos contextos de 600k+ dejaban de producirse; **con el 20 % actual** (rev. 01/12/2026)
-> en la nube la compactación llega a ~800k, así que los contextos de 600k+ vuelven a ser posibles:
-> si reaparece el cuelgue, subir `compaction.buffer` a `"40%"`.
+> al 40 % esos contextos de 600k+ dejaban de producirse. Con `600000` tokens (rev. 09/12/2026) la
+> compactación llega a ~400k en la nube, por debajo del tramo de 600k+ que provoca las esperas de
+> ~100 s. Si hiciera falta compactar aún antes, subir el número (p. ej. `700000` → compacta a 300k).
 
 > 📖 Docs: https://opencode.ai/docs/config/#compaction · `/models` (variantes de esfuerzo
 > `#low`/`#high`/`#max` del modelo, aún **no** modificadas: se dejó el esfuerzo por defecto).

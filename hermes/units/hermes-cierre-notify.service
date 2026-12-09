@@ -1,0 +1,18 @@
+[Unit]
+# Vigilante del cierre del gateway de Hermes: avisa por Telegram cuando desaparece.
+# Antonio lo pidió el 09/12/2026 para tener en Linux el mismo aviso que el vigilante de Windows
+# (dual-boot/windows/hermes-cierre-notify.ps1). El script se rearma solo: Restart=always.
+Description=Hermes — vigila el cierre del gateway y avisa por Telegram
+Documentation=file:///home/antonio/Config/hermes/hermes-cierre-notify.sh
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+ExecStart=/home/antonio/.local/bin/hermes-cierre-notify.sh
+Restart=always
+RestartSec=5
+# Un vigilante no debe quedarse atascado dos minutos: si lo paras, que sea rápido.
+TimeoutStopSec=10
+
+[Install]
+WantedBy=default.target

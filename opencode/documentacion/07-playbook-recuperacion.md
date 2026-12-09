@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 🛟 Recuperación | 05/09/2026 · rev. 01/12/2026 | Antonio |
+| 🛟 Recuperación | 05/09/2026 · rev. 08/12/2026 | Antonio |
 
 > Procedimiento paso a paso para restaurar OpenCode desde un backup o una
 > reinstalación desde limpio, recuperar el grafo de memoria y re-sincronizar
@@ -269,7 +269,7 @@ bash ~/.config/opencode/backup-completo.sh
 | El dashboard no muestra datos | `ENABLE_METRICS=false` o proxy viejo | Verificar `.env` y que `lmstudio-proxy.py` sea la versión con métricas |
 | TUI no muestra historial completo | Límite hardcodeado (~6 peticiones, PR #26861) | Usar `timeline-completo` |
 | Modelo de OpenCode Go requiere opt-in | Migración a hosting en China | Activar toggle en https://opencode.ai/workspace/wrk_01KWNJZHA9QS258DM0M2KY8PNZ/go |
-| `/mnt/seagate` no monta y `hermes-renumerar` falla cada minuto | El volumen NTFS está «scheduled for check» (`volume is dirty`): el montaje del arranque falla en bucle hasta `start-limit-hit` y el automount queda muerto | `chkdsk /f` desde Windows con Linux apagado. ✅ **Resuelto el 25/10/2026:** `Volume Flags = 0x0000`, `force` retirado del fstab y monta limpio. El servicio lleva `ExecCondition`: si el disco no está, queda *skipped* en vez de *failed* |
+| `/mnt/seagate` no monta y `hermes-renumerar` falla cada minuto | El volumen NTFS está «scheduled for check» (`volume is dirty`): el montaje del arranque falla en bucle hasta `start-limit-hit` y el automount queda muerto | Reparación rápida desde Linux: `ntfsfix` + `ntfsfix -d` + `reset-failed` del `.mount` + reinicio del `.automount` (ver el caso del 08/12/2026). Reparación definitiva: `chkdsk /f` desde Windows con Linux apagado. ✅ **Resuelto el 25/10/2026:** `Volume Flags = 0x0000`, `force` retirado del fstab y monta limpio. El servicio lleva `ExecCondition`: si el disco no está, queda *skipped* en vez de *failed* |
 
 ---
 
@@ -280,6 +280,28 @@ bash ~/.config/opencode/backup-completo.sh
 > `Volume Flags = 0x0000`, se retiró `force` y el disco monta y escribe con normalidad.
 > El timer `hermes-renumerar.timer` (cada minuto) dependía del disco y marcaba `failed` en cada
 > pasada: ahora `ExecCondition` lo salta limpiamente.
+
+---
+
+> 📌 **Caso real (08/12/2026, mismo síntoma):** tras un apagado forzoso por fallo de la GPU,
+> `mnt-seagate.mount` volvió a fallar en bucle (`ntfs3(sdd1): volume is dirty and "force" flag
+> is not set`). Reparado **sin** añadir `force` al `fstab`:
+>
+> ```bash
+> export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/1000/bus"
+> export XDG_RUNTIME_DIR="/run/user/1000"
+> pkexec ntfsfix /dev/sdd1          # corrige $MFTMirr y vacía el journal
+> pkexec ntfsfix -d /dev/sdd1       # limpia el flag dirty
+> pkexec systemctl reset-failed mnt-seagate.mount
+> pkexec systemctl restart mnt-seagate.automount
+> ```
+>
+> Monta en `rw` con las opciones del `fstab` (uid 1000, `noatime`, `windows_names`), escritura
+> probada, 3,7 TB con 818 GB usados (22 %). SMART: PASSED, 0 reasignados, 0 pendientes, 0
+> errores CRC → hardware sano. Queda pendiente el `chkdsk D: /f /x` desde Windows y comprobar
+> que el **Inicio rápido** sigue desactivado (causa recurrente del flag dirty); el aviso está
+> en `Memoria-Compartida/buzon/2026-12-08_opencode-linux_para-hermes-windows_seagate-dirty-otra-vez.md`.
+> ⚠️ El `ntfsfix -d` solo limpia el flag: **no sustituye** al `chkdsk` de Windows.
 
 ---
 

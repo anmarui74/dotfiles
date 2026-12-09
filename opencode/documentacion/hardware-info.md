@@ -9,7 +9,7 @@ Información completa del hardware del sistema (índice `data/hardware/index.jso
 
 | 🖥️ Sistema | 🐧 Kernel | 📐 Arquitectura |
 |------------|----------|-----------------|
-| CachyOS (Arch rolling) | 7.3.7-2-cachyos | x86_64 |
+| CachyOS (Arch rolling) | 7.3.8-1-cachyos | x86_64 |
 
 | 🖥️ Escritorio | 🐚 Shell | 🌍 Locale / Zona |
 |---------------|----------|------------------|
