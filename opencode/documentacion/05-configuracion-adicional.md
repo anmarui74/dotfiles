@@ -112,8 +112,8 @@ El `locucionero` es un filtro que elimina los emojis del texto antes de pasarlo 
 - .env contiene variables sensibles (cargar con set -a; source .env; set +a)
 - init-opencode.sh verifica todo tras reinicio (manual; desde el 25/10/2026 solo la unidad
   `opencode-serve` arranca sola al encender, y LM Studio **nunca** arranca por defecto)
-- Backups del grafo de memoria en Config/opencode/backups/
-- Los backups se conservan 30 días
+- Backups del grafo de memoria en Config/opencode/backups/ (1 copia por día)
+- Los backups se conservan 30 días con poda diaria (último tarball y última copia del grafo de cada día)
 ```
 
 > 📌 **Actualizado (16/12/2026):** al encender arrancan **`opencode-serve.service`, `opencode-go-proxy.service` y `sync-obsidian.path`**, más los timers de mantenimiento (`opencode-sync.timer`, `check-nvidia-whitelist.timer`, `check-mega-pr.timer`). Ningún motor local (Strata, LM Studio, llama.cpp) arranca solo.
@@ -196,7 +196,7 @@ OPENCODE_GO_ONLYOFFICE_KEY=********   # clave dedicada renovada el 16/12/2026; l
 | `MEMORY_BACKUP_ENABLED` | `true` | Activa backups automáticos del grafo |
 | `MEMORY_BACKUP_PATH` | `Config/opencode/backups/...` | Ruta de los backups del grafo |
 | `LOG_FILE` | `data/init.log` | Archivo de log de inicialización |
-| `LOG_RETENTION_DAYS` | `30` | Días de retención de logs y tarballs de backup |
+| `LOG_RETENTION_DAYS` | `30` | Días de retención de logs, tarballs y copias del grafo (backup) |
 | `AUDIT_ENABLED` | `true` | Auditoría de actividad |
 | `ENABLE_METRICS` | `true` | Métricas de tokens/s (proxy LM Studio, activado 05/09/2026) |
 | `METRICS_EXPORT_PATH` | `data/metrics.json` | Ruta de exportación de métricas del proxy |
@@ -225,7 +225,7 @@ set -a; source /home/antonio/.config/opencode/.env; set +a
 6. Sincroniza los **manuales** de `~/.config/opencode/documentacion/` → `~/Config/opencode/documentacion/` y `AGENTS.md` a la raíz de `~/Config/opencode/` (regla: los manuales viven SOLO en las carpetas `documentacion/` de la config activa y del backup; `sesion-opencode/` es solo configuración/scripts)
 7. **Regenera** el tarball de backup ejecutando `backup-opencode.sh`
 
-> 📌 El backup completo se genera en `~/Config/opencode/backups/opencode/` con retención de 30 días y poda de 1 tarball por día.
+> 📌 El backup completo se genera en `~/Config/opencode/backups/opencode/` con retención de 30 días y poda de 1 tarball por día; las copias del grafo (`~/Config/opencode/backups/mcp-memory-backup-*.jsonl`) siguen la misma retención y poda de 1 copia por día.
 >
 > 🔑 Desde el **05/09/2026** el backup incluye además `auth.json` (credenciales de proveedores NVIDIA `nvapi-*` y OpenCode GO `sk-*`) en `credenciales/auth.json` dentro del tarball, y el `restore.sh` lo restaura a `~/.local/share/opencode/auth.json`. Sin él, los agentes en la nube no funcionan tras reinstalar.
 >
@@ -990,7 +990,7 @@ Config/opencode/
 │
 ├── backups/                   # 🎯 CARPETA DE BACKUPS
 │   ├── opencode/              # Tarballs opencode-backup-*.tar.gz (1/día, 30 días)
-│   └── mcp-memory-backup-*.jsonl  # Backups del grafo de memoria (histórico local)
+│   └── mcp-memory-backup-*.jsonl  # Backups del grafo de memoria (1/día, 30 días)
 │
 ├── data/
 │   ├── onlyoffice-ai/         # Integración IA de OnlyOffice (script + snapshot + doc)
@@ -1044,11 +1044,11 @@ bash ~/.config/opencode/data/rotate-service-password.sh
 
 | Regla | Detalle |
 |-------|---------|
-| **Retención** | Tarballs con más de 30 días (`LOG_RETENTION_DAYS`) se borran automáticamente |
-| **Poda diaria** | Solo se conserva el **último** tarball de cada día (`sort | tail -1`). Desde el 10/10/2026 el sync regenera el backup cada 30 min, así que sin poda se acumularían decenas al día |
-| **Total esperado** | ~30 tarballs (~50 MB) en estado estable |
+| **Retención** | Tarballs y copias del grafo con más de 30 días (`LOG_RETENTION_DAYS`) se borran automáticamente |
+| **Poda diaria** | Solo se conserva el **último** tarball y la **última copia del grafo** de cada día (`sort | tail -1`). Desde el 10/10/2026 el sync regenera el backup cada 30 min, así que sin poda se acumularían decenas al día |
+| **Total esperado** | ~30 tarballs (~50 MB) + ~30 copias del grafo (~8 MB) en estado estable |
 | **Logs excluidos** | El tarball **no** incluye `data/*.log` (logs de ejecución volátiles); la copia de dotfiles tampoco (rev. 11/10/2026) |
-| **Carpeta** | `~/Config/opencode/backups/opencode/` |
+| **Carpetas** | Tarballs: `~/Config/opencode/backups/opencode/` · Copias del grafo: `~/Config/opencode/backups/mcp-memory-backup-*.jsonl` |
 
 ### 🔐 Claves de API y copia en dotfiles (rev. 10/10/2026)
 

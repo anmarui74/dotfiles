@@ -185,7 +185,9 @@ AGENTS.md exige. No se fía de que los pasos anteriores «hayan ido bien»:
 ## Qué NO cambia
 
 - `backup-opencode.sh` sigue siendo el que genera el tarball y la copia saneada en
-  dotfiles; el orquestador se apoya en él y después **audita** el resultado.
+  dotfiles; el orquestador se apoya en él y después **audita** el resultado. También
+  aplica la retención de 30 días (`LOG_RETENTION_DAYS`) y la **poda diaria** (último
+  tarball y última copia del grafo de cada día).
 - `sync-opencode.sh` y `sync-obsidian.sh` mantienen su funcionamiento y sus timers
   (cada 30 minutos y al guardar un manual).
 - El `backup-opencode.sh` que se ejecuta cada 30 minutos por el timer **no** incluye

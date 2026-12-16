@@ -522,23 +522,24 @@ Resumen de la metodología (en orden, obligatorio):
 4. **Tool calling (OBLIGATORIO para OpenCode):** petición con `tools: [get_current_time]` + `tool_choice: auto`; exigir `tool_calls` reales en la respuesta. Sin tools = inutilizable en OpenCode.
 5. **Reintentos:** los 429/500/503/timeout se reintentan con más margen antes de decidir.
 
-Whitelist actual (rev. 13/12/2026): **9 modelos, todos operativos** en `providers.nvidia.models` de `opencode.jsonc`. **Ojo con la 2.4.x:** la clave `providers.nvidia.whitelist` ya no existe en el esquema y el binario la descarta en silencio; los modelos se declaran en `models` (mapa modelo → `{}`). Predeterminado del agente `nvidia`: `nvidia/nemotron-3.5-super-vl-120b-a12b`. Los retirados devuelven **410 Gone** (end of life) y los sin endpoint de chat **404/400**; ambos se sacan de la lista.
+Whitelist actual (rev. 16/12/2026): **9 modelos, todos operativos** en `providers.nvidia.models` de `opencode.jsonc`. **Ojo con la 2.4.x:** la clave `providers.nvidia.whitelist` ya no existe en el esquema y el binario la descarta en silencio; los modelos se declaran en `models` (mapa modelo → configuración: `{}` si ya está en models.dev y con metadata explícita si no). Predeterminado del agente `nvidia`: `nvidia/nemotron-3.5-super-vl-120b-a12b`. Los retirados devuelven **410 Gone** (end of life) y los sin endpoint de chat **404/400**; ambos se sacan de la lista.
 
-| Proveedor/Modelo | tok/s (13/12/2026) | Tool calling | Estado |
+| Proveedor/Modelo | tok/s (13/12/2026; qwen4 16/12/2026) | Tool calling | Estado |
 |------------------|--------------------|--------------|--------|
 | `nvidia/nemotron-3.5-lightning-30b-a3b` | 118,9 | ✅ | ✅ HTTP 200 |
 | `thinkingmachines/inkling-2-mini` | 118,3 | ✅ | ✅ HTTP 200 |
 | `poolside/laguna-xs-2.1` | 108,4 | ✅ | ✅ HTTP 200 |
+| `qwen/qwen4-35b-a3b` | 104,7 | ✅ | ✅ HTTP 200 |
 | `nvidia/nemotron-3.5-super-vl-120b-a12b` | 97,5 | ✅ | ✅ HTTP 200 |
 | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | 82,2 | ✅ | ✅ HTTP 200 |
 | `nvidia/nemotron-3-ultra-550b-a55b` | 42,1 | ✅ | ✅ HTTP 200 |
 | `minimaxai/minimax-m3.1-flash` | 32,0 | ✅ | ✅ HTTP 200 |
 | `stepfun-ai/step-5-preview` | 29,5 | ✅ | ✅ HTTP 200 |
-| `mistralai/mistral-large-4-1t-a52b` | 12,2 | ✅ | ✅ HTTP 200 |
 
 > 🌟 Los tres que no son nemotron (`inkling-2-mini`, `laguna-xs-2.1` y `step-5-preview`) se añadieron el 13/12/2026: el check automático los daba como «HTTP 0» por un bug de `Set-StrictMode`, no por lentitud.
-> 🗑️ Ese mismo día se eliminaron `meta/muse-glimmer-30b` (410 Gone) y `nvidia/nemotron-3.5-bolt-e4b` (400): ya no queda ningún modelo declarado sin operar. Velocidades medidas generando 200 tokens; varían según carga del servicio.
-> 🧠 `nemotron-3-nano-omni-30b-a3b-reasoning` gasta decenas de `reasoning_tokens` antes de llamar a la herramienta: con `max_tokens` ≤150 da falso negativo de tool calling (con 800 funciona).
+> 🗑️ Ese mismo día se eliminaron `meta/muse-glimmer-30b` (410 Gone) y `nvidia/nemotron-3.5-bolt-e4b` (400).
+> 🗑️ **16/12/2026:** retirado `mistralai/mistral-large-4-1t-a52b` (**410 Gone**, comprobado en Windows) y añadido `qwen/qwen4-35b-a3b` (104,7 tok/s en el check de Linux · 97,6 propia; tool calling y visión OK; contexto 1M). `qwen4` e `inkling-2-mini` no están en `models.dev`, así que se declaran con metadata explícita (`modelID`, `name`, `capabilities`, `limit` 1048576/32768). Windows conserva sus 9 modelos operativos: no replica la lista de 6 de Linux ni reañade `nemotron-3.5-bolt-e4b` (HTTP 400).
+> 🧠 `nemotron-3-nano-omni-30b-a3b-reasoning` gasta decenas de `reasoning_tokens` antes de llamar a la herramienta: con `max_tokens` ≤150 da falso negativo de tool calling (con 800 funciona). Velocidades medidas generando 200 tokens; varían según carga del servicio.
 
 Detalle completo (ranking y descartados) en el markdown citado.
 

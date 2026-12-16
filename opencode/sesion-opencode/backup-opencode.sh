@@ -347,7 +347,7 @@ if [ "${OLD_MEMORY}" -gt 0 ]; then
     echo "   🗑️  ${OLD_MEMORY} copias del grafo de memoria antiguas eliminadas (más de ${RETENTION_DAYS} días)"
 fi
 
-# ─── 6. Poda diaria: conservar solo el ÚLTIMO tarball de cada día ───
+# ─── 6. Poda diaria: conservar solo el ÚLTIMO tarball y la ÚLTIMA copia del grafo de cada día ───
 echo "🗂️  Podando duplicados del mismo día (se conserva el último)..."
 PODADOS=0
 for f in "${BACKUP_DIR}"/opencode-*_*.tar.gz "${BACKUP_DIR}"/opencode-*-*.tar.gz; do
@@ -360,7 +360,20 @@ for f in "${BACKUP_DIR}"/opencode-*_*.tar.gz "${BACKUP_DIR}"/opencode-*-*.tar.gz
         PODADOS=$((PODADOS+1))
     fi
 done
-echo "   🗑️  ${PODADOS} duplicados del mismo día eliminados"
+echo "   🗑️  ${PODADOS} tarballs duplicados del mismo día eliminados"
+
+PODADOS_MEMORIA=0
+for f in "${CONFIG_BACKUP}/backups"/mcp-memory-backup-*.jsonl; do
+    [ -f "$f" ] || continue
+    DAY=$(basename "$f" | grep -oE '[0-9]{8}' | head -1 || true)
+    [ -n "$DAY" ] || continue
+    LAST=$(find "${CONFIG_BACKUP}/backups" -maxdepth 1 -name "mcp-memory-backup-${DAY}-*.jsonl" 2>/dev/null | sort | tail -1)
+    if [ -n "$LAST" ] && [ "$f" != "$LAST" ]; then
+        rm -f "$f"
+        PODADOS_MEMORIA=$((PODADOS_MEMORIA+1))
+    fi
+done
+echo "   🗑️  ${PODADOS_MEMORIA} copias del grafo duplicadas del mismo día eliminadas"
 
 # ─── 7. Copia en dotfiles (SIN claves de API) ───
 # Cada backup vuelca la copia canónica al repo de dotfiles EXCLUYENDO cualquier

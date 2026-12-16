@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Captura | 👤 Usuario | 🖥️ Equipo |
 |-----------|------------|------------|-----------|
-| ✅ al día | 13/12/2026 (versión, parche y cron revisados a las 20:40 · **revisado el 15/12/2026 a las 17:20**: v1.0.4, parche re-portado y app reempaquetada · **14/12/2026 a las 15:50**: driver GPU, git, plugins, `cua-driver` y skills · resto del inventario, captura del 10/10/2026) | Antonio | PC-ANTONIO (Windows 11 Pro) |
+| ✅ al día | 13/12/2026 (versión, parche y cron revisados a las 20:40 · **revisado el 16/12/2026 a las 19:30**: v1.0.5, parche aplicado y app reempaquetada · **revisado el 15/12/2026 a las 17:20**: v1.0.4, parche re-portado y app reempaquetada · **14/12/2026 a las 15:50**: driver GPU, git, plugins, `cua-driver` y skills · resto del inventario, captura del 10/10/2026) | Antonio | PC-ANTONIO (Windows 11 Pro) |
 
 > Inventario del equipo **tal como lo ve Windows** (el gemelo de `SISTEMA-CACHYOS.md`, que lo mira desde Linux). Es documentación de referencia: describe el sistema, no es una pieza de la restauración, así que **no viaja en el ZIP** (aunque sí en la copia saneada de dotfiles). Escrito por el Hermes de Windows el 10/10/2026. Los valores dinámicos van marcados como *(instantánea)*.
 
@@ -67,7 +67,7 @@ Discos físicos (4 + los dos del espejo):
 | Dato | Valor |
 |---|---|
 | **Home** | `%LOCALAPPDATA%\hermes` (`HERMES_HOME`) |
-| **Versión** | `v1.0.4` (`stable` @ `3158e0779a`, 14/12/2026) — actualizada el 15/12/2026 |
+| **Versión** | `v1.0.5` (`stable` @ `e84079c395`, 16/12/2026) — actualizada el 16/12/2026 |
 | **Instalación** | git, en `%LOCALAPPDATA%\hermes\hermes-agent` · **al día** (update aplicado el 15/12/2026 y app de escritorio reempaquetada el 15/12/2026 a las 17:15) |
 | **Python / Node** | Python 3.14.9 (instalador de Hermes) · Node 26.12.1 (tools de Hermes) y 24.22.3 (Node del sistema, `C:\Program Files\nodejs`) |
 | **Modelo** | `deepseek-v4.1-flash` · proveedor `opencode-go` · **10 alias** (`local`, `local-qwen35`, `local-gemma`, `nvidia`, `lightning`, `vision`, `nemotron-super-vl`, `bolt`, `multimodal`, `mistral-large-4`) · multimedia por `auxiliary.vision` = `opencode-go/mimo-v2.6-flash` (`image_input_mode`: `text`) |
@@ -78,7 +78,7 @@ Discos físicos (4 + los dos del espejo):
 | **Aviso de arranque** | `gateway-service\hermes-ready-notify.ps1`, lanzado desde la carpeta Inicio, avisa por Telegram y deja rastro en `logs\ready-notify.log` |
 | **Mantenimiento** | `maintenance\prune-caches.ps1` poda `cache\pnpm` y `cache\uv` y quita la junction del store de pnpm que falsea el aviso del doctor; log en `logs\mantenimiento-cache.log`. ⚠️ **La tarea mensual `HermesMantenimiento` (día 1, 04:30) no está registrada** (comprobado con `Get-ScheduledTask` el 14/12/2026; el log solo guarda la poda a mano del 16/11/2026), así que hoy el script hay que lanzarlo a mano |
 | **Telegram** | bot único del perfil `default`; al perfil `nvidia` se le quitó `TELEGRAM_BOT_TOKEN` el 16/11/2026 (respaldo en `backups\avisos-2026-11-16\`) |
-| **Parche local** | Ctrl+Q (corta la locución sin interrumpir el turno) y Ctrl+C (corta e interrumpe) · 5 ficheros en v1.0.4 · commit de referencia `3158e0779a` |
+| **Parche local** | Ctrl+Q (corta la locución sin interrumpir el turno) y Ctrl+C (corta e interrumpe) · 5 ficheros en v1.0.5 · commit de referencia `e84079c395` |
 | **computer-use** | `cua-driver-0.52.0-win32-x64` instalado |
 
 ### Memoria y skills

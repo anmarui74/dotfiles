@@ -93,14 +93,48 @@
     "nvidia": {
       "models": {
         "minimaxai/minimax-m3.1-flash": {},
-        "mistralai/mistral-large-4-1t-a52b": {},
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": {},
         "nvidia/nemotron-3-ultra-550b-a55b": {},
         "nvidia/nemotron-3.5-lightning-30b-a3b": {},
         "nvidia/nemotron-3.5-super-vl-120b-a12b": {},
         "poolside/laguna-xs-2.1": {},
+        "qwen/qwen4-35b-a3b": {
+          "modelID": "qwen/qwen4-35b-a3b",
+          "name": "Qwen4 35B A3B",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 32768
+          }
+        },
         "stepfun-ai/step-5-preview": {},
-        "thinkingmachines/inkling-2-mini": {}
+        "thinkingmachines/inkling-2-mini": {
+          "modelID": "thinkingmachines/inkling-2-mini",
+          "name": "Inkling 2 Mini",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 32768
+          }
+        }
       },
       "settings": {
         "timeout": 600000,

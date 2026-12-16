@@ -2898,6 +2898,8 @@ y **fusiona** la config global con la del perfil (`OPENCODE_CONFIG`).
   (`backup-opencode.sh` sin flag) sí verifica antes de empaquetar.
 - O solo el empaquetado: `bash ~/Config/opencode/backup-opencode.sh` para regenerar el tarball con restore.sh actualizado
 - El tarball se genera en `~/Config/opencode/backups/opencode/`
+- **Retención y poda**: se conservan 30 días (`LOG_RETENTION_DAYS`) y solo se guarda el
+  último tarball y la última copia del grafo de cada día (`backup-opencode.sh`, paso 6)
 - **Credenciales de proveedores**: el backup incluye automáticamente
   `~/.local/share/opencode/auth.json` (claves de NVIDIA `nvapi-*` y OpenCode GO `sk-*`)
   en `credenciales/auth.json` dentro del tarball. El `restore.sh` lo restaura a su
@@ -3060,7 +3062,8 @@ vía `opencode-sync.timer`, cada 30 min):
 3. **Copia en el tarball** de OpenCode: `data/memory/memory.jsonl` dentro del
    `opencode-backup-*.tar.gz` (se restaura con el `restore.sh` a la ruta activa)
 4. **Retención**: los backups del grafo se conservan 30 días (según
-   `LOG_RETENTION_DAYS` en `.env`), igual que los tarballs
+   `LOG_RETENTION_DAYS` en `.env`), igual que los tarballs, y se les aplica
+   **poda diaria**: solo se conserva la **última copia de cada día**
 
 El grafo activo vive en `~/.config/opencode/data/memory/memory.jsonl`.
 
@@ -3117,7 +3120,7 @@ Los vigilantes `check-timeline-fix`, `check-fix` (#39164), `check-key-l-issue` y
 - `/home/antonio/.config/opencode/data/memory/` - Grafo de memoria persistente (`memory.jsonl`, vía `MEMORY_FILE_PATH`)
 - `/home/antonio/Config/opencode/backups/` - Backups del grafo de memoria (`mcp-memory-backup-*.jsonl`)
 - `/home/antonio/Config/opencode/backups/opencode/` - Tarballs de backup de OpenCode
-- `/home/antonio/.config/opencode/data/backups/` - Respaldos internos: `opencode.json.bak` (check NVIDIA), `setup-opencode-completo.sh.bak-*`, `plugin-meta.json.bak-*` y `strata-launch/` (presets antiguos). Excluido de dotfiles por `**/backups/`.
+- `/home/antonio/.config/opencode/data/backups/` - Respaldos internos: `opencode.json.bak` (rollback del check NVIDIA). Excluido de dotfiles por `**/backups/`.
 - `/home/antonio/.config/opencode/.env` - Variables de entorno seguras
 
 ---
@@ -6146,7 +6149,7 @@ if [ "${OLD_MEMORY}" -gt 0 ]; then
     echo "   🗑️  ${OLD_MEMORY} copias del grafo de memoria antiguas eliminadas (más de ${RETENTION_DAYS} días)"
 fi
 
-# ─── 6. Poda diaria: conservar solo el ÚLTIMO tarball de cada día ───
+# ─── 6. Poda diaria: conservar solo el ÚLTIMO tarball y la ÚLTIMA copia del grafo de cada día ───
 echo "🗂️  Podando duplicados del mismo día (se conserva el último)..."
 PODADOS=0
 for f in "${BACKUP_DIR}"/opencode-*_*.tar.gz "${BACKUP_DIR}"/opencode-*-*.tar.gz; do
@@ -6159,7 +6162,20 @@ for f in "${BACKUP_DIR}"/opencode-*_*.tar.gz "${BACKUP_DIR}"/opencode-*-*.tar.gz
         PODADOS=$((PODADOS+1))
     fi
 done
-echo "   🗑️  ${PODADOS} duplicados del mismo día eliminados"
+echo "   🗑️  ${PODADOS} tarballs duplicados del mismo día eliminados"
+
+PODADOS_MEMORIA=0
+for f in "${CONFIG_BACKUP}/backups"/mcp-memory-backup-*.jsonl; do
+    [ -f "$f" ] || continue
+    DAY=$(basename "$f" | grep -oE '[0-9]{8}' | head -1 || true)
+    [ -n "$DAY" ] || continue
+    LAST=$(find "${CONFIG_BACKUP}/backups" -maxdepth 1 -name "mcp-memory-backup-${DAY}-*.jsonl" 2>/dev/null | sort | tail -1)
+    if [ -n "$LAST" ] && [ "$f" != "$LAST" ]; then
+        rm -f "$f"
+        PODADOS_MEMORIA=$((PODADOS_MEMORIA+1))
+    fi
+done
+echo "   🗑️  ${PODADOS_MEMORIA} copias del grafo duplicadas del mismo día eliminadas"
 
 # ─── 7. Copia en dotfiles (SIN claves de API) ───
 # Cada backup vuelca la copia canónica al repo de dotfiles EXCLUYENDO cualquier
@@ -7446,7 +7462,7 @@ Información completa del hardware del sistema (índice `data/hardware/index.jso
 
 | 🖥️ Sistema | 🐧 Kernel | 📐 Arquitectura |
 |------------|----------|-----------------|
-| CachyOS (Arch rolling) | 7.3.9-1-cachyos | x86_64 |
+| CachyOS (Arch rolling) | 7.3.9-2-cachyos | x86_64 |
 
 | 🖥️ Escritorio | 🐚 Shell | 🌍 Locale / Zona |
 |---------------|----------|------------------|

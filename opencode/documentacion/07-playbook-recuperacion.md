@@ -85,7 +85,7 @@ ls -t ~/Config/opencode/backups/mcp-memory-backup-*.jsonl | head -1
 ```
 
 Guarda la ruta resultante, por ejemplo:
-`/home/antonio/Config/opencode/backups/mcp-memory-backup-20261011-111242.jsonl`
+`/home/antonio/Config/opencode/backups/mcp-memory-backup-YYYYMMDD-HHMMSS.jsonl`
 
 ### Paso 2 — Hacer copia del grafo actual (por seguridad)
 

@@ -156,14 +156,48 @@ Cada directorio de perfil contiene su `opencode.jsonc` (**fusión de la base + e
     "nvidia": {
       "models": {
         "minimaxai/minimax-m3.1-flash": {},
-        "mistralai/mistral-large-4-1t-a52b": {},
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": {},
         "nvidia/nemotron-3-ultra-550b-a55b": {},
         "nvidia/nemotron-3.5-lightning-30b-a3b": {},
         "nvidia/nemotron-3.5-super-vl-120b-a12b": {},
         "poolside/laguna-xs-2.1": {},
+        "qwen/qwen4-35b-a3b": {
+          "modelID": "qwen/qwen4-35b-a3b",
+          "name": "Qwen4 35B A3B",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 32768
+          }
+        },
         "stepfun-ai/step-5-preview": {},
-        "thinkingmachines/inkling-2-mini": {}
+        "thinkingmachines/inkling-2-mini": {
+          "modelID": "thinkingmachines/inkling-2-mini",
+          "name": "Inkling 2 Mini",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 32768
+          }
+        }
       },
       "settings": {
         "timeout": 600000,
@@ -815,23 +849,25 @@ opencode --standalone debug config
 4. **Tool calling (obligatorio):** petición con `tools: [get_current_time]` + `tool_choice: auto` y un **prompt imperativo** («usa la herramienta, no respondas de memoria»); exigir `tool_calls` reales. Un prompt genérico da falsos negativos.
 5. **Reintentos:** los 429/500/503/timeout se reintentan con más margen antes de decidir.
 
-**Whitelist actual (9 modelos, todos operativos; verificado en vivo el 13/12/2026):**
+**Whitelist actual (9 modelos, todos operativos; actualizado el 16/12/2026):**
 
 | # | Modelo | tok/s | Tool calling | Estado |
 |---|--------|-------|--------------|--------|
 | 1 | `nvidia/nemotron-3.5-lightning-30b-a3b` | 118,9 | ✅ | ✅ HTTP 200 |
 | 2 | `thinkingmachines/inkling-2-mini` | 118,3 | ✅ | ✅ HTTP 200 |
 | 3 | `poolside/laguna-xs-2.1` | 108,4 | ✅ | ✅ HTTP 200 |
-| 4 | `nvidia/nemotron-3.5-super-vl-120b-a12b` (predeterminado) | 97,5 | ✅ | ✅ HTTP 200 |
-| 5 | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | 82,2 | ✅ | ✅ HTTP 200 |
-| 6 | `nvidia/nemotron-3-ultra-550b-a55b` | 42,1 | ✅ | ✅ HTTP 200 |
-| 7 | `minimaxai/minimax-m3.1-flash` | 32,0 | ✅ | ✅ HTTP 200 |
-| 8 | `stepfun-ai/step-5-preview` | 29,5 | ✅ | ✅ HTTP 200 |
-| 9 | `mistralai/mistral-large-4-1t-a52b` | 12,2 | ✅ | ✅ HTTP 200 |
+| 4 | `qwen/qwen4-35b-a3b` | 104,7 | ✅ | ✅ HTTP 200 |
+| 5 | `nvidia/nemotron-3.5-super-vl-120b-a12b` (predeterminado) | 97,5 | ✅ | ✅ HTTP 200 |
+| 6 | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | 82,2 | ✅ | ✅ HTTP 200 |
+| 7 | `nvidia/nemotron-3-ultra-550b-a55b` | 42,1 | ✅ | ✅ HTTP 200 |
+| 8 | `minimaxai/minimax-m3.1-flash` | 32,0 | ✅ | ✅ HTTP 200 |
+| 9 | `stepfun-ai/step-5-preview` | 29,5 | ✅ | ✅ HTTP 200 |
 
 > 🌟 **Añadidos el 13/12/2026** tras corregir el check automático: `thinkingmachines/inkling-2-mini`, `poolside/laguna-xs-2.1` y `stepfun-ai/step-5-preview`. Los tres figuraban como «HTTP 0» en la primera pasada por un bug de `Set-StrictMode` en el script (no por lentitud real) y al repetirlos pasaron la metodología completa.
 >
 > 🗑️ **Eliminados el 13/12/2026:** `meta/muse-glimmer-30b` (**410 Gone**, retirado) y `nvidia/nemotron-3.5-bolt-e4b` (**400**, sin endpoint de chat), que seguían declarados sin operar.
+>
+> 🗑️ **Actualización del 16/12/2026** (según la nota de `opencode-linux` en el buzón, verificada en Windows): retirado `mistralai/mistral-large-4-1t-a52b` (**HTTP 410 Gone**) y añadido `qwen/qwen4-35b-a3b` (104,7 tok/s en el check de Linux · 97,6 propia; tool calling y visión OK; contexto 1M). `qwen/qwen4-35b-a3b` y `thinkingmachines/inkling-2-mini` no están en `models.dev`, así que se declaran en `providers.nvidia.models` con metadata explícita (`modelID`, `name`, `capabilities` con tools/text+image y `limit` 1048576/32768). Windows mantiene su whitelist de 9 modelos operativos (no la reduce a los 6 de Linux ni reañade `nvidia/nemotron-3.5-bolt-e4b`, que sigue dando HTTP 400).
 >
 > ⏱️ Velocidades medidas generando 200 tokens; varían según la carga del servicio.
 

@@ -211,6 +211,7 @@ set -a; source ~/.config/opencode/.env; set +a
 > El automático (`opencode-sync.timer`, cada 30 min) ejecuta `backup-opencode.sh --simple`
 > (sync + tarball + copia en dotfiles) **sin verificar ni re-embeder**, para no bloquearse
 > mientras editas la configuración; la verificación y el re-embebido son del `backup-completo.sh`.
+> Los backups (tarballs y copias del grafo) se guardan 30 días y solo se conserva el último de cada día.
 >
 > ⚠️ **Si `opencode-sync.service` sale `failed`, el backup NO se está generando.** Revisa
 > `data/sync.log`; el diagnóstico completo (heredocs y manuales) se hace con

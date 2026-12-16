@@ -241,18 +241,26 @@ else {
       Drift ("README activo : dice whitelist de " + $mr.Groups[1].Value + " y el perfil tiene " + $modelosNv.Count)
     } else { Ok ("README activo : whitelist de " + $modelosNv.Count) }
   }
-  # El bloque literal de ejemplo ("modelo": {}) del manual 04 debe coincidir EXACTAMENTE
-  # con el perfil: asi no se queda una copia vieja del JSON dentro de la documentacion.
+  # El bloque JSON de ejemplo del manual 04 debe listar EXACTAMENTE los mismos modelos
+  # que el perfil (se parsea el bloque para admitir entradas con metadata, no solo `{}`).
   if ($t4) {
-    $enBloque = @([regex]::Matches($t4, '(?m)^\s*"([^"]+/[^"]+)":\s*\{\s*\},?\s*$') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
-    if ($enBloque.Count -gt 0) {
-      $faltan = @($modelosNv | Where-Object { $enBloque -notcontains $_ })
-      $sobran = @($enBloque | Where-Object { $modelosNv -notcontains $_ })
-      if ($faltan.Count -eq 0 -and $sobran.Count -eq 0) {
-        Ok ("04 : el bloque literal de models coincide (" + $enBloque.Count + " modelos)")
-      } else {
-        if ($faltan.Count -gt 0) { Drift ("04 : el bloque literal de models no lista: " + ($faltan -join ', ')) }
-        if ($sobran.Count -gt 0) { Drift ("04 : el bloque literal de models lista modelos que el perfil no tiene: " + ($sobran -join ', ')) }
+    $mBloque = [regex]::Match($t4, '(?s)```jsonc\s*(\{.*?\})\s*```')
+    if ($mBloque.Success) {
+      try {
+        $cfgBloque = ($mBloque.Groups[1].Value | ConvertFrom-Json)
+        $enBloque = @($cfgBloque.providers.nvidia.models.PSObject.Properties | ForEach-Object { $_.Name } | Sort-Object -Unique)
+        if ($enBloque.Count -gt 0) {
+          $faltan = @($modelosNv | Where-Object { $enBloque -notcontains $_ })
+          $sobran = @($enBloque | Where-Object { $modelosNv -notcontains $_ })
+          if ($faltan.Count -eq 0 -and $sobran.Count -eq 0) {
+            Ok ("04 : el bloque JSON de models coincide (" + $enBloque.Count + " modelos)")
+          } else {
+            if ($faltan.Count -gt 0) { Drift ("04 : el bloque JSON de models no lista: " + ($faltan -join ', ')) }
+            if ($sobran.Count -gt 0) { Drift ("04 : el bloque JSON de models lista modelos que el perfil no tiene: " + ($sobran -join ', ')) }
+          }
+        }
+      } catch {
+        Drift ("04 : el bloque JSON del perfil global no se puede parsear -> " + $_.Exception.Message)
       }
     }
   }

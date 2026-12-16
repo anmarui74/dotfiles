@@ -101,7 +101,7 @@ El archivo se organiza en **5 bloques** (el contenido ha crecido con la migraci�
 ```
 Config/opencode/
 ├── backups/opencode/          # Tarballs de backup de OpenCode (1/día, retención 30 días)
-├── backups/                   # Backups del grafo de memoria (mcp-memory-backup-*.jsonl)
+├── backups/                   # Backups del grafo de memoria (mcp-memory-backup-*.jsonl; 1/día, retención 30 días)
 ├── data/onlyoffice-ai/        # Integración IA de OnlyOffice
 ├── documentacion/             # Manuales de configuración en Markdown (respaldo)
 ├── sesion-opencode/           # Setup completo desde limpio + scripts sincronizados
@@ -343,7 +343,7 @@ Verifica:
 ```
 Directorio: /home/antonio/Config/opencode/backups/
 Formato:    mcp-memory-backup-{fecha}.jsonl
-Retención:  30 días
+Retención:  30 días (solo la última copia de cada día: poda diaria)
 ```
 
 El grafo de memoria es un archivo **JSONL** (una línea JSON por entidad) que contiene todas las entidades, observaciones y relaciones que el asistente ha aprendido.

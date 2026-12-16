@@ -50,7 +50,7 @@ Comprobación de que los manuales y la copia de seguridad coinciden con la confi
 | Agentes `build` / `plan` | `opencode-go/deepseek-v4.1-flash`, sin `system` declarado en la config actual |
 | Agente NVIDIA | `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` |
 | Agente multimodal | `opencode-go/mimo-v2.6-flash` |
-| Whitelist NVIDIA | 9 modelos, **todos operativos** (13/12/2026): añadidos `inkling-2-mini`, `laguna-xs-2.1` y `step-5-preview`; eliminados `muse-glimmer-30b` (410) y `nemotron-3.5-bolt-e4b` (400) |
+| Whitelist NVIDIA | 9 modelos, **todos operativos** (actualizado el 16/12/2026): retirado `mistral-large-4-1t-a52b` (410 Gone) y añadido `qwen/qwen4-35b-a3b` (104,7 tok/s; tool calling y visión OK); `qwen4` e `inkling-2-mini` declarados con metadata explícita; se mantienen los 8 operativos de la revisión del 13/12 y NO se reañade `nemotron-3.5-bolt-e4b` (400) |
 | Perfil cloud | Agente `local` desactivado (`disabled: true`), `policies` deniegan `provider.use` de `lmstudio` y `local`, 2 MCPs y 10 LSP heredados de la base |
 | Provider local | `local/qwen3.8-9b` vía proxy `http://localhost:4001/v1` · límite 80.000 / salida 8.192 |
 | MCPs | 2 (`context7`, `memory`) bajo `mcp.servers` |

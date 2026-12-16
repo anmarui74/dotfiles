@@ -300,6 +300,8 @@ y **fusiona** la config global con la del perfil (`OPENCODE_CONFIG`).
   (`backup-opencode.sh` sin flag) sí verifica antes de empaquetar.
 - O solo el empaquetado: `bash ~/Config/opencode/backup-opencode.sh` para regenerar el tarball con restore.sh actualizado
 - El tarball se genera en `~/Config/opencode/backups/opencode/`
+- **Retención y poda**: se conservan 30 días (`LOG_RETENTION_DAYS`) y solo se guarda el
+  último tarball y la última copia del grafo de cada día (`backup-opencode.sh`, paso 6)
 - **Credenciales de proveedores**: el backup incluye automáticamente
   `~/.local/share/opencode/auth.json` (claves de NVIDIA `nvapi-*` y OpenCode GO `sk-*`)
   en `credenciales/auth.json` dentro del tarball. El `restore.sh` lo restaura a su
@@ -462,7 +464,8 @@ vía `opencode-sync.timer`, cada 30 min):
 3. **Copia en el tarball** de OpenCode: `data/memory/memory.jsonl` dentro del
    `opencode-backup-*.tar.gz` (se restaura con el `restore.sh` a la ruta activa)
 4. **Retención**: los backups del grafo se conservan 30 días (según
-   `LOG_RETENTION_DAYS` en `.env`), igual que los tarballs
+   `LOG_RETENTION_DAYS` en `.env`), igual que los tarballs, y se les aplica
+   **poda diaria**: solo se conserva la **última copia de cada día**
 
 El grafo activo vive en `~/.config/opencode/data/memory/memory.jsonl`.
 
@@ -519,7 +522,7 @@ Los vigilantes `check-timeline-fix`, `check-fix` (#39164), `check-key-l-issue` y
 - `/home/antonio/.config/opencode/data/memory/` - Grafo de memoria persistente (`memory.jsonl`, vía `MEMORY_FILE_PATH`)
 - `/home/antonio/Config/opencode/backups/` - Backups del grafo de memoria (`mcp-memory-backup-*.jsonl`)
 - `/home/antonio/Config/opencode/backups/opencode/` - Tarballs de backup de OpenCode
-- `/home/antonio/.config/opencode/data/backups/` - Respaldos internos: `opencode.json.bak` (check NVIDIA), `setup-opencode-completo.sh.bak-*`, `plugin-meta.json.bak-*` y `strata-launch/` (presets antiguos). Excluido de dotfiles por `**/backups/`.
+- `/home/antonio/.config/opencode/data/backups/` - Respaldos internos: `opencode.json.bak` (rollback del check NVIDIA). Excluido de dotfiles por `**/backups/`.
 - `/home/antonio/.config/opencode/.env` - Variables de entorno seguras
 
 ---

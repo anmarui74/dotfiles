@@ -5320,3 +5320,47 @@ rsync error: some files/attrs were not transferred (see previous errors) (code 2
 [16/12/2026 18:40:00] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
 [16/12/2026 18:40:00] ✅ Archivos sincronizados
 [16/12/2026 18:40:00] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[16/12/2026 18:40:05] ❌ BACKUP NO CONFORME: DOCUMENTACIÓN DESFASADA respecto a la config viva (corrige AGENTS.md y sus copias) (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+   ⏭️  Espejo NO refrescado: la auditoría ha detectado desfases.
+      Se corrige el canónico, se repite el backup y solo entonces se espeja.
+   
+   🔎 Confirmando que el espejo publicado es fiel al origen...
+      
+      ❌ 1 desfase(s) entre el manual y la configuración viva:
+         - kernel vivo 7.3.9-2-cachyos no citado en SISTEMA-CACHYOS.md
+      
+         (182 comprobaciones correctas)
+      ❌ tras espejar, la documentación y el vault siguen sin cuadrar
+   
+   ❌❌❌ BACKUP HECHO, PERO LA DOCUMENTACIÓN NO REFLEJA LA CONFIG VIVA. ❌❌❌
+[16/12/2026 18:51:26] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[16/12/2026 18:51:26] ✅ Archivos sincronizados
+[16/12/2026 18:51:26] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[16/12/2026 18:51:31] ✅ Backup regenerado: ✅ Tarball creado (14M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261216-185126.tar.gz
+[16/12/2026 18:51:31] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[16/12/2026 18:51:31] ─────────────────────────────────────
+[16/12/2026 18:55:27] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[16/12/2026 18:55:28] ✅ Archivos sincronizados
+[16/12/2026 18:55:28] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[16/12/2026 18:55:32] ✅ Backup regenerado: ✅ Tarball creado (14M): /home/antonio/Config/hermes/backups/hermes/hermes-backup-20261216-185528.tar.gz
+[16/12/2026 18:55:32] ✅ Tarball verificado contra la config viva · dotfiles sin claves · espejo de Obsidian al día · auditoría sin desfases
+[16/12/2026 18:55:32] ─────────────────────────────────────
+[16/12/2026 20:30:43] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[16/12/2026 20:30:43] ✅ Archivos sincronizados
+[16/12/2026 20:30:43] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
+[16/12/2026 20:30:48] ❌ BACKUP NO CONFORME: DOCUMENTACIÓN DESFASADA respecto a la config viva (corrige AGENTS.md y sus copias) (detalle: /home/antonio/Config/hermes/logs/backup-ultimo.log)
+   ⏭️  Espejo NO refrescado: la auditoría ha detectado desfases.
+      Se corrige el canónico, se repite el backup y solo entonces se espeja.
+   
+   🔎 Confirmando que el espejo publicado es fiel al origen...
+      
+      ❌ 1 desfase(s) entre el manual y la configuración viva:
+         - skill propia no citada en el manual: hermes-limpieza-almacenamiento
+      
+         (183 comprobaciones correctas)
+      ❌ tras espejar, la documentación y el vault siguen sin cuadrar
+   
+   ❌❌❌ BACKUP HECHO, PERO LA DOCUMENTACIÓN NO REFLEJA LA CONFIG VIVA. ❌❌❌
+[16/12/2026 21:00:56] 🔄 Sincronizando /home/antonio/.hermes/ → /home/antonio/Config/hermes/sesion-hermes/
+[16/12/2026 21:00:57] ✅ Archivos sincronizados
+[16/12/2026 21:00:57] 📦 Regenerando tarball y verificando esquema, espejo y documentación...
