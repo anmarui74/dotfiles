@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Captura | 👤 Usuario | 🖥️ Equipo |
 |-----------|------------|------------|-----------|
-| ✅ al día | 10/10/2026 (captura 17:20–17:45 · revisión 19:45) | Antonio | PC-ANTONIO (Windows 11 Pro) |
+| ✅ al día | 13/12/2026 (versión, parche y cron revisados a las 20:40 · **revisado el 15/12/2026 a las 17:20**: v1.0.4, parche re-portado y app reempaquetada · **14/12/2026 a las 15:50**: driver GPU, git, plugins, `cua-driver` y skills · resto del inventario, captura del 10/10/2026) | Antonio | PC-ANTONIO (Windows 11 Pro) |
 
 > Inventario del equipo **tal como lo ve Windows** (el gemelo de `SISTEMA-CACHYOS.md`, que lo mira desde Linux). Es documentación de referencia: describe el sistema, no es una pieza de la restauración, así que **no viaja en el ZIP** (aunque sí en la copia saneada de dotfiles). Escrito por el Hermes de Windows el 10/10/2026. Los valores dinámicos van marcados como *(instantánea)*.
 
@@ -15,7 +15,7 @@
 | **Placa** | Micro-Star International **MS-7E51** |
 | **CPU** | AMD **Ryzen 9 7900** · 12 núcleos / 24 hilos |
 | **RAM** | **63,1 GB** *(instantánea)* |
-| **GPU** | NVIDIA **RTX 4070 Ti SUPER** (driver 32.0.16.1742) + iGPU AMD Radeon |
+| **GPU** | NVIDIA **RTX 4070 Ti SUPER** (driver 32.0.16.2147) + iGPU AMD Radeon |
 | **SO** | **Windows 11 Pro** build **26300**, 64 bits |
 | **Arranque dual** | Con CachyOS Linux: Windows en `C:` (NVMe 1 TB), Linux en `F:` (NVMe 4 TB… ver `SISTEMA-CACHYOS.md`) |
 
@@ -67,24 +67,24 @@ Discos físicos (4 + los dos del espejo):
 | Dato | Valor |
 |---|---|
 | **Home** | `%LOCALAPPDATA%\hermes` (`HERMES_HOME`) |
-| **Versión** | `v0.23.1` (`stable` @ `3b4215785882`, 09/11/2026) — actualizada el 16/11/2026 |
-| **Instalación** | git, en `%LOCALAPPDATA%\hermes\hermes-agent` · **al día** (update aplicado el 16/11/2026 y app de escritorio reempaquetada) |
-| **Python / Node** | 3.14.7 y 26.7.0 (los del propio Hermes) |
-| **Modelo** | `deepseek-v4.1-flash` · proveedor `opencode-go` · **10 alias** (`local`, `local-qwen35`, `local-gemma`, `nvidia`, `glimmer`, `lightning`, `vision`, `nemotron-super-vl`, `bolt`, `multimodal`) · multimedia por `auxiliary.vision` = `opencode-go/mimo-v2.6-flash` (`image_input_mode`: `text`) |
-| **Plugins** | `homeassistant` (habilitado) + `model-providers` (filtra el catálogo NVIDIA por el whitelist de OpenCode) |
+| **Versión** | `v1.0.4` (`stable` @ `3158e0779a`, 14/12/2026) — actualizada el 15/12/2026 |
+| **Instalación** | git, en `%LOCALAPPDATA%\hermes\hermes-agent` · **al día** (update aplicado el 15/12/2026 y app de escritorio reempaquetada el 15/12/2026 a las 17:15) |
+| **Python / Node** | Python 3.14.9 (instalador de Hermes) · Node 26.12.1 (tools de Hermes) y 24.22.3 (Node del sistema, `C:\Program Files\nodejs`) |
+| **Modelo** | `deepseek-v4.1-flash` · proveedor `opencode-go` · **10 alias** (`local`, `local-qwen35`, `local-gemma`, `nvidia`, `lightning`, `vision`, `nemotron-super-vl`, `bolt`, `multimodal`, `mistral-large-4`) · multimedia por `auxiliary.vision` = `opencode-go/mimo-v2.6-flash` (`image_input_mode`: `text`) |
+| **Plugins** | `plugins\` tiene seis: cuatro en `plugins.enabled` (`google`, `hermes-mobile-app-connector`, `qqbot`, `weixin`) + `model-providers\nvidia` (filtra el catálogo NVIDIA por el whitelist de OpenCode) · `homeassistant` instalado pero **deshabilitado** desde el 10/10/2026 |
 | **Voz** | TTS **Kokoro** y STT **whisper.cpp**, ambos por comando (`%USERPROFILE%\.local\bin\hermes-kokoro-tts.py` / `hermes-whisper-stt.py`), idioma `es` |
 | **Hooks** | gateway: `encargos-windows` · shell aprobado: `on_session_end → agent-hooks\backup-hermes.sh` |
-| **Cron** | 4 entradas activas en `cron\jobs.json` (comprobado el 16/11/2026): «Espejo Obsidian al dia (Hermes/OpenCode/MiMoCode)» (`6e92f0fa9876`, lunes 09:00) y las tres de mensajes semanales a la familia (`0c01455a0900` envío, `0c8f1d7ad175` seguimiento RCS, `a16a732a662e` centinela de última hora) |
+| **Cron** | 5 entradas en `cron\jobs.json` (comprobado el 13/12/2026), 4 activas: «Espejo Obsidian al dia (Hermes/OpenCode/MiMoCode)» (`6e92f0fa9876`, lunes 09:00) y las tres de mensajes semanales a la familia (`0c01455a0900` envío, `0c8f1d7ad175` seguimiento RCS, `a16a732a662e` centinela de última hora). La quinta, `Aviso vuelta GPU tras reinicio` (`3d76ce6da69b`, cada 5 min), está **deshabilitada** |
 | **Aviso de arranque** | `gateway-service\hermes-ready-notify.ps1`, lanzado desde la carpeta Inicio, avisa por Telegram y deja rastro en `logs\ready-notify.log` |
-| **Mantenimiento** | tarea programada `HermesMantenimiento` (mensual, día 1 a las 04:30) → `maintenance\prune-caches.ps1`: poda `cache\pnpm` y `cache\uv` y quita la junction del store de pnpm que falsea el aviso del doctor; log en `logs\mantenimiento-cache.log` |
+| **Mantenimiento** | `maintenance\prune-caches.ps1` poda `cache\pnpm` y `cache\uv` y quita la junction del store de pnpm que falsea el aviso del doctor; log en `logs\mantenimiento-cache.log`. ⚠️ **La tarea mensual `HermesMantenimiento` (día 1, 04:30) no está registrada** (comprobado con `Get-ScheduledTask` el 14/12/2026; el log solo guarda la poda a mano del 16/11/2026), así que hoy el script hay que lanzarlo a mano |
 | **Telegram** | bot único del perfil `default`; al perfil `nvidia` se le quitó `TELEGRAM_BOT_TOKEN` el 16/11/2026 (respaldo en `backups\avisos-2026-11-16\`) |
-| **Parche local** | Ctrl+Q (corta la locución sin interrumpir el turno) · commit de referencia `ae2a81ccc0` |
-| **computer-use** | `cua-driver-0.21.0-win32-x64` instalado |
+| **Parche local** | Ctrl+Q (corta la locución sin interrumpir el turno) y Ctrl+C (corta e interrumpe) · 5 ficheros en v1.0.4 · commit de referencia `3158e0779a` |
+| **computer-use** | `cua-driver-0.52.0-win32-x64` instalado |
 
 ### Memoria y skills
 
-- `memories\MEMORY.md` 2.230 B · `memories\USER.md` 1.363 B *(instantánea)*.
-- Skills: 12 categorías + **15 propias** en `skills\autonomous-ai-agents\` (14 `hermes-*` + `modelos-locales-dimensionado`) y las 4 de orquestación (`claude-code`, `codex`, `computer-use`, `opencode`).
+- `memories\MEMORY.md` 4.626 B · `memories\USER.md` 1.329 B *(instantánea)*.
+- Skills: 12 categorías + `memoria-compartida-agentes` en la raíz de `skills\`, y **22 skills** en `skills\autonomous-ai-agents\` (16 `hermes-*` + `claude-code`, `codex`, `computer-use`, `opencode`, `opencode-windows-puerto-servicio` y `strata-hermes-local`). `modelos-locales-dimensionado` está en `skills\.archive\` y ya no se carga.
 
 ---
 
@@ -93,7 +93,7 @@ Discos físicos (4 + los dos del espejo):
 | Pieza | Dónde | Notas |
 |---|---|---|
 | **Python 3.14** | `C:\Python314\python.exe` | Lo usan los scripts de voz |
-| **git** | `C:\Program Files\Git` (2.53.0.windows.3) | La terminal del agente corre en **git-bash (MSYS)** |
+| **git** | `C:\Program Files\Git` (2.56.1.windows.1) | La terminal del agente corre en **git-bash (MSYS)** |
 | **VS Code**, **Obsidian**, **Perplexity**, **MEGAsync** | `%LOCALAPPDATA%\Programs\` / accesos | — |
 | **LM Studio** | modelos en `%USERPROFILE%\.lmstudio\models\` | *(instantánea)* solo descargado `Qwen/Qwen3.8-9B` → el alias `local` funciona; `local-qwen35` y `local-gemma` necesitarían `lms get` |
 | **voice stack** | `%USERPROFILE%\.local\bin\` | `hermes-kokoro-tts.py`, `hermes-whisper-stt.py`, `hermes-voz.py`, `hvoz.cmd`, `whisper.cpp` (+ build CUDA), `ffmpeg` |

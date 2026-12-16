@@ -3,8 +3,9 @@
   que ya funcionan en el Hermes de Linux (cachyos):
 
     1) PARCHE DEL CLI (Ctrl+Q): corta la locución de TTS en curso y NO interrumpe el
-       turno; Ctrl+C la corta además de interrumpir. Toca dos ficheros del repo:
-       hermes_cli/cli_tui_mixin.py y tools/voice_mode.py.
+       turno; Ctrl+C la corta además de interrumpir. Toca hermes_cli/cli_tui_mixin.py,
+       speech/voice/mode.py, apps/desktop/src/lib/voice-playback.ts y su test (el stop
+       del escritorio devuelve 'done' para que no se relea la respuesta entera).
     2) AGENTES/MODELOS: restaura los alias de modelo (nvidia, local, gpt-oss, glimmer,
        multimodal…), fija el modelo por defecto (deepseek-v4.1-flash via opencode-go, igual
        que en Linux) y el plugin `nvidia` que limita el catálogo del proveedor al whitelist
@@ -290,6 +291,14 @@ Write-Host "4. Verificación"
 if ($Repo -and (Test-Path (Join-Path $Repo ".git")) -and $gitDisponible -and (Test-Path $parche)) {
     if ((Correr "git" @("-C", $Repo, "apply", "--reverse", "--check", $parche)) -eq 0) { Ok "parche Ctrl+Q: aplicado" }
     else { Aviso "parche Ctrl+Q: pendiente" }
+}
+# Las tres cosas que Antonio quiere ver tras cada actualizacion: Ctrl+C corta la locucion y
+# sigue interrumpiendo, Ctrl+Q solo corta, y un corte no repite el audio (Python + escritorio).
+$verif = Join-Path $raiz "verificar-voz-teclas.ps1"
+if ((Test-Path -LiteralPath $verif) -and $Repo) {
+    $rcV = Correr "powershell" @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $verif, "-Repo", $Repo, "-Quiet")
+    if ($rcV -eq 0) { Ok "voz y teclas: Ctrl+C, Ctrl+Q y audio sin repetir, correctos" }
+    else { Mal "voz y teclas: FALLA alguna comprobacion -> powershell -File `"$verif`" -Repo `"$Repo`"" }
 }
 if ($pluginOrigen -and (Test-Path (Join-Path $pluginOrigen "__init__.py"))) {
     $plugDst = Join-Path $HermesHome "plugins\model-providers\nvidia\__init__.py"

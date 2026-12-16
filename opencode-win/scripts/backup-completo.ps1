@@ -7,7 +7,9 @@
   y aborta en cuanto uno falla:
 
     1. Verificacion del setup (check-setup-completo.ps1).
-    2. Verificacion de los manuales (check-documentacion.ps1).
+    2. Verificacion de los manuales: comprobacion de cadenas (check-documentacion.ps1)
+       + auditoria profunda (auditar-configuracion.ps1: versiones, TODOS los modelos
+       NVIDIA, limites, compactacion y estado de las tareas programadas).
     3. Sync + grafo de memoria + auth.json + dotfiles + espejo en F:
        (backup-opencode.ps1 -SinDocs).
     4. Comparacion SHA256 activo == respaldo (check-setup-completo.ps1 -CompararActivo).
@@ -127,7 +129,10 @@ function Invoke-Hijo {
     if ($v -eq "") { $partes += ("-" + $k) }
     else { $partes += ("-" + $k + " '" + $v.Replace("'", "''") + "'") }
   }
-  $cli = "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; & '$q' " + ($partes -join " ")
+  # "; exit $LASTEXITCODE": sin esto, al llamar al hijo con & dentro de -Command
+  # PowerShell convierte cualquier salida no cero en 1 y se pierde el codigo real
+  # (p. ej. el 2 = "solo avisos" de auditar-configuracion.ps1).
+  $cli = "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; & '$q' " + ($partes -join " ") + "; exit `$LASTEXITCODE"
   $salida = & powershell.exe -NoProfile -ExecutionPolicy Bypass -Command $cli 2>&1
   $rc = $LASTEXITCODE
   foreach ($l in @($salida)) {
@@ -166,7 +171,7 @@ if ($rc -ne 0) { Abortar "el setup no pasa la verificacion" }
 Write-Ok2 "setup verificado"
 
 # --- 2/6) Verificacion de los manuales ------------------------------------
-Paso "2/6 · Verificacion de los manuales (check-documentacion.ps1)"
+Paso "2/6 · Verificación de los manuales (check-documentacion + auditoría profunda)"
 if ($SinDocs) {
   Write-Log "⏭️  Omitida (-SinDocs)"
 } elseif (-not (Test-Path -LiteralPath $DocScript)) {
@@ -197,6 +202,33 @@ if ($SinDocs) {
     $script:Avisos++
   } else {
     Write-Ok2 "manuales al dia"
+  }
+}
+
+# --- 2b) Auditoria profunda: manuales vs configuracion real -----------------
+# check-documentacion.ps1 solo comprueba un conjunto fijo de cadenas; esta
+# auditoria contrasta ademas versiones de herramientas, TODOS los modelos NVIDIA
+# declarados, limites de contexto, compactacion, tool_output y estado de las
+# tareas programadas. Es no destructiva y no toca la red (salvo -Nvidia).
+$AuditScript = Join-Path $BackupRoot "scripts\auditar-configuracion.ps1"
+if ($SinDocs) {
+  Write-Log "⏭️  Auditoria profunda omitida (-SinDocs)"
+} elseif (-not (Test-Path -LiteralPath $AuditScript)) {
+  Write-Warn3 "No se encontro auditar-configuracion.ps1 (se continua sin auditoria profunda)"
+  $script:Avisos++
+} else {
+  $audArgs = @{ BackupRoot = $BackupRoot; ConfigRoot = $ConfigRoot; Quiet = "" }
+  $arc = Invoke-Hijo -Script $AuditScript -Parametros $audArgs
+  if ($arc -eq 0) {
+    Write-Ok2 "auditoria profunda sin desfases"
+  } elseif ($arc -eq 2) {
+    Write-Warn3 "auditoria profunda con avisos (sin desfases)"
+    $script:Avisos++
+  } elseif ($EstrictoDocumentacion) {
+    Abortar "auditoria profunda con desfases (modo -EstrictoDocumentacion)"
+  } else {
+    Write-Warn3 "auditoria profunda con desfases (se continua; usa -EstrictoDocumentacion para abortar)"
+    $script:Avisos++
   }
 }
 

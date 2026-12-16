@@ -54,6 +54,7 @@ Anotar ('directorio: ' + $dir)
 $ultimoChequeoEv = (Get-Date).AddMinutes(-5)
 $ultimaCopia     = (Get-Date).AddMinutes(-10)
 $genAnterior     = $null
+$pstateAnterior  = $null
 $caidaActiva     = $false
 $hastaRapido     = $null
 
@@ -74,6 +75,18 @@ while ($true) {
         $p = @(($raw -split ',') | ForEach-Object { $_.Trim() })
         $gen = $p[1]
 
+        # Despertar: se estaba en reposo (P8) y deja de estarlo -> foto de quien la despierta.
+        # Se llama en linea (~4 s de contadores): la foto sale pegada al despertar y solo
+        # cuesta tiempo en las transiciones, no en cada muestra.
+        $pst = $p[0]
+        if ($pstateAnterior -eq 'P8' -and $pst -ne 'P8') {
+            try {
+                $foto = Join-Path $PSScriptRoot 'hermes-vigia-gpu-despertar.ps1'
+                if (Test-Path $foto) { & $foto -Trans $pst -Hora $hora.Substring(11) }
+            } catch { }
+        }
+        $pstateAnterior = $pst
+
         if ($caidaActiva) {
             Anotar ('GPU DE VUELTA  (gen ' + $gen + ', ' + $p[4] + ' W)')
             $caidaActiva = $false
@@ -93,6 +106,7 @@ while ($true) {
         if (-not $caidaActiva) {
             Anotar '=== GPU NO RESPONDE (nvidia-smi ha fallado) ==='
             $caidaActiva = $true
+            $pstateAnterior = $null
             $hastaRapido = (Get-Date).AddSeconds(60)
             try {
                 $dev = Get-PnpDevice -Class Display -ErrorAction SilentlyContinue |

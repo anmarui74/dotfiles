@@ -1,9 +1,9 @@
-# 📚 Documentación de Configuración de OpenCode (Windows)
+﻿# 📚 Documentación de Configuración de OpenCode (Windows)
 Guía completa del sistema de voz, modelos y herramientas en Windows.
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Índice de documentación | 24/09/2026 · rev. 22/11/2026 | Antonio |
+| ✅ Índice de documentación | 24/09/2026 · rev. 16/12/2026 | Antonio |
 
 > 📁 Índice de todos los manuales de configuración de OpenCode **en Windows** (`D:\Linux\Config\opencode-win\documentacion\`). Manuales del lado Linux: `D:\Linux\Config\opencode\documentacion\`.
 
@@ -45,7 +45,7 @@ Guía completa del sistema de voz, modelos y herramientas en Windows.
 | [README-hardware.md](README-hardware.md) | 🖥️ Comandos rápidos de consulta de hardware (PowerShell) |
 | [notas-opencode-go.md](notas-opencode-go.md) | ☁️ Modelos de OpenCode Go alojados en China (opt-in) |
 | [seguimiento-issue-memory.md](seguimiento-issue-memory.md) | 🐛 Seguimiento del issue MCP memory (draft-07 vs 2020-12) |
-| [verificacion-configuracion.md](verificacion-configuracion.md) | ✅ Verificación de los manuales contra la configuración real (07/11/2026) |
+| [verificacion-configuracion.md](verificacion-configuracion.md) | ✅ Verificación de los manuales contra la configuración real (16/12/2026) |
 | [nota-para-windows-ajuste-contexto.md](nota-para-windows-ajuste-contexto.md) | 🧠 Ajuste de compactación y contexto (`compaction`, `tool_output`) |
 
 ---
@@ -67,7 +67,7 @@ Todos en **esquema V2** (`permissions`, `agents`, `providers`, `mcp`, `lsp`):
 | `ocv-cloud` | `opencode-cloud.json` | ❌ No carga |
 | `ocv-status` | — | Estado de componentes |
 
-> 🖥️ **App de escritorio V2** (2.5.0, aplicada el 09/12/2026): se instala desde `opencode.ai/download` (NSIS) en `%LOCALAPPDATA%\Programs\ai.opencode.desktop`. La V1 de `winget` fue desinstalada. El CLI V2 (`@opencode/cli`) está en **2.5.0**. Los LSP se lanzan con `npx -y` (Python vía `basedpyright`, TS, JSON, YAML, Bash) o con binario local (Go/Rust/C/C++/Markdown) y **no** aparecen en la barra lateral: corren en segundo plano.
+> 🖥️ **App de escritorio V2** (2.5.1, aplicada el 09/12/2026): se instala desde `opencode.ai/download` (NSIS) en `%LOCALAPPDATA%\Programs\ai.opencode.desktop`. La V1 de `winget` fue desinstalada. El CLI V2 (`@opencode/cli`) está en **2.5.1**. Los LSP se lanzan con `npx -y` (Python vía `basedpyright`, TS, JSON, YAML, Bash) o con binario local (Go/Rust/C/C++/Markdown) y **no** aparecen en la barra lateral: corren en segundo plano.
 
 ---
 
@@ -80,7 +80,7 @@ Flujo de **voz → texto → IA → respuesta** (STT/TTS **implementado en Windo
 | 1️⃣ | 🎤 **Tú (Antonio)** | Hablas o escribes · micrófono por defecto: **TONOR TD510 Air Mic** |
 | 2️⃣ | **STT** ✅ | `ffmpeg` (DirectShow) + **whisper.cpp build CUDA** (`voice\stt.ps1`) |
 | 3️⃣ | **TUI de OpenCode** | Teclado + atajos de voz |
-| 4️⃣ | **OpenCode** | Agentes: `cloud`/`build` **deepseek-v4.1-flash** + `local` Qwen 3.8 + `nvidia` Nemotron 3.5 Super VL 120B (`nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b`) + `multimodal` MiMo-V2.6-Flash (`opencode-go/mimo-v2.6-flash`) · 5 MCP |
+| 4️⃣ | **OpenCode** | Agentes: `cloud`/`build` **deepseek-v4.1-flash** + `local` Qwen 3.8 + `nvidia` Nemotron 3.5 Super VL 120B (`nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b`) + `multimodal` MiMo-V2.6-Flash (`opencode-go/mimo-v2.6-flash`) · 2 MCP |
 | 5️⃣ | **TTS** ✅ | **Kokoro v1.0 ONNX en GPU** con servidor persistente (4210) → `ffplay` (`voice\speak.ps1`, `voice\kokoro-server.py`) |
 
 ---
@@ -93,7 +93,7 @@ Flujo de **voz → texto → IA → respuesta** (STT/TTS **implementado en Windo
 | **Proxy OpenCode ↔ LM Studio** | `http://localhost:4001` | `lmstudio-proxy.py` — intermediario con métricas (tokens/s) |
 | **Servidor TTS (Kokoro)** | `http://127.0.0.1:4210` | `kokoro-server.py` — TTS persistente (modelo cargado en GPU) |
 | **OpenCode Go (cloud)** | `https://opencode.ai` | Agentes `cloud` + `build`: `deepseek-v4.1-flash` |
-| **NVIDIA NIM (cloud)** | `https://integrate.api.nvidia.com/v1` | Agente `nvidia`: Nemotron 3.5 Super VL 120B (whitelist de 8 modelos) |
+| **NVIDIA NIM (cloud)** | `https://integrate.api.nvidia.com/v1` | Agente `nvidia`: Nemotron 3.5 Super VL 120B (whitelist de 9 modelos) |
 | **Ollama** _(en desuso)_ | `http://localhost:11434` | Solo Linux; en Windows se instalaría con `winget install Ollama.Ollama` |
 
 **Secuencia de arranque (`ocv`):**
@@ -158,7 +158,7 @@ powershell -ExecutionPolicy Bypass -File "D:\Linux\Config\opencode-win\instalar-
 
 ## Notas importantes
 
-> 🕐 **Timeline:** la TUI solo muestra las últimas ~6 peticiones (PR #26861 sin mergear). `timeline-completo.ps1` lee todas desde `opencode.db` (SQLite vía Python). 💾 **Backup:** `backup-completo.ps1` orquesta el backup completo (setup · manuales · sync · hash · Obsidian · auditoría) y delega el copiado en `backup-opencode.ps1`, que guarda el grafo de memoria (`memory.jsonl`) con fecha, sincroniza la config activa con `D:\Linux\Config\opencode-win\`, vuelca una copia saneada (sin claves) a `D:\Linux\Documentos\dotfiles\opencode-win` y publica un espejo en `F:` (`F:\@home\antonio\Config\opencode-win`). 🗂️ **Obsidian:** `sync-obsidian.ps1` espeja estos manuales al vault (`…\MEGA\Obsidian\Obsidian\armarui74\OpenCode-win\`), con la misma estructura que en Linux. 🔊 **TTS:** el servidor Kokoro persistente (puerto 4210) reduce la locución de ~2,1 s a ~0,5-1,5 s. Se arranca solo al locutar o al abrir `ocv`/`ocv-local`/`ocv-cloud`. Se para con `tts-server stop` (libera VRAM). 🎙️ **Micrófono:** el predeterminado es el **TONOR TD510 Air Mic** (configurado con el módulo `AudioDeviceCmdlets`, `Set-AudioDevice`).
+> 🕐 **Timeline:** la TUI solo muestra las últimas ~6 peticiones (PR #26861 sin mergear). `timeline-completo.ps1` lee todas desde `opencode.db` (SQLite vía Python). 💾 **Backup:** `backup-completo.ps1` orquesta el backup completo (setup · manuales · sync · hash · Obsidian · auditoría) y delega el copiado en `backup-opencode.ps1`, que guarda el grafo de memoria (`memory.jsonl`) con fecha, sincroniza la config activa con `D:\Linux\Config\opencode-win\`, vuelca una copia saneada (sin claves) a `D:\Linux\Documentos\dotfiles\opencode-win` y publica un espejo en `F:` (`F:\@home\antonio\Config\opencode-win`). 🗂️ **Obsidian:** `sync-obsidian.ps1` espeja estos manuales al vault (`…\MEGA\Obsidian\armarui74\OpenCode-win\`), con la misma estructura que en Linux. 🔊 **TTS:** el servidor Kokoro persistente (puerto 4210) reduce la locución de ~2,1 s a ~0,5-1,5 s. Se arranca solo al locutar o al abrir `ocv`/`ocv-local`/`ocv-cloud`. Se para con `tts-server stop` (libera VRAM). 🎙️ **Micrófono:** el predeterminado es el **TONOR TD510 Air Mic** (configurado con el módulo `AudioDeviceCmdlets`, `Set-AudioDevice`).
 
 ---
 

@@ -3,7 +3,7 @@ Modelo MoE de 125B (6B activos): **Strata** en `127.0.0.1:8090` (principal) y ll
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo (Strata principal · llama.cpp respaldo) | 24/10/2026 · rev. 09/12/2026 | Antonio |
+| ✅ Activo (Strata principal · llama.cpp respaldo) | 24/10/2026 · rev. 16/12/2026 | Antonio |
 
 > Servidor propio (no LM Studio) para el modelo abierto más grande que cabe en este equipo:
 > 3 shards `UD-IQ3_XXS` (82 GB) + `mmproj` de visión, repartidos entre VRAM, RAM y NVMe.
@@ -374,8 +374,8 @@ reparte el MoE entre VRAM, RAM y SSD y mantiene una **caché dinámica de expert
 
 | Dato | Valor |
 |---|---|
-| Versión | `strata 0.2.15` · control `0.1.61` · motor `0.1.60` (actualizado 17/11/2026) |
-| Modelo | `qwen3.8-flash-next-iq3_xxs` — IQ3_XXS de ISTA-DASLab (76 GB) |
+| Versión | `strata 0.2.32` · control `0.1.82` · motor `0.1.81` (16/12/2026; antes 0.2.15 / 0.1.61 / 0.1.60) |
+| Modelos | **dos instalados** (16/12/2026): `qwen4-35b-a3b-compact` (Qwen4-35B-A3B Compact, preset `compact-128k`) y `qwen3.8-flash-next-iq3_xxs` (IQ3_XXS de ISTA-DASLab, 76 GB, preset `iq3xxs-128k`). Solo uno cargado a la vez; ver «Dos modelos en Strata» |
 | Contexto | **128K** (131 072) · visión **on** (reader CPU) · KV `int8` con *streaming*: 32 768 celdas en VRAM + 1,55 GiB en RAM fijada |
 | API | OpenAI y Anthropic en `http://127.0.0.1:8090` (`/v1`) |
 | Instalación | `~/.local/share/strata` (sin root, SHA-256 + feed firmado) |
@@ -413,7 +413,38 @@ curl -s http://127.0.0.1:8090/health   # comprobación
 hermes -m strata "…"            # o dentro de la sesión: /model strata
 ```
 
-### 🧠 VRAM reservada: `--vram-reserve-mib 832` (17/11/2026)
+### 🔀 Dos modelos en Strata: `compact-128k` e `iq3xxs-128k` (16/12/2026)
+
+Strata tiene **dos modelos instalados** en `~/.local/share/strata/Strata-data/models/`; solo cabe **uno a la vez** en la RTX 4070 Ti SUPER (16 376 MiB). Se cambia con el script `~/.local/bin/strata-switch`:
+
+```bash
+strata-switch status    # qué modelo hay en :8090
+strata-switch compact   # detiene el actual y carga qwen4-35b-a3b-compact
+strata-switch iq3xxs    # detiene el actual y carga qwen3.8-flash-next-iq3_xxs
+```
+
+Por dentro: `strata launch --stop --preset <preset>` del actual y `strata launch --preset <preset> --no-tui --yes` del nuevo; espera hasta 1200 s a que `/v1/models` diga `loaded`. **En caliente tarda ~15 s** (en frío, ~946 s). El servicio `strata.service` apunta a `iq3xxs-128k`.
+
+| | `qwen4-35b-a3b-compact` | `qwen3.8-flash-next-iq3_xxs` |
+|---|---|---|
+| Preset | `compact-128k` | `iq3xxs-128k` |
+| Contexto / salida en OpenCode | 131 072 / 32 768 | 131 072 / 32 768 |
+| Paralelismo | 3 slots | 1 slot (DFlash2) |
+| Decode medido (16/12/2026) | 128-166 tok/s | 73-107 tok/s |
+| Prefill | reusa 70-75k de caché en 0-0,5 s | 1 790 tok/s frescos |
+| Razonamiento | moderado | alto (354-432 tok por respuesta; con `max_tokens: 900` se queda sin texto) |
+| VRAM / RAM | ~15 360 MiB / 16,9 GB RSS | 15 866 MiB / 54 GiB usados |
+
+⚠️ **Strata responde con el modelo cargado aunque se pida el otro id** (HTTP 200, campo `model` = el cargado). Tras cambiar, mirar `strata-switch status` y elegir el modelo en `/models` de la TUI; si no, la sesión usa en silencio el cargado.
+
+- `opencode.json`: provider `strata` con los **dos** modelos (`limit.output: 32768`, antes 8192; el motor reporta 131 064 y se comprobó que no limita a 8192) y agentes `strata` (→ `strata/qwen4-35b-a3b-compact`) y `flashnext` (llama.cpp) con descripción. El servicio compartido siempre usa la base.
+- `opencode-local.json`: `default_agent: strata`, `model` y `agents.title.model` = `strata/qwen4-35b-a3b-compact` (15/12/2026 23:38).
+- Hermes Linux (`~/.hermes/config.yaml`): alias `strata` y `providers.strata` apuntan a `qwen3.8-flash-next-iq3_xxs`, y hay alias `strata-compact` → `qwen4-35b-a3b-compact` (`base_url` `:8090`, `api_key: local`). Con el modelo cargado distinto del pedido, Hermes funciona pero responde con el cargado (misma trampa).
+- `cli.json`: el plugin de voz (`opencode-voice-modified`) usa `endpoint: http://127.0.0.1:8090/v1` y `model: qwen4-35b-a3b-compact` con `enable_thinking: false`.
+- `strata presets list` sale vacío (son presets de tuning); los de lanzamiento se ven con `strata launch --list-presets`. `strata drafting plan` dice que el drafter DFlash2 ya está descargado.
+- Estado el 16/12/2026: Strata **apagado** a petición de Antonio (puerto 8090 cerrado, VRAM libre); se arranca con `strata-switch compact|iq3xxs`.
+
+### 🧠 VRAM reservada: `--vram-reserve-mib 960` (17/11/2026; antes 832)
 
 Con el modelo cargado (15,6 de 16 GB) el motor se quedaba con **441 MiB libres** y avisaba:
 
@@ -430,7 +461,7 @@ Se edita el campo `extra` del preset:
 
 ```json
 // ~/.config/strata/launch-presets/iq3xxs-128k.json
-"extra": { "--vram-reserve-mib": "832" }
+"extra": { "--vram-reserve-mib": "960" }
 ```
 
 `extra` es la tabla «Advanced» del lanzador (`--set clave=valor`): las claves que empiezan
@@ -440,8 +471,9 @@ por `--` van como flags del motor y el resto como variables de entorno.
 |---|---|
 | 441 MiB libres + WARNING `#2065` | **573 MiB libres**, sin aviso |
 
-Verificado el 17/11/2026 tras reiniciar: el proceso del motor lleva `--vram-reserve-mib 832`
-y una petición real responde `OK`. Si algún día se sube `--max-context` a 128k, habrá que
+Verificado el 17/11/2026 tras reiniciar con `832`: el proceso del motor lo llevaba y una
+petición real respondía `OK` (573 MiB libres). El preset vivo el 16/12/2026 tiene
+`--vram-reserve-mib 960`. Si algún día se sube `--max-context` a 128k, habrá que
 bajar la reserva o el contexto (la VRAM no da para ambos).
 
 

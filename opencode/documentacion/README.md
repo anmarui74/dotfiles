@@ -3,12 +3,12 @@ Guía completa del sistema de voz, modelos y herramientas.
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Índice de documentación | 26/07/2026 · rev. 09/12/2026 | Antonio |
+| ✅ Índice de documentación | 26/07/2026 · rev. 13/12/2026 | Antonio |
 
 > 📁 Índice de todos los manuales de configuración de OpenCode
 > (`~/.config/opencode/documentacion/`).
 >
-> 📌 Versiones instaladas (09/12/2026): `opencode 2.4.6-2.1` (pacman, 09/12/2026) · `strata 0.2.15` (control `0.1.61`, motor `0.1.60`).
+> 📌 Versiones instaladas (16/12/2026): `opencode 2.5.1-1.1` (pacman, 13/12/2026) · `opencode-desktop-bin 2.5.1-1` · `strata 0.2.32` (control `0.1.82`, motor `0.1.81`).
 
 ---
 
@@ -42,7 +42,7 @@ Guía completa del sistema de voz, modelos y herramientas.
 | 10 | [OnlyOffice IA con OpenCode Go](10-onlyoffice-ia-opencode-go.md) | 🤖 Proxy 4002 · `x-opencode-session` · plugin IA de ONLYOFFICE |
 | 11 | [Qwen3.8-Flash-Next local (Strata + llama.cpp)](11-qwen-flash-next-local.md) | 🚀 MoE 125B/A6B · **Strata en `:8090`** (principal) · llama.cpp en `:1919` (respaldo) · visión |
 | 12 | [Historial de migración a V2 y decisiones retiradas](12-historial-migracion-v2.md) | 🕓 Cronología V1→V2 · vigilantes retirados · decisión de skills (50 → 4) |
-| 13 | [Acceso desde el móvil y servicios de arranque](13-acceso-movil-servicios.md) | 📱 `opencode pair` · web en `:49374` · ufw · unidades systemd de arranque (serve, proxy, modelo, watchdog) |
+| 13 | [Acceso desde el móvil y servicios de arranque](13-acceso-movil-servicios.md) | 📱 `opencode pair` · web en `:49374` · ufw · unidades systemd de arranque (serve, proxy) y timers de mantenimiento |
 | 15 | [Backup completo y verificación de manuales](15-backup-completo-y-verificacion-manuales.md) | 🗄️ `backup-completo.sh` · `check-documentacion.py` · hash activo/respaldo · cobertura del instalador |
 
 ### Notas y hardware
@@ -69,7 +69,7 @@ Flujo de **voz → texto → IA → respuesta**:
 | 1️⃣ | 🎤 **Tú (Antonio)** | Hablas o escribes |
 | 2️⃣ | **STT** — `sox` + `whisper-cpp` | Audio capturado y transcrito en **GPU** |
 | 3️⃣ | **TUI de OpenCode** | Teclado + comandos `/stt-*` |
-| 4️⃣ | **OpenCode** | Agentes: `cloud`/`build`/`plan` **deepseek-v4.1-flash** + `local` Qwen 3.8-9B + `nvidia` Nemotron 3.5 Super VL 120B + `multimodal` MiMo V2.6 Flash + `strata`/`flashnext` (motor local grande) · 5 MCP · 5 skills activas |
+| 4️⃣ | **OpenCode** | Agentes: `cloud`/`build`/`plan` **deepseek-v4.1-flash** + `local` Qwen 3.8-9B + `nvidia` Nemotron 3.5 Super VL 120B + `multimodal` MiMo V2.6 Flash + `strata`/`flashnext` (motor local grande) · 5 MCP (2 desactivados) · 8 skills activas (5 de usuario + 3 integradas) |
 | 5️⃣ | **TTS** — `Kokoro GPU` → `paplay` + **Pantalla** | 🔊 Audio por voz · 📄 Texto en pantalla |
 
 ---
@@ -78,7 +78,7 @@ Flujo de **voz → texto → IA → respuesta**:
 
 | Servicio | Endpoint | Uso |
 |----------|----------|-----|
-| **Strata** 🏆 | `http://127.0.0.1:8090` | Motor principal: `qwen3.8-flash-next-iq3_xxs` (131 072 = 128K, visión). Solo lo arranca `ocv-local` o `STRATA=1 ocv`; `ocv`/`opencode` no lo tocan |
+| **Strata** 🏆 | `http://127.0.0.1:8090` | Motor principal con dos modelos de 131 072 = 128K y visión: `qwen4-35b-a3b-compact` (Qwen4, preset `compact-128k`) y `qwen3.8-flash-next-iq3_xxs` (Qwen3.8, preset `iq3xxs-128k`); solo uno cargado a la vez, cambio con `strata-switch compact|iq3xxs|status`. Solo lo arranca `ocv-local`, `STRATA=1 ocv` o `strata-switch`; `ocv`/`opencode` no lo tocan |
 | **LM Studio** | `http://localhost:1234` | Modelo local `qwen3.8-9b` (80K contexto) — solo con `LMSTUDIO=1 ocv` |
 | **Proxy OpenCode ↔ LM Studio** | `http://localhost:4001` | Intermediario con métricas (tokens/s) |
 | **llama.cpp (Qwen-Flash-Next)** | `http://127.0.0.1:1919` | Respaldo del motor grande (`qwen-flash-next.service`, manual) |
@@ -206,16 +206,15 @@ set -a; source ~/.config/opencode/.env; set +a
 > cerró sin mergear el 10/10/2026). `timeline-completo` lee todas desde `opencode.db`.
 > (El vigilante `check-timeline-fix.timer` se retiró el 12/10/2026.)
 >
-> 💾 **Backup:** el comando único es `backup-completo.sh` (refresco de datos → setup →
-> manuales → sync + Obsidian → hash → auditoría de seguridad → tarball → dotfiles).
-> El automático (`opencode-sync.timer`, cada 30 min) ejecuta `backup-opencode.sh`
-> (tarball y copia en dotfiles), que verifica el setup (`check-setup-completo.sh`)
-> antes de generar el tarball.
+> 💾 **Backup:** el comando único es `backup-completo.sh` (refresco de datos → re-embebido de
+> heredocs → setup → manuales → sync + Obsidian → hash → auditoría → tarball → dotfiles).
+> El automático (`opencode-sync.timer`, cada 30 min) ejecuta `backup-opencode.sh --simple`
+> (sync + tarball + copia en dotfiles) **sin verificar ni re-embeder**, para no bloquearse
+> mientras editas la configuración; la verificación y el re-embebido son del `backup-completo.sh`.
 >
-> ⚠️ **Si `opencode-sync.service` sale `failed`, el backup NO se está generando.** La causa
-> habitual es que un archivo activo no coincide con su heredoc en
-> `setup-opencode-completo.sh` (`AGENTS.md`, scripts…). Motivo exacto en
-> `data/setup-check.log` y `data/sync.log`; comprobación manual: `bash ~/.config/opencode/sync-opencode.sh`.
+> ⚠️ **Si `opencode-sync.service` sale `failed`, el backup NO se está generando.** Revisa
+> `data/sync.log`; el diagnóstico completo (heredocs y manuales) se hace con
+> `bash ~/.config/opencode/backup-completo.sh`.
 
 ---
 

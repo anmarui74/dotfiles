@@ -6,7 +6,26 @@
 #   - Actualiza backup-opencode.sh y bootstrap-ocv.sh
 #   - restore.sh va dentro del tarball (lo genera este script)
 
+# Uso: bash backup-opencode.sh            (backup manual CON verificación del setup)
+#      bash backup-opencode.sh --simple   (backup simple SIN verificación: lo usa el
+#                                          sync automático cada 30 min y backup-completo,
+#                                          que ya verifican antes)
+#      bash backup-opencode.sh --help
+
 set -euo pipefail
+
+MODO_SIMPLE=0
+for a in "$@"; do
+    case "$a" in
+        --simple) MODO_SIMPLE=1 ;;
+        -h|--help)
+            sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'
+            exit 0 ;;
+        *)
+            echo "❌ Opción desconocida: $a (usa --help)" >&2
+            exit 1 ;;
+    esac
+done
 
 CONFIG_ACTIVO="/home/antonio/.config/opencode"
 CONFIG_BACKUP="/home/antonio/Config/opencode"
@@ -18,11 +37,14 @@ BACKUP_ROOT="${BACKUP_DIR}/${BACKUP_NAME}"
 
 echo "=== Backup OpenCode - $(date '+%d/%m/%Y %H:%M') ==="
 
-# ─── 0. VERIFICACIÓN OBLIGATORIA DEL SETUP (AGENTS.md) ───
-# El setup-opencode-completo.sh debe estar CORRECTO y COMPLETO antes
-# de generar el backup. Si la verificación falla, se ABORTA.
-echo "🔍 Verificando setup-opencode-completo.sh (check-setup-completo.sh)..."
-if [ -f "$HOME/.config/opencode/check-setup-completo.sh" ]; then
+# ─── 0. Verificación del setup ───
+# El backup manual directo verifica antes de empaquetar. El automático (cada 30 min)
+# y backup-completo pasan --simple porque YA han verificado (o porque el objetivo es
+# no perder datos aunque el setup esté a medio editar; el completo lo pondrá al día).
+if [ "$MODO_SIMPLE" = 1 ]; then
+    echo "⏭️  Backup simple: verificación del setup omitida (la hace backup-completo.sh)"
+elif [ -f "$HOME/.config/opencode/check-setup-completo.sh" ]; then
+    echo "🔍 Verificando setup-opencode-completo.sh (check-setup-completo.sh)..."
     if bash "$HOME/.config/opencode/check-setup-completo.sh"; then
         echo "✅ Setup verificado correctamente. Continuando backup..."
     else
@@ -31,6 +53,7 @@ if [ -f "$HOME/.config/opencode/check-setup-completo.sh" ]; then
         echo "   El setup-opencode-completo.sh no está correcto/completo."
         echo "   Corrige el setup ANTES de hacer el backup (ver AGENTS.md)."
         echo "   El backup se ABORTA para no guardar un setup defectuoso."
+        echo "   Para un backup simple sin verificación: --simple"
         exit 1
     fi
 else

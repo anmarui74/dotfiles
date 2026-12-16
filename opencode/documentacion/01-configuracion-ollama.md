@@ -8,7 +8,7 @@ Referencia histórica del antiguo proveedor Ollama + LiteLLM — **EN DESUSO**.
 > ⚠️ **EN DESUSO.** Antonio migró de Ollama a **LM Studio** (ver `02-configuracion-lmstudio.md`).
 > Este manual se conserva solo como referencia histórica: no describe la configuración activa.
 > Los ficheros que describe (`ollama-proxy.py` y `litellm-config.yaml`) **ya no existen** en
-> `~/.config/opencode/`; se eliminaron al retirar el provider. El puerto 11434 y los modelos `llama3.1`, `gemma4`, `deepseek-r1` y `qwen3.5` **ya no se usan desde OpenCode** (este usa LM Studio). ⚠️ Ollama **sigue instalado** pero su servicio (`ollama.service`) está **parado y deshabilitado** desde el **11/10/2026**, así que el puerto 11434 ya no escucha.
+> `~/.config/opencode/`; se eliminaron al retirar el provider. El puerto 11434 y los modelos `llama3.1`, `gemma4`, `deepseek-r1` y `qwen3.5` **ya no se usan desde OpenCode** (ahora el modelo por defecto es `opencode-go/deepseek-v4.1-flash` en la nube y Strata en `:8090` en local). ⚠️ Ollama **sigue instalado** pero su servicio (`ollama.service`) está **parado y deshabilitado** desde el **11/10/2026**, así que el puerto 11434 ya no escucha; en `~/.ollama/` solo quedan config/caché/claves, **no hay modelos descargados** (16/12/2026).
 
 ---
 
@@ -27,7 +27,7 @@ Referencia histórica del antiguo proveedor Ollama + LiteLLM — **EN DESUSO**.
 
 ## Descripción general
 
-Ollama es el **servidor de inferencia local** que se usó inicialmente antes de migrar a LM Studio. Actualmente **no está activo como provider principal** en OpenCode y su servicio está **parado y deshabilitado** (11/10/2026); los modelos siguen **instalados en disco**, pero para usarlos habría que volver a arrancar Ollama.
+Ollama es el **servidor de inferencia local** que se usó inicialmente antes de migrar a LM Studio. Actualmente **no está activo como provider** en OpenCode y su servicio está **parado y deshabilitado** (11/10/2026); **ya no quedan modelos descargados** en disco (comprobado el 16/12/2026), así que para usarlo habría que arrancar Ollama y volver a descargarlos.
 
 El proxy de Ollama (`ollama-proxy.py`) estaba diseñado para **sortear el bug #34892** del SDK `@ai-sdk/openai-compatible`, que serializa `function.name` como `undefined` en las tool calls.
 
@@ -137,7 +137,7 @@ model_list:
 
 ## Modelos disponibles en Ollama
 
-Modelos instalados localmente (vía `ollama list`):
+Modelos que estaban instalados cuando Ollama se usaba (vía `ollama list`; **el 16/12/2026 ya no quedan en disco**):
 
 | Modelo | Tamaño | Propósito |
 |--------|--------|-----------|
@@ -206,4 +206,4 @@ nvidia-smi
 
 ---
 
-> **Nota:** Actualmente el provider activo es **LM Studio** (puerto 1234 + proxy 4001). La configuración de Ollama se mantiene como respaldo histórico.
+> **Nota:** Actualmente el modelo por defecto es **`opencode-go/deepseek-v4.1-flash`** (nube); en el perfil local el motor es **Strata** (`:8090`) y **LM Studio** (`:1234` + proxy `4001`) solo se levanta bajo petición (`LMSTUDIO=1 ocv` o `start-lmstudio.sh`). La configuración de Ollama se mantiene como respaldo histórico.

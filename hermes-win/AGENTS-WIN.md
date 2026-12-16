@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario | 🖥️ Equipo |
 |-----------|----------|------------|-----------|
-| ✅ activo · rev. 08/11/2026 | 29/09/2026 | Antonio | PC-ANTONIO (Windows 11) |
+| ✅ activo · rev. 14/12/2026 | 29/09/2026 | Antonio | PC-ANTONIO (Windows 11) |
 
 > Réplica en Windows del esquema de `~/Config/hermes/` de Linux: respaldo canónico, ZIP con `restore-win.cmd` dentro, credenciales con permisos restringidos, retención de 30 días y copia saneada (sin claves) en dotfiles. Origen: `D:\HermesSync\PARA-WINDOWS-backup.md`. ⚠️ En Windows hay **dos paquetes de respaldo activos**; ver «Respaldo rápido» al final del apartado Procedimientos para no confundirlos.
 
@@ -47,6 +47,7 @@ D:\Linux\Config\Hermes-Win\
 ├── instalar-desde-cero.ps1  # instalación completa en un equipo recién instalado (8 pasos)
 ├── registrar-tareas.ps1     # registra las tareas programadas y los lanzadores del Inicio
 ├── hermes-auditoria-manual.ps1  # auditoría del manual contra la configuración viva
+├── verificar-voz-teclas.ps1   # tras cada update: Ctrl+C, Ctrl+Q y que un corte no repita el audio
 ├── vigilar-gpu.ps1          # vigía de GPU: registro de temperatura/potencia (§7)
 ├── commit-parche.txt        # commit de referencia del parche Ctrl+Q
 ├── hook-backup-hermes.sh    # copia del hook on_session_end (agent-hooks\backup-hermes.sh)
@@ -122,10 +123,20 @@ Encadena en una sola pasada todo lo que se hacía a mano y sale con código 0/1 
 
 1. **Backup**: llama a `backup-hermes.ps1` (puerta → `sesion-hermes\` → `documentos\` → ZIP → retención → copia saneada → réplica en `F:` → copia publicada). Si el backup falla, no sigue.
 2. **Verificación del paquete**: ZIP de **hoy**, tamaño, `state.db`/`sessions\`/`executions.db` ausentes, credenciales presentes en el ZIP, `config.yaml` del ZIP con el **mismo sha256** que el activo, copia saneada sin ficheros de credenciales **ni patrones de clave**, réplica en la home de Linux, tarea `HermesBackup-Diario` registrada y ficheros de `hermes-win` pendientes de commit (solo avisa: el commit lo hace Antonio).
-3. **Espejo en Obsidian**: notas de la carpeta `Hermes-win` del vault al día (escritas en LF, UTF-8 sin BOM y con línea en blanco inicial), índice `💻 README.md` enlazando las tres notas y sin enlaces rotos, todo el markdown en LF, y comprobación de que `SOUL.md` dice lo mismo que `💻 Identidad de Hermes — SOUL.md`.
-4. **Auditoría**: `hermes-auditoria-manual.ps1` (contraste de este manual y del inventario con la configuración viva).
+3. **Auditoría previa sin espejo**: `hermes-auditoria-manual.ps1 -SinEspejo` — contrasta este manual y el inventario con el sistema vivo **antes** de publicar nada en el vault. Si sale en rojo, el paso 4 **no se ejecuta**: un manual sin validar no llega al espejo, y un manual corregido no muere en el deadlock de «nota del vault desfasada» (mismo orden que Linux: auditar → espejar → auditar).
+4. **Espejo en Obsidian**: notas de la carpeta `Hermes-win` del vault al día (escritas en LF, UTF-8 sin BOM y con línea en blanco inicial), índice `💻 README.md` enlazando las tres notas y sin enlaces rotos, todo el markdown en LF, y comprobación de que `SOUL.md` dice lo mismo que `💻 Identidad de Hermes — SOUL.md`.
+5. **Auditoría final**: `hermes-auditoria-manual.ps1` ya con el espejo refrescado: contrasta este manual, el inventario y las notas del vault con la configuración viva (con `-SinEspejo` se omite esa comprobación del vault en las dos pasadas).
+6. **Lado Linux**: en solo lectura, el último tarball de Linux, su `sync.log` y el espejo de su vault.
 
-Opciones: `-Disco D` (fuerza la letra del disco compartido), `-SinEspejo`, `-SinAuditoria`, `-Json`. Hace falta que MEGA esté sincronizado para el paso 3; si no está, avisa y sigue con el resto.
+**Regla del backup completo (13/12/2026, a petición de Antonio): un backup no está hecho hasta que se ha comparado el contenido con el sistema vivo.** Las fases de arriba son mecánicas: si los markdown dicen cosas viejas, el espejo copia cosas viejas y todo «pasa». Antes de dar un backup por bueno:
+
+1. **Comparar valor por valor** lo volátil de `AGENTS-WIN.md` y `SISTEMA-WINDOWS.md` con lo que hay: versión y commit (`hermes --version` y `git describe --tags`), historial de updates, commit de `commit-parche.txt`, Python y Node, alias de modelo, plugins, skills propias, cron (nombres exactos, activos y deshabilitados), memorias y fecha de captura del inventario.
+2. **Corregir en el canónico** (`D:\Linux\Config\Hermes-Win\`), nunca en la nota del vault: el espejo es derivado.
+3. **Relanzar el completo** para propagar a `documentos\`, `sesion-hermes\`, réplica `F:`, copia publicada y notas de Obsidian, y generar el ZIP posterior a la edición.
+
+Desde el 13/12/2026 la propia auditoría lo vigila: la sección 16 compara versión y commit de `hermes --version`, HEAD y etiqueta del repo, Node, Python del instalador y tamaño de las memorias con lo que dicen los documentos, y falla si el manual no cita la versión instalada. Desde el 14/12/2026 esas comprobaciones se hacen con `Literal` (token completo, no subcadena) y la auditoría corre **antes** del espejo (paso 3), así que un desfase detiene el espejo. Aun así, el número de comprobaciones no cubre la redacción: si un párrafo describe una versión vieja sin citar la nueva, hay que leerlo.
+
+Opciones: `-Disco D` (fuerza la letra del disco compartido), `-SinEspejo`, `-SinAuditoria`, `-Json`. Hace falta que MEGA esté sincronizado para el paso 4; si no está, avisa y sigue con el resto.
 
 ### Sincronización + backup (lo que corre la tarea programada)
 ```powershell
@@ -159,7 +170,7 @@ Hace los 8 pasos: comprueba el sistema → instala Hermes con el instalador ofic
 
 Detalles que importan:
 
-- **El parche Ctrl+Q solo aplica en el commit con el que se hizo.** El repo se clona en HEAD; si el upstream ha movido esos ficheros, el script lo detecta, reintenta fijando el commit que hay en `commit-parche.txt` (hoy `ae2a81ccc0`) y vuelve a aplicar. Si ni así aplica, hay que portar el parche. Verificado el 03/10/2026: el parche describe exactamente el árbol tanto en `94f3f170d` como en `bd0affe5e` (esas zonas no cambiaron en los 1516 commits), así que el mismo parche sirve para ambos.
+- **El parche Ctrl+Q solo aplica en el commit con el que se hizo.** El repo se clona en HEAD; si el upstream ha movido esos ficheros, el script lo detecta, reintenta fijando el commit que hay en `commit-parche.txt` (hoy `3158e0779a`) y vuelve a aplicar. Si ni así aplica, hay que portar el parche. Verificado el 03/10/2026: el parche describe exactamente el árbol tanto en `94f3f170d` como en `bd0affe5e` (esas zonas no cambiaron en los 1516 commits), así que el mismo parche sirve para ambos.
 - `-Commit <sha>` fuerza el commit de instalación; `-Zip`, `-Disco`, `-HermesHome`, `-InstallDir` permiten apuntar a otro sitio (pruebas aisladas). `-Sin*Ajustes|LMStudio|Tareas|Hermes`, `-DescargarModelo` (hace `lms get` de lo que falte) y `-SoloVerificar` para auditar sin tocar nada.
 - El instalador oficial **añade `<HERMES_HOME>\bin` al PATH del usuario**: hay que abrir una terminal nueva para tener el comando `hermes`.
 - Si un alias `local-*` apunta a un modelo que no está descargado en LM Studio, el script lo dice con el comando exacto (`lms get <modelo>`); no lo descarga solo salvo que se pase `-DescargarModelo`.
@@ -192,8 +203,15 @@ Historial de updates en este equipo:
 | 10/10/2026 | v0.21.5+7252 → v0.21.6+521 | 2449 | f86276d2eb |
 | 16/11/2026 | v0.22.4+5140 → v0.23.1 | 2604 | 3b42157858 |
 | 28/11/2026 | v0.23.1 → v0.23.5 | 12249 | a428f5344f |
+| 11/12/2026 | v0.23.5 → v1.0.2 | 1602 | 750c82d8c6 |
+| 13/12/2026 | v1.0.2 → v1.0.3 | 1687 | 0d1146454c |
+| 15/12/2026 | v1.0.3 → v1.0.4 | 481 | 3158e0779a |
 
-> **Estado del 30/11/2026**: versión instalada **`v0.23.5`** (`stable` @ `a428f5344f7`, 27/11/2026), `hermes update --check` dice **«Up to date with the latest release»** y el canal guardado es `stable`. Config **v54**, sin claves deprecadas, `auxiliary.vision` → `opencode-go/mimo-v2.6-flash`, telemetría en `false`. App de escritorio **reempaquetada** el 28/11/2026 a las 06:19 (sello `install-stamp.json` con `a428f5344f77`, `dirty: true` por el parche Ctrl+Q; `win-unpacked\Hermes.exe` del 06:20), así que CLI y escritorio van con el mismo commit. Sin actualizaciones pendientes: el último estable publicado es **v0.23.5** (28/11/2026, 03:20 UTC) y solo hay canarios posteriores; los tags `rc.1/rc.2-v0.23.6` **no** están publicados y `--channel rc` no existe (`Channel object not found: releases/channels/rc.json`). Plugins: el catálogo marca **`qqbot` con actualización** (`>=0.23.4`), pendiente de `hermes plugins update`.
+> **Estado del 15/12/2026**: versión instalada **`v1.0.4`** (`stable` @ `3158e0779a`, 14/12/2026), `hermes update --check` → «Up to date with the latest release», canal `stable`. Update lanzado por la app de escritorio el 15/12 entre las 16:56 y las 17:06 (con `--keep-stash`: dejó el árbol limpio y el parche en `stash@{0}`, `hermes-update-autostash-20261215-160021`, idéntico al canónico de 1.0.3). **Re-portado y verificado el 15/12 a las 17:15 y de nuevo a las 18:16**: 5 ficheros, 108 altas / 26 bajas, `git apply --reverse --check` rc 0, `py_compile` OK, `vitest` de voz 19/19 (2 ficheros), `verificar-voz-teclas.ps1` → **7/7 rc 0**, app reempaquetada a las 18:15 (bundle `main-AK3yR4c5.js`, que arrancó el build parando la app; relanzada). El parche vivo y `commit-parche.txt` adoptados al commit nuevo (sha256 `1309c4cc…`, el mismo que publicó Linux en `windows\parches\ctrl-q-3158e0779a.patch`; vivo anterior, que era el autostash `768cb3f3…`, guardado en `ctrl-q-corta-audio-autostash-20261215-1600.patch`). Re-porte: los 4 ficheros de código aplicaron limpios; `voice-playback.test.ts` había que adaptarlo a mano (contexto desplazado por los tests nuevos de talk-over y una segunda aserción: el test «a sentence that starts while a talk-over is pending starts muted» esperaba `false` tras `stopVoicePlayback()` y con la semántica del parche da `true`). **Segundo hueco, 15/12 18:14**: Antonio avisó de que la locución seguía repitiéndose; `playPrerendered()` (rung nuevo de 1.0.4 para los acks prerrenderizados de la conversación de voz) devolvía `false` cuando el stop lo cortaba, y `startSpeechText` devuelve tal cual lo que da `playPrerendered` → `releaseUnplayedSpokenReply` → relectura. Puesto a `true` con el mismo criterio, más un test (`a barge during a prerendered clip is a deliberate stop…`, 19/19). El gateway (pid de las 17:05) no se había reiniciado tras el primer parche y se reinició a las 18:16 para cargar `speech/voice/mode.py`.
+
+> **Estado del 13/12/2026 (histórico)**: versión instalada **`v1.0.3`** (`stable` @ `0d1146454c`, 12/12/2026), `hermes update --check` → «Up to date with the latest release», canal `stable`. El parche de voz y teclas está **aplicado y verificado**: 5 ficheros (`hermes_cli/cli_tui_mixin.py`, `speech/voice/mode.py`, `apps/desktop/src/lib/voice-playback.ts`, su `.test.ts` y `voice-direct-speech.ts`), 83 altas / 23 bajas, `verificar-voz-teclas.ps1` → 7/7 rc 0. App de escritorio reempaquetada a las 20:25 (bundle `main-CWHZNxUI.js`; sello `install-stamp.json` con `0d1146454c`, `dirty: true`). Parche vivo y `commit-parche.txt` adoptados al commit nuevo (sha256 `98c8eba3…`; el vivo anterior de 1.0.2 queda en el histórico de `parches\`).
+
+> **Estado del 30/11/2026 (histórico)**: versión instalada **`v0.23.5`** (`stable` @ `a428f5344f7`, 27/11/2026), `hermes update --check` dice **«Up to date with the latest release»** y el canal guardado es `stable`. Config **v54**, sin claves deprecadas, `auxiliary.vision` → `opencode-go/mimo-v2.6-flash`, telemetría en `false`. App de escritorio **reempaquetada** el 28/11/2026 a las 06:19 (sello `install-stamp.json` con `a428f5344f77`, `dirty: true` por el parche Ctrl+Q; `win-unpacked\Hermes.exe` del 06:20), así que CLI y escritorio van con el mismo commit. Sin actualizaciones pendientes: el último estable publicado es **v0.23.5** (28/11/2026, 03:20 UTC) y solo hay canarios posteriores; los tags `rc.1/rc.2-v0.23.6` **no** están publicados y `--channel rc` no existe (`Channel object not found: releases/channels/rc.json`). Plugins: el catálogo marca **`qqbot` con actualización** (`>=0.23.4`), pendiente de `hermes plugins update`.
 
 Flujo probado (03/10/2026, con el parche Ctrl+Q vivo):
 
@@ -211,7 +229,7 @@ Al terminar, comprobar que el parche Ctrl+Q sobrevivió (debe seguir describiend
 
 ```powershell
 git -C <repo> apply --reverse --check D:\HermesSync\windows\parches\ctrl-q-corta-audio.patch   # exit 0
-python -m py_compile hermes_cli/cli_tui_mixin.py tools/voice_mode.py                          # sin salida
+python -m py_compile hermes_cli/cli_tui_mixin.py speech/voice/mode.py                          # sin salida
 git -C <repo> diff > D:\HermesSync\windows\parches\ctrl-q-corta-audio.patch                   # regenerar (blobs nuevos)
 git -C <repo> rev-parse --short HEAD > D:\Linux\Config\Hermes-Win\commit-parche.txt           # commit de referencia
 ```
@@ -283,11 +301,11 @@ El ZIP pesa unos pocos MB: lleva configuración, datos y scripts, pero **no** la
 | Pieza | Dónde vive | Cómo se repone |
 |---|---|---|
 | **Python 3.14** ✅ | `C:\Python314\python.exe` | Lo usan los scripts de voz. `winget install Python.Python.3.14` |
-| Node (26.7.0) y Python del runtime | `%LOCALAPPDATA%\hermes\tools\` | Los baja el instalador de Hermes solo |
-| **git** ✅ | `C:\Program Files\Git` (2.53.0.windows.3) | `winget install Git.Git` — la terminal del agente es **git-bash (MSYS)**: sintaxis POSIX |
+| Node (26.12.1, junto a un `node-26.7.0` viejo que ya no usa) y Python del runtime (3.14.9) | `%LOCALAPPDATA%\hermes\tools\` | Los baja el instalador de Hermes solo. El Node del sistema es 24.22.3 (`C:\Program Files\nodejs`): la auditoría exige citados los dos (14/12/2026) |
+| **git** ✅ | `C:\Program Files\Git` (2.56.1.windows.1) | `winget install Git.Git` — la terminal del agente es **git-bash (MSYS)**: sintaxis POSIX |
 | **LM Studio** | modelos en `%USERPROFILE%\.lmstudio\models\` | `lms get qwen3.8-9b@q6_k` (hoy solo está ese; `local-qwen35` y `local-gemma` piden `lms get` aparte) |
 | **Stack de voz** | scripts en `%USERPROFILE%\.local\bin\`; binarios en `whisper.cpp*` y `ffmpeg\` | ✅ Los **scripts** (`hermes-kokoro-tts.py`, `hermes-whisper-stt.py`, `hermes-voz.py`, `hvoz`, `hvoz.cmd`) viajan en **`extras\bin\`** del esquema, al respaldo canónico (`sesion-hermes\extras\bin`), a dotfiles y a la copia publicada (`esquema-windows\extras\bin`). Los **binarios** y el **modelo** no (cientos de MB): reponerlos aparte — `whisper.cpp-cuda\Release\whisper-cli.exe` (con sus DLL de CUDA), `ffmpeg\bin\ffmpeg.exe` (9.0.1, gyan.dev) y el modelo en `%USERPROFILE%\.local\models\whisper\ggml-large-v3-turbo-q5_0.bin` (574 MB) |
-| **computer-use** | `cua-driver-0.21.0-win32-x64` | `hermes computer-use install --upgrade` (pide UAC) |
+| **computer-use** | `cua-driver-0.52.0-win32-x64` | `hermes computer-use install --upgrade` (pide UAC) |
 | VS Code, Obsidian, Perplexity, MEGAsync | `%LOCALAPPDATA%\Programs\` / accesos | `winget` o a mano |
 
 ✅ **Resuelto el 10/10/2026**: los scripts de voz se copiaron a `Hermes-Win\extras\bin\`, y de ahí viajan al respaldo canónico (`sesion-hermes\extras\bin`), a la copia saneada de dotfiles y a la copia publicada para Linux (`HermesSync\windows\esquema-windows\extras\bin`) (no al ZIP, que es la configuración de Hermes). Los **binarios** (`whisper.cpp`, `ffmpeg`) y el **modelo** siguen fuera a propósito: pesan cientos de MB y se reponen aparte (rutas y versiones en la tabla de arriba).
@@ -308,6 +326,16 @@ Las tres tareas y el hook, tal como están registrados en este equipo *(verifica
 | Hook `on_session_finalize` | **al cerrar la sesion** (app de escritorio, TUI o CLI) | `agent-hooks\dual-sync-publicar.sh` (publica el estado; `hooks.on_session_finalize`) | - |
 
 Cada una de esas ejecuciones refresca también la réplica en la home de Linux (F:) descrita arriba, así que lo que viaja al disco de Linux va dentro del mismo backup verificado.
+> **⚠️ El disparo de las 30 min y el arranque del equipo (12/12/2026)**: `HermesBackup-Win` se registra con
+> `schtasks` sin `/RU`, es decir `LogonType=InteractiveToken` («solo si el usuario está conectado»). Si un disparo
+> coincide con el arranque —el equipo arrancó a las 11:23 y la pasada se lanzó a las 11:27— el Programador puede
+> intentarlo antes de que exista token de sesión: la tarea **no llega a ejecutarse**, deja `2147946720`
+> (`0x80070520`, *no such logon session*) y esa pasada del backup se pierde. No es un fallo del script: en el log
+> no hay ni una línea de esa hora. Arreglo aplicado a la tarea viva y, en origen, a `registrar-tareas.ps1`, que
+> ahora fija `StartWhenAvailable = true` (relanza la pasada en cuanto la sesión vale), quita la restricción de
+> batería, limita la ejecución a 30 min y sigue siendo idempotente. Comprobado: `Start-ScheduledTask` → resultado
+> `0x0` y `hermes-auditoria-manual.ps1` sin avisos (126 comprobaciones).
+
 
 > **⚠️ Timeout del hook de publicación (corregido el 30/11/2026)**: `dual-sync-publicar.sh` moría en **cada turno** con `shell hook timed out after 120.15s` sin llegar a publicar (y con un segundo aviso, `Hook 'on_session_end' … timed out after 30s — skipping`). Causa: el atajo `-SoloSiCambia` recorría los siete vigilados con `Get-ChildItem -Path $_ -Recurse -File`, y con una ruta de **fichero** (`state.db`, `kanban.db`) PowerShell trata el último segmento como **patrón de nombre** y busca coincidencias en todo el árbol: 93 copias de `state.db` en `.dual-sync\backups\…`. Medido: **157 s** para `state.db` + **140 s** para `kanban.db` = 297 s, muy por encima del `timeout: 120`. Arreglo en `dual-boot\hermes-dual-sync.ps1` (bloque `$vigilados` de `Invoke-Export`): `Test-Path -LiteralPath`, `-Recurse` **solo** si `-PathType Container`, y `Get-Item -LiteralPath` para los ficheros. Medido después: **6,6 s** el hook completo y `hermes hooks doctor` → «All shell hooks look healthy» (antes, ✗ en los tres). Regla: **nunca** `Get-ChildItem -Path <ruta de fichero> -Recurse`; con `-LiteralPath` o comprobando `-PathType Container`. Respaldo del cambio: `hermes-dual-sync.ps1.bak-20261130-hook-timeout`, y la copia del canal `D:\HermesSync\windows\hermes-dual-sync.ps1` se actualizó al mismo sha256 (`b5a28062…`).
 
@@ -332,7 +360,7 @@ Antonio lo pidió así: al entrar en Windows, Hermes se actualiza **solo**, tant
 | Lanzador `Hermes_Update.vbs` | carpeta Inicio (`%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\`) | lo relanza en **cada** inicio de sesión; borrar ese fichero desactiva la actualización automática |
 | Tarea `HermesUpdate-Ahora` | Programador de tareas | **transitoria**: la crea el encargo para que el update corra fuera del árbol del hook, y el propio trabajador la borra al terminar |
 
-Secuencia del trabajador *(probada el 10/10/2026, cierre de un update a medias)*: candado por PID (una sola instancia) → **espera activa** a que el gateway esté levantado (~30 s; tope 180 s, ver más abajo) → si la app de escritorio está abierta **espera a que se cierre** (hasta 1 h; si no, aplaza al siguiente arranque y avisa por Telegram) → `hermes update --check`: si no hay nada nuevo y no quedó un update a medias (`%LOCALAPPDATA%\hermes\installs\*\source-completion-pending`), sale sin tocar nada → guarda el diff del parche vivo → `hermes update --yes` (si la guarda de venv lo bloquea, para esos procesos y reintenta **una** vez; nunca `--force-venv`) → reaplica `aplicar-ajustes-linux.ps1` → revalida y regenera el parche Ctrl+Q (sin forzarlo) + `commit-parche.txt` → `hermes doctor`, `hermes hooks doctor`, sello de la app (`install-stamp.json` y `win-unpacked\Hermes.exe`) → respaldo rápido → informe en `NOTA-PARA-LINUX.md` y aviso por Telegram.
+Secuencia del trabajador *(probada el 10/10/2026, cierre de un update a medias)*: candado por PID (una sola instancia) → **espera activa** a que el gateway esté levantado (~30 s; tope 180 s, ver más abajo) → si la app de escritorio está abierta **espera a que se cierre** (hasta 1 h; si no, aplaza al siguiente arranque y avisa por Telegram) → `hermes update --check`: si no hay nada nuevo y no quedó un update a medias (`%LOCALAPPDATA%\hermes\installs\*\source-completion-pending`), sale sin tocar nada → guarda el diff del parche vivo → `hermes update --yes` (si la guarda de venv lo bloquea, para esos procesos y reintenta **una** vez; nunca `--force-venv`) → reaplica `aplicar-ajustes-linux.ps1` → revalida y regenera el parche Ctrl+Q (sin forzarlo) + `commit-parche.txt` → comprueba voz y teclas (paso 5b: `verificar-voz-teclas.ps1`; si falla, reaplica el parche y recompila la app) → `hermes doctor`, `hermes hooks doctor`, sello de la app (`install-stamp.json` y `win-unpacked\Hermes.exe`) → respaldo rápido → informe en `NOTA-PARA-LINUX.md` y aviso por Telegram.
 
 - **Los patrones de `hermes update --check` caducan: revisarlos al tocar esto** (mordió el 12/10/2026). La detección solo miraba `Update available`, `commits behind` y `behind origin`; con el canal fijado a release, un canal `stable` imprime **`Selected release available: stable vX.Y.Z`** cuando SÍ hay actualización, así que el trabajador la descartaba y decía «no hay actualizacion disponible: nada que hacer». Síntoma: el log muestra el `Selected release available` justo antes del «nada que hacer». Los veredictos que hay que reconocer: al día → `No newer release`, `Up to date with`, `Already up to date`; hay update → `Selected release available`, `Update available`, `behind`. Ante la duda, comprobar el veredicto en vivo con `hermes update --check` y evaluar los dos patrones antes de tocar. (El mismo fallo tenía el aviso de arranque de Linux, ya corregido.)
 - **Copia histórica del parche**: tras regenerar el parche vivo, el trabajador deja además `parches\ctrl-q-<commit>.patch` (en el esquema y en `D:\HermesSync\windows\parches\`) **sin pisar** una que ya exista. La auditoría la exige (`no encuentro el parche histórico del commit …`) y sin ella el esquema queda desfasado justo después de cada update automático — pasó el 12/10/2026 con el salto a `71d34bad10`, que hubo que rellenar a mano.
@@ -380,13 +408,15 @@ Dos avisos independientes, los dos lanzados desde la carpeta Inicio y **sin vent
 
 ### Trabajos de cron de Hermes
 
-Además de las tareas de Windows, el propio Hermes lleva sus trabajos en `%LOCALAPPDATA%\hermes\cron\jobs.json` *(instantánea 10/10/2026)*:
+Además de las tareas de Windows, el propio Hermes lleva **5 trabajos de cron (4 activos)** en `%LOCALAPPDATA%\hermes\cron\jobs.json` *(instantánea 14/12/2026; la auditoría exige este recuento literal, el nombre y el id de cada trabajo, y que los deshabilitados figuren como tales)*:
 
 | Trabajo | Cuándo | Estado | Qué hace |
 |---|---|---|---|
 | «Espejo Obsidian al dia (Hermes/OpenCode/MiMoCode)» (`6e92f0fa9876`) | lunes 09:00 (`0 9 * * 1`) | activo · entrega por Telegram | audita los manuales de los tres programas contra el sistema vivo y refresca el espejo del vault |
-| «Pendientes del lado Windows (10/10)» (`0252363db327`) | una sola vez (10/10 18:52) | **deshabilitado** (ya ejecutado) | aviso puntual que se programó el Hermes de Windows |
-| «Recordatorio: update de Hermes a medias (Windows)» (`6fc67c9d443d`) | diario 20:00 (`0 20 * * *`), con recuperación al arrancar (`cron.catch_up_missed`) | activo (entrega por Telegram); **se borra solo** cuando confirma que el update ya no está a medias | recuerda el procedimiento del manual mientras quede un update a medias. El de 10/10 se cerró a las 23:41, así que desaparecerá en su próxima pasada |
+| «Mensajes semanales (Alicia WhatsApp + Maria SMS)» (`0c01455a0900`) | `0 10-21 * * *` | activo | puente `scripts\mensajes-semanal.py`: entrega el mensaje semanal a las dos hijas |
+| «Seguimiento entrega RCS a María» (`0c8f1d7ad175`) | diario 09:30 (`30 9 * * *`) | activo | comprueba si María ha recibido el mensaje por RCS |
+| «Centinela mensajes semanales (ultima hora)» (`a16a732a662e`) | diario 20:45 (`45 20 * * *`) | activo | `scripts\mensajes-semanal-centinela.py`: última hora para completar el envío de la semana |
+| «Aviso vuelta GPU tras reinicio» (`3d76ce6da69b`) | cada 5 min (`interval`) | **deshabilitado** | aviso de que los drivers GPU han vuelto tras un reinicio |
 
 Los trabajos de una sola vez (`once`) quedan deshabilitados al ejecutarse: siguen en `jobs.json` pero no vuelven a correr. El del espejo es el **mismo en los dos sistemas** (viaja por el estado compartido del dual boot) y `cron.catch_up_missed: true` recupera una pasada perdida si el equipo estaba apagado.
 
@@ -569,15 +599,16 @@ compression.protect_last_n   = 10
 
 ### Plugins instalados
 
-En `%LOCALAPPDATA%\hermes\plugins\` *(instantánea 10/10/2026)*:
+En `%LOCALAPPDATA%\hermes\plugins\` hay **6 plugins instalados** *(instantánea 14/12/2026)*: `google`, `hermes-mobile-app-connector`, `qqbot` y `weixin` en `plugins.enabled`, `homeassistant` en `plugins.disabled`, y `model-providers` (el proveedor NVIDIA, que no está en esas listas):
 
 | Plugin | Estado | Qué aporta |
 |---|---|---|
 | `model-providers\nvidia` | activo | sustituye el perfil del proveedor NVIDIA y filtra su catálogo con el whitelist de OpenCode (ver arriba) |
+| `weixin` | activo (v2.0.0) | del catálogo oficial: canal de WeChat/Weixin para el gateway |
 | `homeassistant` | **deshabilitado** (10/10/2026) | del catálogo oficial (v2.0.1, pin `ba30cb0cf8`): adaptador de plataforma del gateway (eventos de HA por WebSocket; `cron deliver=homeassistant`) y el toolset `homeassistant` (`ha_list_entities`, `ha_get_state`, `ha_list_services`, `ha_call_service`) |
 
-- Los dos viajan en el ZIP (`plugins\` está en la lista de respaldados).
-- `homeassistant` quedó **deshabilitado el 10/10/2026** (`hermes plugins disable homeassistant`; `plugins.enabled` vacío y `plugins.disabled: [homeassistant]`). Estaba instalado y habilitado pero **sin credenciales** (`HASS_TOKEN` no estaba en el `.env`) y sin ninguna instancia de HA en la red. **No se ha desinstalado**: sigue en `plugins\` para cuando se monte Home Assistant. Para reactivarlo: crear un token de larga duración en HA, ponerlo en `%LOCALAPPDATA%\hermes\.env` (`HASS_TOKEN`, y `HASS_URL` si no es `http://homeassistant.local:8123`) y `hermes plugins enable homeassistant`. El cambio entra **al reiniciar la sesión**.
+- Los seis viajan en el ZIP (`plugins\` está en la lista de respaldados).
+- `homeassistant` quedó **deshabilitado el 10/10/2026** (`hermes plugins disable homeassistant`; desde entonces `plugins.disabled: [homeassistant]`, y hoy `plugins.enabled` tiene cuatro: `google`, `hermes-mobile-app-connector`, `qqbot` y `weixin` — comprobado el 14/12/2026). Estaba instalado y habilitado pero **sin credenciales** (`HASS_TOKEN` no estaba en el `.env`) y sin ninguna instancia de HA en la red. **No se ha desinstalado**: sigue en `plugins\` para cuando se monte Home Assistant. Para reactivarlo: crear un token de larga duración en HA, ponerlo en `%LOCALAPPDATA%\hermes\.env` (`HASS_TOKEN`, y `HASS_URL` si no es `http://homeassistant.local:8123`) y `hermes plugins enable homeassistant`. El cambio entra **al reiniciar la sesión**.
 
 
 ---
@@ -590,9 +621,13 @@ El CLI se parchea en local para que **Ctrl+Q corte la locución sin interrumpir 
 |---|---|
 | Parche vivo | `D:\HermesSync\windows\parches\ctrl-q-corta-audio.patch` |
 | Parches históricos por commit | `D:\HermesSync\windows\parches\ctrl-q-<commit>.patch` |
-| Commit de referencia | `D:\Linux\Config\Hermes-Win\commit-parche.txt` → **`ae2a81ccc0`** (17/11/2026) |
+| Commit de referencia | `D:\Linux\Config\Hermes-Win\commit-parche.txt` → **`3158e0779a`** (15/12/2026) |
 
-- **Hay dos copias y no se sincronizan solas.** La que vale es la del canal (`D:\HermesSync\windows\parches\`): es la que usa `instalar-desde-cero.ps1` y la que audita `hermes-auditoria-manual.ps1`. La de `D:\Linux\Config\Hermes-Win\parches\` solo la lee `aplicar-ajustes-linux.ps1`, y se quedó parada en el 18/10/2026: regenerar allí y no en el canal deja la instalación aplicando un parche viejo. Al regenerar, escribir en **las dos** (mismo md5) y actualizar los dos `commit-parche.txt`. Comprobado el 17/11/2026.
+**Los cinco ficheros que toca** (v1.0.3 y v1.0.4): `hermes_cli/cli_tui_mixin.py` (método `_tui_cut_tts` y sus dos llamadas), `speech/voice/mode.py` (latch `_playback_interrupted`), `apps/desktop/src/lib/voice-playback.ts`, su `voice-playback.test.ts` y `apps/desktop/src/lib/voice-direct-speech.ts` — este último solo desde v1.0.3, que es donde vive `openClientDirectSpeechSession`; en ≤1.0.2 estaba en `voice-playback.ts`. En v1.0.4 son 108 altas / 26 bajas (incluye `playPrerendered` → `true`, 18:14).
+
+- **Hay dos copias y no se sincronizan solas.** La que vale es la del canal (`D:\HermesSync\windows\parches\`): es la que usa `instalar-desde-cero.ps1` y la que audita `hermes-auditoria-manual.ps1`. La de `D:\Linux\Config\Hermes-Win\parches\` solo la lee `aplicar-ajustes-linux.ps1`, y se quedó parada en el 18/10/2026 hasta el 17/11/2026. Al regenerar, escribir en **las dos** (mismo md5) y actualizar los dos `commit-parche.txt`. Sincronizadas el 15/12/2026 al adoptar el parche de v1.0.4 (sha256 `1309c4cc…` en ambas; el mismo que Linux dejó en el canal como `ctrl-q-3158e0779a.patch`).
+- **Sin `.bak` acumulados ni stashes en el repo (limpieza del 15/12/2026).** Al adoptar un parche nuevo no se guardan copias `.bak` del vivo: lo que vale es el archivo por commit (`ctrl-q-<commit>.patch`) y, si el autostash del update aporta algo, un `ctrl-q-corta-audio-autostash-<fecha>.patch`; luego se suelta el stash (`git stash drop`) para que el repo no acumule basura. El 15/12 se limpiaron los `.bak` de `parches\` y de los manuales, los stashes viejos y los temporales `ctrl-q-antes-*.patch`/`hermes-update-status.*`.
+- **El autostash del `hermes update` no siempre se restaura.** Tercera vez el 13/12/2026: el actualizador aplicó y verificó el parche sobre `750c82d8c6` a las 19:26:19 y el `checkout` a `0d1146454c` de las 19:26:29 (lo completó la app) dejó el árbol limpio, con el parche en `stash@{0}` (`hermes-update-autostash-20261213-182618`). Un «OK» del paso 5b no vale como estado final: se comprueba `git status` + `git diff --stat` después de todo, y si el árbol está limpio se reaplica el parche del commit. **Cuarta vez, 15/12/2026 (v1.0.3 → v1.0.4):** el update lo lanzó la app de escritorio con `--keep-stash` (16:56-17:06); el stash (`hermes-update-autostash-20261215-160021`) quedó igual al canónico de 1.0.3 y el árbol limpio. Se reaplicó el parche re-portado de 1.0.4 (`ctrl-q-3158e0779a.patch`, que Linux ya había publicado) sobre los 4 ficheros de código limpios; `voice-playback.test.ts` hubo que adaptarlo a mano (dos aserciones: el barge y el test nuevo de talk-over, que espera `false` tras `stopVoicePlayback()` y con el parche da `true`). Test: `pnpm vitest run src/lib/voice-playback.test.ts src/lib/voice-direct-speech.test.ts --project ui` con node/pnpm de `tools\` (18/18).
 
 - El parche **solo aplica en el commit con el que se hizo**; `instalar-desde-cero.ps1` lo detecta y fija el commit si el upstream movió esos ficheros.
 - Tras un `hermes update`, comprobar que sigue describiendo el árbol y regenerarlo (procedimiento en «Actualizar Hermes» de este documento).
@@ -605,7 +640,7 @@ El CLI se parchea en local para que **Ctrl+Q corte la locución sin interrumpir 
 | Pieza | Qué hace |
 |---|---|
 | `backup-hermes.ps1` (+ atajos `backup-hermes.cmd` en cmd/PowerShell y `hermes-backup` en git-bash/zsh) | Respaldo del esquema: ZIP + `sesion-hermes\` + copia saneada + réplica en `F:` + copia publicada |
-| `backup-completo-win.ps1` (atajo `hermes-backup-completo`) | **«Haz un backup» de principio a fin**: backup + verificación del paquete + espejo en Obsidian + auditoría del manual, con código de salida 0/1 |
+| `backup-completo-win.ps1` (atajo `hermes-backup-completo`) | **«Haz un backup» de principio a fin**: backup + verificación del paquete + auditoría previa sin espejo + espejo en Obsidian + auditoría final, con código de salida 0/1 |
 | `sync-hermes.ps1` | El mismo backup en modo silencioso; es lo que corre la tarea de 30 min |
 | `check-setup-win.ps1` | Verificación previa; si falla, el backup **aborta** |
 | `restaurar-hermes.ps1` / `bootstrap-hermes.ps1` | Restauración desde ZIP / atajo de restauración |
@@ -618,6 +653,7 @@ El CLI se parchea en local para que **Ctrl+Q corte la locución sin interrumpir 
 | `hooks\encargos-windows\` | Hook de gateway que ejecuta los encargos de Linux |
 | `extras\bin\` | Scripts propios de voz (`hermes-kokoro-tts.py`, `hermes-whisper-stt.py`, `hermes-voz.py`, `hvoz`, `hvoz.cmd`): se copian al respaldo canónico, a la copia saneada de dotfiles y a la copia publicada (`esquema-windows\extras\bin`) |
 | `hermes-auditoria-manual.ps1` | **Auditoría del manual**: lo contrasta con la configuración viva (inventario, tareas, alias, voz, plugins, skills, hooks, cron, parche, copias, espejo y credenciales) |
+| `verificar-voz-teclas.ps1` | **Comprobación obligatoria tras cada actualización**: que Ctrl+C corte la locución sin dejar de interrumpir, que Ctrl+Q solo la corte y que un corte deliberado no repita el audio (latch en Python + stop del escritorio + bundle recompilado). Siete comprobaciones: localiza `openClientDirectSpeechSession` en `voice-direct-speech.ts` o en `voice-playback.ts` (según la versión), conoce las dos formas del minificado (≤1.0.2 con `void 0`/`settle` y ≥1.0.3 con `track(()=>v(done))`) y revisa **los dos** bundles, el de `dist\assets` y el de `release\win-unpacked\...\app.asar.unpacked\dist\assets`. rc 0 = todo. Lo ejecuta `update-hermes-arranque.ps1` (paso 5b) y `aplicar-ajustes-linux.ps1` |
 | `vigilar-gpu.ps1` | **Vigía de GPU**: registra cada 15 s temperatura, potencia, clocks, VRAM y motivos de *throttling* en `%LOCALAPPDATA%\hermes\diagnostico\gpu-AAAAMMDD.csv`, y marca los instantes en que aparece un volcado nuevo en `LiveKernelReports` (ver §7) |
 | Atajos en `%USERPROFILE%\.local\bin` | `hermes-backup`, `hermes-backup-completo`, `hermes-auditoria-win`, `hvoz`, `ocv` / `ocv-local` / `ocv-cloud` / `ocv-status`, `timeline-completo`, `hw_query` |
 
@@ -631,14 +667,15 @@ hermes-auditoria-win          # el mismo atajo, desde cualquier carpeta
 ```
 
 - Salida `SIN DESFASES (N comprobaciones)` y código 0; si hay desfases, los lista y sale con 1. `-Json` para máquinas.
-- Qué comprueba: inventario del esquema (que todo lo que hay esté citado), tareas programadas (y su último resultado), alias de modelo, voz, plugins, skills propias, hooks, cron, parche del CLI, rutas citadas que deben existir, `documentos\`, las copias (canónica, réplica en `F:` y publicada), el espejo de Obsidian y la frontera de credenciales.
+- Qué comprueba: inventario del esquema (que todo lo que hay esté citado), tareas programadas (y su último resultado), alias de modelo, voz, plugins (recuento literal y nombre de cada carpeta), skills propias, hooks, cron (recuento literal, nombre e id de cada trabajo y estado de los deshabilitados), parche del CLI, rutas citadas que deben existir, `documentos\`, las copias (canónica, réplica en `F:` y publicada), el espejo de Obsidian, la frontera de credenciales y, en la sección 16, versión, commit, etiqueta, Node, Python y memorias con `Literal`.
 - ⚠️ Este `.ps1` va en **UTF-8 con BOM**: PowerShell 5.1 lo leería en ANSI sin BOM y los emojis de las rutas del vault romperían el parser (la misma trampa que en los encargos).
+- ⚠️ **La función `Citado` daba falsos positivos (corregido el 13/12/2026).** Convertía cualquier comodín en regex, y las negritas de markdown (`**texto**`) generaban `^.*$`, que casa con todo: daba por citado cualquier nombre, incluso el commit de `commit-parche.txt` que decía `0d1146454c` mientras el manual citaba `ae2a81ccc0`. Ahora los commits (7-40 hex) se exigen **literales** y los comodines sin letras ni dígitos se descartan. Si alguien vuelve a tocarla, la prueba de humo es escribir un commit inventado en `commit-parche.txt` y ver que la auditoría **falla**.
 
 ---
 
 ## Skills propias
 
-- **15 propias** en `skills\autonomous-ai-agents\`: 14 `hermes-*` (`hermes-agent`, `hermes-backup-restore`, `hermes-cambio-de-modelo`, `hermes-dual-boot-sync`, `hermes-event-hooks`, `hermes-gateway-startup-alert`, `hermes-voz-local-gpu`, `hermes-actualizaciones`, `hermes-auditoria-sesiones`, `hermes-diagnostico-arranque`, `hermes-local-surfaces`, `hermes-modelos-proveedores`, `hermes-modelos-viables`, `hermes-upstream-pr`) + `modelos-locales-dimensionado`; y las 4 de orquestación (`claude-code`, `codex`, `computer-use`, `opencode`).
+- **22 skills** en `skills\autonomous-ai-agents\` *(14/12/2026)*: 16 `hermes-*` — `hermes-agent`, `hermes-actualizacion` y `hermes-actualizaciones` (duplicadas: pendiente consolidar), `hermes-auditoria-sesiones`, `hermes-aviso-apagado-windows`, `hermes-backup-restore`, `hermes-backup-windows`, `hermes-cambio-de-modelo`, `hermes-diagnostico-arranque`, `hermes-dual-boot-sync`, `hermes-gateway-startup-alert`, `hermes-modelos-viables`, `hermes-perfil-real-navegador`, `hermes-verificar-canales`, `hermes-voz-kokoro-windows`, `hermes-voz-local-gpu` — y 6 más de orquestación y equipo (`claude-code`, `codex`, `computer-use`, `opencode`, `opencode-windows-puerto-servicio`, `strata-hermes-local`). `modelos-locales-dimensionado` está en `skills\.archive\` desde el 14/12/2026: sigue en disco pero **no se carga**.
 - Es el **mismo repertorio que en Linux**: viajan en el ZIP y, además, por el estado compartido del dual boot (`estado\skills\`), así que las dos partes trabajan con las mismas.
 - **No se espejan al vault de Obsidian** (a diferencia de los manuales): viven en `skills\` y son parte del respaldo.
 
@@ -661,7 +698,7 @@ hermes-auditoria-win          # el mismo atajo, desde cualquier carpeta
 - **Es copia, no original**: el original de cada documento sigue en su ruta de siempre (`AGENTS-WIN.md` y `SISTEMA-WINDOWS.md` en la raíz del esquema; `SOUL.md` en `%LOCALAPPDATA%\hermes\`).
 - La regenera `backup-hermes.ps1` en cada pasada (y por tanto `sync-hermes.ps1`, cada 30 min): no hay que copiar nada a mano. **Nunca se edita ahí.**
 - **Sí viaja a la copia saneada de dotfiles** (como el resto del árbol); **no** va en el ZIP.
-- Lectura cómoda: el espejo del vault de Obsidian, carpeta **`Hermes-win`** (tres notas + índice `💻 README.md`). Lo refresca **automáticamente** `backup-completo-win.ps1` (paso 3) a partir de estos mismos ficheros, en LF y sin BOM; `hermes-auditoria-manual.ps1` comprueba después que no queden desfasadas. El procedimiento manual está en la skill `obsidian-espejo-config` (lado Linux).
+- Lectura cómoda: el espejo del vault de Obsidian, carpeta **`Hermes-win`** (tres notas + índice `💻 README.md`). Lo refresca **automáticamente** `backup-completo-win.ps1` (paso 4, solo si la auditoría previa del paso 3 está en verde) a partir de estos mismos ficheros, en LF y sin BOM; `hermes-auditoria-manual.ps1` comprueba después que no queden desfasadas. El procedimiento manual está en la skill `obsidian-espejo-config` (lado Linux).
 
 ---
 

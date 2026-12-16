@@ -7,7 +7,7 @@
 # Schema version of this file. The installers copy it to seed config.yaml, and
 # `hermes update` uses it to know which one-time migrations the file already
 # has. Hermes manages it: do not copy it into another config.
-_config_version: 57
+_config_version: 59
 
 # =============================================================================
 # Database Configuration
@@ -136,7 +136,13 @@ model:
       base_url: http://127.0.0.1:8090/v1
       api_key: local
     vision: nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b
-    mistral-large-4: nvidia/mistralai/mistral-large-4-1t-a52b
+    strata-compact:
+      model: qwen4-35b-a3b-compact
+      provider: custom
+      base_url: http://127.0.0.1:8090/v1
+      api_key: local
+    qwen4-35b-a3b: nvidia/qwen/qwen4-35b-a3b
+    inkling-2-mini: nvidia/thinkingmachines/inkling-2-mini
 kanban:
   review_dispatch: true
 
@@ -560,8 +566,8 @@ memory:
   user_profile_enabled: true
 
   # Character limits (~2.75 chars per token, model-independent)
-  memory_char_limit: 4000   # ~800 tokens
-  user_char_limit: 2000     # ~500 tokens
+  memory_char_limit: 5000   # ~800 tokens
+  user_char_limit: 2200     # ~500 tokens
 
   # Periodic memory nudge: remind the agent to consider saving memories
   # every N user turns. Set to 0 to disable. Only active when memory is enabled.
@@ -722,7 +728,7 @@ agent:
   # Maximum tool-calling iterations per conversation (default: 500)
   # Higher = more room for complex tasks, but costs more tokens
   # Recommended: 20-30 for focused tasks, 50-100 for open exploration
-  max_turns: 200
+  max_turns: 500
 
   # Inactivity timeout for gateway agent runs (seconds, 0 = unlimited).
   # The agent can run indefinitely when actively calling tools or receiving
@@ -897,6 +903,7 @@ agent:
   reasoning_overrides:
     qwen3.8-flash-next: low
     qwen3.8-flash-next-iq3_xxs: low
+    qwen4-35b-a3b-compact: low
   api_max_retries: 3
   auto_recovery_cycles: 5
 gateway:
@@ -1193,7 +1200,6 @@ mcp_servers:
       client_id: "REDACTADO-EN-DOTFILES"
       client_secret: "REDACTADO-EN-DOTFILES"
     timeout: 120
-    connect_timeout: 60
 
 # Sampling (server-initiated LLM requests) — enabled by default.
 # Per-server config under the 'sampling' key:
@@ -2004,6 +2010,7 @@ voice:
   thinking_sound: false
   record_key: ctrl+b
   silence_duration: 30
+  voice_chat_mode: chained
 hooks:
   on_session_end:
     - command: /home/antonio/.hermes/agent-hooks/dual-sync-publicar.sh
@@ -2018,6 +2025,7 @@ approvals:
 checkpoints:
   enabled: true
   retention_days: 7
+  max_snapshots: 50
 command_allowlist:
   - delete in root path
   - script execution via -e/-c flag
@@ -2065,7 +2073,7 @@ providers:
     stale_timeout_seconds: 600
   strata:
     api: http://127.0.0.1:8090/v1
-    name: Strata (Qwen3.8-Flash-Next local)
+    name: Strata (Qwen local)
     api_key: local
     model: qwen3.8-flash-next-iq3_xxs
     context_length: 131072
@@ -2077,6 +2085,8 @@ providers:
       tools: true
     models:
       qwen3.8-flash-next-iq3_xxs:
+        supports_vision: true
+      qwen4-35b-a3b-compact:
         supports_vision: true
 platforms:
   telegram:

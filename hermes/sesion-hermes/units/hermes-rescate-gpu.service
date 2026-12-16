@@ -1,0 +1,10 @@
+[Unit]
+Description=Hermes: rescate automatico de la GPU (solo actua si la tarjeta se cae del bus)
+Documentation=file:///home/antonio/Config/hermes/hermes-rescate-gpu.py
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /home/antonio/Config/hermes/hermes-rescate-gpu.py --modo rescate
+TimeoutStartSec=600
+Nice=5

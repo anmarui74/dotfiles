@@ -4,7 +4,7 @@ Adaptación del manual Linux al setup **Windows** de OpenCode (config activa en 
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Utilidades | 10/09/2026 · rev. 07/11/2026 | Antonio |
+| ✅ Utilidades | 10/09/2026 · rev. 13/12/2026 | Antonio |
 
 > AGENTS.md, variables de entorno, sincronización, Programador de tareas y scripts
 
@@ -163,7 +163,7 @@ Port de `~/Config/opencode/backup-completo.sh`. Pasos que ejecuta, en orden (abo
 | # | Paso | Script |
 |---|------|--------|
 | 1 | Verifica el setup: sintaxis y `PSScriptAnalyzer` del instalador, estructura, cobertura de ficheros activos, scripts y comandos | `check-setup-completo.ps1` |
-| 2 | Verifica que los manuales Markdown reflejen la configuración real (modelos, agentes, whitelist, MCPs, LSP, versiones, deps) | `check-documentacion.ps1` |
+| 2 | Verifica que los manuales Markdown reflejen la configuración real: cadenas fijas (modelos, agentes, whitelist, MCPs, LSP, deps) **y** auditoría profunda (versiones de herramientas, **todos** los modelos NVIDIA declarados, límites de contexto, compactación, `tool_output` y estado de las tareas) | `check-documentacion.ps1` + `auditar-configuracion.ps1` |
 | 3 | Copia grafo de memoria (con fecha + copia viva) + `auth.json` + retención 30 días, sincroniza config, espeja Obsidian y publica dotfiles + `F:` | `backup-opencode.ps1 -SinDocs` |
 | 4 | Verifica hash a hash que el respaldo es idéntico a la config activa | `check-setup-completo.ps1 -CompararActivo` |
 | 5 | Comprueba el espejo de Obsidian (bloqueante) | `sync-obsidian.ps1 -Check` |
@@ -216,16 +216,17 @@ Esto comprueba:
 El instalador `instalar-opencode-win.ps1`, si se lanza con `-WithTasks`, crea una **tarea programada diaria** para el backup:
 
 ```powershell
-$action  = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File `"D:\Linux\Config\opencode-win\scripts\backup-completo.ps1`""
+$action  = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File `"D:\Linux\Config\opencode-win\scripts\backup-completo.ps1`" -EstrictoDocumentacion"
 $trigger = New-ScheduledTaskTrigger -Daily -At 20:00
 Register-ScheduledTask -TaskName "OpenCode-Backup" -Action $action -Trigger $trigger -Force
 ```
 
 > ⚠️ **Nota:** la tarea apunta al orquestador `backup-completo.ps1`; si no existe, el instalador usa `backup-opencode.ps1` como respaldo. Es el equivalente Windows del `backup-completo.sh` de Linux.
+> 🔒 Desde el **13/12/2026** la tarea se ejecuta con **`-EstrictoDocumentacion`**: un desfase entre manuales y configuración (o en la auditoría profunda) **aborta el backup** con código 1 en lugar de solo avisar.
 
 ### Verificación automática del whitelist NVIDIA
 
-> ✅ **Implementado en Windows:** el script `scripts\check-nvidia-whitelist.ps1` aplica la misma metodología (HTTP 200 real + tool calling) y **elimina los retirados (410 Gone)**. El whitelist actual (**7 modelos**) vive en `opencode.jsonc`. La ejecución automática sería una **tarea programada** (`check-nvidia-whitelist.ps1`), pendiente de registrar.
+> ✅ **Implementado en Windows:** el script `scripts\check-nvidia-whitelist.ps1` aplica la misma metodología (HTTP 200 real + tok/s + tool calling), pero **NO elimina nada**: solo informa y sugiere los modelos 410/400 para borrarlos a mano (decisión de portabilidad documentada en la cabecera del script; el original de Linux sí los borraba). El whitelist actual tiene **9 modelos declarados, todos operativos** (verificado el 13/12/2026) en `opencode.jsonc`. La ejecución automática está registrada como **tarea programada** `OpenCode-Nvidia-Whitelist` (cada 2 semanas, martes 09:00). ⚠️ Esa tarea trae `DisallowStartIfOnBatteries`/`StopIfGoingOnBatteries`, así que **se rechaza con 0x800710E0 si el portátil está con batería**; ejecutarla a mano desde `D:\Linux\Config\opencode-win\scripts\` cuando haga falta.
 
 ### Gestión de tareas programadas
 
@@ -327,6 +328,7 @@ Scripts PowerShell desplegados en `scripts\`:
 | `check-nvidia-whitelist.ps1` | Verifica el whitelist NVIDIA (HTTP 200 + tool calling) |
 | `check-setup-completo.ps1` | Verifica la coherencia del setup (sintaxis, `PSScriptAnalyzer`, estructura, cobertura y hash activo/respaldo) |
 | `check-documentacion.ps1` | Verifica que los manuales Markdown reflejen la configuración real (modelos, agentes, whitelist, MCPs, LSP, versiones, deps) |
+| `auditar-configuracion.ps1` | **Auditoría profunda** que complementa al verificador: versiones reales de OpenCode y de las herramientas, **todos** los modelos NVIDIA declarados, limites/compactación/`tool_output`, y estado de las tareas. `-Nvidia` verifica además el whitelist en vivo. Códigos 0/1/2 |
 | `backup-completo.ps1` | **Orquestador del backup completo**: setup + manuales + sync + hash + Obsidian + auditoría final (log, lock y códigos 0/1/2) |
 | `backup-opencode.ps1` | Copiado del backup: grafo + `auth.json` + sync + dotfiles + `F:` (lo invoca el orquestador) |
 | `sync-opencode.ps1` | Sincroniza la config activa con el respaldo |

@@ -196,6 +196,7 @@ for s in backup-hermes.sh sync-hermes.sh check-setup-completo.sh bootstrap-herme
          hermes-cierre-notify.sh hermes-cierre-apagado.sh \
          espejo-vault.sh espejo-vault.py \
          lm-studio-gui.sh lm-studio-gui-run.sh instalar-stack-voz.sh \
+         hermes-rescate-gpu.py instalar-rescate-gpu.sh \
          AGENTS.md; do
     if [ -f "${BACKUP_BASE}/${s}" ]; then
         cp -p "${BACKUP_BASE}/${s}" "${ROOT}/esquema/${s}"
@@ -307,6 +308,8 @@ if [ -d "${SOURCE_DIR}/esquema" ]; then
               "${BASE_ESQUEMA}/units/"*.path "$HOME/.config/systemd/user/" 2>/dev/null || true
         systemctl --user daemon-reload 2>/dev/null || true
         echo "✅ Unidades systemd de usuario copiadas (revisa con: systemctl --user list-unit-files 'hermes*' 'lm-studio*')"
+        echo "   OJO: hermes-rescate-gpu.{service,timer} son unidades de SISTEMA (necesitan root)."
+        echo "        Tras restaurar: sudo ~/Config/hermes/instalar-rescate-gpu.sh"
     fi
 
     # Parche local del CLI: Ctrl+Q corta la locución sin interrumpir el turno
@@ -483,7 +486,7 @@ PY
 
     # Verificación: la copia de dotfiles NO debe contener ninguna clave.
     # Se excluye backup-hermes.sh: lleva el patrón literal del escáner y se detectaba a sí mismo.
-    if grep -rIlP --exclude='*.md' --exclude='backup-hermes.sh' \
+    if grep -rIlP --exclude='*.md' --exclude='backup-hermes.sh*' \
          '(GOCSPX-|AIza[0-9A-Za-z_-]{30,}|apps\.googleusercontent\.com|MIIE[A-Za-z0-9+/=]{40,}|(nvapi-|oc_sk_)[A-Za-z0-9_-]{15,}|(^|[^A-Za-z0-9])sk-[A-Za-z0-9]{25,}|AEMET_API_KEY=[A-Za-z0-9]{15,}|NVIDIA_API_KEY=[A-Za-z0-9_-]{15,}|OPENCODE_GO_API_KEY=[A-Za-z0-9_-]{15,})' \
          "${DOTFILES_HERMES}" 2>/dev/null | grep -q .; then
         echo "   ⚠️  ATENCIÓN: posibles claves en la copia de dotfiles. Revisar antes de commitear."
@@ -551,7 +554,7 @@ fi
 
 # La copia de dotfiles no puede llevar claves de API (se commitea a git).
 # backup-hermes.sh se excluye: contiene el patrón del escáner y se detectaba a sí mismo.
-if [ -d "${DOTFILES_HERMES}" ] && grep -rIlP --exclude='*.md' --exclude='backup-hermes.sh' \
+if [ -d "${DOTFILES_HERMES}" ] && grep -rIlP --exclude='*.md' --exclude='backup-hermes.sh*' \
      '(GOCSPX-|AIza[0-9A-Za-z_-]{30,}|apps\.googleusercontent\.com|MIIE[A-Za-z0-9+/=]{40,}|(nvapi-|oc_sk_)[A-Za-z0-9_-]{15,}|(^|[^A-Za-z0-9])sk-[A-Za-z0-9]{25,}|AEMET_API_KEY=[A-Za-z0-9]{15,}|NVIDIA_API_KEY=[A-Za-z0-9_-]{15,}|OPENCODE_GO_API_KEY=[A-Za-z0-9_-]{15,})' \
      "${DOTFILES_HERMES}" 2>/dev/null | grep -q .; then
     v_fail "hay posibles claves de API en ${DOTFILES_HERMES/#$HOME/~} (no commitear)"
@@ -559,40 +562,15 @@ else
     v_ok "copia de dotfiles libre de claves"
 fi
 
-# ─── 15. ESPEJO EN EL VAULT DE OBSIDIAN ───
-# La documentación de configuración vive espejada en el vault; si no se refresca,
-# queda una versión vieja a la vista de Antonio.
+# ─── 15. AUDITORÍA (sin el vault): manual ↔ configuración viva ↔ copias ───
+# Va ANTES del espejo a propósito (13/12/2026): el vault es derivado y no debe
+# publicar nada que no haya pasado el control. Se salta el vault porque todavía no
+# se ha refrescado; la §17 lo comprueba después. Corregir el canónico y repetir.
 echo ""
-echo "🪞 Actualizando el espejo del vault de Obsidian..."
-ESPEJO_OK=0
-if [ -f "${BACKUP_BASE}/espejo-vault.sh" ]; then
-    if SALIDA_ESPEJO="$(bash "${BACKUP_BASE}/espejo-vault.sh" 2>&1)"; then
-        if echo "$SALIDA_ESPEJO" | grep -q 'el vault no existe'; then
-            echo "   ❌ el vault de Obsidian no está disponible (¿MEGA sin montar?)"
-        elif echo "$SALIDA_ESPEJO" | grep -q 'fin:'; then
-            ESPEJO_OK=1
-            echo "$SALIDA_ESPEJO" | grep -E 'fin:|actualiz' | tail -2 | sed 's/^/   /'
-            echo "   ✅ espejo al día"
-        else
-            echo "$SALIDA_ESPEJO" | tail -5 | sed 's/^/   /'
-            echo "   ❌ el espejo no informó de ninguna pasada (no se puede dar por bueno)"
-        fi
-    else
-        echo "$SALIDA_ESPEJO" | tail -5 | sed 's/^/   /'
-        echo "   ❌ el espejo falló (¿vault de MEGA sin montar?)"
-    fi
-else
-    echo "   ❌ falta espejo-vault.sh en ${BACKUP_BASE}"
-fi
-
-# ─── 16. AUDITORÍA: manual ↔ configuración viva ↔ espejo ↔ copias ───
-# Debe dar 0 desfases. Si no, el backup se ha hecho, pero la documentación
-# miente: hay que corregir AGENTS.md (y sus copias) y volver a ejecutar.
-echo ""
-echo "🧭 Auditando la documentación contra la configuración viva..."
+echo "🧭 Auditando la documentación contra la configuración viva (sin el vault)..."
 AUDIT_OK=0
 if [ -f "${BACKUP_BASE}/hermes-auditoria-manual.sh" ]; then
-    if SALIDA_AUDIT="$(bash "${BACKUP_BASE}/hermes-auditoria-manual.sh" 2>&1)"; then
+    if SALIDA_AUDIT="$(bash "${BACKUP_BASE}/hermes-auditoria-manual.sh" --sin-espejo 2>&1)"; then
         if echo "$SALIDA_AUDIT" | grep -q 'SIN DESFASES'; then
             AUDIT_OK=1
             echo "$SALIDA_AUDIT" | grep -E 'SIN DESFASES' | tail -1 | sed 's/^/   /'
@@ -608,26 +586,72 @@ else
     echo "   ❌ falta hermes-auditoria-manual.sh en ${BACKUP_BASE}"
 fi
 
+# ─── 16. ESPEJO EN EL VAULT DE OBSIDIAN (solo con la auditoría en verde) ───
+# La documentación vive espejada en el vault: si no se refresca queda una versión
+# vieja a la vista de Antonio, y si se refresca sin validar se publica lo no revisado.
 echo ""
-echo "✅ Backup completado."
-echo "   Ubicación: ${BACKUP_DIR}/${NAME}.tar.gz"
-echo "   Para restaurar:"
-echo "     1. mkdir -p /tmp/restore-hermes && tar -xzf ${BACKUP_DIR}/${NAME}.tar.gz -C /tmp/restore-hermes"
-echo "     2. bash /tmp/restore-hermes/${NAME}-restore.sh"
+if [ "${AUDIT_OK}" -eq 1 ]; then
+    echo ""
+    echo "🪞 Actualizando el espejo del vault de Obsidian..."
+    ESPEJO_OK=0
+    if [ -f "${BACKUP_BASE}/espejo-vault.sh" ]; then
+        if SALIDA_ESPEJO="$(bash "${BACKUP_BASE}/espejo-vault.sh" 2>&1)"; then
+            if echo "$SALIDA_ESPEJO" | grep -q 'el vault no existe'; then
+                echo "   ❌ el vault de Obsidian no está disponible (¿MEGA sin montar?)"
+            elif echo "$SALIDA_ESPEJO" | grep -q 'fin:'; then
+                ESPEJO_OK=1
+                echo "$SALIDA_ESPEJO" | grep -E 'fin:|actualiz' | tail -2 | sed 's/^/   /'
+                echo "   ✅ espejo al día"
+            else
+                echo "$SALIDA_ESPEJO" | tail -5 | sed 's/^/   /'
+                echo "   ❌ el espejo no informó de ninguna pasada (no se puede dar por bueno)"
+            fi
+        else
+            echo "$SALIDA_ESPEJO" | tail -5 | sed 's/^/   /'
+            echo "   ❌ el espejo falló (¿vault de MEGA sin montar?)"
+        fi
+    else
+        echo "   ❌ falta espejo-vault.sh en ${BACKUP_BASE}"
+    fi
 
-# ─── 17. Veredicto: el backup solo está BIEN si todo lo anterior está BIEN ───
+else
+    echo "⏭️  Espejo NO refrescado: la auditoría ha detectado desfases."
+    echo "   Se corrige el canónico, se repite el backup y solo entonces se espeja."
+    ESPEJO_OK=0
+fi
+
+# ─── 17. AUDITORÍA FINAL, ya con el vault refrescado ───
+# La de la §15 va sin el vault (no puede compararlo antes de escribirlo); esta comprueba
+# que el espejo que acaba de publicarse es fiel al origen. Solo entonces hay verde.
+echo ""
+echo "🔎 Confirmando que el espejo publicado es fiel al origen..."
+AUDIT2_OK=0
+if SALIDA_AUDIT2="$(bash "${BACKUP_BASE}/hermes-auditoria-manual.sh" 2>&1)"; then
+    if echo "$SALIDA_AUDIT2" | grep -q 'SIN DESFASES'; then
+        AUDIT2_OK=1
+        echo "$SALIDA_AUDIT2" | grep -E 'SIN DESFASES' | tail -1 | sed 's/^/   /'
+    else
+        echo "$SALIDA_AUDIT2" | tail -10 | sed 's/^/   /'
+        echo "   ❌ la auditoría final no confirmó «SIN DESFASES»"
+    fi
+else
+    echo "$SALIDA_AUDIT2" | tail -15 | sed 's/^/   /'
+    echo "   ❌ tras espejar, la documentación y el vault siguen sin cuadrar"
+fi
+
+# ─── 18. Veredicto: el backup solo está BIEN si todo lo anterior está BIEN ───
 echo ""
 if [ "$VERR" -ne 0 ]; then
     echo "❌❌❌ BACKUP NO CONFORME: ${VERR} fallo(s) en la verificación del tarball. ❌❌❌"
     exit 6
 fi
+if [ "$AUDIT_OK" -ne 1 ] || [ "$AUDIT2_OK" -ne 1 ]; then
+    echo "❌❌❌ BACKUP HECHO, PERO LA DOCUMENTACIÓN NO REFLEJA LA CONFIG VIVA. ❌❌❌"
+    exit 4
+fi
 if [ "$ESPEJO_OK" -ne 1 ]; then
     echo "❌❌❌ BACKUP HECHO, PERO EL ESPEJO DE OBSIDIAN NO ESTÁ AL DÍA. ❌❌❌"
     exit 5
-fi
-if [ "$AUDIT_OK" -ne 1 ]; then
-    echo "❌❌❌ BACKUP HECHO, PERO LA DOCUMENTACIÓN NO REFLEJA LA CONFIG VIVA. ❌❌❌"
-    exit 4
 fi
 echo "╔══════════════════════════════════════════════════════════════╗"
 echo "║  ✅ RESPALDO COMPLETO Y COHERENTE                            ║"

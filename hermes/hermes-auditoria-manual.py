@@ -17,7 +17,7 @@ import sys
 HOME = os.path.expanduser("~")
 BASE = os.environ.get("BACKUP_BASE", f"{HOME}/Config/hermes")
 HERMES = os.environ.get("HERMES_HOME", f"{HOME}/.hermes")
-VAULT = os.environ.get("HERMES_VAULT_HERMES", f"{HOME}/MEGA/Obsidian/Obsidian/armarui74/Hermes")
+VAULT = os.environ.get("HERMES_VAULT_HERMES", f"{HOME}/MEGA/Obsidian/armarui74/Hermes")
 MANUAL = f"{BASE}/AGENTS.md"
 
 JSON_OUT = "--json" in sys.argv
@@ -76,7 +76,10 @@ for d in ("units", "dual-boot/systemd-user"):
         check(citado(u), f"unidad no citada en el manual: {d}/{u}")
 
 if sh("command -v systemctl"):
-    activas = sh("systemctl --user list-unit-files --no-pager --no-legend").split()
+    # Las unidades transitorias (systemd-run --user, p. ej. la que relanza la app)
+    # no son "instaladas": desaparecen al terminar y no se documentan en el manual.
+    activas = [l.split()[0] for l in sh("systemctl --user list-unit-files --no-pager --no-legend").splitlines()
+               if l.strip() and "transient" not in l]
     for tok in sorted({t for t in activas if re.match(r"^(hermes|lm-studio)", t)
                        and t.endswith((".service", ".timer", ".path"))}):
         check(citado(tok), f"unidad instalada no citada: {tok}")
@@ -174,7 +177,7 @@ if os.path.isfile(parche) and os.path.isdir(f"{HERMES}/hermes-agent/.git"):
         aviso("parche Ctrl+Q en conflicto (revisa 'hermes-parche-ctrlq estado')")
 sha = sh(f"sha256sum {BASE}/parches/ctrl-q-corta-audio.patch 2>/dev/null").split()
 if sha:
-    check(sha[0].startswith("f5ac920eba"), f"sha256 del parche distinto al documentado: {sha[0][:12]}")
+    check(sha[0].startswith("1309c4cc93"), f"sha256 del parche distinto al documentado: {sha[0][:12]}")
 
 settings = f"{HOME}/.lmstudio/settings.json"
 if os.path.isfile(settings):
@@ -275,6 +278,95 @@ if tarballs:
           "el último tarball es anterior a la última edición del manual (¿backup pendiente?)")
 else:
     aviso("sin tarballs en backups/hermes/")
+
+# ─── 11. Versión viva, software, cron, plugins y memorias ───
+# Sin este bloque, «SIN DESFASES» convivía con un manual que citaba la versión anterior:
+# el hueco lo destapó el Hermes de Windows el 13/12/2026. Los tokens que importan
+# (versión, commit, kernel, límites) se exigen LITERALES y completos, nunca con citado(),
+# que casa por subcadena y da por documentado cualquier cosa.
+SIS = f"{BASE}/SISTEMA-CACHYOS.md"
+SIS_TXT = open(SIS, encoding="utf-8").read() if os.path.isfile(SIS) else ""
+if not SIS_TXT:
+    aviso(f"no encuentro {SIS}: no se comprueban software ni kernel")
+
+ver = sh("hermes --version 2>/dev/null")
+mver = re.search(r"Hermes Agent (v[\d.]+)\s*\([^)]*\)\s*·\s*(\S+)\s*·\s*local\s+([0-9a-f]{7,40})", ver)
+if not mver:
+    aviso(f"no pude leer 'hermes --version' (¿binario fuera del PATH?): {ver.strip()[:80]}")
+else:
+    vtag, vcanal, vcommit = mver.groups()
+    check(vtag in MAN, f"versión instalada {vtag} no citada en el manual")
+    check(vcommit in MAN, f"commit instalado {vcommit} no citado en el manual")
+    head = sh(f"git -C {HERMES}/hermes-agent rev-parse --short=10 HEAD").strip()
+    if head:
+        check(vcommit.startswith(head), f"commit del clon ({head}) != commit instalado ({vcommit})")
+        archivado = f"{BASE}/parches/ctrl-q-{head}.patch"
+        vivo = f"{BASE}/parches/ctrl-q-corta-audio.patch"
+        check(os.path.isfile(archivado), f"falta el parche archivado por commit: parches/ctrl-q-{head}.patch")
+        if os.path.isfile(archivado) and os.path.isfile(vivo):
+            check(open(archivado, "rb").read() == open(vivo, "rb").read(),
+                  "el parche archivado por commit no es idéntico a parches/ctrl-q-corta-audio.patch")
+    else:
+        aviso("no pude leer HEAD del clon de hermes-agent")
+
+# Python del instalador y Node (los declara SISTEMA-CACHYOS.md)
+tools = f"{HERMES}/tools"
+pys = sorted(d for d in (os.listdir(tools) if os.path.isdir(tools) else [])
+             if d.startswith("python-") and os.path.isfile(f"{tools}/{d}/bin/python3"))
+if pys:
+    pyv = subprocess.run([f"{tools}/{pys[-1]}/bin/python3", "--version"],
+                         capture_output=True, text=True).stdout.split()[-1]
+    if SIS_TXT:
+        check(pyv in SIS_TXT, f"Python del instalador {pyv} no citado en SISTEMA-CACHYOS.md")
+else:
+    aviso("no encuentro el python del instalador en ~/.hermes/tools/")
+node = sh("node --version").strip().lstrip("v")
+if node and SIS_TXT:
+    check(node in SIS_TXT, f"Node {node} no citado en SISTEMA-CACHYOS.md")
+elif not node:
+    aviso("node no está en el PATH: no se comprueba su versión")
+
+# Cron: recuento documentado y nombre de cada tarea (deshabilitadas incluidas)
+jobs_f = f"{HERMES}/cron/jobs.json"
+if os.path.isfile(jobs_f):
+    try:
+        jobs = json.load(open(jobs_f, encoding="utf-8"))
+        jobs = jobs if isinstance(jobs, list) else jobs.get("jobs", [])
+        activas = sum(1 for j in jobs if j.get("enabled"))
+        check(f"{len(jobs)} tareas programadas ({activas} activas)" in MAN,
+              f"cron: «{len(jobs)} tareas programadas ({activas} activas)» no aparece así en el manual")
+        for j in jobs:
+            nombre = j.get("name") or j.get("id") or "?"
+            check(nombre in MAN, f"tarea de cron no citada en el manual: {nombre}")
+    except Exception as e:
+        aviso(f"cron/jobs.json ilegible: {e}")
+else:
+    aviso("no encuentro cron/jobs.json: no se comprueba el cron")
+
+# Plugins instalados (cada carpeta de ~/.hermes/plugins/)
+plugs = f"{HERMES}/plugins"
+if os.path.isdir(plugs):
+    for d in sorted(os.listdir(plugs)):
+        if d.startswith(".") or not os.path.isdir(f"{plugs}/{d}"):
+            continue
+        check(d in MAN, f"plugin instalado no citado en el manual: {d}")
+
+# Memorias: límites de config.yaml citados y no desbordados
+mm = {}
+if os.path.isfile(cfg):
+    mm = dict(re.findall(r"^\s*(memory_char_limit|user_char_limit):\s*(\d+)", open(cfg, encoding="utf-8").read(), re.M))
+for k, v in mm.items():
+    check(v in MAN, f"límite {k}: {v} no citado en el manual")
+for nom, clave in (("MEMORY.md", "memory_char_limit"), ("USER.md", "user_char_limit")):
+    f_mem = f"{HERMES}/memories/{nom}"
+    if os.path.isfile(f_mem) and clave in mm:
+        n = len(open(f_mem, encoding="utf-8").read())
+        check(n <= int(mm[clave]), f"{nom} ocupa {n} chars y el tope es {mm[clave]}")
+
+# Kernel vivo frente al inventario del equipo
+kern = sh("uname -r").strip()
+if kern and SIS_TXT:
+    check(kern in SIS_TXT, f"kernel vivo {kern} no citado en SISTEMA-CACHYOS.md")
 
 # ─── Informe ───
 if JSON_OUT:

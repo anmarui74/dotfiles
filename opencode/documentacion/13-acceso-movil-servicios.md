@@ -126,13 +126,20 @@ De **OpenCode**, al encender el equipo (con `Linger=yes`, sin login gráfico) ar
 | `lmstudio-proxy.service` | ⛔ `disabled` | `lmstudio-proxy.py 4001` (métricas de tokens/s del agente local) |
 | `qwen-model-load.service` | ⛔ `disabled` | carga `qwen3.8-9b` con 80k de contexto, solo a petición |
 | `lm-studio-watchdog.timer` | ⛔ `disabled` | vigilaba que el `:1234` no se quedara «mudo»; sin LM Studio permanente no aplica |
-| `strata.service` | ⛔ `disabled` | motor local `:8090` (~52 GB de RAM); solo lo arranca `ocv-local` o `STRATA=1 ocv` |
+| `strata.service` | ⛔ `disabled` | motor local `:8090` (~52 GB de RAM); solo lo arranca `ocv-local` o `STRATA=1 ocv`. Lanza el preset `iq3xxs-128k` (Qwen3.8 IQ3_XXS); el otro modelo (`compact-128k`, Qwen4-35B-A3B) se cambia con `strata-switch compact\|iq3xxs\|status` |
 | `qwen-flash-next.service` | ⛔ `disabled` | llama.cpp `:1919` (~40 GB). Respaldo manual (`qwen-flash`) |
 
 > 🔴 **Política desde el 25/10/2026: LM Studio NO arranca nunca por defecto.**
 > Ni al encender el equipo, ni al abrir `ocv`/`opencode`, ni al arrancar el proxy.
 > Solo se levanta cuando Antonio lo pide:
 > `LMSTUDIO=1 ocv` · `bash ~/.config/opencode/start-lmstudio.sh`.
+
+> 📌 **Strata tiene dos modelos (16/12/2026):** `qwen4-35b-a3b-compact` (preset `compact-128k`)
+> y `qwen3.8-flash-next-iq3_xxs` (preset `iq3xxs-128k`); solo uno a la vez. `strata.service`
+> arranca con `iq3xxs-128k`, mientras `opencode-local.json` pide `strata/qwen4-35b-a3b-compact`;
+> como Strata responde con el modelo cargado sea cual sea el id pedido, con la unidad sirve
+> Qwen3.8. Se cambia con `strata-switch compact|iq3xxs|status`. El 16/12/2026 Strata está
+> **apagado** (8090 cerrado).
 
 Claves del diseño:
 

@@ -3,19 +3,19 @@ Información completa del hardware del sistema (índice `data/hardware/index.jso
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo | 16/08/2026 · rev. 06/12/2026 | Antonio |
+| ✅ Activo | 16/08/2026 · rev. 16/12/2026 | Antonio |
 
-> 🕐 **Re-verificado el 11/10/2026** con volcado privilegiado completo (`pkexec`): CPU, RAM, placa, GPU, discos/SMART, red y sensores. El índice `data/hardware/index.json` está actualizado al **11/10/2026**. El **kernel** y el **driver NVIDIA** se refrescan a mano cuando cambian de versión (última vez, 06/12/2026). Volcado completo: `hardware-query.py scan` (pide `pkexec`).
+> 🕐 **Re-verificado el 11/10/2026** con volcado privilegiado completo (`pkexec`): CPU, RAM, placa, GPU, discos/SMART, red y sensores. El índice `data/hardware/index.json` está actualizado al **11/10/2026**. El **kernel** y el **driver NVIDIA** se refrescan a mano cuando cambian de versión (última vez, 16/12/2026). Volcado completo: `hardware-query.py scan` (pide `pkexec`).
 
 | 🖥️ Sistema | 🐧 Kernel | 📐 Arquitectura |
 |------------|----------|-----------------|
-| CachyOS (Arch rolling) | 7.3.8-1-cachyos | x86_64 |
+| CachyOS (Arch rolling) | 7.3.9-1-cachyos | x86_64 |
 
 | 🖥️ Escritorio | 🐚 Shell | 🌍 Locale / Zona |
 |---------------|----------|------------------|
-| GNOME 51.1 (Wayland, GDM) | zsh | es_ES.UTF-8 · Europe/Madrid |
+| GNOME 51.2 (Wayland, GDM) | zsh | es_ES.UTF-8 · Europe/Madrid |
 
-> 📊 **Información actualizada:** 11/10/2026 (kernel, 06/12/2026) · Verificada con volcado privilegiado `pkexec` (`inxi`, `dmidecode`, `smartctl`, `nvidia-smi`, `btrfs`, `sensors`)
+> 📊 **Información actualizada:** 11/10/2026 (kernel, 16/12/2026) · Verificada con volcado privilegiado `pkexec` (`inxi`, `dmidecode`, `smartctl`, `nvidia-smi`, `btrfs`, `sensors`)
 
 ---
 
@@ -70,9 +70,9 @@ Información completa del hardware del sistema (índice `data/hardware/index.jso
 |---|---|
 | GPU dedicada | NVIDIA GeForce RTX 4070 Ti SUPER (Ada Lovelace, AD103) |
 | VRAM | 16376 MiB (~16 GB GDDR6X) |
-| Driver | nvidia 620.73.04 · CUDA 13.5 · Vulkan 1.4 · PCIe Gen4 x16 |
+| Driver | nvidia 620.85.02 · CUDA 13.5 · Vulkan 1.4 · PCIe Gen4 x16 |
 | iGPU integrada | AMD Radeon 610M (Raphael, RDNA2) · driver amdgpu · bus 71:00.0 |
-| Uso CUDA | LM Studio (Qwen 3.8-9B) y whisper-cpp (transcripción ~0,85 s) |
+| Uso CUDA | Strata (`:8090`, Qwen4-35B-A3B o Qwen3.8 IQ3_XXS), llama.cpp (`:1919`), LM Studio (Qwen 3.8-9B) y whisper-cpp (transcripción ~0,85 s) |
 
 > ⚠️ El **22/09/2026** la GPU sufrió un **Xid 79** ("GPU has fallen off the bus") que
 > tumbó la sesión gráfica. Detalle en [08-incidencia-gpu-xid79.md](08-incidencia-gpu-xid79.md).

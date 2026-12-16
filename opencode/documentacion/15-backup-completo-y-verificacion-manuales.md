@@ -1,9 +1,9 @@
 # 🗄️ Backup completo y verificación de manuales
-Un solo comando que encadena setup, manuales, sync, hash, espejo y tarball
+Un solo comando que re-embebe heredocs, verifica setup y manuales, sincroniza, compara hash, espeja y empaqueta
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo | 07/11/2026 · rev. 17/11/2026 | Antonio |
+| ✅ Activo | 07/11/2026 · rev. 13/12/2026 | Antonio |
 
 > Nace del encargo del OpenCode de Windows (07/11/2026): replicar en Linux el backup
 > orquestado y el verificador de documentación que ya funcionaban allí.
@@ -50,13 +50,29 @@ mano. El resultado se registra en `~/.config/opencode/data/backup-completo.log`.
 | # | Paso | Quién lo ejecuta | Si falla |
 |---|------|------------------|----------|
 | 0 | **Refresco de datos dinámicos**: kernel real (`uname -r`) → `hardware-info.md`, índice de hardware y heredoc del instalador | Python embebido en `backup-completo.sh` | Aborta |
-| 1 | Verificación del setup (sintaxis, shellcheck, heredocs, estructura, comandos, antigüedad, cobertura) | `check-setup-completo.sh` | Aborta |
-| 2 | Verificación de los manuales (datos derivados de los JSON + plantilla) | `check-documentacion.py` | Aborta solo con `--estricto`; si no, avisa y sigue (rc 2) |
-| 3 | Sync a `~/Config/opencode/`, espejo de Obsidian, tarball y copia saneada en dotfiles | `sync-opencode.sh` → `backup-opencode.sh` | Aborta |
-| 4 | Comparación SHA256 activo == respaldo | Python embebido | Aborta |
-| 5 | Comprobación bloqueante del vault de Obsidian | `sync-obsidian.sh --check` | Aborta (avisa si el vault no está montado) |
+| 1 | **Re-embebido de los 59 heredocs del instalador** desde la config activa (`AGENTS.md`, `.env`, JSONs, scripts, plugins y unidades systemd). El mapa archivo→delimitador se lee de `check-setup-completo.sh`, así que una sola fuente de verdad | Python embebido en `backup-completo.sh` | Aborta; deja copia previa en `backups/setup-opencode-completo.sh.bak-reembed-*` |
+| 2 | Verificación del setup (sintaxis, shellcheck, heredocs, estructura, comandos, antigüedad, cobertura) | `check-setup-completo.sh` | Aborta |
+| 3 | Verificación de los manuales (datos derivados de los JSON + plantilla) | `check-documentacion.py` | Aborta solo con `--estricto`; si no, avisa y sigue (rc 2) |
+| 4 | Sync a `~/Config/opencode/`, espejo de Obsidian, tarball y copia saneada en dotfiles | `sync-opencode.sh` → `backup-opencode.sh` | Aborta |
+| 5 | Comparación SHA256 activo == respaldo | Python embebido | Aborta |
+| 6 | Comprobación bloqueante del vault de Obsidian | `sync-obsidian.sh --check` | Aborta (avisa si el vault no está montado) |
+| 7 | Auditoría final: estructura, secretos en dotfiles, tarball (600/700 y contenido), grafo y api-keys | Python embebido | Aborta si hay fallos; rc 2 si solo hay avisos |
 
-> ⚠️ El paso 3 llama a `sync-opencode.sh`, que ya llamaba a `backup-opencode.sh`.
+> 💡 **Por qué el paso 1 va antes del 2 (13/12/2026):** el setup embebe copias de la
+> configuración. Si se edita `AGENTS.md`, `.env` o un JSON y no se re-embebe, el paso 2
+> aborta con «DIFIERE» —incluso con el mismo número de caracteres, porque compara
+> contenido—. Re-embebiendo primero, el backup es idempotente y el instalador queda
+> siempre fiel a la config activa. La copia de seguridad del setup se guarda en
+> `~/Config/opencode/backups/` antes de escribir.
+
+> 🔁 **Automático vs completo (13/12/2026):** `opencode-sync.timer` (cada 30 min) ejecuta
+> `sync-opencode.sh` → `backup-opencode.sh --simple`: sincroniza, genera tarball y copia en
+> dotfiles **sin verificar ni re-embeder**, para que el ciclo no se bloquee mientras editas la
+> configuración. La secuencia completa con re-embebido, verificaciones y auditoría es
+> `backup-completo.sh` (manual o cuando Antonio lo pida). Un `backup-opencode.sh` manual sin
+> flag sí verifica antes de empaquetar.
+
+> ⚠️ El paso 4/8 (sync) llama a `sync-opencode.sh`, que ya llamaba a `backup-opencode.sh`.
 > Por eso el orquestador **no** se ha metido dentro de ninguno de los dos: se
 > llamarían en bucle. La cadena es siempre `backup-completo.sh → sync → backup`.
 
@@ -148,7 +164,7 @@ nuevo en silencio.
 
 ## Auditoría final
 
-El paso **6/7** vuelve a comprobar, sobre los artefactos ya generados, todo lo que
+El paso **7/8** vuelve a comprobar, sobre los artefactos ya generados, todo lo que
 AGENTS.md exige. No se fía de que los pasos anteriores «hayan ido bien»:
 
 | Comprobación | Qué se exige |

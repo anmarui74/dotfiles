@@ -115,6 +115,26 @@ if (Test-Path -LiteralPath $MemoryFile) {
   $dest  = Join-Path $MemoryBackup ("mcp-memory-backup-{0}.jsonl" -f $stamp)
   Copy-Item -LiteralPath $MemoryFile -Destination $dest -Force
   Write-Ok "Grafo de memoria copiado: $dest"
+  # Deduplicado global: si hay varias copias con el MISMO contenido (hash SHA256),
+  # se conserva solo la mas reciente de cada contenido. Evita acumular copias
+  # identicas del grafo en cada ejecucion del backup.
+  try {
+    $todos = Get-ChildItem -LiteralPath $MemoryBackup -Filter "mcp-memory-backup-*.jsonl" -ErrorAction SilentlyContinue
+    $porHash = @{}
+    foreach ($f in $todos) {
+      $h = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash
+      if (-not $porHash.ContainsKey($h)) { $porHash[$h] = @() }
+      $porHash[$h] += $f
+    }
+    foreach ($k in @($porHash.Keys)) {
+      $grupo = @($porHash[$k] | Sort-Object Name -Descending)
+      if ($grupo.Count -gt 1) {
+        for ($i = 1; $i -lt $grupo.Count; $i++) {
+          if ($grupo[$i].FullName -ne $dest) { Remove-Item -LiteralPath $grupo[$i].FullName -Force }
+        }
+      }
+    }
+  } catch { Write-Warn2 "No se pudo deduplicar el grafo de memoria: $($_.Exception.Message)" }
   # Copia viva del grafo (se restaura a la ruta activa al reinstalar)
   Copy-Item -LiteralPath $MemoryFile -Destination (Join-Path $MemoryBackup "memory.jsonl") -Force
   Write-Ok "Grafo actualizado: $(Join-Path $MemoryBackup 'memory.jsonl')"
@@ -134,10 +154,20 @@ if (Test-Path -LiteralPath $AuthSrc) {
   Write-Warn2 "No existe $AuthSrc (sin credenciales de proveedores en el respaldo)."
 }
 
-# Retencion
+# Retencion: por la FECHA DEL NOMBRE del backup (yyyyMMdd), no por LastWriteTime.
+# Copy-Item conserva la fecha de modificacion del memory.jsonl original, asi que
+# ningun backup parecia antiguo nunca y se acumulaban todos. Si el nombre no tiene
+# fecha, se usa CreationTime como respaldo.
 $cutoff = (Get-Date).AddDays(-$RetentionDays)
 $old = Get-ChildItem -LiteralPath $MemoryBackup -Filter "mcp-memory-backup-*.jsonl" -ErrorAction SilentlyContinue |
-       Where-Object { $_.LastWriteTime -lt $cutoff }
+       Where-Object {
+         $dt = $null
+         if ($_.Name -match '^mcp-memory-backup-(\d{8})-') {
+           try { $dt = [datetime]::ParseExact($Matches[1], 'yyyyMMdd', $null) } catch { $dt = $null }
+         }
+         if ($null -eq $dt) { $dt = $_.CreationTime }
+         $dt -lt $cutoff
+       }
 foreach ($f in $old) {
   Remove-Item -LiteralPath $f.FullName -Force
   Write-Warn2 "Backup antiguo eliminado (retencion): $($f.Name)"

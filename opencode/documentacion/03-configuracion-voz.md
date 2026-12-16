@@ -32,7 +32,7 @@ El sistema de voz permite **hablarle a OpenCode** (STT) y que OpenCode **te resp
 - **Plugin TUI:** `opencode-voice-modified` (carpeta local)
 - **STT:** `sox` (grabar) + `whisper-cpp` (transcribir) + LLM (normalizar)
 - **TTS:** `Kokoro v1.0` (ONNX, CUDA por defecto) vía `speak-kokoro-gpu` + `paplay` (reproducir)
-- **Normalización:** LLM local (`qwen3.8-flash-next-iq3_xxs` en Strata `:8090`) para limpiar transcripciones
+- **Normalización:** LLM local (`qwen4-35b-a3b-compact` en Strata `:8090`) para limpiar transcripciones
 
 > **Cambio de motor TTS (08/09/2026):** el plugin pasó de `edge-tts` (nube Microsoft) a **Kokoro v1.0 en local con GPU** (voz `ef_dora`). Kokoro da voz mucho más natural y no depende de internet; el arranque de la voz es ~1-2 s en vez de 4-6 s. Detalle del benchmark en [la sección TTS](#tts-text-to-speech).
 
@@ -153,7 +153,7 @@ export default {
 |------------|-------------|-----------|
 | Grabación | `sox` | Captura audio del micrófono |
 | Transcripción | `whisper-cli` (whisper-cpp) | Convierte audio a texto (GPU por defecto) |
-| Normalización | Strata (`qwen3.8-flash-next-iq3_xxs`) | Limpia y corrige el texto transcrito |
+| Normalización | Strata (`qwen4-35b-a3b-compact`) | Limpia y corrige el texto transcrito |
 
 ### Flujo detallado STT
 
@@ -195,7 +195,7 @@ async function doTranscribePipeline(...) {
 
 > ✅ **Estado real comprobado el 16/11/2026:** `doTranscribePipeline()` llama a
 > `normalizeTranscription()` después de `transcribe()`, usando el endpoint de `cli.json`
-> (**Strata `:8090`**, modelo `qwen3.8-flash-next-iq3_xxs`, `enable_thinking: false`).
+> (**Strata `:8090`**, modelo `qwen4-35b-a3b-compact`, `enable_thinking: false`).
 > Si el LLM no responde, se usa la transcripción cruda de whisper: el dictado nunca se
 > pierde. Probado con el prompt real del plugin (texto sucio → frase limpia en 16 tokens).
 
@@ -434,7 +434,7 @@ def speak_block(text):
       "package": "/home/antonio/.config/opencode/opencode-voice-modified",
       "options": {
         "endpoint": "http://127.0.0.1:8090/v1",
-        "model": "qwen3.8-flash-next-iq3_xxs",
+        "model": "qwen4-35b-a3b-compact",
         "chatTemplateKwargs": { "enable_thinking": false }
       }
     },
@@ -466,7 +466,7 @@ Formato actual en `cli.json`:
 > ```json
 > "plugins": [
 >   { "package": "/home/antonio/.config/opencode/opencode-voice-modified",
->     "options": { "endpoint": "http://127.0.0.1:8090/v1", "model": "qwen3.8-flash-next-iq3_xxs",
+>     "options": { "endpoint": "http://127.0.0.1:8090/v1", "model": "qwen4-35b-a3b-compact",
 >       "chatTemplateKwargs": { "enable_thinking": false } } },
 >   "-opencode.sidebar.context",
 >   "-opencode.sidebar.footer"
@@ -504,7 +504,7 @@ Se pasa desde `cli.json` en `options` del plugin (V2: entrada `{ "package": ...,
 ```javascript
 const cfg = {
   endpoint: pluginOptions?.endpoint,      // Ej: http://127.0.0.1:8090/v1 (Strata)
-  model: pluginOptions?.model,            // Ej: qwen3.8-flash-next-iq3_xxs
+  model: pluginOptions?.model,            // Ej: qwen4-35b-a3b-compact
   apiKeyEnv: pluginOptions?.apiKeyEnv,    // Variable de entorno con API key
   maxTokens: 2048,
   reasoningEffort: null,
@@ -532,13 +532,18 @@ Script de instalación **desde cero** del sistema de voz. Realiza:
 
 | Paso | Acción |
 |------|--------|
-| 1 | Instala dependencias del sistema: `sox`, `pulseaudio-utils`, `whisper-cpp`, `pipx`, `nodejs`, `npm` |
-| 2 | Crea wrapper `whisper-cli` en `~/.local/bin/` que fuerza español (`-l es`) |
-| 3 | Instala `edge-tts` vía pipx |
-| 4 | Descarga modelos whisper: large-v3-turbo-q5_0 (recomendado), small, base |
-| 5 | Crea plugin `opencode-voice-modified` con todos sus archivos |
-| 6 | Instala script `speak` en `~/.local/bin/` |
-| 7 | Configura `cli.json` con la ruta del plugin |
+| 0 | Crea el symlink de `libggml-cpu.so.0` que necesita `whisper-cli` |
+| 1 | Instala dependencias del sistema (`sox`, `pulseaudio-utils`, `pipx`, `nodejs`, `npm`…) y descarga/compila `whisper-cli` (**no** instala el paquete `whisper-cpp`); crea el wrapper en `~/.local/bin/whisper-cli` |
+| 2 | Instala `edge-tts` vía pipx |
+| 3 | Descarga modelos whisper: large-v3-turbo-q5_0 (recomendado), small, base |
+| 4 | Crea el directorio del plugin `opencode-voice-modified` |
+| 5 | Crea `plugin/package.json` |
+| 6 | Instala script `speak` en `~/.local/bin/` (edge-tts) |
+| 6b | Instala `speak-kokoro-gpu` (TTS Kokoro en GPU, CPU de respaldo) |
+| 6c | Instala `ver-video` (vídeo → tira de fotogramas + audio transcrito) |
+| 6d | Añade las funciones de perfil a `~/.zshrc` (`configurar-perfiles-zsh.sh`) |
+| 7 | Crea `tui.json` |
+| 7b | Plugin de barra lateral estilo MiMoCode (`plugins/sidebar-mimo/`) |
 | 8 | Instala dependencias npm del plugin |
 | 9 | Verifica todo |
 
@@ -546,14 +551,15 @@ Script de instalación **desde cero** del sistema de voz. Realiza:
 
 ```bash
 #!/bin/bash
-# Wrapper whisper-cli con CUDA: añade el directorio local a LD_LIBRARY_PATH
-export LD_LIBRARY_PATH="/home/antonio/.local/share/whisper-cpp/bin:${LD_LIBRARY_PATH}"
+# Wrapper whisper-cli: el binario de ~/.local/share/whisper-cpp/bin es ESTÁTICO
+# (ggml enlazado dentro), así que no necesita LD_LIBRARY_PATH. Se mantiene el
+# wrapper para no romper llamadas existentes.
 exec /home/antonio/.local/share/whisper-cpp/bin/whisper-cli "$@"
 ```
 
-El wrapper apunta al **build local con CUDA** (`~/.local/share/whisper-cpp/bin/whisper-cli`) y añade su directorio a `LD_LIBRARY_PATH` para que se resuelvan `libggml-cuda.so.0` y las librerías del toolkit CUDA (`/opt/cuda`). El idioma español se fuerza con `-l es` **en la llamada del plugin** (`stt.js`), no en el wrapper.
+El wrapper apunta al **build local con CUDA** (`~/.local/share/whisper-cpp/bin/whisper-cli`), que es estático (ggml enlazado dentro) y no necesita `LD_LIBRARY_PATH`. El idioma español se fuerza con `-l es` **en la llamada del plugin** (`stt.js`), no en el wrapper.
 
-⚠️ Si el build local no existiera, el wrapper fallaría. Se instala/compila con CUDA desde `bootstrap-ocv.sh` (requiere `nvcc` + `cmake`; si no hay `nvcc`, cae al binario CPU oficial).
+⚠️ Si el build local no existiera, el wrapper fallaría. El `bootstrap-ocv.sh` embebido aún conserva el heredoc del wrapper con `LD_LIBRARY_PATH` (versión antigua); el wrapper real del equipo es el estático de arriba. Se instala/compila con CUDA desde `bootstrap-ocv.sh` (requiere `nvcc` + `cmake`; si no hay `nvcc`, cae al binario CPU oficial).
 
 ---
 

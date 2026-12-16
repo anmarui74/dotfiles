@@ -1,10 +1,10 @@
-# 🏠 Índice de la configuración de OpenCode (Windows)
+﻿# 🏠 Índice de la configuración de OpenCode (Windows)
 
 Configuración activa de OpenCode en Windows: agentes, perfiles, proveedores, MCPs y lanzadores.
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo | 10/09/2026 · rev. 07/11/2026 | Antonio |
+| ✅ Activo | 10/09/2026 · rev. 16/12/2026 | Antonio |
 
 > 📁 Esta carpeta es la **configuración activa** que usa OpenCode: `C:\Users\anmarui74\.config\opencode\`. El **backup** + **instalador** están en `D:\Linux\Config\opencode-win\` y la **documentación completa** en `D:\Linux\Config\opencode-win\documentacion\`.
 
@@ -41,11 +41,11 @@ Configuración activa de OpenCode en Windows: agentes, perfiles, proveedores, MC
 | `package.json` | 📦 Dependencias de los plugins V2: `@opencode/plugin`, `@opencode/theme`, `@opentui/core`, `@opentui/solid`, `solid-js` |
 | `package-lock.json` | 🔒 Lock de npm (versiones exactas de las dependencias de los plugins) |
 | `.env` | 🔐 Variables locales (`AEMET_API_KEY`, métricas del proxy, `LOG_RETENTION_DAYS`) |
-| `prompts\read-agents.txt` | 🧩 Prompt que usan los agentes `build` y `plan` |
+| `prompts\read-agents.txt` | 🧩 Prompt de apoyo; la configuración actual no declara `system` para `build`/`plan` |
 | `scripts\` | 🛠️ Utilidades portadas: `timeline-completo`, `hardware-query`, `check-nvidia-whitelist`, `sync-opencode`, `backup-completo`, `backup-opencode`, `setup-voz` |
 | `voice\` | 🎤 Voz: `stt.ps1` (whisper.cpp **CUDA**), `speak.ps1` (TTS), `kokoro-tts.py` (Kokoro GPU modo frío), `kokoro-server.py` (**servidor TTS persistente**, puerto 4210), `tts-server.ps1` (gestión) |
 | `opencode-voice-modified\` | 🗣️ Plugin de voz de OpenCode (portado a Windows), registrado en `cli.json` |
-| `lsp` (en los perfiles) | ✅ **10 servidores LSP**: 5 con `npx -y` (Python, TypeScript, JSON, YAML, Bash) y 5 con binario local (Go `gopls`, Rust `rust-analyzer`, C/C++ `clangd`, Markdown `marksman`). **OpenCode V2 sí los ejecuta** (2.5.0) |
+| `lsp` (en los perfiles) | ✅ **10 servidores LSP**: 5 con `npx -y` (Python, TypeScript, JSON, YAML, Bash) y 5 con binario local (Go `gopls`, Rust `rust-analyzer`, C/C++ `clangd`, Markdown `marksman`). **OpenCode V2 sí los ejecuta** (2.5.1) |
 | `data\memory\memory.jsonl` | 🧠 Grafo de memoria persistente del MCP `memory` (`MEMORY_FILE_PATH`) |
 | `data\metrics.json` | 📊 Métricas del proxy local (últimas 500 peticiones + media de tokens/s) |
 | `AGENTS.md` · `README.md` | 📚 Reglas e índice (este documento) |
@@ -105,7 +105,7 @@ hw_query gpu                    # consulta la GPU
 | Proxy local | `http://localhost:4001` | Métricas tokens/s (`lmstudio-proxy.py`) |
 | Servidor TTS | `http://127.0.0.1:4210` | Kokoro persistente (`kokoro-server.py`) |
 | OpenCode Go | `https://opencode.ai` | Agentes `cloud` y `build` (`deepseek-v4.1-flash`) |
-| NVIDIA NIM | `https://integrate.api.nvidia.com/v1` | Agente `nvidia` (whitelist de 8 modelos) |
+| NVIDIA NIM | `https://integrate.api.nvidia.com/v1` | Agente `nvidia` (whitelist de 9 modelos) |
 
 ---
 
@@ -119,7 +119,9 @@ En Windows hay **tres** perfiles. Con OpenCode **V2** se seleccionan con la vari
 | **Local** | `opencode-local.json` | `memory` | `local` (proxy 4001) | `local` | `ocv-local` |
 | **Cloud estricto** | `opencode-cloud.json` | Todos (2) | (bloqueado) | `cloud` | `ocv-cloud` |
 
-> `opencode.jsonc` es la **base común** (agentes, proveedores, MCPs); `opencode-local.json` y `opencode-cloud.json` contienen **solo lo que difiere**. Cada lanzador alternativo prepara su directorio en `%USERPROFILE%\.config\opencode-profiles\<perfil>\` (con `opencode.jsonc`, `tui.json`, `cli.json` y junctions a `plugins\`, `voice\`, `scripts\`, `prompts\`, `data\` y `node_modules\`) y arranca `opencode --standalone` con `OPENCODE_CONFIG_DIR` apuntando ahí.
+> `opencode.jsonc` es la **base común** (agentes, proveedores, MCPs); `opencode-local.json` y `opencode-cloud.json` contienen **solo lo que difiere**. Cada lanzador alternativo prepara su directorio en `%USERPROFILE%\.config\opencode-profiles\<perfil>\` (con `opencode.jsonc`, `tui.json`, `cli.json`, `AGENTS.md` y junctions a `plugins\`, `voice\`, `scripts\`, `prompts\`, `data\` y `node_modules\`) y arranca `opencode --standalone` con `OPENCODE_CONFIG_DIR` apuntando ahí.
+
+> 🖥️ **App de escritorio (09/12/2026):** `OPENCODE_CONFIG_DIR` de usuario apunta a `opencode-profiles\cloud`, así la app arranca siempre en cloud estricto (hereda el entorno y no tiene ajuste propio). `ocv` fuerza el directorio global con `--standalone` para no heredarlo.
 
 ---
 
@@ -129,11 +131,11 @@ En Windows hay **tres** perfiles. Con OpenCode **V2** se seleccionan con la vari
 |-----------|------|------------------|
 | `local` | Local (proxy 4001) | `qwen3.8-9b` (Q6_K, 80K, tool calling + razonamiento) |
 | `opencode-go` | Cloud | `deepseek-v4.1-flash` · `mimo-v2.6-flash` (multimodal) |
-| `nvidia` | Cloud (NIM) | `nemotron-3.5-super-vl-120b-a12b` (whitelist de 8) |
+| `nvidia` | Cloud (NIM) | `nemotron-3.5-super-vl-120b-a12b` (whitelist de 9) |
 
 | Agente | Modo | Modelo |
 |--------|------|--------|
-| `title` | oculto | `local/qwen3.8-9b` |
+| `title` | oculto | `opencode-go/deepseek-v4.1-flash` |
 | `local` | primary | `local/qwen3.8-9b` |
 | `cloud` | primary | `opencode-go/deepseek-v4.1-flash` |
 | `build` | primary | `opencode-go/deepseek-v4.1-flash` |
@@ -183,7 +185,7 @@ En `cli.json` se **desactivan** los bloques nativos `opencode.sidebar.context` y
 
 ### ✅ LSP en OpenCode V2
 
-> ✅ **OpenCode V2 (2.5.0) sí ejecuta servidores LSP** a través del bloque `lsp`. Cinco se lanzan con `npx -y` (bajo demanda) y cinco con binario local instalado (Go/Rust/C/C++/Markdown); corren en segundo plano: **no aparecen** en la barra lateral MiMo y se activan al abrir archivos de la extensión correspondiente.
+> ✅ **OpenCode V2 (2.5.1) sí ejecuta servidores LSP** a través del bloque `lsp`. Cinco se lanzan con `npx -y` (bajo demanda) y cinco con binario local instalado (Go/Rust/C/C++/Markdown); corren en segundo plano: **no aparecen** en la barra lateral MiMo y se activan al abrir archivos de la extensión correspondiente.
 
 Los **tres perfiles** (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json`) declaran los **mismos 10 servidores**:
 

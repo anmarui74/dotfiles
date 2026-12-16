@@ -7,7 +7,7 @@
 # Schema version of this file. The installers copy it to seed config.yaml, and
 # `hermes update` uses it to know which one-time migrations the file already
 # has. Hermes manages it: do not copy it into another config.
-_config_version: 57
+_config_version: 59
 
 # =============================================================================
 # Database Configuration
@@ -312,6 +312,7 @@ browser:
   # Inactivity timeout in seconds - browser sessions are automatically closed
   # after this period of no activity between agent loops (default: 120 = 2 minutes)
   inactivity_timeout: 300
+  use_real_profile: true
   # Let an authenticated browser extension register as the controller for an
   # existing Hermes session. Disabled by default. Local API registration also
   # requires the API server bearer key to be configured.
@@ -413,7 +414,7 @@ compression:
   # Number of most-recent messages to always preserve (default: 20 ≈ 10 full turns)
   # Higher values keep more recent conversation intact at the cost of more aggressive
   # compression of older turns.
-  protect_last_n: 10
+  protect_last_n: 20
 
   # Minimum number of REAL (actionable) user messages guaranteed to survive in
   # the uncompressed tail (default: 1 = the existing single last-user anchor,
@@ -422,7 +423,7 @@ compression:
   # platform echoes, compaction handoffs, and synthetic continuation rows never
   # count toward N. The tail can exceed the token budget when this pulls the
   # cut back; the guarantee wins over the budget by design.
-  min_tail_user_messages: 1
+  min_tail_user_messages: 2
 
   # Compression retry rounds before a turn gives up with "max compression
   # attempts reached" (default: 3, same as the previous hardcoded value).
@@ -541,6 +542,7 @@ compression:
 # "1h". Other values are ignored and "5m" is used.
 #
   threshold_tokens: 300000
+  context_timeout_seconds: 300
 memory:
   # Agent's personal notes: environment facts, conventions, things learned
   memory_enabled: true
@@ -549,8 +551,8 @@ memory:
   user_profile_enabled: true
 
   # Character limits (~2.75 chars per token, model-independent)
-  memory_char_limit: 4000   # ~800 tokens
-  user_char_limit: 1800     # ~500 tokens
+  memory_char_limit: 5000   # ~800 tokens
+  user_char_limit: 2200     # ~500 tokens
 
   # Periodic memory nudge: remind the agent to consider saving memories
   # every N user turns. Set to 0 to disable. Only active when memory is enabled.
@@ -876,7 +878,7 @@ agent:
   # The active selection is stored in display.personality (never here, and
   # never in agent.system_prompt — that field is your manual system prompt).
   personalities: {}
-  api_max_retries: 1
+  api_max_retries: 3
   #   mentor: "You are a supportive mentor. Guide, don't lecture."
   #   reviewer:
   #     system_prompt: "You are a meticulous code reviewer."
@@ -886,7 +888,7 @@ agent:
 # =============================================================================
 # Gateway Lifecycle
 # =============================================================================
-  auto_recovery_cycles: 2
+  auto_recovery_cycles: 5
 gateway:
   signal_interrupt_grace_timeout: 1
   delivery_ledger: true
@@ -1976,6 +1978,7 @@ voice:
   thinking_sound: false
   record_key: ctrl+b
   silence_duration: 3
+  voice_chat_mode: chained
 hooks:
   on_session_finalize:
     - command: C:\Users\anmarui74\AppData\Local\hermes\agent-hooks\dual-sync-publicar.sh
@@ -2018,4 +2021,5 @@ _default_plugins_installed:
   - weixin
 checkpoints:
   enabled: true
-  retention_days: 2
+  retention_days: 7
+  max_snapshots: 50

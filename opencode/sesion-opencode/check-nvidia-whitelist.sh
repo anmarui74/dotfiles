@@ -215,11 +215,14 @@ else: print(f'{ct/sec:.1f}')
     if python3 -c "exit(0 if float('$toks') >= $MIN_TOKENS_PER_SEC else 1)"; then
         # Paso C: tool calling real, con prompt que EXIGE usar la herramienta
         # (antes se usaba el prompt de texto largo, que con tool_choice:auto NO
-        #  dispara tool_calls → falso negativo "sin tool calling")
+        #  dispara tool_calls → falso negativo "sin tool calling").
+        # max_tokens 800 (antes 200): los modelos de razonamiento gastan decenas de
+        # reasoning_tokens antes de llamar a la herramienta y con 200 parecían no
+        # tener tool calling (comprobado en Windows el 13/12/2026).
         tool_payload='{
             "model": "'"$model"'",
             "messages": [{"role": "user", "content": "¿Qué hora es ahora mismo? Necesito la hora exacta: llama a la función get_current_time."}],
-            "max_tokens": 200,
+            "max_tokens": 800,
             "tools": [{
                 "type": "function",
                 "function": {
@@ -297,7 +300,7 @@ wl = '''$new_wl'''.strip().split('\n')
 wl = [m for m in wl if m.strip()]
 print(json.dumps(wl))
 ")
-    local ok=1
+    local ok=0
     # Backups fuera de la raíz de la config (antes $jf.bak dejaba .bak sueltos).
     local bdir="$CONFIG_DIR/data/backups"
     mkdir -p "$bdir" 2>/dev/null || true
@@ -330,7 +333,7 @@ open(p, 'w', encoding='utf-8').write(texto2)
             else
                 log "❌ ERROR actualizando $jf (restaurando backup)"
                 cp "$bak" "$jf" 2>/dev/null
-                ok=0
+                ok=1
             fi
         fi
     done

@@ -26,7 +26,7 @@ set -euo pipefail
 
 REPO="${HERMES_REPO:-$HOME/.hermes/hermes-agent}"
 PARCHE="${HERMES_PARCHE:-$HOME/Config/hermes/parches/ctrl-q-corta-audio.patch}"
-FICHERO="hermes_cli/cli_tui_mixin.py speech/voice/mode.py"
+FICHERO="hermes_cli/cli_tui_mixin.py speech/voice/mode.py apps/desktop/src/lib/voice-playback.ts apps/desktop/src/lib/voice-direct-speech.ts apps/desktop/src/lib/voice-playback.test.ts"
 
 LOG_DIR="${HERMES_PARCHE_LOG_DIR:-$HOME/Config/hermes/logs}"
 log() {

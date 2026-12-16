@@ -1,9 +1,9 @@
 # 💥 Incidencia GPU — Xid 79 (GPU caída del bus PCIe)
-Registro de las caídas de la GPU NVIDIA del bus PCIe (Xid 79): la del 22/09/2026 y su reincidencia del 25/10/2026.
+Registro de las caídas de la GPU NVIDIA del bus PCIe (Xid 79): las del 22/09/2026, 22/10/2026 y 25/10/2026.
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 🔴 Incidencia reincidente · 2 episodios, pendiente revisión de hardware | 22/09/2026 · rev. 25/10/2026 | Antonio |
+| 🔴 Incidencia reincidente · 3 episodios confirmados + 1 sin confirmar, pendiente revisión de hardware | 22/09/2026 · rev. 16/12/2026 | Antonio |
 
 > El equipo se quedó bloqueado (sesión gráfica muerta) durante una auditoría de
 > seguridad. El análisis de los logs demuestra que la causa fue la **GPU
@@ -195,7 +195,7 @@ Conviene activar retención explícita en `journald.conf` para el próximo episo
 1. Apagar, **reapretar la GPU** en el slot y **reconectar el cable de alimentación** hasta el clic.
 2. Usar **cables PCIe/12VHPWR separados** (evitar daisy-chain y adaptadores).
 3. Revisar la **potencia y la edad de la PSU** (una 4070 Ti SUPER con picos + CPU puede rozar el límite).
-4. **BIOS**: ASPM del slot en `Disabled` (no `Auto`), forzar **Gen4** en ese slot y comprobar si hay versión más nueva que la `1.A70`.
+4. **BIOS**: ASPM del slot en `Disabled` (no `Auto`), forzar **Gen4** en ese slot y comprobar si hay versión más nueva que la instalada (`1.A94`, 27/11/2026; la que había cuando se escribió esta lista era `1.A70`).
 5. Medir **temperaturas bajo carga** (Strata + escritorio) con `nvidia-smi dmon`.
 6. Si se repite un tercer episodio, **abrir RMA/garantía** con estos dos registros como evidencia.
 
@@ -251,9 +251,9 @@ cat /proc/driver/nvidia/params | grep -iE 'EnableGpuFirmware|PreserveVideoMemory
 
 | Elemento | Estado |
 |----------|--------|
-| Sistema | ✅ Operativo (último reinicio 25/10/2026, 12:24) |
+| Sistema | ✅ Operativo (último reinicio 16/12/2026, 17:39) |
 | GPU | ✅ Funcionando — enlace PCIe Gen4 x16, estado D0, 0 errores AER |
-| Driver | ✅ 615.78.08 (open) + `linux-firmware-nvidia 1:20261019-1` |
+| Driver | ✅ 620.85.02 (open) + `linux-firmware-nvidia 1:20261124-1` |
 | Episodios | 🔴 **3 confirmados** (22/09, 22/10 y 25/10/2026) + 1 sin confirmar (16/09/2026) |
 | Secuela activa | ⚠️ Hermes escritorio en SwiftShader (sin aceleración) tras el fallo del 25/10 |
 | Cambios aplicados | ❌ Ninguno (a la espera de revisar el hardware) |

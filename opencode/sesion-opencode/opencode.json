@@ -2,7 +2,9 @@
   "$schema": "https://opencode.ai/config.json",
   "shell": "/usr/bin/zsh",
   "update": "disable",
-  "instructions": ["/home/antonio/.config/opencode/instructions/contexto-extra.md"],
+  "instructions": [
+    "/home/antonio/.config/opencode/instructions/contexto-extra.md"
+  ],
   "model": "opencode-go/deepseek-v4.1-flash",
   "default_agent": "cloud",
   "permissions": [
@@ -65,20 +67,23 @@
       "model": "opencode-go/mimo-v2.6-flash"
     },
     "flashnext": {
+      "description": "Agente Qwen3.8-Flash-Next vía llama.cpp (respaldo de Strata). MoE 125B/6B activos, visión activa. Requiere arrancar manualmente con qwen-flash.",
       "model": "flashnext/qwen3.8-flash-next"
     },
     "strata": {
-      "model": "strata/qwen3.8-flash-next-iq3_xxs"
+      "description": "Agente Strata (motor principal local). Qwen4-35B-A3B Compact o Qwen3.8-Flash-Next IQ3_XXS, según el modelo cargado en :8090. Usar strata-switch para cambiar.",
+      "model": "strata/qwen4-35b-a3b-compact"
     }
   },
   "providers": {
     "nvidia": {
       "whitelist": [
-        "mistralai/mistral-large-4-1t-a52b",
         "nvidia/nemotron-3.5-bolt-e4b",
         "nvidia/nemotron-3.5-lightning-30b-a3b",
         "nvidia/nemotron-3.5-super-vl-120b-a12b",
-        "nvidia/nemotron-3-ultra-550b-a55b"
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "qwen/qwen4-35b-a3b",
+        "thinkingmachines/inkling-2-mini"
       ],
       "models": {
         "nvidia/nemotron-3.5-bolt-e4b": {
@@ -98,9 +103,9 @@
             "output": 32768
           }
         },
-        "mistralai/mistral-large-4-1t-a52b": {
-          "modelID": "mistralai/mistral-large-4-1t-a52b",
-          "name": "Mistral Large 4 (1T A52B)",
+        "qwen/qwen4-35b-a3b": {
+          "modelID": "qwen/qwen4-35b-a3b",
+          "name": "Qwen4 35B A3B",
           "capabilities": {
             "tools": true,
             "input": [
@@ -112,7 +117,25 @@
             ]
           },
           "limit": {
-            "context": 262144,
+            "context": 1048576,
+            "output": 32768
+          }
+        },
+        "thinkingmachines/inkling-2-mini": {
+          "modelID": "thinkingmachines/inkling-2-mini",
+          "name": "Inkling 2 Mini",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 1048576,
             "output": 32768
           }
         }
@@ -182,7 +205,7 @@
       }
     },
     "strata": {
-      "name": "Strata (Qwen3.8-Flash-Next local)",
+      "name": "Strata (Qwen local)",
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "http://127.0.0.1:8090/v1",
@@ -191,6 +214,23 @@
         "chunkTimeout": 180000
       },
       "models": {
+        "qwen4-35b-a3b-compact": {
+          "name": "Qwen4-35B-A3B Compact (Strata)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 131072,
+            "output": 32768
+          }
+        },
         "qwen3.8-flash-next-iq3_xxs": {
           "name": "Qwen3.8-Flash-Next IQ3_XXS (Strata)",
           "capabilities": {
@@ -205,7 +245,7 @@
           },
           "limit": {
             "context": 131072,
-            "output": 8192
+            "output": 32768
           }
         }
       }

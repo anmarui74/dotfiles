@@ -83,17 +83,46 @@ for clave in send enabled; do
   fi
 done
 
+# --- 3b. Parches de voz y teclas: Ctrl+C, Ctrl+Q y audio sin repetir ------
+# El update deja el árbol LIMPIO cuando el commit destino toca cli_tui_mixin.py: el
+# autostash choca, el recibo dice `outcome: success` y los parches desaparecen sin avisar
+# (pasó el 11/12/2026 con v1.0.2). Se comprueba siempre y, si falta, se reaplica.
+VERIF="$HOME/Config/hermes/verificar-voz-teclas.sh"
+PARQUE="$HOME/Config/hermes/parches/ctrl-q-corta-audio.patch"
+REPO_PARCHE="$HOME/.hermes/hermes-agent"
+parches_txt="Voz y teclas: OK"
+if [ ! -x "$VERIF" ]; then
+  parches_txt="⚠️ Voz y teclas: falta $VERIF"
+  log "$parches_txt"
+elif "$VERIF" --quiet; then
+  log "voz y teclas: Ctrl+C y Ctrl+Q cortan la locución; audio sin repeticiones (OK)"
+elif git -C "$REPO_PARCHE" apply "$PARQUE" >>"$LOG" 2>&1; then
+  log "voz y teclas: parche reaplicado tras el update; rebuild del escritorio"
+  timeout 900 hermes desktop --build-only --force-build >>"$LOG" 2>&1
+  if "$VERIF" --quiet; then
+    parches_txt="Voz y teclas: OK (parche reaplicado y escritorio recompilado)"
+  else
+    parches_txt="⚠️ Voz y teclas: parche reaplicado pero la verificación sigue fallando"
+  fi
+  log "$parches_txt"
+else
+  parches_txt="⚠️ Voz y teclas: parche NO aplicado (no encaja en el commit nuevo — hay que re-portarlo)"
+  log "$parches_txt"
+fi
+
 # --- 4. Resultado ---------------------------------------------------------
 if [ "$rc" -eq 0 ]; then
   log "actualización OK: ${version_antes:-?} -> ${version_despues:-?}"
   tg "🔄 Hermes actualizado en Linux
 ${version_antes:-?}
 → ${version_despues:-?}
-Telemetría: desactivada"
+Telemetría: desactivada
+$parches_txt"
 else
   log "ERROR: hermes update salió con código $rc (ver $LOG)"
   tg "⚠️ La actualización automática de Hermes en Linux falló (código $rc).
 Versión: ${version_antes:-?}
+$parches_txt
 Log: ~/Config/hermes/logs/auto-update.log"
 fi
 exit "$rc"

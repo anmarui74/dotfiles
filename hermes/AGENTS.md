@@ -60,6 +60,7 @@
 ├── units/                        # unidades systemd de usuario propias (backup, LM Studio, alias NVIDIA, aviso de arranque)
 ├── parches/                      # parches locales del CLI (Ctrl+Q corta la locución sin interrumpir el turno)
 ├── hermes-parche-ctrlq.sh        # estado / aplicar / revertir el parche del CLI
+├── verificar-voz-teclas.sh       # comprueba Ctrl+C, Ctrl+Q y que un corte no repita el audio (tras cada update)
 ├── lm-studio-watchdog.sh         # vigilante del "servidor mudo" de LM Studio
 ├── lm-studio-gui.sh              # abre/cierra la ventana de LM Studio (lm-studio-gui-run.sh la lanza)
 ├── lm-studio-gui-run.sh          # ExecStart de lm-studio-gui.service (limpia el candado huérfano y lanza la app)
@@ -124,7 +125,8 @@ Antonio tiene **tres perfiles**, y los dos secundarios son intencionados: **no s
   `--clone-all`: dos copias del mismo token de refresco pueden invalidarse entre sí. Reconstruible con
   `hermes profile create strata-local --clone-all` + los `hermes -p strata-local config set` de la
   skill `strata-hermes-local`. Ojo: `--clone-all` copia también caché y perfil de navegador (el perfil
-  ocupa ~9,7 GB).
+  ocupa ~9,7 GB). Tiene la misma configuración de Strata que el principal: alias `strata` y
+  `strata-compact`, y `providers.strata.models` con los dos modelos.
 
 ---
 
@@ -171,8 +173,9 @@ El respaldo es **siempre** del perfil principal `~/.hermes`. Si `HERMES_HOME` ap
 | 0 | `check-setup-completo.sh`: sintaxis, shellcheck, instalador, ficheros origen, permisos y herramientas del esquema. Si falla, no se archiva nada |
 | 1–13 | Refresca `sesion-hermes/`, `documentos/`, `dual-boot/`, `parches/` y `units/`; archiva `~/.hermes` (whitelist de datos, nunca binarios) con credenciales 600; genera `restore.sh`; tarball 600; retención y poda; copia saneada en `dotfiles/hermes/` |
 | 14 | **Verificación dura del tarball contra la config viva**: permisos 600, tamaño, nº de entradas, `config.yaml` y `AGENTS.md` byte a byte iguales a los vivos (sha256), `.env`/`auth.json` con 600, `profiles/` ausente, `sesion-hermes/config.yaml` igual al vivo y copia de dotfiles sin claves de API |
-| 15 | **Espejo del vault de Obsidian** (`espejo-vault.sh`): la documentación de configuración queda copiada al día en el vault |
-| 16 | **Auditoría** (`hermes-auditoria-manual.sh`): manual ↔ espejo ↔ copias ↔ sistema. Debe dar 0 desfases |
+| 15 | **Auditoría sin el vault** (`hermes-auditoria-manual.sh --sin-espejo`): manual ↔ configuración viva ↔ copias. Debe dar 0 desfases; si no, el paso 16 no se ejecuta |
+| 16 | **Espejo del vault de Obsidian** (`espejo-vault.sh`), **solo si el paso 15 dio verde**: primero se valida, después se publica (13/12/2026) |
+| 17 | **Auditoría final completa**, ya con el vault refrescado: comprueba que las notas publicadas son fieles al origen. Sin ella no hay verde |
 
 Códigos de salida: `0` conforme · `1` fallo del backup/`check-setup` · `3` perfil secundario · `4` documentación desfasada (el backup se hizo, pero el manual miente: corregir y repetir) · `5` espejo de Obsidian fallido (típico: MEGA sin montar) · `6` tarball no conforme a la config viva. Detalle completo de la última pasada en `~/Config/hermes/logs/backup-ultimo.log`; resumen en `~/Config/hermes/sync.log`. El timer `hermes-sync.timer` pasa `--quiet` cada 30 min, así que un código distinto de 0 solo se ve en esos dos logs.
 
@@ -328,10 +331,24 @@ Hasta el 23/10/2026 cada update era una decisión de Antonio; desde entonces lo 
 
 - Script: `hermes-auto-update.sh` (vivo en `~/Config/hermes/`, copia en `sesion-hermes/`). Admite `--dry-run`, que hace el `--check` y no instala.
 - Unidades: `hermes-auto-update.service` (`oneshot`) + `hermes-auto-update.timer` (copia en `units/`): `OnCalendar=Sun *-*-* 04:30:00`, `Persistent=true` (si el equipo estaba apagado se hace en el arranque siguiente) y `RandomizedDelaySec=15m`.
-- Flujo: `hermes update --check` → si no hay release nueva **termina sin tocar el gateway** (no se reinicia por rutina); si la hay, `hermes update --yes` (snapshot `quick`, autostash y restauración del parche Ctrl+Q, reinicio del fleet con drain-first), vuelve a poner `telemetry.shared_metrics.{send,enabled}` en `false` —una migración de config podría reactivarla— y avisa por Telegram con la versión antes/después o con el fallo y la ruta del log.
+- Flujo: `hermes update --check` → si no hay release nueva **termina sin tocar el gateway** (no se reinicia por rutina); si la hay, `hermes update --yes` (snapshot `quick`, autostash y restauración del parche Ctrl+Q, reinicio del fleet con drain-first), vuelve a poner `telemetry.shared_metrics.{send,enabled}` en `false` —una migración de config podría reactivarla—, **comprueba los parches de voz y teclas** con `verificar-voz-teclas.sh` (Ctrl+C y Ctrl+Q cortan la locución, un corte no repite el audio; si el update dejó el árbol limpio reaplica `parches/ctrl-q-corta-audio.patch` y recompila el escritorio) y avisa por Telegram con la versión antes/después, el estado de esos parches o el fallo y la ruta del log.
 - La unidad es **hermana** del gateway, no hija: así sobrevive al reinicio que ella misma provoca. Un update lanzado desde dentro del gateway (cron o terminal del agente) muere con el `KillMode` del cgroup y necesita `--no-gateway-restart`.
 - Log: `~/Config/hermes/logs/auto-update.log` (además de `journalctl --user -u hermes-auto-update`).
 - A mano sigue valiendo lo de siempre: `hermes update --plan` antes de lanzarlo, y no cerrar la sesión del agente para «aplicar» el código.
+
+## Versión instalada y software del entorno
+
+Estado comprobado el 14/12/2026. Es lo que contrasta el bloque 11 de `hermes-auditoria-manual`; hasta el 13/12 la auditoría **no** miraba la versión y podía dar «SIN DESFASES» con este manual en una release anterior.
+
+| Qué | Valor vivo |
+|---|---|
+| Hermes | v1.0.4 (2026.9.24) · stable · local 3158e0779add |
+| Clon de hermes-agent (`git describe`) | 3158e0779a · etiqueta `v1.0.4` |
+| Parche del CLI archivado | parches/ctrl-q-3158e0779a.patch, idéntico a la copia viva `parches/ctrl-q-corta-audio.patch` |
+
+- **Tras cada `hermes update` hay que actualizar esta tabla.** La auditoría exige que la etiqueta (`v1.0.4`) y el commit (`3158e0779a`) aparezcan **literalmente** aquí y que el commit coincida con el clon (`git -C ~/.hermes/hermes-agent rev-parse --short=10 HEAD`); si no, el backup sale 4 en vez de verde.
+- El parche se archiva con el commit en el nombre (`parches/ctrl-q-<commit>.patch`) y `parches/ctrl-q-corta-audio.patch` es la copia que aplica `hermes-parche-ctrlq`; la auditoría comprueba que existe el del commit vivo y que las dos son **idénticas** byte a byte.
+- **Python del instalador y Node** no se documentan aquí sino en el inventario del equipo (`SISTEMA-CACHYOS.md`, sección 2), que es donde la auditoría los busca: `3.14.9` y `v22.24.0` a 16/12/2026.
 
 ---
 
@@ -382,11 +399,14 @@ Los modelos se alternan con `/model <alias>`. Los alias viven en `model.aliases`
 | `nemotron-super-vl` | `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` | whitelist |
 | `bolt` | `nvidia/nvidia/nemotron-3.5-bolt-e4b` | whitelist |
 | `vision` | `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` | — (alias propio de Hermes, 07/11/2026) |
-| `mistral-large-4` | `nvidia/mistralai/mistral-large-4-1t-a52b` | whitelist |
+| `qwen4-35b-a3b` | `nvidia/qwen/qwen4-35b-a3b` | whitelist |
+| `inkling-2-mini` | `nvidia/thinkingmachines/inkling-2-mini` | whitelist |
 
-El alias `glimmer` (`nvidia/meta/muse-glimmer-30b`) se retiró del whitelist y de `model.aliases`; la auditoría del 01/12/2026 lo detectó aún citado en esta tabla y se quitó. No se vuelve a añadir sin que vuelva a estar en `opencode.json`.
+El alias `glimmer` (`nvidia/meta/muse-glimmer-30b`) se retiró del whitelist y de `model.aliases`; la auditoría del 01/12/2026 lo detectó aún citado en esta tabla y se quitó. El alias `mistral-large-4` (`nvidia/mistralai/mistral-large-4-1t-a52b`) se retiró igual el 16/12/2026: el chequeo quincenal del whitelist lo dio por HTTP 410 Gone y `hermes-nvidia-aliases` lo quitó de `model.aliases` (el whitelist bajó de 5 a 4). Esa misma tarde entraron en el whitelist los dos candidatos que dejó el chequeo —`qwen/qwen4-35b-a3b` (alias `qwen4-35b-a3b`) y `thinkingmachines/inkling-2-mini` (alias `inkling-2-mini`)— tras revisarlos con la metodología (3 pasadas; medianas de 82,6 y 107,2 tok/s; tool calling 3/3 en ambos): whitelist de 6 y 11 alias simples. Ninguno de los retirados se vuelve a añadir sin que vuelva a estar en `opencode.json`.
 
-> **Los dos alias de valor objeto viven fuera de esta tabla** (no los lee el script de auditoría ni viajan en el export a Windows): `flashnext` → `qwen3.8-flash-next` en `:1919` (llama.cpp) y `strata` → `qwen3.8-flash-next-iq3_xxs` en `:8090` (llama.cpp). **`vision` (restaurado el 07/11/2026 a petición de Antonio) apunta al mismo modelo que `nemotron-super-vl`**, porque el histórico `meta/llama-3.2-11b-vision-instruct` ya no existe en el catálogo de NVIDIA y su sucesor `meta/llama-3.2-90b-vision-instruct` está en catálogo pero devuelve 504/timeout con imagen (probado con un PNG 256×256). El `120b-a12b` contesta a la imagen en ~1,4 s y acierta; Hermes lo marca `supports_vision = True`. No lo retira `hermes-nvidia-aliases` (no está en su estado `state/nvidia-aliases.json`, que gestiona solo los 5 del whitelist).
+> **Los tres alias de valor objeto viven fuera de esta tabla** (no los lee el script de auditoría ni viajan en el export a Windows): `flashnext` → `qwen3.8-flash-next` en `:1919` (llama.cpp); `strata` → `qwen3.8-flash-next-iq3_xxs` y `strata-compact` → `qwen4-35b-a3b-compact`, los dos en `:8090` (motor Strata). **`vision` (restaurado el 07/11/2026 a petición de Antonio) apunta al mismo modelo que `nemotron-super-vl`**, porque el histórico `meta/llama-3.2-11b-vision-instruct` ya no existe en el catálogo de NVIDIA y su sucesor `meta/llama-3.2-90b-vision-instruct` está en catálogo pero devuelve 504/timeout con imagen (probado con un PNG 256×256). El `120b-a12b` contesta a la imagen en ~1,4 s y acierta; Hermes lo marca `supports_vision = True`. No lo retira `hermes-nvidia-aliases` (no está en su estado `state/nvidia-aliases.json`, que gestiona solo los del whitelist, hoy 6).
+
+**Strata (`:8090`, proveedor `strata`, 16/12/2026)**: el motor local tiene **dos modelos instalados** que no caben a la vez: `qwen3.8-flash-next-iq3_xxs` (alias `strata`, preset `iq3xxs-128k`, 1 slot) y `qwen4-35b-a3b-compact` (alias `strata-compact`, preset `compact-128k`, 3 slots). Se cambia con `strata-switch status|iq3xxs|compact` (`~/.local/bin/strata-switch`) y el motor está **apagado** por defecto (ningún motor local arranca solo). En `config.yaml`, `providers.strata` lleva `context_length: 131072`, `discover_models: true`, `request_timeout_seconds: 900`, `stale_timeout_seconds: 600`, `capabilities: {vision: true, tools: true}` y `models` con los dos ids y `supports_vision: true`; `agent.reasoning_overrides` los deja en `low`. Trampa: `:8090/v1` acepta cualquier `model` y responde con el que esté cargado, así que tras `strata-switch` hay que mirar `strata-switch status` y no fiarse del alias elegido. Hermes no tiene equivalente al `limit.output: 32768` de OpenCode: no fija `max_tokens` por modelo en un proveedor `custom`. Detalle y cifras: nota `strata-modelos-y-cambio` de la memoria compartida y skill `strata-hermes-local`.
 
 Requisito que vive **fuera** del backup de Hermes (es config de LM Studio, no de Hermes): `defaultContextLength` en `~/.lmstudio/settings.json` debe ser ≥ 65536; aquí está en 81920 (valor con el que los tres locales caben juntos en 16 GB: gemma-4-e4b 6,7 GB, qwen3.8-9b 11,5 GB). Hermes exige 64 000 tokens de ventana; con el valor de fábrica (8192) rechaza el local como modelo principal y deja inservible el escalón `lmstudio` de la cadena de respaldo (cae al escalón anterior).
 
@@ -401,7 +421,7 @@ Requisito que vive **fuera** del backup de Hermes (es config de LM Studio, no de
 | Pieza | Qué hace |
 |---|---|
 | `~/.hermes/plugins/model-providers/nvidia/` | Perfil de proveedor que sustituye al de serie y filtra el catálogo con `providers.nvidia.whitelist` de `~/.config/opencode/opencode.json`. El whitelist se **relee en cada consulta**: si el timer quincenal retira un modelo, la lista de Hermes cambia sola. También alinea la lista curada del repo (`_PROVIDER_MODELS`) para que no se cuelen modelos retirados. |
-| `hermes-nvidia-aliases` (`~/Config/hermes/hermes-nvidia-aliases.{py,sh}`, atajo en `~/.local/bin`) | Recompone los alias cortos (`nvidia`, `gpt-oss`, `glimmer`…) desde el whitelist: añade los nuevos (nombre derivado, avisado en el log), retira los que salen y nunca toca alias ajenos (`local`, `multimodal`…). Estado en `state/nvidia-aliases.json`, log en `logs/nvidia-aliases.log`. |
+| `hermes-nvidia-aliases` (`~/Config/hermes/hermes-nvidia-aliases.{py,sh}`, atajo en `~/.local/bin`) | Recompone los alias cortos (`nvidia`, `bolt`, `lightning`…) desde el whitelist: añade los nuevos (nombre derivado, avisado en el log), retira los que salen y nunca toca alias ajenos (`local`, `multimodal`…). Estado en `state/nvidia-aliases.json`, log en `logs/nvidia-aliases.log`. |
 
 - Disparador: la unidad de usuario **`hermes-nvidia-aliases.path`** vigila `~/.config/opencode/opencode.json`: cuando `check-nvidia-whitelist.sh` (días 1 y 16, vía `check-nvidia-whitelist.timer`) reescribe el whitelist, el servicio `hermes-nvidia-aliases.service` recompone los alias al momento. No se ha tocado ninguna unidad de OpenCode.
 - A mano: `hermes-nvidia-aliases` (o `--dry-run` para ver qué haría, `--json` para máquinas).
@@ -410,15 +430,19 @@ Requisito que vive **fuera** del backup de Hermes (es config de LM Studio, no de
 
 ### Plugins instalados
 
-En `~/.hermes/plugins/` *(instantánea 10/10/2026)*:
+En `~/.hermes/plugins/` *(instantánea 13/12/2026)*: 6 carpetas; `plugins.enabled` lista 4 y `plugins.disabled` deja fuera `homeassistant`. `model-providers` no es un plugin de registro, es la carpeta del proveedor propio. El bloque 11 de la auditoría exige que **cada carpeta** esté citada aquí:
 
 | Plugin | Estado | Qué aporta |
 |---|---|---|
 | `model-providers/nvidia` | activo | sustituye el perfil del proveedor NVIDIA y filtra su catálogo con el whitelist de OpenCode (ver arriba) |
-| `homeassistant` | **deshabilitado** (10/10/2026) | del catálogo oficial (v2.0.1, pin `ba30cb0cf8`): adaptador de plataforma del gateway (eventos de HA por WebSocket; `cron deliver=homeassistant`) y el toolset `homeassistant` (`ha_list_entities`, `ha_get_state`, `ha_list_services`, `ha_call_service`) |
+| `google` | activo (v1.0.2) | proveedor de modelos de Google Gemini (plan Google AI Ultra y clave de la API): es lo que pone la fila de Google en `/model` |
+| `hermes-mobile-app-connector` | activo (v2.0.2) | «Hermes Mobile»: adaptador de plataforma del gateway y las herramientas `mobile_devices`, `mobile_request_result`, `mobile_calendar_events`, `mobile_calendar_create` y `mobile_reminders_list` |
+| `qqbot` | activo (v2.0.0) | adaptador de QQ Bot (API v2): DMs, grupos y guilds, con entrega de cron por canal. Vino del núcleo de Hermes. Sin canal configurado aquí |
+| `weixin` | activo (v2.0.0) | adaptador de Weixin / WeChat personal sobre el protocolo de Tencent. Sin canal configurado aquí |
+| `homeassistant` | **deshabilitado** (10/10/2026) | del catálogo oficial (v2.0.3): adaptador de plataforma del gateway (eventos de HA por WebSocket; `cron deliver=homeassistant`) y el toolset `homeassistant` (`ha_list_entities`, `ha_get_state`, `ha_list_services`, `ha_call_service`) |
 
-- Los dos entran en el tarball (`plugins/` está en la lista de respaldados).
-- `homeassistant` quedó **deshabilitado el 10/10/2026** (`hermes plugins disable homeassistant`; `plugins.enabled` vacío y `plugins.disabled: [homeassistant]`). Estaba instalado y habilitado pero **sin credenciales** (`HASS_TOKEN` no estaba en el `.env`) y sin ninguna instancia de HA en la red (`homeassistant.local:8123` no responde). **No se ha desinstalado**: sigue en `plugins/` para cuando se monte Home Assistant. Para reactivarlo: crear un token de larga duración en HA, ponerlo en `~/.hermes/.env` (`HASS_TOKEN`, y `HASS_URL` si no es `http://homeassistant.local:8123`) y `hermes plugins enable homeassistant`. El cambio entra **al reiniciar la sesión**.
+- Las seis entran en el tarball (`plugins/` está en la lista de respaldados).
+- `homeassistant` quedó **deshabilitado el 10/10/2026** (`hermes plugins disable homeassistant`; `plugins.disabled: [homeassistant]` y las otras cuatro en `plugins.enabled`). Estaba instalado y habilitado pero **sin credenciales** (`HASS_TOKEN` no estaba en el `.env`) y sin ninguna instancia de HA en la red (`homeassistant.local:8123` no responde). **No se ha desinstalado**: sigue en `plugins/` para cuando se monte Home Assistant. Para reactivarlo: crear un token de larga duración en HA, ponerlo en `~/.hermes/.env` (`HASS_TOKEN`, y `HASS_URL` si no es `http://homeassistant.local:8123`) y `hermes plugins enable homeassistant`. El cambio entra **al reiniciar la sesión**.
 
 ### LM Studio: la app y el servicio headless no caben a la vez
 
@@ -535,6 +559,36 @@ hermes-vigia-gpu.py --una                     # una muestra suelta, sin servicio
 systemctl --user status hermes-vigia-gpu     # estado del vigía
 ```
 
+**Rescate automático (desde el 09/12/2026) — `hermes-rescate-gpu`.** Espejo del que ya corre en el lado
+Windows. `hermes-rescate-gpu.py` (atajo `~/.local/bin/hermes-rescate-gpu`) corre **como root** cada
+minuto desde `hermes-rescate-gpu.timer` —unidades `units/hermes-rescate-gpu.service` y
+`units/hermes-rescate-gpu.timer`, instaladas en `/etc/systemd/system` por `instalar-rescate-gpu.sh`—
+y solo actúa tras **3 fallos consecutivos de `nvidia-smi`** (tope 12 s) **y** confirmación (dispositivo
+`0000:01:00.0` ausente del árbol PCI, AER en `ffffffff`, `NVRM: Xid` en los últimos 10 min, o
+`MINUTOS_PARA_CONFIRMAR` —5 min— seguidos sin responder aunque el PCI siga enumerado: un driver atontado
+se recupera en segundos, cinco minutos no). Secuencia:
+`nvidia-smi -r` → `remove` + `rescan` del bus → `systemctl reboot` ordenado, con
+`systemd-run --on-active=120 systemctl reboot -f` como red de seguridad si el cierre se atasca. Freno
+antibucle de 3 reinicios por hora; avisos a Telegram en los cuatro momentos (caída, recuperación sin
+reiniciar, reinicio, bucle). Estado en `/var/lib/hermes-rescate-gpu/`, log en
+`/var/log/hermes-rescate-gpu.log` (solo escribe cuando hay algo que contar: GPU sana = silencio; la
+prueba de vida es el latido).
+
+```bash
+hermes-rescate-gpu --modo observar    # qué haría, sin tocar nada
+hermes-rescate-gpu --modo aviso       # prueba de Telegram
+hermes-rescate-gpu --simular --forzar-fallo --dir-estado /tmp/prueba --log /tmp/prueba/r.log
+```
+
+Para las pruebas, `--forzar-fallo` simula **solo** que `nvidia-smi` no responde y `--forzar-pci` simula
+además dispositivo ausente + Xid: con el primero se ejercita el camino «PCI OK, sin Xid» (el que decide
+por tiempo); con los dos, la caída completa. El 10/12/2026 la GPU se cayó en Windows con el PnP en `OK` y
+sin evento del driver, y la salvaguarda de entonces —solo PnP/eventos— se abstuvo 31 veces seguidas
+hasta tener que apagar con el botón: de ahí el criterio de tiempo.
+
+Sin root el script no puede hacer su trabajo: lo instala `instalar-rescate-gpu.sh` con `sudo` (pkexec sin
+nadie delante se queda esperando el diálogo y no ejecuta nada).
+
 Lección que dejó esta caída: **cualquier crash deja escrituras a medias en el disco compartido** (se
 perdió una nota escrita minutos antes). Ya está corregido en el motor: hace `sync -f` sobre el disco
 compartido tras publicar y comprueba notas y `MANIFEST.json` antes de dar la publicación por buena
@@ -559,12 +613,12 @@ Los dos sistemas comparten **un mismo estado de Hermes** (conversaciones, memori
 - El hook vive en `~/.hermes/agent-hooks/dual-sync-publicar.sh` y está declarado en `~/.hermes/config.yaml` en **dos** eventos: `hooks.on_session_end` (al terminar cada turno) y `hooks.on_session_finalize` (**al cerrar la sesión**: app de escritorio, TUI o CLI — añadido el 10/10/2026, tras perderse una conversación de Windows por apagar antes de que publicara la tarea de 5 min). Los dos pares están aprobados en `~/.hermes/shell-hooks-allowlist.json`: si se edita el script hay que volver a aprobarlos (la aprobación guarda su `mtime`). El script publica con `--solo-si-cambia`, así que un disparo de más no cuesta nada.
 - Documento de usuario para Windows: `HermesSync/LEEME.md`.
 - **Nota de traspaso al Hermes de Windows**: `HermesSync/PARA-WINDOWS-backup.md` (copia en `windows/`) le encarga montar su propio esquema de backup con destino en el disco compartido: respaldo canónico en `X:\Linux\Config\Hermes-Win\` y copia saneada sin claves en `X:\Linux\Documentos\dotfiles\hermes-win\`. Al terminar debe dejar constancia en `HermesSync/NOTA-PARA-LINUX.md`.
-- **Ajustes locales de Linux → Windows**: `windows/PARA-WINDOWS-ajustes-linux.md` + `windows/aplicar-ajustes-linux.ps1` (con `parches/ctrl-q-corta-audio.patch`, `alias-modelos.json` y `plugins/model-providers/nvidia/`). Reproducen en el Hermes de Windows el parche Ctrl+Q (corta la locución **sin** interrumpir el turno) y los agentes/modelos: los 10 alias de modelo de valor simple, el plugin `nvidia` y el whitelist NVIDIA dentro del `opencode.json` de Windows. El script es idempotente y admite `-SoloEstado`; **tras cada `hermes update` en Windows hay que repetirlo** (el actualizador puede dejar el parche aparcado). El `alias-modelos.json` que alimenta ese paso se genera con `dual-boot/windows/exportar-alias-modelos.py` (`/usr/bin/python3`, sanea las `api_key`): lleva en `aliases` **solo los de valor simple** —los que Windows puede aplicar con `config set`—, en `aliases_locales_linux` los de valor objeto (`flashnext`, `strata`, que apuntan a `127.0.0.1` y allí no existen) y la `whitelist_nvidia` leída de `opencode.json`, que es de donde la lee el plugin. `aplicar-ajustes-linux.ps1` salta cualquier alias que no sea cadena (17/11/2026: antes los habría stringificado como basura).
+- **Ajustes locales de Linux → Windows**: `windows/PARA-WINDOWS-ajustes-linux.md` + `windows/aplicar-ajustes-linux.ps1` (con `parches/ctrl-q-corta-audio.patch`, `alias-modelos.json` y `plugins/model-providers/nvidia/`). Reproducen en el Hermes de Windows el parche Ctrl+Q (corta la locución **sin** interrumpir el turno) y los agentes/modelos: los 11 alias de modelo de valor simple, el plugin `nvidia` y el whitelist NVIDIA dentro del `opencode.json` de Windows. El script es idempotente y admite `-SoloEstado`; **tras cada `hermes update` en Windows hay que repetirlo** (el actualizador puede dejar el parche aparcado). El `alias-modelos.json` que alimenta ese paso se genera con `dual-boot/windows/exportar-alias-modelos.py` (`/usr/bin/python3`, sanea las `api_key`): lleva en `aliases` **solo los de valor simple** —los que Windows puede aplicar con `config set`—, en `aliases_locales_linux` los de valor objeto (`flashnext`, `strata`, `strata-compact`, que apuntan a `127.0.0.1` y allí no existen) y la `whitelist_nvidia` leída de `opencode.json`, que es de donde la lee el plugin. `aplicar-ajustes-linux.ps1` salta cualquier alias que no sea cadena (17/11/2026: antes los habría stringificado como basura).
 - **Windows ejecuta su COPIA LOCAL del motor del dual boot, no la distribuida**: `%LOCALAPPDATA%\hermes\dual-boot\hermes-dual-sync.ps1` (decisión del 28/09: así una republicación desde Linux no revierte arreglos hechos en Windows). Publicar el motor en `HermesSync/windows/` **no** lo cambia en Windows: hay que pasarlo con `windows\actualizar-motor-local.ps1` (copia + `.bak-<fecha>`, verifica sha256 y comprueba que el lanzador de la carpeta Inicio sigue importando antes del gateway; `aplicar-ajustes-linux.ps1` avisa del desfase en su paso 3d).
 - **Import con Hermes en marcha (05/10/2026)**: el motor de Windows ya no descarta la importación cuando Hermes está abierto — fusiona las sesiones que falten (`copiar-state.py --fusionar`, sin sustituir `state.db`) y copia los árboles, dejando `kanban.db` para el primer import con Hermes cerrado (`estado.json` lo marca como parcial y no repite trabajo mientras espera). Antes se quedaba en bucle: no importaba con Hermes vivo y, con estado ajeno sin integrar, tampoco publicaba (`-SinImport`) — 10 intentos seguidos el 05/10 de 12:36 a 12:56, y ninguna publicación de Windows desde el 29/09.
 - **Recuentos del manifiesto tomados de la copia publicada (10/10/2026)**: el export contaba `sessions`/`messages` de la base **viva**, que puede llevar alguna sesión más que la copia (una oculta y sin mensajes creada entre la copia y el recuento), y entonces el import del otro equipo abortaba con «state.db remota tiene N sesiones pero el manifiesto declara M: copia incompleta». Ahora los recuentos se toman de **la copia publicada** y el desajuste pasa a ser un **aviso** que no interrumpe el import: la garantía de integridad sigue siendo el **sha256** del manifiesto, que se comprueba aparte.
 
-- **`notas/` viaja desde el 17/11/2026**: la memoria de Hermes son solo dos ficheros con tope (`memories/MEMORY.md` 2 200 chars, `memories/USER.md` 1 375), y los hechos de consulta largos viven en `~/.hermes/notas/` (p. ej. `familia.md`, con los móviles de la familia). Ese árbol **no viajaba**: un puntero de memoria habría llegado al otro sistema apuntando al vacío. Añadido en cuatro puntos del motor (`ARBOLES`, el `find` de `--solo-si-cambia`, `contenido.arboles` del manifiesto y el respaldo local previo al import) y al backup (`backup-hermes.sh`). **En Windows está pendiente** (pedido en `NOTA-PARA-WINDOWS.md`): mientras su motor no publique `notas`, **no editar notas en Windows**, porque el `rsync --delete` del import restauraría la versión publicada desde Linux y la edición desaparecería sin aviso.
+- **`notas/` viaja desde el 17/11/2026**: la memoria de Hermes son solo dos ficheros con tope (`memories/MEMORY.md` 5000 chars y `memories/USER.md` 2200, según `memory.memory_char_limit` y `memory.user_char_limit` de `config.yaml`; el bloque 11 de la auditoría cita esos dos números y comprueba que no se desbordan), y los hechos de consulta largos viven en `~/.hermes/notas/` (p. ej. `familia.md`, con los móviles de la familia). Ese árbol **no viajaba**: un puntero de memoria habría llegado al otro sistema apuntando al vacío. Añadido en cuatro puntos del motor (`ARBOLES`, el `find` de `--solo-si-cambia`, `contenido.arboles` del manifiesto y el respaldo local previo al import) y al backup (`backup-hermes.sh`). **En Windows está pendiente** (pedido en `NOTA-PARA-WINDOWS.md`): mientras su motor no publique `notas`, **no editar notas en Windows**, porque el `rsync --delete` del import restauraría la versión publicada desde Linux y la edición desaparecería sin aviso.
 
 Comandos: `hermes-dual-sync estado|import|export|listar-historico|restaurar <equipo> <epoch>` (`--quiet`, `--forzar`, `--reiniciar-gateway`, `--solo-si-cambia`, `--comun <ruta>`).
 
@@ -632,6 +686,7 @@ Todo lo que se montó a mano vive en la raíz de `~/Config/hermes/` y entra en l
 | Pieza | En `~/Config/hermes/` | Atajo en `~/.local/bin` |
 |---|---|---|
 | Parche del CLI (Ctrl+Q corta la locución) | `parches/ctrl-q-corta-audio.patch` + `hermes-parche-ctrlq.sh` | `hermes-parche-ctrlq` |
+| Comprobación tras update (Ctrl+C, Ctrl+Q y audio sin repetir) | `verificar-voz-teclas.sh` | — |
 | Unidades systemd de usuario | `units/*.{service,timer,path}` | — |
 | Vigilante de LM Studio | `lm-studio-watchdog.sh` | `lm-studio-watchdog` |
 | Ventana de LM Studio (modo a demanda) | `lm-studio-gui.sh` + `lm-studio-gui-run.sh` | `lm-studio-gui`, `lm-studio-gui-run` |
@@ -651,7 +706,7 @@ Todo lo que se montó a mano vive en la raíz de `~/Config/hermes/` y entra en l
 
 `hermes-auditoria-manual` (`hermes-auditoria-manual.sh` + `.py`, atajo en `~/.local/bin`) contrasta **este documento y sus copias con el sistema vivo** y responde a la pregunta «¿está al día el manual?» sin releerlo a ojo. Devuelve **0** si todo cuadra y **1** si hay desfases (los enumera); `--json` para máquinas y `--sin-espejo` para saltarse el vault (equipos sin MEGA).
 
-Qué comprueba (10 bloques, ~140 comprobaciones):
+Qué comprueba (11 bloques, ~166 comprobaciones):
 
 | Bloque | Contraste |
 |---|---|
@@ -665,6 +720,7 @@ Qué comprueba (10 bloques, ~140 comprobaciones):
 | Espejo | las 15 notas del vault fieles a su origen y 0 enlaces rotos en el índice |
 | Copias | `sesion-hermes/AGENTS.md` y `dotfiles/hermes/AGENTS.md` idénticas |
 | Frescura | el último tarball **no** es anterior a la última edición del manual |
+| Versión y software | versión y commit instalados frente a este manual, commit del clon frente al parche archivado, Python y Node frente a `SISTEMA-CACHYOS.md`, kernel vivo, cron (recuento y nombres), plugins instalados y límites de memoria |
 
 Se ejecuta a mano antes de dar por bueno un cambio del esquema (y después de tocar el manual). En equipos sin el vault ni LM Studio avisa y sigue, en vez de fallar: sirve también tras una restauración desde limpio.
 
@@ -689,6 +745,21 @@ Las skills viven en `~/.hermes/skills/` (entran en el backup). Las de autoría l
 11. **Tope de contexto en `~/.hermes/config.yaml`**: `compression.threshold_tokens: 256000`, `protect_last_n: 20`, `min_tail_user_messages: 2` y `context_timeout_seconds: 300` (09/12/2026). Sin tope se usa el 50 % de la ventana del modelo, y con uno de 1 M eso son peticiones de ~500.000 tokens: el primer trozo tarda 60-140 s, sale el aviso «waiting for the first stream chunk» y cada compactación resume medio millón de tokens. El tope anterior de 100.000 compactaba al 10 % de lo que admite el modelo: medido en `state.db`, de 226 sesiones vivas 25 pasaban de 100K, 12 de 150K y solo 1 de 256K (pico 301K), y el log registró tres compactaciones en veinte minutos. Con 256K el suelo real es el rabo protegido (~25.000-40.000 con 20 mensajes) más el resumen (~9.000). El perfil `strata-local` conserva su 66.428 propio.
 12. **Límites de trabajo, razonamiento y voz** (09/12/2026): `agent.max_turns: 200` con `tool_loop_guardrails.hard_stop_enabled: true` (el corte por bucle lo da el guardrail —5 fallos iguales u 8 de la misma herramienta—, no el número de turnos); `agent.reasoning_effort: high`, porque opencode-go solo publica `low/high/max` para `deepseek-v4.1-flash` y un `medium` llegaba redondeado a `low` (los modelos locales conservan su override `low`); `voice.silence_duration: 30` s, que antes valía 86 400 y equivalía a no auto-parar nunca; y `auxiliary.compression.reasoning_effort: low` con `auxiliary.vision.reasoning_effort: none` para no gastar razonamiento en tareas mecánicas.
 
+## Tareas programadas (cron)
+
+**5 tareas programadas (4 activas)**, en `~/.hermes/cron/jobs.json` (13/12/2026). El bloque 11 de la auditoría exige que ese recuento aparezca así y que el nombre de cada tarea esté citado, deshabilitadas incluidas: una tarea nueva sin documentar sale como desfase.
+
+| ID | Nombre | Cuándo | Estado |
+|---|---|---|---|
+| 6e92f0fa9876 | Espejo Obsidian al dia (Hermes/OpenCode/MiMoCode) | lunes 9:00 | activa |
+| 0c01455a0900 | Mensajes semanales (Alicia WhatsApp + Maria SMS) | cada hora, 10:00-21:00 | activa |
+| 0c8f1d7ad175 | Seguimiento entrega RCS a María | diario 9:30 | activa |
+| a16a732a662e | Centinela mensajes semanales (ultima hora) | diario 20:45 | activa |
+| 3d76ce6da69b | Aviso vuelta GPU tras reinicio | cada 5 min | **deshabilitada** |
+
+- Gestión: `hermes cron list`, `hermes cron pause|resume <id>`. El detalle de cada una está en su sección (mensajes semanales, seguimiento RCS, espejo del vault) y en la skill correspondiente.
+- La deshabilitada (`Aviso vuelta GPU tras reinicio`) está apagada a propósito mientras la política de la GPU sea solo vigilancia (`hermes-vigia-gpu`): no es un olvido, no reactivarla sin hablar con Antonio.
+
 ## Encargos automáticos del dual boot (gateway:startup)
 
 El otro sistema (normalmente Windows) puede dejar **encargos** para el Hermes de Linux en la carpeta compartida: `<común>/linux/encargos/*.sh` (aquí, `/mnt/seagate/HermesSync/linux/encargos/`). Se ejecutan solos al arrancar el gateway y cada uno **una sola vez**.
@@ -704,7 +775,7 @@ El otro sistema (normalmente Windows) puede dejar **encargos** para el Hermes de
 
 `~/Config/hermes/SISTEMA-CACHYOS.md` es el **inventario completo del equipo**: hardware y sistema (cpu, RAM, GPU, monitores, discos con SMART, btrfs, red, audio, sensores), el dual boot, las incidencias detectadas y las recomendaciones. Cada valor dinámico va marcado como *(instantánea)* con la fecha de captura en la cabecera.
 
-- **Captura vigente: 10/10/2026.** Se regenera con los comandos de su anexo 14; los que necesitan privilegios (`smartctl`, `dmidecode`, `efibootmgr`) van con `pkexec` y conviene lanzarlos desde la terminal de Antonio: desde una sesión de agente `pkexec` puede quedarse esperando la autorización de polkit hasta agotar el tiempo de espera.
+- **Captura vigente: 10/10/2026**, revisada el 16/12/2026 (kernel vivo `7.3.9-1-cachyos` y software al día; el paquete `linux-cachyos` 7.3.9-2 se instaló el 16/12/2026 a las 17:42 y entra al reiniciar). El bloque 11 de la auditoría exige que el kernel vivo aparezca **literalmente** en `SISTEMA-CACHYOS.md`: si el equipo cambia de kernel y no se anota, el backup sale 4. Se regenera con los comandos de su anexo 14; los que necesitan privilegios (`smartctl`, `dmidecode`, `efibootmgr`) van con `pkexec` y conviene lanzarlos desde la terminal de Antonio: desde una sesión de agente `pkexec` puede quedarse esperando la autorización de polkit hasta agotar el tiempo de espera.
 - **No viaja en el tarball**: `backup-hermes.sh` empaqueta bajo `esquema/` una lista explícita (parche del CLI, unidades, utilidades, `dual-boot/` y este manual). Es documentación de referencia del equipo, no una pieza de la restauración.
 - Actualizarlo cuando cambie el hardware (discos, RAM, GPU) o se resuelva alguna de las incidencias que recoge, dejando constancia de la nueva fecha de captura.
 
@@ -722,7 +793,7 @@ El otro sistema (normalmente Windows) puede dejar **encargos** para el Hermes de
 
 ## Espejo en Obsidian (automático)
 
-Los markdown de configuración se leen cómodamente en el vault (`~/MEGA/Obsidian/Obsidian/armarui74/`): `Hermes/` para este equipo y `Hermes-win/` para el esquema de Windows. **Se refresca solo**: no hay que acordarse de copiarlos.
+Los markdown de configuración se leen cómodamente en el vault (`~/MEGA/Obsidian/armarui74/`): `Hermes/` para este equipo y `Hermes-win/` para el esquema de Windows. **Se refresca solo**: no hay que acordarse de copiarlos.
 
 | Pieza | Qué es |
 |---|---|

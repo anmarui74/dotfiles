@@ -78,7 +78,7 @@ powershell -ExecutionPolicy Bypass -File D:\Linux\Config\opencode-win\scripts\ba
 | # | Paso | Detalle | Script |
 |---|------|---------|--------|
 | 1 | Verificación del setup | Sintaxis del instalador, `PSScriptAnalyzer`, estructura, cobertura de ficheros activos, scripts y comandos | `check-setup-completo.ps1` |
-| 2 | Verificación de los manuales | Modelos, agentes, whitelist, MCPs, LSP, versión y dependencias contra la config real | `check-documentacion.ps1` |
+| 2 | Verificación de los manuales | Cadenas fijas (modelos, agentes, whitelist, MCPs, LSP, versión y dependencias) + **auditoría profunda** (versiones de herramientas, todos los modelos NVIDIA, límites, compactación y estado de las tareas) contra la config real | `check-documentacion.ps1` + `auditar-configuracion.ps1` |
 | 3 | Copia real | Grafo de memoria (con fecha + copia viva), `auth.json`, retención, sync de la config, Obsidian, dotfiles y `F:` | `backup-opencode.ps1 -SinDocs` |
 | 4 | Comparación hash | SHA256 activo == respaldo fichero a fichero | `check-setup-completo.ps1 -CompararActivo` |
 | 5 | Espejo de Obsidian | Bloqueante: cualquier desfase aborta (si el vault no existe, avisa) | `sync-obsidian.ps1 -Check` |
@@ -127,6 +127,10 @@ Start-ScheduledTask    -TaskName "OpenCode-Backup"    # lanzarlo ahora
 El instalador (`instalar-opencode-win.ps1 -WithTasks`) la registra apuntando a `backup-completo.ps1`
 y, si no existe, usa `backup-opencode.ps1` como respaldo. Se configura con
 `-StartWhenAvailable` y se permite ejecutar con batería.
+
+Desde el 13/12/2026 la tarea ejecuta el orquestador con **`-EstrictoDocumentacion`**: si los manuales
+(o la auditoría profunda) detectan un desfase, el backup **aborta con código 1** en vez de terminar
+con avisos. Es el comportamiento buscado: primero se corrige la documentación y luego se copia.
 
 ---
 

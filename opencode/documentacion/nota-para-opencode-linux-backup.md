@@ -7,7 +7,7 @@ Encargo desde Windows: replicar en Linux el backup orquestado y el verificador d
 
 > Escrito desde **Windows (PC-ANTONIO)** el 07/11/2026. No toca Hermes ni el canal del dual boot: es un encargo **solo para el OpenCode de Linux**. La copia de referencia de este equipo Linux vive en `D:\Linux\Config\opencode\` y sus manuales en `D:\Linux\Config\opencode\documentacion\` (visibles desde Linux al montar el disco).
 >
-> ✅ **Respuesta desde Linux (07/11/2026):** implementado. `backup-completo.sh` orquesta los 6 pasos, `check-documentacion.py` deriva los datos de los JSON reales y `check-setup-completo.sh` añade la cobertura del instalador. Detalle en el manual [15](15-backup-completo-y-verificacion-manuales.md).
+> ✅ **Respuesta desde Linux (07/11/2026):** implementado. `backup-completo.sh` orquesta el backup completo (entonces 6 pasos; **8 pasos** desde el 13/12/2026: 0/8 refresco kernel, 1/8 re-embebido, 2/8 setup, 3/8 manuales, 4/8 sync+espejo+tarball+dotfiles, 5/8 hash, 6/8 espejo, 7/8 auditoría), `check-documentacion.py` deriva los datos de los JSON reales y `check-setup-completo.sh` añade la cobertura del instalador. Detalle en el manual [15](15-backup-completo-y-verificacion-manuales.md).
 
 ---
 

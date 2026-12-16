@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 📁 Perfiles | 26/07/2026 · rev. 09/12/2026 | Antonio |
+| 📁 Perfiles | 26/07/2026 · rev. 16/12/2026 | Antonio |
 
 > Perfiles local / cloud / activo, MCPs y proveedores
 
@@ -88,7 +88,7 @@ Ventaja: cambiar los `permissions` o la `whitelist` de NVIDIA solo requiere toca
 
 ### Archivo: `~/.config/opencode/opencode.json`
 
-Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos** (build, plan, local, cloud, NVIDIA, multimodal, flashnext y strata) y **todos los MCPs activos**.
+Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos** (build, plan, local, cloud, NVIDIA, multimodal, flashnext y strata) y los **5 MCP**, con `filesystem` y `sequential_thinking` desactivados (17 herramientas MCP por petición).
 
 ```json
 {
@@ -160,20 +160,23 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
       "model": "opencode-go/mimo-v2.6-flash"
     },
     "flashnext": {
+      "description": "Agente Qwen3.8-Flash-Next vía llama.cpp (respaldo de Strata). MoE 125B/6B activos, visión activa. Requiere arrancar manualmente con qwen-flash.",
       "model": "flashnext/qwen3.8-flash-next"
     },
     "strata": {
-      "model": "strata/qwen3.8-flash-next-iq3_xxs"
+      "description": "Agente Strata (motor principal local). Qwen4-35B-A3B Compact o Qwen3.8-Flash-Next IQ3_XXS, según el modelo cargado en :8090. Usar strata-switch para cambiar.",
+      "model": "strata/qwen4-35b-a3b-compact"
     }
   },
   "providers": {
     "nvidia": {
       "whitelist": [
-        "mistralai/mistral-large-4-1t-a52b",
         "nvidia/nemotron-3.5-bolt-e4b",
         "nvidia/nemotron-3.5-lightning-30b-a3b",
         "nvidia/nemotron-3.5-super-vl-120b-a12b",
-        "nvidia/nemotron-3-ultra-550b-a55b"
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "qwen/qwen4-35b-a3b",
+        "thinkingmachines/inkling-2-mini"
       ],
       "models": {
         "nvidia/nemotron-3.5-bolt-e4b": {
@@ -193,9 +196,9 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
             "output": 32768
           }
         },
-        "mistralai/mistral-large-4-1t-a52b": {
-          "modelID": "mistralai/mistral-large-4-1t-a52b",
-          "name": "Mistral Large 4 (1T A52B)",
+        "qwen/qwen4-35b-a3b": {
+          "modelID": "qwen/qwen4-35b-a3b",
+          "name": "Qwen4 35B A3B",
           "capabilities": {
             "tools": true,
             "input": [
@@ -207,7 +210,25 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
             ]
           },
           "limit": {
-            "context": 262144,
+            "context": 1048576,
+            "output": 32768
+          }
+        },
+        "thinkingmachines/inkling-2-mini": {
+          "modelID": "thinkingmachines/inkling-2-mini",
+          "name": "Inkling 2 Mini",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 1048576,
             "output": 32768
           }
         }
@@ -277,7 +298,7 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
       }
     },
     "strata": {
-      "name": "Strata (Qwen3.8-Flash-Next local)",
+      "name": "Strata (Qwen local)",
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "http://127.0.0.1:8090/v1",
@@ -286,6 +307,23 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
         "chunkTimeout": 180000
       },
       "models": {
+        "qwen4-35b-a3b-compact": {
+          "name": "Qwen4-35B-A3B Compact (Strata)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 131072,
+            "output": 32768
+          }
+        },
         "qwen3.8-flash-next-iq3_xxs": {
           "name": "Qwen3.8-Flash-Next IQ3_XXS (Strata)",
           "capabilities": {
@@ -300,7 +338,7 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
           },
           "limit": {
             "context": 131072,
-            "output": 8192
+            "output": 32768
           }
         }
       }
@@ -390,7 +428,7 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
 {
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "strata",
-  "model": "strata/qwen3.8-flash-next-iq3_xxs",
+  "model": "strata/qwen4-35b-a3b-compact",
   "compaction": {
     "keep": {
       "tokens": 8000
@@ -418,7 +456,7 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
   },
   "agents": {
     "title": {
-      "model": "strata/qwen3.8-flash-next-iq3_xxs"
+      "model": "strata/qwen4-35b-a3b-compact"
     }
   }
 }
@@ -433,7 +471,8 @@ Perfil por defecto (para `ocv` / `opencode`). Tiene **todos los agentes activos*
 
 ### Archivo: `~/.config/opencode/opencode-cloud.json`
 
-Perfil para `ocv-cloud` / `opencode-cloud`. Tiene **todos los MCPs activos** y el agente
+Perfil para `ocv-cloud` / `opencode-cloud`. Hereda los MCP de la base (`context7`, `memory` y
+`fetch` activos; `filesystem` y `sequential_thinking` desactivados) y tiene el agente
 local **desactivado** (`agents.local.disabled: true`). Como el modelo local no se va a
 usar, el agente oculto `title` apunta a la nube (`agents.title.model` =
 `opencode-go/deepseek-v4.1-flash`) y el lanzador no carga el modelo en VRAM (`SKIP_LMSTUDIO=1`).
@@ -472,7 +511,7 @@ Diferencias respecto a `opencode.json` (por defecto):
   > ⚠️ Hasta el 17/11/2026 había una segunda entrada con `resource: "lmstudio"`: era
   > **inerte**, porque ese ID no existe (los providers reales son `nvidia`, `local`,
   > `flashnext`, `strata`, `opencode-go`). Se eliminó.
-- `agents.title.model`: el agente oculto `title` apunta a la nube en los tres perfiles (en `opencode.json` también desde el 09/12/2026; antes usaba `local/qwen3.8-9b` y dependía de un LM Studio apagado)
+- `agents.title.model`: el agente oculto `title` apunta a la nube en `opencode.json` y en cloud (`opencode-go/deepseek-v4.1-flash`); en el perfil local apunta a **Strata** (`strata/qwen4-35b-a3b-compact`, 15/12/2026 23:38; antes `strata/qwen3.8-flash-next-iq3_xxs`). En la base ya no usa `local/qwen3.8-9b` desde el 09/12/2026 (dependía de un LM Studio apagado)
 - Agente `local`: `disabled: true` (en `opencode.json` es el agente activo)
 
 ---
@@ -482,8 +521,8 @@ Diferencias respecto a `opencode.json` (por defecto):
 | Aspecto | `opencode.json` (defecto) | Local | Cloud |
 |---------|---------------------------|-------|-------|
 | **Agentes** | `build`, `plan`, `local`, `cloud`, `nvidia` (all), `multimodal` (all), `flashnext`, `strata`, `title` | `build`, `plan`, `local`, `cloud`, `nvidia` (all), `multimodal` (all), `flashnext`, `strata`, `title` | `build`, `plan`, `cloud`, `nvidia` (all), `multimodal` (all), `flashnext`, `strata`, `title` (hereda; `local` desactivado) |
-| **Agente principal** | `cloud` (OpenCode Go) | `local` (Qwen 3.8 local) | `cloud` (OpenCode Go) |
-| **Agente local** | ✅ activo (primario) | ✅ activo (primario) | ❌ desactivado |
+| **Agente principal** | `cloud` (OpenCode Go) | `strata` (Qwen3.8-Flash-Next IQ3_XXS o Qwen4-35B-A3B según lo cargado en `:8090`) | `cloud` (OpenCode Go) |
+| **Agente local** | ✅ activo | ✅ activo | ❌ desactivado |
 | **Modelo cloud** | ✅ OpenCode Go (deepseek-v4.1-flash) | ✅ OpenCode Go (deepseek-v4.1-flash) | ✅ OpenCode Go (deepseek-v4.1-flash) |
 | **Agente NVIDIA** | ✅ primario/subagente Nemotron 3.5 Super VL 120B | ✅ primario/subagente Nemotron 3.5 Super VL 120B | ✅ primario/subagente Nemotron 3.5 Super VL 120B |
 | **Agente multimodal** | ✅ primario/subagente MiMo V2.6 Flash (`opencode-go/mimo-v2.6-flash`) | ✅ primario/subagente (heredado de global) | ✅ primario/subagente (heredado de global) |
@@ -495,14 +534,14 @@ Diferencias respecto a `opencode.json` (por defecto):
 | **sequential_thinking** | 🔴 desactivado | ❌ | 🔴 |
 | **LSPs** | ❌ (V2 no los ejecuta; bloque `lsp` retirado) | — | — |
 | **Motor local (VRAM)** | ❌ ninguno por defecto (`STRATA=1` para Strata) | ✅ Strata `:8090` (perfil local) | ❌ No carga |
-| **Uso típico** | Uso general con todo activo | Tareas locales sin internet (9B) | Todo en la nube, sin ocupar VRAM |
+| **Uso típico** | Uso general con todo activo | Tareas locales sin internet (Strata; el 9B solo con `LMSTUDIO=1`) | Todo en la nube, sin ocupar VRAM |
 
 ### ¿Cuándo usar cada perfil?
 
 | Perfil | Cuándo usarlo |
 |--------|--------------|
-| **`opencode.json` (defecto)** | Uso general: todos los agentes y MCPs disponibles, con **Strata** levantado automáticamente para el modelo local grande. |
-| **Local** | Cuando trabajes offline con **Strata** (`:8090`, modelo local por defecto). Menos MCPs activos (context7 y sequential_thinking desactivados). |
+| **`opencode.json` (defecto)** | Uso general: todos los agentes y MCPs disponibles, **sin motores locales por defecto** (Strata solo con `STRATA=1`, `ocv-local` o `strata-switch`). |
+| **Local** | Cuando trabajes offline con **Strata** (`:8090`, 128K, `default_agent: strata`). Menos MCPs activos (`context7` y `sequential_thinking` desactivados; el 9B solo con `LMSTUDIO=1`). |
 | **Cloud** | Cuando necesites toda la potencia (documentación, razonamiento estructurado y modelos en la nube) sin ocupar VRAM con el modelo local. |
 
 ---
@@ -511,7 +550,7 @@ Diferencias respecto a `opencode.json` (por defecto):
 
 ### Archivo: `~/.config/opencode/opencode.jsonc`
 
-> ⚠️ **Ya no se usa.** El shell se define directamente en los **tres perfiles** (`opencode.json`, `opencode-local.json`, `opencode-cloud.json`) con `"shell": "/usr/bin/zsh"`. El `opencode.jsonc` quedó como resto de una versión anterior y se eliminó del backup el 10/08/2026.
+> ⚠️ **Ya no se usa.** El shell se define en la **base** (`opencode.json`) con `"shell": "/usr/bin/zsh"`; `opencode-local.json` y `opencode-cloud.json` no lo redeclaran (lo heredan al fusionar). El `opencode.jsonc` quedó como resto de una versión anterior y se eliminó del backup el 10/08/2026.
 
 Define el **shell** que usa OpenCode para ejecutar comandos bash. En este caso, `/usr/bin/zsh` (Z shell).
 
@@ -562,10 +601,10 @@ function ocv-cloud() {
 Esquema de validación JSON. OpenCode lo usa para autocompletado y validación.
 
 ### `model` (raíz)
-Modelo por defecto de la sesión: `opencode-go/deepseek-v4.1-flash` en base/cloud y `local/qwen3.8-9b` en local. Se añadió el **21/09/2026** para fijarlo explícitamente.
+Modelo por defecto de la sesión: `opencode-go/deepseek-v4.1-flash` en base/cloud y `strata/qwen4-35b-a3b-compact` en local (15/12/2026 23:38; antes `strata/qwen3.8-flash-next-iq3_xxs`). Se añadió el **21/09/2026** para fijarlo explícitamente.
 
 ### `agents.title.model` (antes `small_model`)
-Modelo del agente oculto `title`, usado para tareas **ligeras** (título de sesión, resúmenes rápidos, clasificaciones): `opencode-go/deepseek-v4.1-flash` en base/cloud (desde el 09/12/2026; antes, `local/qwen3.8-9b`, que fallaba con LM Studio apagado) y `strata/qwen3.8-flash-next-iq3_xxs` en local (desde el 16/11/2026). Sustituye a la clave V1 `small_model` (canonizado el 21/09/2026).
+Modelo del agente oculto `title`, usado para tareas **ligeras** (título de sesión, resúmenes rápidos, clasificaciones): `opencode-go/deepseek-v4.1-flash` en base/cloud (desde el 09/12/2026; antes, `local/qwen3.8-9b`, que fallaba con LM Studio apagado) y `strata/qwen4-35b-a3b-compact` en local (16/12/2026; antes `strata/qwen3.8-flash-next-iq3_xxs`). Sustituye a la clave V1 `small_model` (canonizado el 21/09/2026).
 
 ### `agents.<id>.system` — ⚠️ sustituye, no añade
 La doc V2 (*Agents → System*) es explícita: un `system` no vacío **reemplaza el prompt base** de OpenCode
@@ -575,7 +614,7 @@ su comportamiento específico va en `AGENTS.md` o en una skill (`analisis-multim
 añade un `system` a un agente, hay que asumir esa pérdida o replicar lo esencial a mano.
 
 ### `instructions` — ✅ viva (corregido el 17/11/2026)
-En **V2.3.0 y posteriores (2.4.3)** `instructions` **sí se carga**: es una clave del esquema raíz («Additional
+En **V2.3.0 y posteriores (2.5.1)** `instructions` **sí se carga**: es una clave del esquema raíz («Additional
 paths or URLs supplying ambient instructions») y tiene sección propia en la doc oficial.
 Acepta rutas, globs y URLs; se suma a los `AGENTS.md` autodescubiertos.
 ⚠️ **No** declarar ahí `AGENTS.md`: ya se cargan los dos (el global y el de `$HOME`) y se
@@ -586,7 +625,7 @@ que muestra el bloque «Instrucciones» de la barra lateral (`sidebar-mimo`).
 las relativas se resuelven contra el proyecto y se ignoran en silencio (comprobado el 17/11/2026
 con una sesión real: con ruta relativa no se cargaba; con absoluta, sí).
 > 📌 Se retiró el 19/09/2026 creyendo que era inerte; la comprobación del 17/11/2026 contra el
-> esquema y el binario (2.3.0, y sigue igual en 2.4.3) demostró lo contrario.
+> esquema y el binario (2.3.0, y sigue igual en 2.5.1) demostró lo contrario.
 
 ### `default_agent`
 Agente que se usa por defecto cuando no se especifica otro.
@@ -613,14 +652,14 @@ Lista **ordenada** de reglas `{action, resource, effect}`. Gana la **última** q
 ### `agents` (sintaxis V2; antes `agent`)
 Define agentes (personas/modos del asistente):
 
-- **build:** Agente especial para tareas de construcción (lee AGENTS.md al inicio). Desde el **18/08/2026** usa **DeepSeek V4 Flash** como modelo explícito
+- **build:** Agente especial para tareas de construcción (lee AGENTS.md al inicio). Usa **`opencode-go/deepseek-v4.1-flash`** como modelo explícito (desde el 18/08/2026 como DeepSeek V4 Flash; hoy V4.1 Flash)
 - **plan:** Agente especial para planificación (lee AGENTS.md al inicio)
 - **local:** Agente local, usa el modelo Qwen 3.8 Q6_K vía LM Studio (puerto 4001). Es **primario** en el perfil activo y en el perfil local; **desactivado** (`disabled: true`) en el perfil cloud
 - **cloud:** Agente principal del perfil activo, usa **OpenCode Go** (`opencode-go/deepseek-v4.1-flash`). Desde el **09/09/2026** tiene la regla `{ "action": "subagent", "resource": "*", "effect": "allow" }`, lo que le permite **delegar automáticamente** a los subagentes (nvidia, multimodal, general, explore)
 - **nvidia:** `mode: all` (primario y subagente), usa por defecto **NVIDIA Nemotron 3.5 Super VL 120B A12B** (`nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b`) desde el **24/10/2026** (antes Nemotron 3 Ultra 550B A55B). Multimodal (texto + imagen), tool calling nativo y ~95 tok/s. DeepSeek lo invoca automáticamente para código pesado
 - **multimodal:** `mode: all` (solo en `opencode.json`; heredado por fusión en local y cloud), usa **MiMo V2.6 Flash** (`opencode-go/mimo-v2.6-flash`, Xiaomi, omnimodal, 1M de contexto) desde el 07/11/2026 (antes MiMo V2.5). **Desde el 09/12/2026 no lleva `system`**: ese campo sustituye el prompt base de OpenCode, así que la guía de análisis (OCR, storyboard de vídeo, transcripciones con marcas de tiempo) vive en la skill `analisis-multimodal` y el agente conserva el prompt nativo y el bloque `# Your Model`. (Antes usaba `opencode-go/deepseek-v4.1-flash#multimodal`.)
-- **flashnext:** agente local para **Qwen3.8-Flash-Next 125B MoE** servido con **llama.cpp** (`flashnext/qwen3.8-flash-next`, puerto 1919). Solo define `model`; requiere el servidor local encendido. Heredado por fusión en local y cloud
-- **strata:** ídem servido con **Strata** (`strata/qwen3.8-flash-next-iq3_xxs`, puerto 8090): **motor principal desde el 25/10/2026** (A/B real: turno de agente 21,2 s vs 89,5 s de llama.cpp). Solo define `model`. 📄 Manual: `11-qwen-flash-next-local.md`
+- **flashnext:** agente local para **Qwen3.8-Flash-Next 125B MoE** servido con **llama.cpp** (`flashnext/qwen3.8-flash-next`, puerto 1919). Descripción añadida el 16/12/2026; requiere el servidor local encendido. Heredado por fusión en local y cloud
+- **strata:** agente local servido con **Strata** en el puerto 8090. Define `model: strata/qwen4-35b-a3b-compact` (16/12/2026) y descripción; en la práctica responde con el modelo que esté cargado en `:8090` (Qwen4-35B-A3B Compact o Qwen3.8-Flash-Next IQ3_XXS), sea cual sea el id pedido. **Motor principal desde el 25/10/2026** (A/B real: turno de agente 21,2 s vs 89,5 s de llama.cpp). Cambio entre modelos: `strata-switch compact|iq3xxs|status`. 📄 Manual: `11-qwen-flash-next-local.md`
 
 Campos por agente: `system` para el prompt (antes `prompt`), `model`
 (`provider/model`, con `#variante` opcional), `permissions` (antes `permission`) y
@@ -638,14 +677,14 @@ Proveedores de modelos. Configurados:
 
 - **nvidia** (cloud, desde el **18/08/2026**):
   - **Modelo agente:** `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` (NVIDIA Nemotron 3.5 Super VL 120B A12B; desde el **24/10/2026**; antes Ultra 550B A55B)
-  - **Whitelist:** **5 modelos** operativos (rev. **01/12/2026**). El check quincenal de ese día retiró `meta/muse-glimmer-30b` (**HTTP 410 Gone**, fin de vida). Antes, el 28/11/2026, retiró `meta/llama-3.2-11b-vision-instruct` (410 Gone, fin de vida el 05/11/2026). Histórico: el 24/10/2026 salieron `nemotron-3-super-120b-a12b` (404), `openai/gpt-oss-20b` (8 tok/s) y `nemotron-3-nano-omni` (503); entró `nemotron-3.5-bolt-e4b`. Vive en `providers.nvidia.whitelist`: V2 **ignora** esta clave (no tiene equivalente V2) y la aplica el plugin `nvidia-filter`. Desde el **17/11/2026 la lista vive solo en `opencode.json`**: el plugin lee `OPENCODE_CONFIG` y cae a la base, y el servicio compartido siempre usa la base; `check-nvidia-whitelist.sh` escribe ahí (backup en `data/backups/opencode.json.bak`) y **re-embebe el heredoc `JSONEOF` del instalador** para que `check-setup-completo.sh` no aborte el backup.
+  - **Whitelist:** **6 modelos** operativos (rev. **16/12/2026**): `nvidia/nemotron-3.5-bolt-e4b`, `nvidia/nemotron-3.5-lightning-30b-a3b`, `nvidia/nemotron-3.5-super-vl-120b-a12b`, `nvidia/nemotron-3-ultra-550b-a55b`, `qwen/qwen4-35b-a3b` y `thinkingmachines/inkling-2-mini`. El check del 16/12/2026 retiró `mistralai/mistral-large-4-1t-a52b` (**HTTP 410 Gone**) y marcó dos **candidatos** para revisión manual: `qwen/qwen4-35b-a3b` (104,7 tok/s, tool calling OK) y `thinkingmachines/inkling-2-mini` (34,4 tok/s, tool calling OK), que se revisaron esa tarde con la metodología y se **añadieron al whitelist** (6 modelos): 3 pasadas con `qwen/qwen4-35b-a3b` a 82,6 tok/s de mediana (82,6 / 102,0 / 54,3) y `thinkingmachines/inkling-2-mini` a 107,2 (124,1 / 107,2 / 31,8), tool calling 3/3 en ambos; los tres descartados del chequeo se confirmaron (404 sin endpoint de chat y 7,7 tok/s de mediana); `nemotron-3.5-bolt-e4b` (HTTP 400) y `nemotron-3-ultra-550b-a55b` (HTTP 000) dieron respuesta inesperada y se mantienen. Su entrada en `providers.nvidia.models` se eliminó también el 16/12/2026 (el plugin `nvidia-filter` solo admite lo que está en el whitelist). El check del 01/12/2026 retiró `meta/muse-glimmer-30b` (**HTTP 410 Gone**, fin de vida). Antes, el 28/11/2026, retiró `meta/llama-3.2-11b-vision-instruct` (410 Gone, fin de vida el 05/11/2026). Histórico: el 24/10/2026 salieron `nemotron-3-super-120b-a12b` (404), `openai/gpt-oss-20b` (8 tok/s) y `nemotron-3-nano-omni` (503); entró `nemotron-3.5-bolt-e4b`. Vive en `providers.nvidia.whitelist`: V2 **ignora** esta clave (no tiene equivalente V2) y la aplica el plugin `nvidia-filter`. Desde el **17/11/2026 la lista vive solo en `opencode.json`**: el plugin lee `OPENCODE_CONFIG` y cae a la base, y el servicio compartido siempre usa la base; `check-nvidia-whitelist.sh` escribe ahí (backup en `data/backups/opencode.json.bak`) y **re-embebe el heredoc `JSONEOF` del instalador** para que `check-setup-completo.sh` no aborte el backup.
   - **Parámetros:** `providers.nvidia.body` = `{temperature: 1, top_p: 0.95}`. ⚠️ V2 **descarta** `temperature`/`top_p` a nivel de agente; hay que ponerlos en el provider, el modelo o una variante.
   - **API Key:** `nvapi-*` (en `auth.json` de OpenCode)
   - **Endpoint:** `https://integrate.api.nvidia.com/v1`
   - ⚠️ **Nota 18/08/2026:** `z-ai/glm-5.2` estaba saturado (HTTP 429) por rate limit de NVIDIA. **Retirado el 05/09/2026** (HTTP 410 Gone, fin de vida el 21/08/2026)
   - **Verificación 05/09/2026:** de los 22 modelos del whitelist original, 14 fueron retirados (HTTP 410 Gone, end of life entre el 21/08 y el 03/09/2026) y se eliminaron. Se probaron los modelos nuevos del catálogo NVIDIA (81 totales) midiendo velocidad real y tool calling: todos descartados (lentos <6 tok/s, sin tool calling o sin endpoint de chat HTTP 404). La lista quedó en **7 modelos** tras retirar `minimaxai/minimax-m3` el 11/09/2026 (antes 8).
 - **flashnext:** proveedor local **Qwen3.8-Flash-Next 125B MoE** (6B activos, arquitectura `qwen4_exp`) servido con **llama.cpp** compilado a mano en `~/src/llama.cpp/build/bin/llama-server` (CUDA, sm_89): endpoint `http://127.0.0.1:1919/v1`, modelo `qwen3.8-flash-next`, 65536/8192, tools + visión. LM Studio no lo ofrece ni permite los ajustes que lo hacen usable (`--fit-target`, `--spec-type ngram-mod`, mmap perezoso)
-- **strata:** el mismo modelo (cuantización IQ3_XXS de ISTA-DASLab) servido con **Strata** en `http://127.0.0.1:8090/v1` (el 8080 está ocupado por otro servicio): **motor principal desde el 25/10/2026** tras prueba A/B real (turno de agente 21,2 s vs 89,5 s; decode 80-95 tok/s). `flashnext` queda como respaldo. 📄 Manual: `11-qwen-flash-next-local.md`
+- **strata:** motor local **Strata** en `http://127.0.0.1:8090/v1` (el 8080 está ocupado por otro servicio) con **dos modelos instalados** en el provider (16/12/2026): `qwen4-35b-a3b-compact` (Qwen4-35B-A3B Compact, preset `compact-128k`, 3 slots, 128-166 tok/s) y `qwen3.8-flash-next-iq3_xxs` (Qwen3.8-Flash-Next IQ3_XXS de ISTA-DASLab, preset `iq3xxs-128k`, 1 slot por DFlash2, 73-107 tok/s). Ambos con contexto **131 072** y salida **32 768** (16/12/2026; antes 8192), tools + texto/imagen. **Solo cabe uno a la vez** y Strata responde con el que esté cargado aunque se pida el otro id; se cambia con `strata-switch compact|iq3xxs|status` (`~/.local/bin/strata-switch`) y luego se elige en `/models` de la TUI. **Motor principal desde el 25/10/2026** tras prueba A/B real (turno de agente 21,2 s vs 89,5 s; decode 80-95 tok/s). `flashnext` queda como respaldo. 📄 Manual: `11-qwen-flash-next-local.md`
 
 #### 🏆 Ranking y metodología de selección de modelos NVIDIA (05/09/2026)
 
@@ -659,7 +698,7 @@ Proveedores de modelos. Configurados:
 4. **Tool calling:** petición con `tools: [get_current_time]` y `tool_choice: auto`. Se exige que la respuesta contenga `tool_calls` reales.
 5. **Reintento de sobrecarga:** los que fallaron con timeout / 429 / 503 / 500 se reintentaron con más margen antes de decidir.
 
-**Resultado del ranking — revisión completa del 24/10/2026 (7 modelos entonces; hoy 5, rev. 01/12/2026):**
+**Resultado del ranking — revisión completa del 24/10/2026 (7 modelos entonces; hoy 6, rev. 16/12/2026):**
 
 | # | Modelo | Velocidad | Tool calling | Veredicto |
 |---|--------|-----------|--------------|-----------|
@@ -669,8 +708,20 @@ Proveedores de modelos. Configurados:
 | 4 | ~~`meta/llama-3.2-11b-vision-instruct`~~ | 39,4 tok/s | ✅ | ❌ **retirado el 07/11/2026** (HTTP 410 Gone) |
 | 5 | `nvidia/nemotron-3-ultra-550b-a55b` | 35,0 tok/s | ✅ | ⭐⭐⭐⭐ *(agente nvidia del 24/09 al 24/10/2026)* |
 | 6 | ~~`meta/muse-glimmer-30b`~~ | 11,1 tok/s | ✅ | ❌ **retirado el 01/12/2026** (HTTP 410 Gone) |
-| 7 | `mistralai/mistral-large-4-1t-a52b` | 6,8-26,4 tok/s | ✅ | ⭐⭐ *(añadido el 28/11/2026; multimodal texto+imagen, 262k; razona mucho)* |
+| 7 | ~~`mistralai/mistral-large-4-1t-a52b`~~ | 6,8-26,4 tok/s | ✅ | ❌ **retirado el 16/12/2026** (HTTP 410 Gone) *(estuvo del 28/11 al 16/12/2026)* |
+| 8 | `thinkingmachines/inkling-2-mini` | 107,2 tok/s de mediana (3 pasadas) | ✅ | ⭐⭐⭐⭐ *(añadido el 16/12/2026; medición de la revisión, no de la del 24/10)* |
+| 9 | `qwen/qwen4-35b-a3b` | 82,6 tok/s de mediana (3 pasadas) | ✅ | ⭐⭐⭐⭐ *(añadido el 16/12/2026 · multimodal texto+imagen)* |
 
+> ⚠️ **16/12/2026:** el check quincenal retiró `mistralai/mistral-large-4-1t-a52b` (**HTTP 410 Gone**)
+> → el whitelist bajó a 4 modelos. Ese chequeo marcó como **candidatos** (revisión manual)
+> `qwen/qwen4-35b-a3b` (104,7 tok/s, tool calling OK) y `thinkingmachines/inkling-2-mini`
+> (34,4 tok/s, tool calling OK); descartó `nvidia/nemotron-3.5-decision-8b` y
+> `perplexity-ai/pplx-decider-v1.3` (404 sin chat) y `thinkingmachines/inkling-2-small`
+> (6,8 tok/s, bajo el mínimo). `nemotron-3.5-bolt-e4b` (HTTP 400) y `nemotron-3-ultra-550b-a55b`
+> (HTTP 000) se mantuvieron por ser respuestas inesperadas. Los candidatos NO se añaden solos:
+> revisados esa tarde con la metodología (3 pasadas; medianas de 82,6 y 107,2 tok/s; tool calling
+> 3/3 en ambos), los dos **entraron en el whitelist** por orden de Antonio → quedan **6 modelos**.
+>
 > ⚠️ **01/12/2026:** `meta/muse-glimmer-30b` devolvió **HTTP 410 Gone** y se eliminó del whitelist
 > → quedan **5 modelos**. El script ya re-embebe el heredoc del instalador, así que la bajada no
 > rompe el `sync-opencode.sh` (antes eso abortaba el backup).
@@ -698,6 +749,13 @@ Proveedores de modelos. Configurados:
 > con `modelID`, `capabilities` (tools, text) y `limit` (128k contexto / 32k salida —
 > **límites estimados**: el endpoint `/v1/models` de NVIDIA no los publica). Verificado:
 > aparece en `opencode models` y responde con `opencode run --model nvidia/nvidia/nemotron-3.5-bolt-e4b`.
+>
+> 🆕 **Añadidos el 16/12/2026:** `qwen/qwen4-35b-a3b` e `thinkingmachines/inkling-2-mini` tampoco están en
+> el catálogo de `models.dev`, así que se declaran también a mano en `providers.nvidia.models` con
+> `modelID`, `name`, `capabilities` (tools, texto+imagen) y `limit` (**contexto 1 048 576 = 1M**, salida
+> **32 768**). El contexto y la multimodalidad salen del catálogo de NVIDIA y de la ficha de Inkling 2 Mini
+> (`model_type: vlm` en Qwen; ambos aceptan imagen, confirmado con una petición real); el output de 32 768
+> es el mismo criterio que el resto del provider. Validación en vivo: tool calling y visión OK en los dos.
 
 > ⚠️ **Histórico:** `minimaxai/minimax-m3` fue retirado por NVIDIA (HTTP 410 Gone, EOL el
 > 09/09/2026). El mismo retirado se eliminó también de los perfiles de MiMoCode, que mantienen
@@ -748,7 +806,7 @@ Esto dejaba inutilizables casi todos los modelos NVIDIA (muse-glimmer, los 4 nem
 | `opencode run --standalone --model nvidia/nvidia/nemotron-3-ultra-550b-a55b "di OK"` | ✅ responde `OK 👍` (exit 0) |
 | Intercepción del body real del provider `nvidia` (proxy local) | ✅ `prompt_cache_key`, `prompt_cache_retention`, `safety_identifier` y `store` **AUSENTES**; solo `messages`, `model`, `stream`, `stream_options`, `temperature`, `top_p` |
 
-> ✅ **Conclusión:** el bug está corregido y **operativo**. El whitelist NVIDIA (hoy **5 modelos**, rev. 01/12/2026) funciona sin el error de `prompt_cache_key`. Se retiró el vigilante `check-nvidia-prompt-cache.sh` + su timer/service systemd (17/09/2026).
+> ✅ **Conclusión:** el bug está corregido y **operativo**. El whitelist NVIDIA (hoy **6 modelos**, rev. 16/12/2026) funciona sin el error de `prompt_cache_key`. Se retiró el vigilante `check-nvidia-prompt-cache.sh` + su timer/service systemd (17/09/2026).
 
 > 🔧 **Truco de diagnóstico:** para interceptar las peticiones del provider `nvidia` built-in basta con `providers.nvidia.settings.baseURL` apuntando a un proxy local. El path de `prompts/` se resuelve relativo al directorio del archivo indicado en `OPENCODE_CONFIG` (si el config está en `/tmp`, copiar `prompts/` allí o da `ConfigInvalidError`).
 
@@ -846,8 +904,8 @@ timestamp=2026-10-25T11:47:56Z message="mcp connected" server=context7 tools=2 d
 > ni `qwen-model-load.service` (y por eso pasó desapercibido que la unidad activa llevaba comentarios
 > que el heredoc no tenía); el heredoc embebido del instalador se había quedado **desfasado** respecto
 > al script activo (le faltaban `opencode-go-proxy.py`, `inject-go-provider.py`, `notify-failure@.service`
-> y el control de antigüedad de manuales). Ambas listas se han unificado: ahora **51/51 heredocs** se
-> comparan 1:1 y el propio `check-setup-completo.sh` se re-embebe en el instalador, así que las tres
+> y el control de antigüedad de manuales). Ambas listas se han unificado: ahora **59/59 heredocs**
+> (32 de `archivos` + 27 de `extra_archivos`) se comparan 1:1 y el propio `check-setup-completo.sh` se re-embebe en el instalador, así que las tres
 > copias (activa · respaldo `sesion-opencode/` · heredoc del setup) quedan idénticas.
 
 ### `compaction`, `tool_output` y `experimental` — ⏱️ anti-cuelgue (07/11/2026, rev. 01/12/2026)

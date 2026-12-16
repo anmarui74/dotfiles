@@ -64,7 +64,7 @@ Es el archivo de **instrucciones del sistema** que OpenCode carga al inicio de c
 - "Mi locucionero filtra estos iconos automáticamente antes del TTS"
 ```
 
-El `locucionero` es un filtro que elimina los emojis del texto antes de pasarlo a edge-tts, para que no los lea en voz alta.
+El `locucionero` es un filtro que elimina los emojis del texto antes de pasarlo al TTS, para que no los lea en voz alta. El TTS del plugin de voz es hoy **Kokoro** (`speak-kokoro-gpu`, GPU); `edge-tts` (`speak`) es el respaldo.
 
 #### 🌤️ Consultar el tiempo
 
@@ -115,6 +115,8 @@ El `locucionero` es un filtro que elimina los emojis del texto antes de pasarlo 
 - Backups del grafo de memoria en Config/opencode/backups/
 - Los backups se conservan 30 días
 ```
+
+> 📌 **Actualizado (16/12/2026):** al encender arrancan **`opencode-serve.service`, `opencode-go-proxy.service` y `sync-obsidian.path`**, más los timers de mantenimiento (`opencode-sync.timer`, `check-nvidia-whitelist.timer`, `check-mega-pr.timer`). Ningún motor local (Strata, LM Studio, llama.cpp) arranca solo.
 
 #### 🖥️ PWAs (Progressive Web Apps)
 
@@ -171,7 +173,7 @@ HARDWARE_INDEX_PATH=/home/antonio/.config/opencode/data/hardware/index.json
 AEMET_API_KEY=********   # clave real en el .env activo (no se documenta)
 
 # ─── OpenCode Go (solo plugin IA de OnlyOffice) ───
-OPENCODE_GO_ONLYOFFICE_KEY=********   # clave dedicada; la usa opencode-go-proxy.py (4002)
+OPENCODE_GO_ONLYOFFICE_KEY=********   # clave dedicada renovada el 16/12/2026; la usa opencode-go-proxy.py (4002)
 ```
 
 > 📌 Las antiguas variables `OLLAMA_API_KEY` y `OLLAMA_PROXY_PORT` se **retiraron** del `.env`
@@ -190,7 +192,7 @@ OPENCODE_GO_ONLYOFFICE_KEY=********   # clave dedicada; la usa opencode-go-proxy
 | `MAX_SEARCH_RESULTS` | `8` | Máximo de resultados de búsqueda |
 | `TIMEOUT_SECONDS` | `120` | Timeout para peticiones web |
 | `USER_PREFER_MARKDOWN_TABLES` | `true` | Fuerza tablas Markdown nativas en las respuestas |
-| `MEMORY_FILE_PATH` | `~/.config/opencode/data/memory/memory.jsonl` | **Ruta del archivo del grafo que usa el servidor MCP memory** (vía `environment` en los 3 perfiles) |
+| `MEMORY_FILE_PATH` | `~/.config/opencode/data/memory/memory.jsonl` | **Ruta del archivo del grafo que usa el servidor MCP memory** (vía `environment` en `mcp.memory` de `opencode.json`; los perfiles lo heredan) |
 | `MEMORY_BACKUP_ENABLED` | `true` | Activa backups automáticos del grafo |
 | `MEMORY_BACKUP_PATH` | `Config/opencode/backups/...` | Ruta de los backups del grafo |
 | `LOG_FILE` | `data/init.log` | Archivo de log de inicialización |
@@ -200,7 +202,7 @@ OPENCODE_GO_ONLYOFFICE_KEY=********   # clave dedicada; la usa opencode-go-proxy
 | `METRICS_EXPORT_PATH` | `data/metrics.json` | Ruta de exportación de métricas del proxy |
 | `HARDWARE_INDEX_PATH` | `data/hardware/index.json` | Ruta al índice de hardware |
 | `AEMET_API_KEY` | (clave privada) | API key de AEMET OpenData para el tiempo (ID Pechina `04074`) |
-| `OPENCODE_GO_ONLYOFFICE_KEY` | (clave privada) | API key de **OpenCode Go** exclusiva para el AI agent de ONLYOFFICE (la inyecta `opencode-go-proxy.py` en el puerto 4002). Si se revoca, regenerarla en el [console](https://opencode.ai/console) |
+| `OPENCODE_GO_ONLYOFFICE_KEY` | (clave privada) | API key de **OpenCode Go** exclusiva para el AI agent de ONLYOFFICE, **renovada el 16/12/2026** (la anterior caducó). La usa `opencode-go-proxy.py` (4002) con prioridad sobre `auth.json`. Si caduca, regenerar en el [console](https://opencode.ai/console) y actualizar `.env` |
 
 ### Cargar el .env
 
@@ -227,7 +229,7 @@ set -a; source /home/antonio/.config/opencode/.env; set +a
 >
 > 🔑 Desde el **05/09/2026** el backup incluye además `auth.json` (credenciales de proveedores NVIDIA `nvapi-*` y OpenCode GO `sk-*`) en `credenciales/auth.json` dentro del tarball, y el `restore.sh` lo restaura a `~/.local/share/opencode/auth.json`. Sin él, los agentes en la nube no funcionan tras reinstalar.
 >
-> 💡 **Nota (10/08/2026):** el backup automático hace **exactamente lo mismo** que el manual: al final ejecuta el mismo `backup-opencode.sh`, que incluye la **verificación automática del setup** (`check-setup-completo.sh`). Si el setup estuviera incorrecto, el backup se aborta (y se registra en `data/sync.log`).
+> 💡 **Nota histórica (10/08/2026):** entonces el backup automático ejecutaba `backup-opencode.sh` con verificación (`check-setup-completo.sh`). **Desde el 13/12/2026** el ciclo automático llama a `backup-opencode.sh --simple`, que **no** verifica ni re-embebe; la verificación completa y el re-embebido son exclusivos de `backup-completo.sh`.
 
 ### ¿Cuándo se ejecuta?
 
@@ -237,6 +239,11 @@ set -a; source /home/antonio/.config/opencode/.env; set +a
 ### Lock file
 
 Usa `/tmp/opencode-sync.lock` para evitar ejecuciones simultáneas.
+
+> 🔁 **Desde el 13/12/2026 el ciclo automático es simple:** el timer llama a
+> `backup-opencode.sh --simple`, que sincroniza, genera tarball y copia en dotfiles **sin
+> verificar el setup ni re-embeder heredocs**. Así no se bloquea si estás editando la
+> configuración; la verificación completa la hace `backup-completo.sh`.
 
 > ⚠️ **Consejo:** al hacer un backup manual, conviene parar el timer primero para evitar que el sync (cada 30 min) interfiera copiando archivos durante el proceso:
 > ```bash
@@ -255,13 +262,16 @@ Usa `/tmp/opencode-sync.lock` para evitar ejecuciones simultáneas.
 
 ```ini
 [Unit]
-Description=OpenCode - arranca LM Studio, modelo 80K y proxy
+Description=OpenCode init: LM Studio + modelo 80K + proxy
 After=network.target
+StartLimitIntervalSec=0
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
 ExecStart=/home/antonio/.config/opencode/init-opencode.sh
+StandardOutput=append:/home/antonio/.config/opencode/data/init.log
+StandardError=append:/home/antonio/.config/opencode/data/init.log
 
 [Install]
 WantedBy=default.target
@@ -312,9 +322,17 @@ Solo las unidades de OpenCode con `enabled` y los timers de mantenimiento arranc
 **Archivo:** `~/.config/systemd/user/opencode-sync.service`
 
 ```ini
+[Unit]
+Description=OpenCode sync: .config -> Config + backup
+After=network.target
+# El ciclo sync+backup es silencioso: si muere, avisa por escritorio.
+OnFailure=notify-failure@%N.service
+
 [Service]
 Type=oneshot
-ExecStart=/home/antonio/.config/opencode/sync-opencode.sh
+ExecStart=/home/antonio/.config/opencode/sync-opencode.sh --quiet
+StandardOutput=journal
+StandardError=journal
 ```
 
 ### `opencode-sync.timer`
@@ -485,7 +503,7 @@ systemctl --user start sync-obsidian.service
 
 **OpenCode 2.3.0 solo adjuntaba imágenes.** Entonces el vídeo y el audio se guardaban en el
 mensaje pero no llegaban al modelo, aunque el modelo los soportara (se comprobó el 16/11/2026 con
-`--file` y por API). **Con 2.4.3 (01/12/2026) el agente multimodal ya los procesa**: su descripción
+`--file` y por API). **Desde 2.4.3 (vigente en 2.5.1) el agente multimodal ya los procesa**: su descripción
 dice «audio y vídeo confirmados» y su prompt le indica tratar los vídeos «como tiras de fotogramas»
 y el audio «como transcripción». Las imágenes siempre han llegado.
 
@@ -627,14 +645,15 @@ Recolecta 13 secciones (más `meta`): OS, CPU, RAM, placa base, GPU NVIDIA/AMD, 
 - `shellcheck` (sin errores reales; SC2016 en heredocs = OK)
 - **51 heredocs embebidos** comparados uno a uno contra los archivos activos
   (incluye `timeline-completo` y `speak` de `~/.local/bin/`, los plugins de
-  `plugins/`, los **12** ficheros systemd —11 unidades y el drop-in
+  `plugins/`, los **13** ficheros systemd —12 unidades y el drop-in
   `opencode-serve.service.d/10-esperar-red.conf`—, incl. `sync-obsidian.service`,
-  `sync-obsidian.path` y `check-mega-pr.service`/`.timer`, y los manuales de hardware
+  `sync-obsidian.path`, `lmstudio-proxy.service`, `qwen-model-load.service`, `strata.service`
+  y `check-mega-pr.service`/`.timer`, y los manuales de hardware
   `documentacion/hardware-info.md` y `documentacion/README-hardware.md`)
 - Estructura completa de pasos (1-19 + sub-pasos `4b`, `14b`, `15b`)
 - Comandos necesarios presentes en el sistema
 
-Está **integrado en `backup-opencode.sh`** (sección 0): se ejecuta SIEMPRE al hacer un backup (manual o automático) y **si el setup no está correcto, el backup se ABORTA**. No depende de la memoria del asistente — es automático.
+Está **integrado en `backup-opencode.sh`** (sección 0) y se salta con `--simple` (el que usa `sync-opencode.sh` cada 30 min). Se ejecuta con el backup manual, con `backup-opencode.sh` sin flag y en `backup-completo.sh` (paso 2/8); si el setup no está correcto, el backup se ABORTA. No depende de la memoria del asistente — es automático.
 
 ### `check-nvidia-whitelist.sh` (05/09/2026)
 
@@ -642,7 +661,7 @@ Está **integrado en `backup-opencode.sh`** (sección 0): se ejecuta SIEMPRE al 
 
 Verifica el whitelist del proveedor NVIDIA aplicando la metodología completa:
 
-1. Comprueba que los modelos del whitelist dan **HTTP 200 real**; los **410 Gone** se eliminan automáticamente de los 3 perfiles JSON.
+1. Comprueba que los modelos del whitelist dan **HTTP 200 real**; los **410 Gone** se eliminan automáticamente de `opencode.json` (la base). Los perfiles local/cloud ya no llevan copia del whitelist desde el 17/11/2026.
 2. Escanea el catálogo real buscando modelos **nuevos** y les aplica velocidad (≥ 10 tok/s) + tool calling.
 3. Los que pasan todo quedan como **candidatos** (log + notificación) para revisión manual — no se añaden solos.
 4. Reintenta 429/500/503/timeout con margen antes de decidir.
@@ -675,7 +694,7 @@ Vigila el **PR #1174** de `meganz/MEGAsync` (fix de los iconos de estado de MEGA
 
 **Archivo:** `~/.config/opencode/sync-obsidian.sh`
 
-Espeja los manuales de `~/.config/opencode/documentacion/*.md` en el **vault de Obsidian** (`~/MEGA/Obsidian/Obsidian/armarui74/OpenCode/`), aplicando la transformación del vault: **línea en blanco inicial + reescritura de enlaces** (`archivo.md` → `💻 Título.md`, con los espacios como `%20`).
+Espeja los manuales de `~/.config/opencode/documentacion/*.md` en el **vault de Obsidian** (`~/MEGA/Obsidian/armarui74/OpenCode/`), aplicando la transformación del vault: **línea en blanco inicial + reescritura de enlaces** (`archivo.md` → `💻 Título.md`, con los espacios como `%20`).
 
 Se ejecuta **automáticamente** por dos vías (y también de forma manual):
 
@@ -724,7 +743,7 @@ El servidor upstream (`mcp-fetch-server`) declara la capability `resources` en e
 Proxy OpenAI-compatible (puerto **4002**) hacia OpenCode Go. Resuelve el error
 `HTTP 400 MissingSessionID`, porque añade lo que la app cliente no puede enviar:
 
-- `Authorization: Bearer` con la clave de `.env` (`OPENCODE_GO_ONLYOFFICE_KEY`).
+- `Authorization: Bearer` con la clave de `.env` (`OPENCODE_GO_ONLYOFFICE_KEY`, renovada el 16/12/2026 y activa) si existe; si no, con la `opencode-go` de `auth.json`.
 - **`x-opencode-session`** estable (UUID por proceso), obligatoria en Go.
 - `User-Agent` propio, como exige la documentación de Go.
 - **CORS completo**: refleja el `Origin`, `Allow-Credentials`, `Allow-Headers`
@@ -831,7 +850,7 @@ prompts/
 └── read-agents.txt    # "Lee AGENTS.md al inicio de cada sesión"
 ```
 
-Este prompt se asigna a los agentes `build` y `plan` en `opencode.json`.
+⚠️ **Desfasado:** el `opencode.json` actual **no** referencia `prompts/read-agents.txt` ni ningún agente tiene clave `prompt`/`system`; `build` y `plan` leen `AGENTS.md` por autodescubrimiento (desde el 09/12/2026). El fichero se conserva como legado.
 
 ### `~/.config/opencode/commands/`
 
@@ -916,7 +935,7 @@ Estos comandos implementan una **metodología de desarrollo** completa con fases
 ├── prompts/
 │   └── read-agents.txt
 │
-├── documentacion/             # Manuales de configuración (19 .md; se espejan en Obsidian)
+├── documentacion/             # Manuales de configuración (22 .md; se espejan en Obsidian)
 │
 ├── commands/
 │   ├── common-ground.md

@@ -9,6 +9,9 @@ aparezcan en `README.md` y en los manuales correspondientes:
   · modelo raíz (`model`)                     → README + 04
   · modelo de cada agente (`agents.*.model`)  → 04
   · tamaño del whitelist NVIDIA               → AGENTS.md + 04
+  · cada modelo del whitelist NVIDIA          → AGENTS.md + 04
+  · bloque JSON literal del perfil base (04) == opencode.json real
+    (whitelist, modelos NVIDIA, compactación, tool_output, modelo raíz y agentes)
   · nº de servidores MCP                      → README
   · nº de servidores LSP (V2 = 0)             → AGENTS.md + 04
   · versión real del CLI (`opencode --version`) → README + 12
@@ -16,6 +19,7 @@ aparezcan en `README.md` y en los manuales correspondientes:
   · versión real de Strata                    → README + 11
   · kernel real (`uname -r`)                  → hardware-info.md + índice
   · contexto de los modelos locales           → 04 (y Strata en README)
+  · estado real de timers/unidades systemd de usuario y su cita en AGENTS.md
   · frases obsoletas (motores automáticos, backup antiguo…) → README + manuales
 
 Además valida la plantilla obligatoria de los manuales numerados y del README:
@@ -34,6 +38,7 @@ import glob
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from datetime import datetime
@@ -176,6 +181,87 @@ def main():
                f"AGENTS.md no dice «{n_wl} modelos» en el whitelist NVIDIA")
         exigir(f"{n_wl} modelos" in txt_04, f"whitelist NVIDIA: {n_wl} modelos en 04",
                f"el manual 04 no dice «{n_wl} modelos» en el whitelist NVIDIA")
+        for modelo in whitelist:
+            exigir(modelo in txt_agents, f"modelo NVIDIA {modelo} en AGENTS.md",
+                   f"AGENTS.md no menciona el modelo NVIDIA {modelo}")
+            exigir(modelo in txt_04, f"modelo NVIDIA {modelo} en 04",
+                   f"el manual 04 no menciona el modelo NVIDIA {modelo}")
+
+    # Bloque JSON literal del perfil base en el manual 04: comparar el bloque entero
+    # (whitelist, claves de models, compactación, tool_output, modelo raíz y agentes)
+    bloque_cfg = None
+    for b in re.findall(r"```json\n(.*?)```", txt_04, re.S):
+        try:
+            d = json.loads(b)
+        except (ValueError, TypeError):
+            continue
+        if isinstance(d, dict) and "providers" in d:
+            bloque_cfg = d
+            break
+    if bloque_cfg is None:
+        desfases.append("el manual 04 no contiene un bloque ```json con la configuración base")
+    else:
+        real_nv = (base.get("providers") or {}).get("nvidia") or {}
+        man_nv = (bloque_cfg.get("providers") or {}).get("nvidia") or {}
+        exigir(man_nv.get("whitelist") == real_nv.get("whitelist"),
+               "bloque JSON del 04: whitelist NVIDIA idéntica al perfil",
+               "el bloque JSON del manual 04 no coincide con providers.nvidia.whitelist real")
+        real_nv_models = sorted((real_nv.get("models") or {}).keys())
+        man_nv_models = sorted((man_nv.get("models") or {}).keys())
+        exigir(man_nv_models == real_nv_models,
+               "bloque JSON del 04: modelos NVIDIA idénticos al perfil",
+               f"el bloque JSON del manual 04 lista {man_nv_models} y el perfil real {real_nv_models}")
+        exigir(bloque_cfg.get("model") == base.get("model"),
+               f"bloque JSON del 04: modelo raíz {base.get('model')}",
+               f"el bloque JSON del manual 04 no coincide con el modelo raíz real ({base.get('model')})")
+        for clave in ("compaction", "tool_output"):
+            exigir(bloque_cfg.get(clave) == base.get(clave),
+                   f"bloque JSON del 04: {clave} coincide con el perfil",
+                   f"el bloque JSON del manual 04 no coincide con {clave} real ({base.get(clave)})")
+        real_agents = {k: (v or {}).get("model") for k, v in (base.get("agents") or {}).items()
+                       if isinstance(v, dict) and (v or {}).get("model")}
+        man_agents = {k: (v or {}).get("model") for k, v in (bloque_cfg.get("agents") or {}).items()
+                      if isinstance(v, dict) and (v or {}).get("model")}
+        for nombre, modelo in sorted(real_agents.items()):
+            exigir(man_agents.get(nombre) == modelo,
+                   f"bloque JSON del 04: agente {nombre} → {modelo}",
+                   f"el bloque JSON del manual 04 no coincide en el agente {nombre} ({man_agents.get(nombre)})")
+        # compactación y tool_output también en texto legible del 04
+        comp = base.get("compaction") or {}
+        buf = (comp.get("buffer") if isinstance(comp, dict) else None)
+        if isinstance(buf, int):
+            exigir(numero_en(buf, txt_04), f"compactación buffer {buf} en 04",
+                   f"el manual 04 no refleja compaction.buffer = {buf}")
+        to = base.get("tool_output") or {}
+        if isinstance(to, dict):
+            for clave_txt, valor in (("max_lines", to.get("max_lines")), ("max_bytes", to.get("max_bytes"))):
+                if isinstance(valor, int):
+                    exigir(numero_en(valor, txt_04), f"tool_output.{clave_txt} {valor} en 04",
+                           f"el manual 04 no refleja tool_output.{clave_txt} = {valor}")
+
+    # Estado real de timers y unidades systemd de usuario (y su cita en AGENTS.md)
+    unidades = [
+        ("opencode-sync.timer", "enabled"),
+        ("check-nvidia-whitelist.timer", "enabled"),
+        ("check-mega-pr.timer", "enabled"),
+        ("lm-studio-watchdog.timer", "disabled"),
+        ("sync-obsidian.path", "enabled"),
+    ]
+    if shutil.which("systemctl"):
+        for unidad, esperado in unidades:
+            exigir(unidad in txt_agents, f"AGENTS.md cita {unidad}",
+                   f"AGENTS.md no cita la unidad {unidad}")
+            try:
+                r = subprocess.run(["systemctl", "--user", "is-enabled", unidad],
+                                   capture_output=True, text=True, timeout=10)
+                estado = (r.stdout or "").strip()
+            except (OSError, subprocess.SubprocessError):
+                avisos.append(f"no se pudo consultar el estado de {unidad}")
+                continue
+            exigir(estado == esperado, f"{unidad}: {esperado}",
+                   f"{unidad} está «{estado or 'desconocido'}» y se espera «{esperado}»")
+    else:
+        avisos.append("systemctl no disponible: no se consultó el estado de timers")
 
     # MCP
     n_mcp = len(mcp)

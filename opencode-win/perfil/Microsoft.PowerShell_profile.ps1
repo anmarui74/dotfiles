@@ -173,8 +173,19 @@ function ocv {
     & "$global:OpenCodeConfigDir\start-lmstudio.ps1"
     Start-TtsServerIfNeeded
 
-    # Perfil base: sin override, se usa el directorio global (~\.config\opencode).
-    if ($Rest) { opencode @Rest } else { opencode }
+    # Perfil base: se fuerza el directorio global y un servidor privado
+    # (--standalone) para que ocv NO herede el OPENCODE_CONFIG_DIR de usuario,
+    # que apunta al perfil cloud para la app de escritorio.
+    $dir = $global:OpenCodeConfigDir
+    $prev = $env:OPENCODE_CONFIG_DIR
+    $env:OPENCODE_CONFIG_DIR = $dir
+    try {
+        if ($Rest) { opencode --standalone @Rest } else { opencode --standalone }
+    }
+    finally {
+        if ($null -eq $prev) { Remove-Item Env:OPENCODE_CONFIG_DIR -ErrorAction SilentlyContinue }
+        else { $env:OPENCODE_CONFIG_DIR = $prev }
+    }
 }
 
 function ocv-local {

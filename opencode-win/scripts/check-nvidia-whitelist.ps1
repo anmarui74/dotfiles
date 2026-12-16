@@ -59,7 +59,7 @@ $MIN_TOK_PER_SEC = 10
 $GEN_TOKENS      = 200
 $MAX_NUEVOS      = 25
 $TIMEOUT_SEG     = 60
-$RETRY_SEG       = 5
+$RETRY_SEG       = 8
 
 # ------------------------------------------------------------
 # Utilidades
@@ -184,6 +184,19 @@ function Save-Estado {
     [System.IO.File]::WriteAllText($STATE_FILE, $json, (New-Object System.Text.UTF8Encoding($false)))
 }
 
+# Copia las entradas de un mapa del estado a otro SIN arrastrar las propiedades
+# .NET de una Hashtable vacia (IsFixedSize, Count, SyncRoot, Keys, Values...),
+# que es lo que ocurria cuando el state.json aun no existia.
+function Copy-MapaEstado {
+    param($Origen, $Destino)
+    if ($null -eq $Origen) { return }
+    if ($Origen -is [System.Collections.IDictionary]) {
+        foreach ($k in @($Origen.Keys)) { $Destino[[string]$k] = $Origen[$k] }
+    } else {
+        foreach ($pr in $Origen.PSObject.Properties) { $Destino[$pr.Name] = $pr.Value }
+    }
+}
+
 # ------------------------------------------------------------
 # 5. Peticion POST /chat/completions con Invoke-RestMethod
 #    Devuelve @{ Codigo; Tokens; Segundos; ToolCalls }
@@ -193,7 +206,7 @@ function Invoke-ChatTest {
     param(
         [string]$Model,
         [hashtable]$Payload,
-        [int]$MaxIntentos = 2
+        [int]$MaxIntentos = 3
     )
     $headers = @{ Authorization = "Bearer $script:API_KEY" }
     $intento = 0
@@ -208,18 +221,38 @@ function Invoke-ChatTest {
                 -TimeoutSec $TIMEOUT_SEG
             $sw.Stop()
             $ct = 0
-            if ($null -ne $resp.usage) { $ct = [int]$resp.usage.completion_tokens }
+            # StrictMode 2.0: 'usage' o 'completion_tokens' pueden no existir en la respuesta
+            try {
+                $pUsage = $resp.PSObject.Properties['usage']
+                if ($null -ne $pUsage -and $null -ne $pUsage.Value) {
+                    $pCt = $pUsage.Value.PSObject.Properties['completion_tokens']
+                    if ($null -ne $pCt) { $ct = [int]$pCt.Value }
+                }
+            } catch { $ct = 0 }
             $tc = $false
-            if ($null -ne $resp.choices -and $null -ne $resp.choices[0].message.tool_calls) {
-                if ($resp.choices[0].message.tool_calls.Count -gt 0) { $tc = $true }
-            }
+            # StrictMode 2.0: si la respuesta NO trae tool_calls, leer la propiedad
+            # lanza PropertyNotFoundException y el catch la confundiria con un fallo
+            # de red (HTTP 0). Se consulta por reflexion.
+            try {
+                $pChoices = $resp.PSObject.Properties['choices']
+                if ($null -ne $pChoices -and $null -ne $pChoices.Value -and @($pChoices.Value).Count -gt 0) {
+                    $msg0 = @($pChoices.Value)[0].message
+                    if ($null -ne $msg0) {
+                        $pTc = $msg0.PSObject.Properties['tool_calls']
+                        if ($null -ne $pTc -and $null -ne $pTc.Value -and @($pTc.Value).Count -gt 0) { $tc = $true }
+                    }
+                }
+            } catch { $tc = $false }
             return @{ Codigo = 200; Tokens = $ct; Segundos = $sw.Elapsed.TotalSeconds; ToolCalls = $tc }
         } catch {
             $sw.Stop()
             $cod = 0
-            if ($null -ne $_.Exception.Response) {
-                $cod = [int]$_.Exception.Response.StatusCode
-            }
+            # StrictMode 2.0: $_.Exception.Response no existe en todas las excepciones
+            # (timeouts, errores no HTTP). Se consulta por reflexion dentro de try/catch.
+            try {
+                $pResp = $_.Exception.PSObject.Properties['Response']
+                if ($null -ne $pResp -and $null -ne $pResp.Value) { $cod = [int]$pResp.Value.StatusCode }
+            } catch { $cod = 0 }
             if (($cod -eq 429 -or $cod -eq 500 -or $cod -eq 503 -or $cod -eq 0) -and $intento -lt $MaxIntentos) {
                 Write-Log "🔁 $Model -> HTTP $cod, reintentando en ${delay}s (sobrecarga/transitorio)..."
                 Start-Sleep -Seconds $delay
@@ -379,7 +412,7 @@ foreach ($model in $currentWl) {
         messages = @(@{ role = 'user'; content = 'hola' })
         max_tokens = 5
     }
-    $r = Invoke-ChatTest -Model $model -Payload $payload
+    $r = Invoke-ChatTest -Model $model -Payload $payload -MaxIntentos 3
     switch ($r.Codigo) {
         200 { Write-Log "✅ $model operativo (HTTP 200)" }
         410 {
@@ -389,6 +422,12 @@ foreach ($model in $currentWl) {
         }
         404 {
             Write-Log "⚠️ $model HTTP 404 (sin endpoint de chat). Se mantiene para revision."
+        }
+        400 {
+            Write-Log "⚠️ $model HTTP 400 (sin endpoint de chat desplegado). Se mantiene para revision."
+        }
+        0 {
+            Write-Log "⚠️ $model sin respuesta tras los reintentos (posible limite de tasa o corte de red). Se mantiene: NO concluyente, reintentar a mano."
         }
         default {
             Write-Log "⚠️ $model respuesta inesperada (HTTP $($r.Codigo)). Se mantiene."
@@ -453,17 +492,13 @@ $estadoObj = @{
 }
 # Se conservan los descartados/retirados de ejecuciones anteriores (no se pierden)
 if ($null -ne $estado.descartados) {
-    foreach ($pr in $estado.descartados.PSObject.Properties) {
-        $estadoObj.descartados[$pr.Name] = $pr.Value
-    }
+    Copy-MapaEstado -Origen $estado.descartados -Destino $estadoObj.descartados
 }
 foreach ($k in $descartadosNuevos.Keys) {
     $estadoObj.descartados[$k] = @{ fecha = $hoy; motivo = $descartadosNuevos[$k] }
 }
 if ($null -ne $estado.retirados) {
-    foreach ($pr in $estado.retirados.PSObject.Properties) {
-        $estadoObj.retirados[$pr.Name] = $pr.Value
-    }
+    Copy-MapaEstado -Origen $estado.retirados -Destino $estadoObj.retirados
 }
 foreach ($m in $retirados) {
     $estadoObj.retirados[$m] = @{ fecha = $hoy; http = 410 }

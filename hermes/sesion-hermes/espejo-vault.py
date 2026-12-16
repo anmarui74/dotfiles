@@ -25,7 +25,7 @@ import re
 import sys
 
 HOME = pathlib.Path.home()
-VAULT = HOME / "MEGA/Obsidian/Obsidian/armarui74"
+VAULT = HOME / "MEGA/Obsidian/armarui74"
 LOG = HOME / "Config/hermes/logs/espejo-vault.log"
 
 # (nota del vault, origen). El nombre de la nota lleva el fichero origen, como manda la

@@ -4,13 +4,18 @@
 #
 # Encadena, en este orden, y aborta si falla un paso:
 #   0. Refresco de datos dinámicos (kernel real → hardware-info.md, índice y heredoc)
-#   1. Verificación del setup (check-setup-completo.sh)
-#   2. Verificación de los manuales (check-documentacion.py)
-#   3. Sync a Config/opencode/ + espejo de Obsidian + tarball + dotfiles
+#   1. Re-embebido de los heredocs del instalador desde la config activa
+#      (AGENTS.md, .env, JSONs, scripts, plugins, unidades systemd...). El mapa de
+#      archivo→delimitador se lee del propio check-setup-completo.sh: si mañana se
+#      añade un heredoc allí, este paso lo cubre sin tocar nada. Así el setup nunca
+#      queda desfasado tras un cambio en la config (el fallo del 13/12/2026 con AGENTS.md).
+#   2. Verificación del setup (check-setup-completo.sh)
+#   3. Verificación de los manuales (check-documentacion.py)
+#   4. Sync a Config/opencode/ + espejo de Obsidian + tarball + dotfiles
 #      (sync-opencode.sh, que a su vez llama a backup-opencode.sh)
-#   4. Comparación SHA256 activo == respaldo (aborta si algo difiere)
-#   5. Comprobación bloqueante del espejo de Obsidian (--check)
-#   6. Auditoría final: estructura, secretos en dotfiles, tarball (600/700 y
+#   5. Comparación SHA256 activo == respaldo (aborta si algo difiere)
+#   6. Comprobación bloqueante del espejo de Obsidian (--check)
+#   7. Auditoría final: estructura, secretos en dotfiles, tarball (600/700 y
 #      contenido), grafo de memoria y api-keys (aborta si hay fallos)
 #
 # Uso:
@@ -39,7 +44,7 @@ for a in "$@"; do
         --estricto)    ESTRICTO=1 ;;
         --sin-espejo)  SIN_ESPEJO=1 ;;
         -h|--help)
-            sed -n '3,24p' "$0" | sed 's/^# \{0,1\}//'
+            awk 'NR>=3 && /^# =====/ {print; exit} NR>=3 {print}' "$0" | sed 's/^# \{0,1\}//'
             exit 0 ;;
         *)
             echo "❌ Opción desconocida: $a (usa --help)" >&2
@@ -69,7 +74,7 @@ log "═══════════ BACKUP COMPLETO DE OPENCODE — $(date '+
 # Los manuales se quedan al día solos: el kernel real de `uname -r` se escribe en
 # hardware-info.md, en el índice de hardware y en el heredoc del instalador, para
 # que check-setup-completo.sh siga comparando activo == embebido sin desfases.
-paso "0/7 · Refresco de datos dinámicos (kernel)"
+paso "0/8 · Refresco de datos dinámicos (kernel)"
 python3 - "$ACTIVO" "$RESPALDO" << 'PYEOF' || abortar "no se pudieron refrescar los datos dinámicos"
 import datetime, json, os, re, subprocess, sys
 
@@ -147,12 +152,110 @@ if os.path.exists(idx_path):
 print("✅ " + " · ".join(cambios))
 PYEOF
 
-# ─── 1. Verificación del setup ───
-paso "1/7 · Verificación del setup (check-setup-completo.sh)"
+# ─── 1. Re-embebido de los heredocs del instalador ───
+# El setup embebe AGENTS.md, .env, los JSON de config, scripts, plugins y unidades
+# systemd. Si se edita cualquiera de ellos, el heredoc queda desfasado y el paso de
+# verificación aborta. Aquí se re-embeben ANTES de verificar, con el mapa que usa el
+# propio check-setup-completo.sh (una sola fuente de verdad). Es idempotente y deja
+# copia del setup en backups/ antes de escribir.
+paso "1/8 · Re-embebido de heredocs del instalador desde la config activa"
+SETUP="$RESPALDO/sesion-opencode/setup-opencode-completo.sh"
+[ -f "$SETUP" ] || abortar "no existe $SETUP"
+REEMB_RESULT=$(python3 - "$SETUP" "$ACTIVO" "$RESPALDO" << 'PYEOF'
+import ast, datetime, pathlib, re, shutil, sys
+
+setup_path, activo, respaldo = sys.argv[1], sys.argv[2], sys.argv[3]
+setup = pathlib.Path(setup_path).read_text(encoding="utf-8")
+check = pathlib.Path(activo, "check-setup-completo.sh").read_text(encoding="utf-8")
+
+# El mapa archivo→delimitador vive en check-setup-completo.sh. Se extrae de su
+# bloque Python para que ambos scripts no puedan desincronizarse.
+m = re.search(r"<< 'PYEOF'\n(.*?)\nPYEOF", check, re.S)
+if not m:
+    print("ERROR:no se encontró el bloque PYEOF del mapa en check-setup-completo.sh")
+    sys.exit(1)
+arbol = ast.parse(m.group(1))
+mapa, extras = None, None
+for nodo in arbol.body:
+    if isinstance(nodo, ast.Assign) and len(nodo.targets) == 1 and isinstance(nodo.targets[0], ast.Name):
+        if nodo.targets[0].id == "archivos":
+            mapa = ast.literal_eval(nodo.value)
+        elif nodo.targets[0].id == "extra_archivos":
+            extras = ast.literal_eval(nodo.value)
+if mapa is None or extras is None:
+    print("ERROR:no se pudieron extraer 'archivos'/'extra_archivos' del check")
+    sys.exit(1)
+
+def posicion(texto, delim):
+    marca = f"<< '{delim}'\n"
+    if marca not in texto:
+        return None
+    ini = texto.index(marca) + len(marca)
+    fin = texto.index(f"\n{delim}", ini)
+    return ini, fin
+
+cambios, iguales, avisos = [], 0, []
+tareas = [(fname, delim, pathlib.Path(activo, fname)) for fname, delim in mapa.items()]
+tareas += [(fname, delim, pathlib.Path(ruta)) for fname, delim, ruta in extras]
+
+for fname, delim, ruta in tareas:
+    if not ruta.is_file():
+        avisos.append(f"{fname}: no existe ({ruta})")
+        continue
+    pos = posicion(setup, delim)
+    if pos is None:
+        avisos.append(f"{fname}: heredoc {delim} no encontrado en el setup")
+        continue
+    ini, fin = pos
+    emb = setup[ini:fin + 1]
+    act = ruta.read_text(encoding="utf-8")
+    if not act.endswith("\n"):
+        avisos.append(f"{fname}: no termina en salto de línea; no se re-embebe")
+        continue
+    if emb == act:
+        iguales += 1
+        continue
+    setup = setup[:ini] + act + setup[fin + 1:]
+    cambios.append(fname)
+
+if cambios:
+    sello = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    destino = pathlib.Path(respaldo, "backups", f"setup-opencode-completo.sh.bak-reembed-{sello}")
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(setup_path, destino)
+    pathlib.Path(setup_path).write_text(setup, encoding="utf-8")
+    print(f"COPIAS:{destino}")
+
+print(f"CAMBIOS:{len(cambios)}")
+for c in cambios:
+    print(f"CAMBIO:{c}")
+print(f"IGUALES:{iguales}")
+for a in avisos:
+    print(f"AVISO:{a}")
+PYEOF
+)
+rc_reemb=$?
+REEMB_CAMBIOS=$(echo "$REEMB_RESULT" | grep '^CAMBIOS:' | cut -d: -f2)
+REEMB_IGUALES=$(echo "$REEMB_RESULT" | grep '^IGUALES:' | cut -d: -f2)
+REEMB_COPIA=$(echo "$REEMB_RESULT" | grep '^COPIAS:' | sed 's/^COPIAS://')
+REEMB_ERROR=$(echo "$REEMB_RESULT" | grep '^ERROR:' | sed 's/^ERROR://')
+if [ "$rc_reemb" -ne 0 ] || [ -n "$REEMB_ERROR" ]; then
+    abortar "no se pudo re-embeder los heredocs${REEMB_ERROR:+ ($REEMB_ERROR)}"
+fi
+echo "$REEMB_RESULT" | grep '^AVISO:' | sed 's/^AVISO:/   ⚠️  /' | while IFS= read -r linea; do log "$linea"; done
+if [ "${REEMB_CAMBIOS:-0}" -gt 0 ]; then
+    log "✅ ${REEMB_CAMBIOS} heredoc(s) actualizados desde la config activa · ${REEMB_IGUALES} ya estaban al día"
+    [ -n "$REEMB_COPIA" ] && log "   copia previa del setup: $REEMB_COPIA"
+else
+    log "✅ Heredocs al día (${REEMB_IGUALES} coinciden con la config activa)"
+fi
+
+# ─── 2. Verificación del setup ───
+paso "2/8 · Verificación del setup (check-setup-completo.sh)"
 bash "$ACTIVO/check-setup-completo.sh" || abortar "el setup no pasa la verificación"
 
-# ─── 2. Verificación de los manuales ───
-paso "2/7 · Verificación de los manuales (check-documentacion.py)"
+# ─── 3. Verificación de los manuales ───
+paso "3/8 · Verificación de los manuales (check-documentacion.py)"
 if [ "$SIN_DOCS" = 1 ]; then
     log "⏭️  Omitida (--sin-docs)"
 else
@@ -169,13 +272,13 @@ else
     fi
 fi
 
-# ─── 3. Sync + espejo + tarball + dotfiles ───
-paso "3/7 · Sync a Config/opencode/, espejo de Obsidian, tarball y dotfiles"
+# ─── 4. Sync + espejo + tarball + dotfiles ───
+paso "4/8 · Sync a Config/opencode/, espejo de Obsidian, tarball y dotfiles"
 bash "$ACTIVO/sync-opencode.sh" || abortar "sync-opencode.sh falló"
 log "✅ Sincronización, tarball y copia en dotfiles completados"
 
-# ─── 4. Comparación activo == respaldo (SHA256) ───
-paso "4/7 · Comparación activo == respaldo (SHA256)"
+# ─── 5. Comparación activo == respaldo (SHA256) ───
+paso "5/8 · Comparación activo == respaldo (SHA256)"
 COMP_RESULT=$(python3 - "$ACTIVO" "$RESPALDO" << 'PYEOF'
 import hashlib, os, sys
 
@@ -249,8 +352,8 @@ if [ -n "$COMP_FAILS" ]; then
 fi
 log "✅ Activo == respaldo (${COMP_N:-0} ficheros idénticos)"
 
-# ─── 5. Espejo de Obsidian bloqueante ───
-paso "5/7 · Comprobación del espejo de Obsidian (sync-obsidian.sh --check)"
+# ─── 6. Espejo de Obsidian bloqueante ───
+paso "6/8 · Comprobación del espejo de Obsidian (sync-obsidian.sh --check)"
 if [ "$SIN_ESPEJO" = 1 ]; then
     log "⏭️  Omitida (--sin-espejo)"
 else
@@ -266,8 +369,8 @@ else
     fi
 fi
 
-# ─── 6. Auditoría final de artefactos y reglas de AGENTS.md ───
-paso "6/7 · Auditoría final (estructura, secretos, tarball, grafo y api-keys)"
+# ─── 7. Auditoría final de artefactos y reglas de AGENTS.md ───
+paso "7/8 · Auditoría final (estructura, secretos, tarball, grafo y api-keys)"
 AUD_RESULT=$(python3 - "$ACTIVO" "$RESPALDO" << 'PYEOF'
 import glob, json, os, re, stat, sys, tarfile, time
 
@@ -461,5 +564,5 @@ if [ "$AVISOS" -gt 0 ]; then
     log "⚠️  BACKUP COMPLETADO CON $AVISOS AVISO(S) — revisa $LOG"
     exit 2
 fi
-log "✅✅✅ BACKUP COMPLETO CORRECTO: setup · manuales · sync · hash · espejo · auditoría · tarball · dotfiles"
+log "✅✅✅ BACKUP COMPLETO CORRECTO: heredocs · setup · manuales · sync · hash · espejo · auditoría · tarball · dotfiles"
 exit 0

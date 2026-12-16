@@ -3,7 +3,7 @@ Perfiles global, local y cloud, agentes, MCPs y proveedores en OpenCode V2
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo (V2 · OpenCode 2.5.0 · 3 perfiles) | 10/09/2026 · rev. 09/12/2026 | Antonio |
+| ✅ Activo (V2 · OpenCode 2.5.1 · 3 perfiles) | 10/09/2026 · rev. 16/12/2026 | Antonio |
 
 > Config activa en `C:\Users\anmarui74\.config\opencode\`. Los perfiles usan la **sintaxis canónica V2** (`agents`, `providers`, `permissions`, `mcp.servers`) y se activan por lanzador con `OPENCODE_CONFIG_DIR` + `--standalone`.
 
@@ -29,7 +29,7 @@ Perfiles global, local y cloud, agentes, MCPs y proveedores en OpenCode V2
 
 ## Descripción general
 
-OpenCode **V2 (2.5.0)** no soporta `OPENCODE_CONFIG`: la configuración se resuelve por **directorios** — `%ProgramData%\opencode` (sistema), `~\.config\opencode` (global) y los `opencode.json(c)` del árbol del proyecto, fusionados por precedencia. Para usar un perfil alternativo se apunta la variable **`OPENCODE_CONFIG_DIR`** al directorio que contiene su `opencode.jsonc` y se arranca el CLI con **`--standalone`** (servidor privado). Sin `--standalone` el proceso se conecta al **servidor en segundo plano** ya arrancado y usa la config de *ese* servidor, ignorando la variable.
+OpenCode **V2 (2.5.1)** no soporta `OPENCODE_CONFIG`: la configuración se resuelve por **directorios** — `%ProgramData%\opencode` (sistema), `~\.config\opencode` (global) y los `opencode.json(c)` del árbol del proyecto, fusionados por precedencia. Para usar un perfil alternativo se apunta la variable **`OPENCODE_CONFIG_DIR`** al directorio que contiene su `opencode.jsonc` y se arranca el CLI con **`--standalone`** (servidor privado). Sin `--standalone` el proceso se conecta al **servidor en segundo plano** ya arrancado y usa la config de *ese* servidor, ignorando la variable.
 
 Hay **tres archivos** en `C:\Users\anmarui74\.config\opencode\`, todos en formato V2:
 
@@ -43,11 +43,12 @@ Cada perfil se activa con **su propia función de PowerShell**, que prepara un d
 
 | Función | JSON de origen | Directorio de config | Agente por defecto | LM Studio | MCPs | LSP |
 |---------|----------------|----------------------|--------------------|-----------|------|-----|
-| `ocv` | `opencode.jsonc` | `%USERPROFILE%\.config\opencode` (global) | `cloud` | ✅ Carga modelo | Todos (2) | ✅ |
-| `ocv-local` | `opencode-local.json` | `%USERPROFILE%\.config\opencode-profiles\local` | `local` (Qwen local) | ✅ Carga modelo | 1 esencial | ✅ |
+| `ocv` | `opencode.jsonc` | `%USERPROFILE%\.config\opencode` (global) | `cloud` | ✅ Carga modelo | Todos (2) | ✅ || `ocv-local` | `opencode-local.json` | `%USERPROFILE%\.config\opencode-profiles\local` | `local` (Qwen local) | ✅ Carga modelo | 1 esencial | ✅ |
 | `ocv-cloud` | `opencode-cloud.json` | `%USERPROFILE%\.config\opencode-profiles\cloud` | `cloud` | ❌ No carga | Todos (2) | ✅ |
 
 Cada directorio de perfil contiene su `opencode.jsonc` (**fusión de la base + el JSON canónico del perfil**, regenerada en cada arranque), `tui.json`, `cli.json` (barra lateral propia y plugin de voz con sus atajos, `Ctrl+Q` incluido) y `AGENTS.md` (copia de las reglas globales, ver nota de 2.5.0 más abajo), y **junctions** a `plugins\`, `voice\`, `scripts\`, `prompts\`, `data\` y `node_modules\` del directorio global.
+
+> 🖥️ **App de escritorio en cloud (09/12/2026):** la variable de usuario `OPENCODE_CONFIG_DIR` apunta a `~\.config\opencode-profiles\cloud`, así la **app de escritorio** (que hereda el entorno del usuario y no tiene ajuste propio de directorio) arranca siempre en cloud estricto. `ocv` fuerza el directorio global y usa `--standalone` para no heredarla; `ocv-local` y `ocv-cloud` ya fijan su propio perfil.
 
 > 🔄 **Cambio del 03/10/2026:** la V1 de escritorio (winget) se sustituyó por la **app de escritorio V2** (NSIS desde `opencode.ai/download`, instalada en `%LOCALAPPDATA%\Programs\ai.opencode.desktop`). Al aceptar esquema V2, se unificaron los tres perfiles en V2 y se añadió `lsp` a todos (comando Python corregido a `basedpyright`).
 
@@ -65,72 +66,287 @@ Cada directorio de perfil contiene su `opencode.jsonc` (**fusión de la base + e
   "shell": "powershell.exe",
   "model": "opencode-go/deepseek-v4.1-flash",
   "default_agent": "cloud",
+  "timezone": "Europe/Madrid",
+  "update": "auto",
+  "watcher": {
+    "ignore": [
+      "node_modules/**",
+      "**/node_modules/**",
+      ".git/**",
+      "**/.git/**",
+      "AppData/**",
+      "MEGA/**",
+      ".lmstudio/**",
+      ".cache/**",
+      ".local/**",
+      ".config/opencode/data/**",
+      "dist/**",
+      "build/**",
+      "**/*.gguf",
+      "OneDrive/**",
+      "**/.venv/**",
+      "**/venv/**",
+      "**/__pycache__/**",
+      "**/target/**",
+      "**/.pytest_cache/**"
+    ]
+  },
   "permissions": [
-    { "action": "edit", "resource": "*", "effect": "ask" },
-    { "action": "shell", "resource": "*", "effect": "ask" },
-    { "action": "shell", "resource": "sudo *", "effect": "deny" },
-    { "action": "shell", "resource": "pkexec *", "effect": "allow" }
+    {
+      "action": "edit",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "sudo *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "pkexec *",
+      "effect": "deny"
+    }
   ],
   "agents": {
-    "title":    { "model": "local/qwen3.8-9b" },
-    "build":    { "model": "opencode-go/deepseek-v4.1-flash", "system": "{file:./prompts/read-agents.txt}" },
-    "plan":     { "model": "opencode-go/deepseek-v4.1-flash", "system": "{file:./prompts/read-agents.txt}" },
-    "local":    { "description": "Agente local - Qwen 3.8 Q6_K optimizado (80k contexto)", "mode": "primary", "model": "local/qwen3.8-9b" },
-    "cloud":    { "description": "Agente cloud predeterminado - DeepSeek V4.1 Flash vía OpenCode Go", "mode": "primary", "model": "opencode-go/deepseek-v4.1-flash",
-                  "permissions": [ { "action": "subagent", "resource": "*", "effect": "allow" } ] },
-    "nvidia":   { "description": "Agente NVIDIA - Nemotron 3.5 Super VL 120B (A12B)", "mode": "all", "model": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b" },
-    "multimodal": { "description": "Agente multimodal - MiMo-V2.6-Flash (OpenCode Go)", "mode": "all", "model": "opencode-go/mimo-v2.6-flash",
-                    "system": "Eres un asistente multimodal experto. Analiza imagenes, screenshots y documentos junto con el texto." }
+    "title": {
+      "model": "opencode-go/deepseek-v4.1-flash"
+    },
+    "build": {
+      "model": "opencode-go/deepseek-v4.1-flash"
+    },
+    "plan": {
+      "model": "opencode-go/deepseek-v4.1-flash"
+    },
+    "local": {
+      "description": "Agente local - Qwen 3.8 Q6_K optimizado (80k contexto)",
+      "mode": "primary",
+      "model": "local/qwen3.8-9b"
+    },
+    "cloud": {
+      "description": "Agente cloud predeterminado - DeepSeek V4.1 Flash vía OpenCode Go: pipeline diario de código y agentic coding",
+      "mode": "primary",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "allow"
+        }
+      ]
+    },
+    "nvidia": {
+      "description": "Agente NVIDIA - NVIDIA Nemotron 3.5 Super VL 120B (A12B): tool calling nativo, gratis vía NIM. Predeterminado del agente nvidia desde el 24/10/2026 (antes Nemotron 3 Ultra 550B). Usable como primario (Shift+Tab) y como subagente delegado por DeepSeek",
+      "mode": "all",
+      "model": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b"
+    },
+    "multimodal": {
+      "description": "Agente multimodal - MiMo-V2.6-Flash (OpenCode Go): omnimodal, contexto largo. Usable como primario (Shift+Tab) y como subagente delegado",
+      "mode": "all",
+      "model": "opencode-go/mimo-v2.6-flash",
+      "system": "Eres un asistente multimodal experto. Analiza imágenes, screenshots y documentos junto con el texto. Para contextos largos, resume, extrae key points y responde con referencias precisas."
+    }
   },
   "providers": {
     "nvidia": {
       "models": {
-        "meta/muse-glimmer-30b": {},
         "minimaxai/minimax-m3.1-flash": {},
+        "mistralai/mistral-large-4-1t-a52b": {},
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": {},
         "nvidia/nemotron-3-ultra-550b-a55b": {},
-        "nvidia/nemotron-3.5-bolt-e4b": {},
         "nvidia/nemotron-3.5-lightning-30b-a3b": {},
-        "nvidia/nemotron-3.5-super-vl-120b-a12b": {}
+        "nvidia/nemotron-3.5-super-vl-120b-a12b": {},
+        "poolside/laguna-xs-2.1": {},
+        "stepfun-ai/step-5-preview": {},
+        "thinkingmachines/inkling-2-mini": {}
       },
-      "settings": { "timeout": 600000, "chunkTimeout": 60000 },
-      "body": { "temperature": 1, "top_p": 0.95 }
+      "settings": {
+        "timeout": 600000,
+        "chunkTimeout": 60000
+      },
+      "body": {
+        "temperature": 1,
+        "top_p": 0.95
+      }
     },
     "local": {
       "name": "LM Studio (Qwen 3.8)",
-      "env": [ "LMSTUDIO_API_KEY" ],
+      "env": [
+        "LMSTUDIO_API_KEY"
+      ],
       "package": "@opencode/ai/providers/openai-compatible",
-      "settings": { "baseURL": "http://localhost:4001/v1", "apiKey": "lm-studio" },
+      "settings": {
+        "baseURL": "http://localhost:4001/v1",
+        "apiKey": "lm-studio"
+      },
       "models": {
         "qwen3.8-9b": {
           "name": "Qwen 3.8 - Tool Calling Excellence",
-          "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
-          "limit": { "context": 80000, "output": 8192 }
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 80000,
+            "output": 8192
+          }
         }
       }
     }
   },
   "mcp": {
     "servers": {
-      "context7":            { "type": "remote", "url": "https://mcp.context7.com/mcp" },
-      "memory":              { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-memory"],
-                               "environment": { "MEMORY_FILE_PATH": "C:/Users/anmarui74/.config/opencode/data/memory/memory.jsonl" } }
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp"
+      },
+      "memory": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-memory"
+        ],
+        "environment": {
+          "MEMORY_FILE_PATH": "C:/Users/anmarui74/.config/opencode/data/memory/memory.jsonl"
+        }
+      }
     }
   },
   "lsp": {
-    "python":     { "command": ["npx", "-y", "basedpyright", "--stdio"],              "extensions": [".py", ".pyw"] },
-    "typescript": { "command": ["npx", "-y", "typescript-language-server", "--stdio"], "extensions": [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"] },
-    "json":       { "command": ["npx", "-y", "vscode-json-languageserver", "--stdio"], "extensions": [".json", ".jsonc"] },
-    "yaml":       { "command": ["npx", "-y", "yaml-language-server", "--stdio"],       "extensions": [".yaml", ".yml"] },
-    "bash":       { "command": ["npx", "-y", "bash-language-server", "start"],         "extensions": [".sh", ".bash"] },
-    "go":         { "command": ["C:/Users/anmarui74/go/bin/gopls.exe"],                              "extensions": [".go"] },
-    "rust":       { "command": ["C:/Users/anmarui74/.cargo/bin/rust-analyzer.exe"],                  "extensions": [".rs"] },
-    "c":          { "command": ["C:/Program Files/LLVM/bin/clangd.exe"],                            "extensions": [".c", ".h"] },
-    "cpp":        { "command": ["C:/Program Files/LLVM/bin/clangd.exe"],                            "extensions": [".cpp", ".hpp", ".cc", ".cxx"] },
-    "markdown":   { "command": ["C:/Users/anmarui74/AppData/Local/Programs/marksman/marksman.exe", "server"], "extensions": [".md", ".markdown"] }
+    "python": {
+      "command": [
+        "npx",
+        "-y",
+        "basedpyright",
+        "--stdio"
+      ],
+      "extensions": [
+        ".py",
+        ".pyw"
+      ]
+    },
+    "typescript": {
+      "command": [
+        "npx",
+        "-y",
+        "typescript-language-server",
+        "--stdio"
+      ],
+      "extensions": [
+        ".ts",
+        ".tsx",
+        ".js",
+        ".jsx",
+        ".mjs",
+        ".cjs"
+      ]
+    },
+    "json": {
+      "command": [
+        "npx",
+        "-y",
+        "vscode-json-languageserver",
+        "--stdio"
+      ],
+      "extensions": [
+        ".json",
+        ".jsonc"
+      ]
+    },
+    "yaml": {
+      "command": [
+        "npx",
+        "-y",
+        "yaml-language-server",
+        "--stdio"
+      ],
+      "extensions": [
+        ".yaml",
+        ".yml"
+      ]
+    },
+    "bash": {
+      "command": [
+        "npx",
+        "-y",
+        "bash-language-server",
+        "start"
+      ],
+      "extensions": [
+        ".sh",
+        ".bash"
+      ]
+    },
+    "go": {
+      "command": [
+        "C:/Users/anmarui74/go/bin/gopls.exe"
+      ],
+      "extensions": [
+        ".go"
+      ]
+    },
+    "rust": {
+      "command": [
+        "C:/Users/anmarui74/.cargo/bin/rust-analyzer.exe"
+      ],
+      "extensions": [
+        ".rs"
+      ]
+    },
+    "c": {
+      "command": [
+        "C:/Program Files/LLVM/bin/clangd.exe"
+      ],
+      "extensions": [
+        ".c",
+        ".h"
+      ]
+    },
+    "cpp": {
+      "command": [
+        "C:/Program Files/LLVM/bin/clangd.exe"
+      ],
+      "extensions": [
+        ".cpp",
+        ".hpp",
+        ".cc",
+        ".cxx"
+      ]
+    },
+    "markdown": {
+      "command": [
+        "C:/Users/anmarui74/AppData/Local/Programs/marksman/marksman.exe",
+        "server"
+      ],
+      "extensions": [
+        ".md",
+        ".markdown"
+      ]
+    }
   },
-  "compaction":   { "auto": true, "background": true, "keep": { "tokens": 15000 }, "buffer": "20%" },
-  "tool_output":  { "max_lines": 1500, "max_bytes": 32768 }
+  "compaction": {
+    "auto": true,
+    "background": true,
+    "keep": {
+      "tokens": 15000
+    },
+    "buffer": "20%"
+  },
+  "tool_output": {
+    "max_lines": 1500,
+    "max_bytes": 32768
+  }
 }
 ```
 
@@ -154,27 +370,151 @@ Perfil para `ocv` / `ocv-local`. Solo contiene **lo que difiere** de la base: el
   "model": "local/qwen3.8-9b",
   "mcp": {
     "servers": {
-      "context7":            { "type": "remote", "url": "https://mcp.context7.com/mcp", "disabled": true },
-      "memory":              { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-memory"],
-                               "environment": { "MEMORY_FILE_PATH": "C:/Users/anmarui74/.config/opencode/data/memory/memory.jsonl" } }
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "disabled": true
+      },
+      "memory": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-memory"
+        ],
+        "environment": {
+          "MEMORY_FILE_PATH": "C:/Users/anmarui74/.config/opencode/data/memory/memory.jsonl"
+        }
+      }
     }
   },
   "lsp": {
-    "python":     { "command": ["npx", "-y", "basedpyright", "--stdio"],              "extensions": [".py", ".pyw"] },
-    "typescript": { "command": ["npx", "-y", "typescript-language-server", "--stdio"], "extensions": [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"] },
-    "json":       { "command": ["npx", "-y", "vscode-json-languageserver", "--stdio"], "extensions": [".json", ".jsonc"] },
-    "yaml":       { "command": ["npx", "-y", "yaml-language-server", "--stdio"],       "extensions": [".yaml", ".yml"] },
-    "bash":       { "command": ["npx", "-y", "bash-language-server", "start"],         "extensions": [".sh", ".bash"] },
-    "go":         { "command": ["C:/Users/anmarui74/go/bin/gopls.exe"],                              "extensions": [".go"] },
-    "rust":       { "command": ["C:/Users/anmarui74/.cargo/bin/rust-analyzer.exe"],                  "extensions": [".rs"] },
-    "c":          { "command": ["C:/Program Files/LLVM/bin/clangd.exe"],                            "extensions": [".c", ".h"] },
-    "cpp":        { "command": ["C:/Program Files/LLVM/bin/clangd.exe"],                            "extensions": [".cpp", ".hpp", ".cc", ".cxx"] },
-    "markdown":   { "command": ["C:/Users/anmarui74/AppData/Local/Programs/marksman/marksman.exe", "server"], "extensions": [".md", ".markdown"] }
+    "python": {
+      "command": [
+        "npx",
+        "-y",
+        "basedpyright",
+        "--stdio"
+      ],
+      "extensions": [
+        ".py",
+        ".pyw"
+      ]
+    },
+    "typescript": {
+      "command": [
+        "npx",
+        "-y",
+        "typescript-language-server",
+        "--stdio"
+      ],
+      "extensions": [
+        ".ts",
+        ".tsx",
+        ".js",
+        ".jsx",
+        ".mjs",
+        ".cjs"
+      ]
+    },
+    "json": {
+      "command": [
+        "npx",
+        "-y",
+        "vscode-json-languageserver",
+        "--stdio"
+      ],
+      "extensions": [
+        ".json",
+        ".jsonc"
+      ]
+    },
+    "yaml": {
+      "command": [
+        "npx",
+        "-y",
+        "yaml-language-server",
+        "--stdio"
+      ],
+      "extensions": [
+        ".yaml",
+        ".yml"
+      ]
+    },
+    "bash": {
+      "command": [
+        "npx",
+        "-y",
+        "bash-language-server",
+        "start"
+      ],
+      "extensions": [
+        ".sh",
+        ".bash"
+      ]
+    },
+    "go": {
+      "command": [
+        "C:/Users/anmarui74/go/bin/gopls.exe"
+      ],
+      "extensions": [
+        ".go"
+      ]
+    },
+    "rust": {
+      "command": [
+        "C:/Users/anmarui74/.cargo/bin/rust-analyzer.exe"
+      ],
+      "extensions": [
+        ".rs"
+      ]
+    },
+    "c": {
+      "command": [
+        "C:/Program Files/LLVM/bin/clangd.exe"
+      ],
+      "extensions": [
+        ".c",
+        ".h"
+      ]
+    },
+    "cpp": {
+      "command": [
+        "C:/Program Files/LLVM/bin/clangd.exe"
+      ],
+      "extensions": [
+        ".cpp",
+        ".hpp",
+        ".cc",
+        ".cxx"
+      ]
+    },
+    "markdown": {
+      "command": [
+        "C:/Users/anmarui74/AppData/Local/Programs/marksman/marksman.exe",
+        "server"
+      ],
+      "extensions": [
+        ".md",
+        ".markdown"
+      ]
+    }
   },
   "agents": {
-    "title":      { "model": "local/qwen3.8-9b" },
-    "nvidia":     { "model": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b", "mode": "all" },
-    "multimodal": { "model": "opencode-go/mimo-v2.6-flash", "mode": "all" }
+    "title": {
+      "model": "local/qwen3.8-9b"
+    },
+    "nvidia": {
+      "description": "Agente NVIDIA - NVIDIA Nemotron 3.5 Super VL 120B (A12B): tool calling nativo, gratis vía NIM. Predeterminado del agente nvidia desde el 24/10/2026 (antes Nemotron 3 Ultra 550B). Usable como primario (Shift+Tab) y como subagente delegado por DeepSeek",
+      "mode": "all",
+      "model": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b"
+    },
+    "multimodal": {
+      "description": "Agente multimodal - MiMo-V2.6-Flash (OpenCode Go): omnimodal, contexto largo. Usable como primario (Shift+Tab) y como subagente delegado",
+      "mode": "all",
+      "model": "opencode-go/mimo-v2.6-flash",
+      "system": "Eres un asistente multimodal experto. Analiza imágenes, screenshots y documentos junto con el texto. Para contextos largos, resume, extrae key points y responde con referencias precisas."
+    }
   }
 }
 ```
@@ -195,26 +535,148 @@ Perfil para `ocv-cloud`. Bloquea los providers locales y desactiva el agente loc
   "shell": "powershell.exe",
   "default_agent": "cloud",
   "policies": [
-    { "action": "provider.use", "resource": "lmstudio", "effect": "deny" },
-    { "action": "provider.use", "resource": "local",    "effect": "deny" }
+    {
+      "action": "provider.use",
+      "resource": "lmstudio",
+      "effect": "deny"
+    },
+    {
+      "action": "provider.use",
+      "resource": "local",
+      "effect": "deny"
+    }
   ],
   "agents": {
-    "title":      { "model": "opencode-go/deepseek-v4.1-flash" },
-    "local":      { "description": "Agente local desactivado en perfil cloud", "disabled": true },
-    "nvidia":     { "model": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b", "mode": "all" },
-    "multimodal": { "model": "opencode-go/mimo-v2.6-flash", "mode": "all" }
+    "title": {
+      "model": "opencode-go/deepseek-v4.1-flash"
+    },
+    "local": {
+      "description": "Agente local desactivado en perfil cloud",
+      "disabled": true
+    },
+    "nvidia": {
+      "description": "Agente NVIDIA - NVIDIA Nemotron 3.5 Super VL 120B (A12B): tool calling nativo, gratis vía NIM. Predeterminado del agente nvidia desde el 24/10/2026 (antes Nemotron 3 Ultra 550B). Usable como primario (Shift+Tab) y como subagente delegado por DeepSeek",
+      "mode": "all",
+      "model": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b"
+    },
+    "multimodal": {
+      "description": "Agente multimodal - MiMo-V2.6-Flash (OpenCode Go): omnimodal, contexto largo. Usable como primario (Shift+Tab) y como subagente delegado",
+      "mode": "all",
+      "model": "opencode-go/mimo-v2.6-flash",
+      "system": "Eres un asistente multimodal experto. Analiza imágenes, screenshots y documentos junto con el texto. Para contextos largos, resume, extrae key points y responde con referencias precisas."
+    }
   },
   "lsp": {
-    "python":     { "command": ["npx", "-y", "basedpyright", "--stdio"],              "extensions": [".py", ".pyw"] },
-    "typescript": { "command": ["npx", "-y", "typescript-language-server", "--stdio"], "extensions": [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"] },
-    "json":       { "command": ["npx", "-y", "vscode-json-languageserver", "--stdio"], "extensions": [".json", ".jsonc"] },
-    "yaml":       { "command": ["npx", "-y", "yaml-language-server", "--stdio"],       "extensions": [".yaml", ".yml"] },
-    "bash":       { "command": ["npx", "-y", "bash-language-server", "start"],         "extensions": [".sh", ".bash"] },
-    "go":         { "command": ["C:/Users/anmarui74/go/bin/gopls.exe"],                              "extensions": [".go"] },
-    "rust":       { "command": ["C:/Users/anmarui74/.cargo/bin/rust-analyzer.exe"],                  "extensions": [".rs"] },
-    "c":          { "command": ["C:/Program Files/LLVM/bin/clangd.exe"],                            "extensions": [".c", ".h"] },
-    "cpp":        { "command": ["C:/Program Files/LLVM/bin/clangd.exe"],                            "extensions": [".cpp", ".hpp", ".cc", ".cxx"] },
-    "markdown":   { "command": ["C:/Users/anmarui74/AppData/Local/Programs/marksman/marksman.exe", "server"], "extensions": [".md", ".markdown"] }
+    "python": {
+      "command": [
+        "npx",
+        "-y",
+        "basedpyright",
+        "--stdio"
+      ],
+      "extensions": [
+        ".py",
+        ".pyw"
+      ]
+    },
+    "typescript": {
+      "command": [
+        "npx",
+        "-y",
+        "typescript-language-server",
+        "--stdio"
+      ],
+      "extensions": [
+        ".ts",
+        ".tsx",
+        ".js",
+        ".jsx",
+        ".mjs",
+        ".cjs"
+      ]
+    },
+    "json": {
+      "command": [
+        "npx",
+        "-y",
+        "vscode-json-languageserver",
+        "--stdio"
+      ],
+      "extensions": [
+        ".json",
+        ".jsonc"
+      ]
+    },
+    "yaml": {
+      "command": [
+        "npx",
+        "-y",
+        "yaml-language-server",
+        "--stdio"
+      ],
+      "extensions": [
+        ".yaml",
+        ".yml"
+      ]
+    },
+    "bash": {
+      "command": [
+        "npx",
+        "-y",
+        "bash-language-server",
+        "start"
+      ],
+      "extensions": [
+        ".sh",
+        ".bash"
+      ]
+    },
+    "go": {
+      "command": [
+        "C:/Users/anmarui74/go/bin/gopls.exe"
+      ],
+      "extensions": [
+        ".go"
+      ]
+    },
+    "rust": {
+      "command": [
+        "C:/Users/anmarui74/.cargo/bin/rust-analyzer.exe"
+      ],
+      "extensions": [
+        ".rs"
+      ]
+    },
+    "c": {
+      "command": [
+        "C:/Program Files/LLVM/bin/clangd.exe"
+      ],
+      "extensions": [
+        ".c",
+        ".h"
+      ]
+    },
+    "cpp": {
+      "command": [
+        "C:/Program Files/LLVM/bin/clangd.exe"
+      ],
+      "extensions": [
+        ".cpp",
+        ".hpp",
+        ".cc",
+        ".cxx"
+      ]
+    },
+    "markdown": {
+      "command": [
+        "C:/Users/anmarui74/AppData/Local/Programs/marksman/marksman.exe",
+        "server"
+      ],
+      "extensions": [
+        ".md",
+        ".markdown"
+      ]
+    }
   }
 }
 ```
@@ -316,9 +778,9 @@ opencode --standalone debug config
 
 | Agente | Modelo | Modo | Descripción |
 |--------|--------|------|-------------|
-| `title` | `local/qwen3.8-9b` | oculto | Genera títulos de sesión |
-| `build` | `opencode-go/deepseek-v4.1-flash` | primary | Construcción de código; lee `prompts/read-agents.txt` |
-| `plan` | `opencode-go/deepseek-v4.1-flash` | primary | Planificación; lee `prompts/read-agents.txt` |
+| `title` | `opencode-go/deepseek-v4.1-flash` | oculto | Genera títulos de sesión |
+| `build` | `opencode-go/deepseek-v4.1-flash` | primary | Construcción de código |
+| `plan` | `opencode-go/deepseek-v4.1-flash` | primary | Planificación |
 | `local` | `local/qwen3.8-9b` | primary | Qwen 3.8 Q6_K en LM Studio (proxy 4001) |
 | `cloud` | `opencode-go/deepseek-v4.1-flash` | primary | Predeterminado; delegación a subagentes permitida |
 | `nvidia` | `nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b` | all | NVIDIA Nemotron 3.5 Super VL 120B (A12B), tool calling nativo vía NIM |
@@ -326,7 +788,7 @@ opencode --standalone debug config
 
 - `mode: "all"` → usable como **primario** (ciclo de agente) y como **subagente** delegado.
 - Se cambia de agente primario con **Shift+Tab** (V2); `Ctrl+X` → `A` abre la lista.
-- El `system` de `build`/`plan` apunta a `prompts/read-agents.txt`.
+- La configuración actual no declara `system` para `build`/`plan`; `prompts\read-agents.txt` existe en `prompts\` pero no está referenciado.
 
 > 💡 **Nota V2:** el `model` de un agente primario no cambia el modelo de la sesión al seleccionarlo (la sesión guarda el suyo); sí se aplica cuando se usa como subagente.
 
@@ -334,7 +796,7 @@ opencode --standalone debug config
 
 ## Proveedores
 
-- **nvidia** — `https://integrate.api.nvidia.com/v1` · API key `nvapi-*` en `auth.json`. Whitelist manual de 8 modelos (ver más abajo).
+- **nvidia** — `https://integrate.api.nvidia.com/v1` · API key `nvapi-*` en `auth.json`. Whitelist manual de 9 modelos, todos operativos (ver más abajo).
 - **local** — LM Studio a través del proxy `http://localhost:4001/v1` · paquete `@opencode/ai/providers/openai-compatible` · modelo `qwen3.8-9b`.
 
 > 💡 En V2 el id `lmstudio` no resuelve (choca con el builtin); se usa un provider propio llamado `local`.
@@ -353,17 +815,31 @@ opencode --standalone debug config
 4. **Tool calling (obligatorio):** petición con `tools: [get_current_time]` + `tool_choice: auto` y un **prompt imperativo** («usa la herramienta, no respondas de memoria»); exigir `tool_calls` reales. Un prompt genérico da falsos negativos.
 5. **Reintentos:** los 429/500/503/timeout se reintentan con más margen antes de decidir.
 
-**Whitelist actual (8 modelos, rev. 02/12/2026):**
+**Whitelist actual (9 modelos, todos operativos; verificado en vivo el 13/12/2026):**
 
-| # | Modelo | tok/s | Tool calling |
-|---|--------|-------|--------------|
-| 1 | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | 77,3 | ✅ |
-| 2 | `nvidia/nemotron-3.5-super-vl-120b-a12b` (predeterminado) | 50,7 | ✅ |
-| 3 | `minimaxai/minimax-m3.1-flash` | 49,5 | ✅ |
-| 4 | `meta/muse-glimmer-30b` | 41,8 | ✅ |
-| 5 | `nvidia/nemotron-3.5-lightning-30b-a3b` | 35,6 | ✅ |
-| 6 | `nvidia/nemotron-3.5-bolt-e4b` | 26,8 | ✅ |
-| 7 | `nvidia/nemotron-3-ultra-550b-a55b` | 20,0 | ✅ |
+| # | Modelo | tok/s | Tool calling | Estado |
+|---|--------|-------|--------------|--------|
+| 1 | `nvidia/nemotron-3.5-lightning-30b-a3b` | 118,9 | ✅ | ✅ HTTP 200 |
+| 2 | `thinkingmachines/inkling-2-mini` | 118,3 | ✅ | ✅ HTTP 200 |
+| 3 | `poolside/laguna-xs-2.1` | 108,4 | ✅ | ✅ HTTP 200 |
+| 4 | `nvidia/nemotron-3.5-super-vl-120b-a12b` (predeterminado) | 97,5 | ✅ | ✅ HTTP 200 |
+| 5 | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | 82,2 | ✅ | ✅ HTTP 200 |
+| 6 | `nvidia/nemotron-3-ultra-550b-a55b` | 42,1 | ✅ | ✅ HTTP 200 |
+| 7 | `minimaxai/minimax-m3.1-flash` | 32,0 | ✅ | ✅ HTTP 200 |
+| 8 | `stepfun-ai/step-5-preview` | 29,5 | ✅ | ✅ HTTP 200 |
+| 9 | `mistralai/mistral-large-4-1t-a52b` | 12,2 | ✅ | ✅ HTTP 200 |
+
+> 🌟 **Añadidos el 13/12/2026** tras corregir el check automático: `thinkingmachines/inkling-2-mini`, `poolside/laguna-xs-2.1` y `stepfun-ai/step-5-preview`. Los tres figuraban como «HTTP 0» en la primera pasada por un bug de `Set-StrictMode` en el script (no por lentitud real) y al repetirlos pasaron la metodología completa.
+>
+> 🗑️ **Eliminados el 13/12/2026:** `meta/muse-glimmer-30b` (**410 Gone**, retirado) y `nvidia/nemotron-3.5-bolt-e4b` (**400**, sin endpoint de chat), que seguían declarados sin operar.
+>
+> ⏱️ Velocidades medidas generando 200 tokens; varían según la carga del servicio.
+
+> ⏱️ Velocidades medidas el **13/12/2026** generando 200 tokens por modelo (misma metodología del script). Oscilan según la carga del servicio: la revisión del 24/10/2026 daba 77,3 / 50,7 / 49,5 / 41,8 / 35,6 / 26,8 / 20,0 tok/s sobre los mismos modelos.
+>
+> ⚠️ Los dos fueron eliminados de `providers.nvidia.models` de `opencode.jsonc` el 13/12/2026; el port PowerShell no los borra solo: informa y sugiere retirarlos (ver nota final de la sección).
+>
+> 🧠 `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` es de razonamiento: consume decenas de tokens en `reasoning_tokens` antes de llamar a la herramienta. Con `max_tokens` ≤150 da **falso negativo** de tool calling; con 800 devuelve `tool_calls` correctamente (verificado el 13/12/2026).
 
 > 🗑️ Eliminados el 24/10/2026: `nvidia/nemotron-3-super-120b-a12b` (**HTTP 404**, fuera del catálogo), `meta/llama-3.2-11b-vision-instruct` (**4,2 tok/s**, por debajo del mínimo) y `openai/gpt-oss-20b` (**timeout >60 s**). 🌟 Añadidos el 24/10/2026: `nvidia/nemotron-3.5-super-vl-120b-a12b`, `minimaxai/minimax-m3.1-flash` y `nvidia/nemotron-3.5-bolt-e4b`. 🔴 Retirado antes: `minimaxai/minimax-m3` (**HTTP 410 Gone**, end of life el 09/09/2026; verificado el 10/10/2026).
 
@@ -371,7 +847,7 @@ opencode --standalone debug config
 
 > 🔎 El detalle del ranking (velocidades, descartados, retirados 410) está en la sección homónima del manual de Linux y en el grafo de memoria (entidad «Proveedor NVIDIA en OpenCode»).
 
-> ⚠️ En Windows la verificación automática del whitelist se haría con una **tarea programada** que ejecute `scripts\check-nvidia-whitelist.ps1`; de momento se mantiene a mano.
+> ⚠️ En Windows la verificación automática está registrada como **tarea programada** `OpenCode-Nvidia-Whitelist` (cada 2 semanas, martes 09:00) y ejecuta `scripts\check-nvidia-whitelist.ps1`. Ese port PowerShell **NO modifica los JSON**: informa y sugiere los 410/400 para borrarlos a mano (a diferencia del original de Linux). Resultado en `data\nvidia-whitelist.log`.
 
 ---
 
@@ -408,7 +884,7 @@ Configurados bajo `mcp.servers` (sintaxis V2). En Windows hay **2 MCPs**:
 
 ## LSP
 
-> ✅ **OpenCode V2 2.5.0 sí ejecuta servidores LSP** a través del bloque `lsp` de la configuración.
+> ✅ **OpenCode V2 2.5.1 sí ejecuta servidores LSP** a través del bloque `lsp` de la configuración.
 
 Los tres perfiles (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json`) declaran **10 servidores LSP**: cinco con `npx -y` (bajo demanda) y cinco con binario local instalado:
 
@@ -453,26 +929,26 @@ Los tres perfiles (`opencode.jsonc`, `opencode-local.json`, `opencode-cloud.json
 ```json
 {
   "dependencies": {
-    "@opencode/plugin": "^2.1.4",
-    "@opencode/theme": "^2.1.4",
-    "@opentui/core": "^0.6.8",
-    "@opentui/solid": "^0.6.8",
-    "solid-js": "^1.9.12"
+    "@opencode/plugin": "^2.5.1",
+    "@opencode/theme": "^2.5.1",
+    "@opentui/core": "^0.9.17",
+    "@opentui/solid": "^0.9.17",
+    "solid-js": "^1.9.20"
   }
 }
 ```
 
 | Paquete | Versión | Propósito |
 |---------|---------|-----------|
-| `@opencode/plugin` | `^2.1.4` | SDK de plugins V2 (servidor y TUI) |
-| `@opencode/theme` | `^2.1.4` | Tokens de tema para plugins TUI |
-| `@opentui/core` | `^0.6.8` | Renderer OpenTUI (peer de TUI) |
-| `@opentui/solid` | `^0.6.8` | Bindings Solid para OpenTUI |
-| `solid-js` | `^1.9.12` | Reactividad de la UI de plugins TUI |
+| `@opencode/plugin` | `^2.5.1` | SDK de plugins V2 (servidor y TUI) |
+| `@opencode/theme` | `^2.5.1` | Tokens de tema para plugins TUI |
+| `@opentui/core` | `^0.9.17` | Renderer OpenTUI (peer de TUI) |
+| `@opentui/solid` | `^0.9.17` | Bindings Solid para OpenTUI |
+| `solid-js` | `^1.9.20` | Reactividad de la UI de plugins TUI |
 
 > ⚠️ **Imprescindible para la voz y la barra lateral.** `opencode-voice-modified/tui.js` y `plugins\antonio.sidebar-mimo\tui.tsx` importan `@opencode/plugin/tui`; si faltan estas dependencias el plugin no carga (falla en silencio) y la voz deja de funcionar. El instalador ejecuta `npm install` en la carpeta de config para restaurarlas.
 
-> 📍 `@opencode-ai/plugin` (V1) queda como resto y no lo usa ningún plugin; se puede desinstalar cuando npm lo permita sin conflictos de peers.
+> 📍 `@opencode-ai/plugin` (V1) no figura en el `package.json` actual y no lo usa ningún plugin; se puede desinstalar cuando npm lo permita sin conflictos de peers.
 
 ---
 

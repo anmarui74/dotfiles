@@ -2,7 +2,7 @@
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 📜 Reglas del sistema | 26/07/2026 · rev. 01/12/2026 | Antonio |
+| 📜 Reglas del sistema | 26/07/2026 · rev. 16/12/2026 | Antonio |
 
 > Instrucciones del sistema que OpenCode carga al inicio de cada sesión
 >
@@ -70,7 +70,7 @@ El archivo se organiza en **5 bloques** (el contenido ha crecido con la migraci�
    └── Verificar hechos antes de afirmar
 
 2. PROCEDIMIENTOS TÉCNICOS
-   ├── OpenCode V2 (2.2.x): cambios importantes (config, plugins TUI, voz, sintaxis, LSP…)
+   ├── OpenCode V2 (2.5.x): cambios importantes (config, plugins TUI, voz, sintaxis, LSP…)
    ├── Sincronización con Config/opencode (estructura + fidelidad de manuales)
    └── Atención a setup-opencode-completo.sh
 
@@ -85,7 +85,7 @@ El archivo se organiza en **5 bloques** (el contenido ha crecido con la migraci�
 
 4. AVANZADO (uso con DeepSeek)
    ├── PWAs (abrir/cerrar) · Chrome debug
-   ├── Carga automática al abrir opencode/ocv · Perfiles por lanzador
+   ├── Arranque de motores bajo petición (ocv/ocv-local) · Perfiles por lanzador
    ├── Proveedor NVIDIA: ranking y metodología de selección
    ├── Iniciar LM Studio manualmente · Liberar VRAM
    └── Tokens/s (TUI, proxy 4001, dashboard 4200)
@@ -105,7 +105,7 @@ Config/opencode/
 ├── data/onlyoffice-ai/        # Integración IA de OnlyOffice
 ├── documentacion/             # Manuales de configuración en Markdown (respaldo)
 ├── sesion-opencode/           # Setup completo desde limpio + scripts sincronizados
-└── raíz: AGENTS.md, backup-opencode.sh, bootstrap-ocv.sh, sync-opencode.sh
+└── raíz: AGENTS.md, backup-opencode.sh, bootstrap-ocv.sh, sync-opencode.sh, sync-obsidian.sh
     + enlace simbólico setup-opencode-completo.sh → sesion-opencode/ (sin duplicar)
 ```
 
@@ -248,13 +248,13 @@ Razón: `sudo` pide la contraseña por terminal, pero el agente se ejecuta en un
 
 ## Sección 2: PROCEDIMIENTOS TÉCNICOS
 
-### OpenCode V2 (2.4.x) — resumen operativo
+### OpenCode V2 (2.5.x) — resumen operativo
 
 > 🕓 **24/10/2026:** la cronología completa de la migración V1→V2 (fechas, PRs, issues y
 > decisiones) se movió a `12-historial-migracion-v2.md` para no inyectarla en cada petición.
 > En `AGENTS.md` queda solo el resumen que cambia el día a día.
 
-AGENTS.md documenta lo esencial de **V2 (2.4.3, 30/11/2026)**:
+AGENTS.md documenta lo esencial de **V2 (2.5.1, 13/12/2026)**:
 
 - Config TUI: `tui.json` → **`cli.json`**; los plugins TUI V1 no funcionan (los nuevos van en `plugins/<nombre>/tui.tsx`).
 - Ciclo de agentes primarios: **`Shift+Tab`** (ya no `Tab`); fallback `Ctrl+X → A`.
@@ -581,7 +581,7 @@ Si quieres modificar AGENTS.md:
 
 ### Notas sobre el "locucionero"
 
-El término aparece en la línea 19:
+El término aparece en la sección «Formato» (línea 36 el 16/12/2026):
 > "Mi locucionero filtra estos iconos automáticamente antes del TTS, sin necesidad de configuración extra"
 
 Es una **nota para Antonio** (no para el asistente). Le indica que puede usar emojis con libertad porque el sistema de voz los filtra automáticamente. El "locucionero" es el script de locución activo `speak-kokoro-gpu` (~/.local/bin/), que limpia los emojis y caracteres especiales del texto antes de pasarlo a Kokoro v1.0 (el `speak` de edge-tts se mantiene como reserva).

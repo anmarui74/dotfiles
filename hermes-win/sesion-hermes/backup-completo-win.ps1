@@ -7,11 +7,16 @@
     2. Verificación    del paquete recién creado: ZIP de hoy y su tamaño, hash de config.yaml igual al
                        activo, sin state.db/sessions/executions.db, credenciales dentro, dotfiles sin
                        claves, réplica en la home de Linux y tarea programada registrada.
-    3. Espejo Obsidian notas de la carpeta Hermes-win del vault, al día y en LF (y aviso si el SOUL
+    3. Auditoría previa  hermes-auditoria-manual.ps1 -SinEspejo: contrasta el manual y el inventario con
+                       el sistema vivo ANTES de tocar el vault. Si sale en rojo, el paso 4 no se
+                       ejecuta: un manual sin validar no llega al espejo, y un manual corregido no
+                       muere en el deadlock de «nota del vault desfasada» (auditar -> espejar -> auditar).
+    4. Espejo Obsidian notas de la carpeta Hermes-win del vault, al día y en LF (y aviso si el SOUL
                        de este equipo no coincide con su nota 💻 Identidad de Hermes — SOUL.md).
-    4. Auditoría       hermes-auditoria-manual.ps1: contrasta los markdown de configuración (AGENTS-WIN,
-                       SISTEMA-WINDOWS) con la configuración viva y con el espejo.
-    5. Lado Linux      verifica el completo de Linux (lo lanza su timer cada 30 min: sync-hermes.sh):
+    5. Auditoría final hermes-auditoria-manual.ps1 ya con el espejo refrescado: manual, inventario y
+                       notas del vault contra la configuración viva (con -SinEspejo se omite el vault
+                       en las dos pasadas).
+    6. Lado Linux      verifica el completo de Linux (lo lanza su timer cada 30 min: sync-hermes.sh):
                        tarball fresco en Config/hermes/backups/hermes, sync.log cerrado con «espejo al
                        día · auditoría sin desfases», dotfiles saneados sin credenciales y notas del
                        vault de Linux en LF. Solo lectura: no ejecuta nada del lado Linux.
@@ -245,12 +250,33 @@ if ($rcBackup -eq 0) {
     }
 }
 
-# ── 3. Espejo en Obsidian (carpeta Hermes-win del vault) ──────────────────────────────
-if ($SinEspejo) {
-    Titulo '3. Espejo Obsidian (omitido: -SinEspejo)'
+# ── 3. Auditoría previa, SIN espejo (un manual sin validar no llega al vault) ──────────
+$preOk = $true
+$auditor = Join-Path $Base 'hermes-auditoria-manual.ps1'
+if ($SinAuditoria) {
+    Titulo '3. Auditoría previa sin espejo (omitida: -SinAuditoria)'
+} elseif (-not (Test-Path -LiteralPath $auditor)) {
+    Titulo '3. Auditoría previa sin espejo'
+    Falla "no existe $auditor"
+    $preOk = $false
 } else {
-    Titulo '3. Espejo en Obsidian (Hermes-win)'
-    $vault = Join-Path $env:USERPROFILE 'MEGA\Obsidian\Obsidian\armarui74\Hermes-win'
+    Titulo '3. Auditoría previa sin espejo (valida antes de publicar en el vault)'
+    $salidaPre = & $psExe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $auditor, '-SinEspejo') 2>&1
+    $rcPre = $LASTEXITCODE
+    $salidaPre | ForEach-Object { Write-Host "   $_" }
+    if ($rcPre -eq 0) { Bien 'auditoría previa en verde: manual e inventario coinciden con el sistema vivo' }
+    elseif ($rcPre -eq 1) { Falla 'la auditoría previa ha encontrado desfases: NO se refresca el espejo (corregir el canónico y repetir)'; $preOk = $false }
+    else { Falla "la auditoría previa no pudo ejecutarse (código $rcPre): NO se refresca el espejo"; $preOk = $false }
+}
+
+# ── 4. Espejo en Obsidian (carpeta Hermes-win del vault) ──────────────────────────────
+if ($SinEspejo) {
+    Titulo '4. Espejo Obsidian (omitido: -SinEspejo)'
+} elseif (-not $preOk) {
+    Titulo '4. Espejo en Obsidian (NO ejecutado: la auditoría previa está en rojo)'
+} else {
+    Titulo '4. Espejo en Obsidian (Hermes-win)'
+    $vault = Join-Path $env:USERPROFILE 'MEGA\Obsidian\armarui74\Hermes-win'
     if (-not (Test-Path -LiteralPath $vault)) {
         Avisa "no existe el vault en $vault (MEGA sin sincronizar?): espejo no refrescado"
     } else {
@@ -314,7 +340,7 @@ if ($SinEspejo) {
 
         # El SOUL es de los dos sistemas: aquí solo se comprueba que su nota diga lo mismo.
         $soul = Join-Path $HermesHome 'SOUL.md'
-        $notaSoul = Join-Path (Join-Path $env:USERPROFILE 'MEGA\Obsidian\Obsidian\armarui74\Hermes') '💻 Identidad de Hermes — SOUL.md'
+        $notaSoul = Join-Path (Join-Path $env:USERPROFILE 'MEGA\Obsidian\armarui74\Hermes') '💻 Identidad de Hermes — SOUL.md'
         if ((Test-Path -LiteralPath $soul) -and (Test-Path -LiteralPath $notaSoul)) {
             $a = (Normalizar-Md ([System.IO.File]::ReadAllText($soul, [System.Text.Encoding]::UTF8))) -replace '\s+', ' '
             $b = (Normalizar-Md ([System.IO.File]::ReadAllText($notaSoul, [System.Text.Encoding]::UTF8))) -replace '\s+', ' '
@@ -324,16 +350,17 @@ if ($SinEspejo) {
     }
 }
 
-# ── 4. Auditoría del manual ───────────────────────────────────────────────────────────
+# ── 5. Auditoría final (ya con el espejo refrescado) ──────────────────────────────────
 if ($SinAuditoria) {
-    Titulo '4. Auditoría del manual (omitida: -SinAuditoria)'
+    Titulo '5. Auditoría del manual (omitida: -SinAuditoria)'
 } else {
-    Titulo '4. Auditoría de los markdown de configuración'
-    $auditor = Join-Path $Base 'hermes-auditoria-manual.ps1'
+    Titulo '5. Auditoría final de los markdown de configuración'
     if (-not (Test-Path -LiteralPath $auditor)) {
         Falla "no existe $auditor"
     } else {
-        $salidaAud = & $psExe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $auditor) 2>&1
+        $parAud = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $auditor)
+        if ($SinEspejo) { $parAud += '-SinEspejo' }
+        $salidaAud = & $psExe @parAud 2>&1
         $rcAud = $LASTEXITCODE
         $salidaAud | ForEach-Object { Write-Host "   $_" }
         if ($rcAud -eq 0) { Bien 'manual e inventario coherentes con el sistema vivo' }
@@ -342,15 +369,15 @@ if ($SinAuditoria) {
     }
 }
 
-# ── 5. Lado Linux: su completo (backup + markdown + Obsidian) ─────────────────────────
-Titulo '5. Lado Linux: backup, espejo y auditoría'
+# ── 6. Lado Linux: su completo (backup + markdown + Obsidian) ─────────────────────────
+Titulo '6. Lado Linux: backup, espejo y auditoría'
 $homeLinux = Find-HomeLinux
 if (-not $homeLinux) {
     Avisa 'no encuentro la partición de Linux (@home\antonio): no puedo comprobar su completo'
 } else {
     $esquemaLinux = Join-Path $homeLinux 'Config\hermes'
 
-    # 5.1 Tarball más reciente y su antigüedad (su timer pasa cada 30 min).
+    # 6.1 Tarball más reciente y su antigüedad (su timer pasa cada 30 min).
     $dirTar = Join-Path $esquemaLinux 'backups\hermes'
     $tars = @(Get-ChildItem -LiteralPath $dirTar -Filter 'hermes-backup-*.tar.gz' -File -ErrorAction SilentlyContinue |
               Sort-Object LastWriteTime -Descending)
@@ -363,7 +390,7 @@ if (-not $homeLinux) {
         else { Avisa "el último completo de Linux es de hace $edad h ($($tars[0].Name)): Linux sin arrancar o su timer parado" }
     }
 
-    # 5.2 sync.log: la última pasada tiene que cerrar con espejo al día y auditoría sin desfases.
+    # 6.2 sync.log: la última pasada tiene que cerrar con espejo al día y auditoría sin desfases.
     $logLinux = Join-Path $esquemaLinux 'sync.log'
     if (-not (Test-Path -LiteralPath $logLinux)) {
         Avisa "no existe $logLinux"
@@ -381,7 +408,7 @@ if (-not $homeLinux) {
         }
     }
 
-    # 5.3 Copia saneada de dotfiles en Linux: sin ficheros de credenciales.
+    # 6.3 Copia saneada de dotfiles en Linux: sin ficheros de credenciales.
     $dotLinux = Join-Path $homeLinux 'Documentos\dotfiles\hermes'
     if (-not (Test-Path -LiteralPath $dotLinux)) {
         Avisa "no existe la copia saneada de Linux ($dotLinux)"
@@ -393,8 +420,8 @@ if (-not $homeLinux) {
         else { Falla ('dotfiles de Linux con credenciales: ' + (($sucios | Select-Object -Unique) -join ', ')) }
     }
 
-    # 5.4 Espejo del vault en Linux (carpeta Hermes): notas presentes y en LF.
-    $vaultLinux = Join-Path $homeLinux 'MEGA\Obsidian\Obsidian\armarui74\Hermes'
+    # 6.4 Espejo del vault en Linux (carpeta Hermes): notas presentes y en LF.
+    $vaultLinux = Join-Path $homeLinux 'MEGA\Obsidian\armarui74\Hermes'
     if (-not (Test-Path -LiteralPath $vaultLinux)) {
         Avisa "no existe el espejo del vault de Linux ($vaultLinux)"
     } else {
@@ -416,7 +443,7 @@ if (-not $homeLinux) {
     }
 }
 
-# ── 6. Resumen ────────────────────────────────────────────────────────────────────────
+# ── 7. Resumen ────────────────────────────────────────────────────────────────────────
 Write-Host ''
 if ($script:fallos.Count -eq 0) {
     Write-Host "✅ BACKUP COMPLETO: $($script:ok) comprobaciones correctas, $($script:avisos.Count) aviso(s)."

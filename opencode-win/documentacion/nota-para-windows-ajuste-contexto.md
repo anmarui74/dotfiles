@@ -1,13 +1,13 @@
 
 # 📨 Nota para el OpenCode de Windows — ajuste de contexto del modelo de IA
-Configuración aplicada en Linux el 07/11/2026 que Windows debe replicar en su `opencode.jsonc`
+Ajuste de `compaction` y `tool_output` aplicado en Linux el 07/11/2026 y ya replicado en Windows el 02/12/2026
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ lista para aplicar en Windows | 07/11/2026 · rev. 07/11/2026 | Antonio |
+| ✅ aplicada en Windows | 07/11/2026 · rev. 15/12/2026 | Antonio |
 
 > 📌 Esto **no** es una nota de Hermes ni viaja por `HermesSync`: es un ajuste de **OpenCode**.
-> `opencode.jsonc` es local de cada equipo, así que hay que copiarlo a mano en Windows.
+> `opencode.jsonc` es local de cada equipo. En Windows ya está aplicado desde el 02/12/2026 (revisado el 15/12/2026).
 
 ---
 
@@ -26,18 +26,18 @@ Configuración aplicada en Linux el 07/11/2026 que Windows debe replicar en su `
 
 **Archivo:** `C:\Users\anmarui74\.config\opencode\opencode.jsonc` (es JSONC: admite comentarios y comas finales).
 
-Al final del objeto raíz, antes de la última llave:
+Bloque vigente en Windows (valores aplicados el 02/12/2026; en el objeto raíz):
 
 ```jsonc
-  "compaction":  { "auto": true, "buffer": "40%" },
-  "tool_output": { "max_lines": 400, "max_bytes": 8192 },
-  "experimental": { "background_compaction": true }
+  "compaction": { "auto": true, "background": true, "keep": { "tokens": 15000 }, "buffer": "20%" },
+  "tool_output": { "max_lines": 1500, "max_bytes": 32768 }
 ```
 
-> ⚠️ Comprobado el 07/11/2026: el `opencode.jsonc` de Windows usa el mismo modelo
-> (`opencode-go/deepseek-v4.1-flash`) y **no tiene ninguna de las tres claves**, así que
-> ahora mismo corre con los valores por defecto (compactar casi al llenar la ventana,
-> salidas de herramientas de 2.000 líneas / 51 kB y compactación en primer plano).
+> ✅ Comprobado el 15/12/2026 contra el `opencode.jsonc` vivo: ya contiene esos valores. La versión
+> inicial de esta nota (07/11/2026) proponía `buffer: "40%"`, `tool_output` 400/8192 y
+> `experimental.background_compaction: true`; desde OpenCode 2.4.3 esa última clave ya no existe en el
+> esquema y se sustituyó por `compaction.background: true`. El 02/12/2026 se bajó el buffer del 20 % y
+> se amplió `tool_output` a 1500/32768.
 
 ---
 
@@ -50,8 +50,8 @@ tamaño de la sesión.
 | Contexto del turno | Espera p95 |
 |---|---|
 | Menos de 100k tokens | **17,0 s** |
-| 100k – 300k | 28,7 s |
-| 300k – 600k | 29,3 s |
+| 100k - 300k | 28,7 s |
+| 300k - 600k | 29,3 s |
 | Más de 600k | **100,4 s** (máximo 208,3 s) |
 
 | Dato | Valor |
@@ -64,9 +64,10 @@ tamaño de la sesión.
 
 | Clave | Efecto |
 |---|---|
-| `compaction.buffer: "40%"` | Deja libre el 40 % de la ventana → compacta hacia **600k** en vez de acercarse a 930k. Es el cambio que elimina las esperas de 100–208 s |
-| `tool_output.max_lines: 400` / `max_bytes: 8192` | Frena el crecimiento del contexto. Solo afecta al **1,8 %** de las salidas (mediana 269 B; solo 1 de 4.617 llegó al tope viejo de 51 kB) y **no se pierde nada**: la salida completa se guarda en disco y el modelo puede releerla |
-| `experimental.background_compaction: true` | Con la compactación más frecuente, el resumen se escribe **en segundo plano** y no pausa la sesión |
+| `compaction.buffer: "20%"` | Deja libre el 20 % de la ventana antes de compactar (se bajó del 40 % el 02/12/2026 para perder menos detalle; con 1M compacta hacia los 800k). Es el cambio que elimina las esperas de 100-208 s |
+| `compaction.keep.tokens: 15000` | Conserva la conversación reciente junto al resumen |
+| `tool_output.max_lines: 1500` / `max_bytes: 32768` | Acota la salida de las herramientas sin truncar de más (se subió de 400/8192 el 02/12/2026, que obligaba a releer). La salida completa se guarda en disco y el modelo puede releerla |
+| `compaction.background: true` | Con la compactación más frecuente, el resumen se escribe **en segundo plano** y no pausa la sesión |
 
 ---
 
@@ -90,23 +91,23 @@ ningún motivo para cambiarlo a MiMo.
 ## Cómo comprobar que ha entrado
 
 ```powershell
-opencode debug config | Select-String 'compaction|tool_output|background_compaction'
+opencode debug config | Select-String 'compaction|tool_output|background'
 ```
 
-Debe aparecer `"buffer": "40%"`, `"max_lines": 400` y `"background_compaction": true`.
-Si el resultado no cambia, reinicia la app/TUI: la configuración se recarga sola, pero una
-petición ya en curso mantiene los valores con los que empezó.
+Debe aparecer `"buffer": "20%"`, `"background": true`, `"tokens": 15000`, `"max_lines": 1500`
+y `"max_bytes": 32768`. Si el resultado no cambia, reinicia la app/TUI: la configuración se
+recarga sola, pero una petición ya en curso mantiene los valores con los que empezó.
 
 ---
 
 ## Si hay que revertir
 
 1. **Echa en falta detalle** de turnos antiguos en sesiones largas → añadir
-   `"compaction": { "auto": true, "buffer": "40%", "keep": { "tokens": 15000 } }`
-   para conservar literales los turnos recientes.
-2. **Le molesta el recorte** de salidas → subir a `"max_lines": 800, "max_bytes": 16384`
-   (cubre el 99 % de las salidas sin recortar nada).
-3. **Volver atrás del todo** → borrar los tres bloques. Sin más.
+   `"compaction": { "auto": true, "background": true, "keep": { "tokens": 15000 }, "buffer": "20%" }`
+   para conservar literales los turnos recientes (subir `keep.tokens` si hace falta).
+2. **Le molesta el recorte** de salidas → subir a `"max_lines": 2500, "max_bytes": 65536`
+   (cubre casi todas las salidas sin recortar nada).
+3. **Volver atrás del todo** → borrar los dos bloques (`compaction` y `tool_output`). Sin más.
 
 ---
 
@@ -119,4 +120,4 @@ petición ya en curso mantiene los valores con los que empezó.
 - En Linux el archivo equivalente es `~/.config/opencode/opencode.json` (sin la `c`).
 
 > 📁 Linux: `~/.config/opencode/documentacion/nota-para-windows-ajuste-contexto.md`
-> · Windows: `D:\Linux\Config\opencode\documentacion\nota-para-windows-ajuste-contexto.md`
+> · Windows: `D:\Linux\Config\opencode-win\documentacion\nota-para-windows-ajuste-contexto.md`

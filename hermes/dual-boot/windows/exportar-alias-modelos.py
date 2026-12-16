@@ -41,7 +41,7 @@ def main():
     modelo = cfg.get("model") or {}
     aliases_crudos = sanear(modelo.get("aliases") or {})
     # Solo los alias de valor simple: son los que Windows aplica con `config set`.
-    # Los de valor objeto (flashnext, strata) son locales de Linux (127.0.0.1) y en Windows
+    # Los de valor objeto (flashnext, strata, strata-compact) son locales de Linux (127.0.0.1) y en Windows
     # no sirven; viajan aparte como referencia para que no se stringifiquen como basura.
     simples = {k: v for k, v in aliases_crudos.items() if isinstance(v, str)}
     locales = {k: v for k, v in aliases_crudos.items() if isinstance(v, dict)}
@@ -59,7 +59,7 @@ def main():
         "whitelist_nvidia": whitelist_nvidia(cfg),
         "notas": [
             "aliases -> hermes config set model.aliases.<nombre> <modelo> --force",
-            "alias con objeto (flashnext, strata) -> son locales de Linux (127.0.0.1): en Windows no sirven, no crearlos",
+            "alias con objeto (flashnext, strata, strata-compact) -> son locales de Linux (127.0.0.1): en Windows no sirven, no crearlos",
             "agente_por_defecto -> hermes config set model.default <modelo> + model.provider <proveedor>; "
             "ademas limpia model.base_url/model.api_mode si quedaron puestos por otro proveedor",
             "whitelist_nvidia -> providers.nvidia.whitelist en %USERPROFILE%\\.config\\opencode\\opencode.json "

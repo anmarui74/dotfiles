@@ -6,7 +6,7 @@ Wants=hermes-gateway.service
 [Service]
 Type=oneshot
 ExecStart=%h/.local/bin/hermes-ready-notify.sh
-TimeoutStartSec=300
+TimeoutStartSec=900
 
 [Install]
 WantedBy=default.target

@@ -628,7 +628,11 @@ if ($WithTasks) {
   }
   if (Test-Path -LiteralPath $backupScript) {
     try {
-      $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$backupScript`""
+      $backupArgs = "-NoProfile -ExecutionPolicy Bypass -File `"$backupScript`""
+      # El orquestador completo admite -EstrictoDocumentacion (un desfase de manuales
+      # aborta el backup). backup-opencode.ps1, el respaldo, no tiene ese parametro.
+      if ((Split-Path $backupScript -Leaf) -eq 'backup-completo.ps1') { $backupArgs += ' -EstrictoDocumentacion' }
+      $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument $backupArgs
       $trigger = New-ScheduledTaskTrigger -Daily -At 20:00
       $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -DontStopIfGoingOnBatteries -AllowStartIfOnBatteries
       Register-ScheduledTask -TaskName "OpenCode-Backup" -Action $action -Trigger $trigger -Settings $settings -Force | Out-Null
@@ -641,9 +645,10 @@ if ($WithTasks) {
   if (Test-Path -LiteralPath $nvidiaScript) {
     try {
       $action2 = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$nvidiaScript`""
-      $trigger2 = New-ScheduledTaskTrigger -Weekly -WeeksInterval 2 -DaysOfWeek Monday -At 10:00
-      Register-ScheduledTask -TaskName "OpenCode-Nvidia-Whitelist" -Action $action2 -Trigger $trigger2 -Force | Out-Null
-      Write-Ok "Tarea programada 'OpenCode-Nvidia-Whitelist' creada (quincenal, lunes 10:00)."
+      $trigger2 = New-ScheduledTaskTrigger -Weekly -WeeksInterval 2 -DaysOfWeek Tuesday -At 09:00
+      $settings2 = New-ScheduledTaskSettingsSet -StartWhenAvailable -DontStopIfGoingOnBatteries -AllowStartIfOnBatteries
+      Register-ScheduledTask -TaskName "OpenCode-Nvidia-Whitelist" -Action $action2 -Trigger $trigger2 -Settings $settings2 -Force | Out-Null
+      Write-Ok "Tarea programada 'OpenCode-Nvidia-Whitelist' creada (quincenal, martes 09:00, permite batería)."
     } catch { Write-Warn2 "No se pudo crear la tarea NVIDIA: $_" }
   }
 } else {

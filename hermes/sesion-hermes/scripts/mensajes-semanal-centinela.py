@@ -16,9 +16,14 @@ import json
 import os
 import subprocess
 import sys
+import time
 from datetime import date, datetime
 
 MARCADOR = ".hermes-sync"
+RUTA_LINUX = "/mnt/seagate"
+# Cuánto se espera a que el disco compartido esté montado antes de avisar (ver el puente).
+ESPERA_MAX_S = float(os.environ.get("MENSAJES_SEMANAL_ESPERA", "60"))
+INTERVALO_S = 10
 SIMULAR = "--simular" in sys.argv[1:]
 
 # El intérprete con el que corre el cron puede no traer websocket-client.
@@ -31,7 +36,7 @@ except ModuleNotFoundError:
 
 
 def carpeta_compartida():
-    candidatos = ["/mnt/seagate/HermesSync", os.path.expanduser("~/HermesSync")]
+    candidatos = [os.path.join(RUTA_LINUX, "HermesSync"), os.path.expanduser("~/HermesSync")]
     candidatos += [f"{L}:\\HermesSync" for L in "DEFGHIJKLMNOPQRSTUVWXYZ"]
     for base in candidatos:
         try:
@@ -40,6 +45,68 @@ def carpeta_compartida():
         except OSError:
             continue
     return None
+
+
+def _systemctl(*args, timeout_=5):
+    try:
+        r = subprocess.run(["systemctl", *args], capture_output=True, text=True, timeout=timeout_)
+        return (r.stdout or "").strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def _volumen_sucio_cuando():
+    """Hora (HH:MM) del último «volume is dirty» del kernel en este arranque, o cadena vacía."""
+    try:
+        r = subprocess.run(
+            ["journalctl", "-k", "-b", "--no-pager", "-n", "1", "-o", "short-iso",
+             "-g", "volume is dirty"],
+            capture_output=True, text=True, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    linea = (r.stdout or "").strip()
+    if not linea:
+        return ""
+    try:
+        return linea.split("T", 1)[1][:5]
+    except IndexError:
+        return "?"
+
+
+def diagnostico_disco(ruta=RUTA_LINUX):
+    """Por qué falta la carpeta compartida, en una línea. Nunca lanza excepciones."""
+    pistas = []
+    try:
+        montado = os.path.ismount(ruta)
+    except OSError:
+        montado = False
+    if montado:
+        pistas.append(f"{ruta} está montado pero sin el marcador {MARCADOR}")
+    else:
+        pistas.append(f"{ruta} no está montado")
+        estado = _systemctl("show", "-p", "ActiveState", "--value", "mnt-seagate.automount")
+        if estado and estado != "active":
+            pistas.append(f"la unidad de automontaje está {estado} "
+                          "(systemd se rinde tras varios intentos seguidos)")
+        cuando = _volumen_sucio_cuando()
+        if cuando:
+            pistas.append(
+                f"el kernel rechazó el NTFS porque llegó sucio ({cuando}): ntfsfix -d /dev/sdd1, "
+                "systemctl reset-failed mnt-seagate.mount mnt-seagate.automount, montar, "
+                "y chkdsk /f desde Windows (Inicio rápido)")
+    return "; ".join(pistas) or "sin diagnóstico disponible"
+
+
+def esperar_carpeta_compartida():
+    """La carpeta compartida, esperando a que el disco termine de montarse."""
+    limite = time.monotonic() + max(0.0, ESPERA_MAX_S)
+    while True:
+        comun = carpeta_compartida()
+        if comun:
+            return comun
+        if time.monotonic() >= limite:
+            return None
+        time.sleep(INTERVALO_S)
 
 
 def canales_del_plan(orquestador, plan):
@@ -74,11 +141,11 @@ def salir_si_todo_hecho(plan, semana, orquestador):
 def main():
     # Permite probar con un estado de mentira sin tocar el real.
     ruta_estado = os.environ.get("MENSAJES_SEMANAL_ESTADO")
-    comun = carpeta_compartida()
+    comun = None if ruta_estado else esperar_carpeta_compartida()
     if not ruta_estado:
         if not comun:
-            print("⚠️ Mensajes semanales: no encuentro la carpeta compartida del dual boot; "
-                  "no puedo comprobar el envío de esta semana.")
+            print("⚠️ Mensajes semanales: no encuentro la carpeta compartida del dual boot "
+                  f"({diagnostico_disco()}); no puedo comprobar el envío de esta semana.")
             return 0
         ruta_estado = os.path.join(comun, "mensajes-semanal", "estado.json")
     orquestador = os.environ.get("MENSAJES_SEMANAL_ORQUESTADOR") or os.path.join(

@@ -15,7 +15,7 @@
 set -euo pipefail
 
 CONFIG_DOC="${HOME}/.config/opencode/documentacion"
-VAULT="${OBSIDIAN_VAULT:-${HOME}/MEGA/Obsidian/Obsidian/armarui74/OpenCode}"
+VAULT="${OBSIDIAN_VAULT:-${HOME}/MEGA/Obsidian/armarui74/OpenCode}"
 LOG_FILE="${HOME}/.config/opencode/data/sync-obsidian.log"
 
 MODE="apply"

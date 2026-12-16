@@ -3,11 +3,12 @@ Recopilación de todos los cortes del subsistema gráfico registrados: qué hay 
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| 🧾 Informe · 5 episodios Linux confirmados + más de 100 volcados en Windows | 25/10/2026 · rev. 25/10/2026 | Antonio |
+| 🧾 Informe · 3 episodios Linux confirmados + 1 sin confirmar (4 documentados) + más de 100 volcados en Windows | 25/10/2026 · rev. 16/12/2026 | Antonio |
 
 > Este informe **no inventa historial**: separa lo que está documentado con evidencia de lo que
 > solo consta como referencia. El registro local de Linux arranca el **24/10/2026** (journal,
-> `wtmp` y `pacman.log` empiezan ese día); lo anterior solo se puede reconstruir con notas,
+> `wtmp` y `pacman.log` empiezan ese día; el 16/12/2026 el journal conserva desde el
+> **27/11/2026**: 274,8 MB y 44 arranques); lo anterior solo se puede reconstruir con notas,
 > manuales, el vigía de GPU y los datos del lado Windows.
 
 ---
@@ -29,7 +30,7 @@ Recopilación de todos los cortes del subsistema gráfico registrados: qué hay 
 
 | Fuente | Cobertura | Qué aporta |
 |--------|-----------|------------|
-| `journalctl` (systemd) | **24/10/2026 → hoy** (5 arranques, 46 MB) | Trazas NVRM/Xid de los episodios del 25/10 |
+| `journalctl` (systemd) | **27/11/2026 → hoy** (44 arranques, 274,8 MB; el 16/12/2026) | Trazas NVRM/Xid de los episodios del 25/10 |
 | `wtmp` / `last` | **24/10/2026 → hoy** | Reinicios y apagados (limpios o no) |
 | `/var/log/pacman.log` | **24/10/2026 → hoy** | Versiones de driver instaladas |
 | `coredumpctl` | 25/10/2026 | Volcados de gnome-shell, Xwayland, kitty, LM Studio |
@@ -38,9 +39,9 @@ Recopilación de todos los cortes del subsistema gráfico registrados: qué hay 
 | Notas del dual boot y manuales | Septiembre–octubre 2026 | Episodios puntuales con su contexto |
 | Memoria (grafo) | 2026 | Entidades de incidencia y lecciones |
 
-⚠️ **No hay journal de Linux anterior al 24/10/2026**: el journal ocupa solo 46 MB y guarda 5
-arranques. Cualquier corte de Linux anterior a esa fecha que no esté en una nota **no se puede
-reconstruir** desde este equipo.
+⚠️ **No hay journal de Linux anterior al 27/11/2026** (el 16/12/2026 ocupa 274,8 MB y guarda
+44 arranques; entonces eran 46 MB y 5 arranques). Cualquier corte de Linux anterior a esa
+fecha que no esté en una nota **no se puede** reconstruir desde este equipo.
 
 ---
 
@@ -171,7 +172,7 @@ Get-ChildItem "$env:LOCALAPPDATA\hermes\diagnostico\gpu-*.csv"
 **En Linux** (para no volver a perder el histórico):
 
 ```bash
-# Retención actual: solo 46 MB y 5 arranques
+# Retención actual (16/12/2026): 274,8 MB y 44 arranques
 journalctl --disk-usage
 journalctl --list-boots --no-pager
 
@@ -190,9 +191,9 @@ hermes-vigia-gpu.py --estado
 | Elemento | Estado |
 |----------|--------|
 | GPU | ✅ Funcionando (RTX 4070 Ti SUPER, Gen4 x16, AER a cero) |
-| Driver | ✅ 615.78.08 (open) + `linux-firmware-nvidia 1:20261019-1` |
+| Driver | ✅ 620.85.02 (open) + `linux-firmware-nvidia 1:20261124-1` |
 | Vigía de GPU | ✅ Activo desde el 22/10/2026 (1 muestra/s, retención 10 días) |
-| Episodios Linux confirmados | 🔴 **4** (22/09, 22/10, 25/10) + 1 sin confirmar (16/09) |
+| Episodios Linux confirmados | 🔴 **3** (22/09, 22/10, 25/10/2026) + 1 sin confirmar (16/09) |
 | Volcados Windows | 🔴 **>100** desde junio de 2025 |
 | Medidas aplicadas | ❌ Ninguna sobre la GPU (decisión de Antonio: seguir observando) |
 | Secuela activa | ⚠️ Hermes escritorio en SwiftShader desde el corte del 25/10 |

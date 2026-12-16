@@ -56,7 +56,7 @@ Define **TODO** el comportamiento del asistente:
 El AGENTS.md abre con un bloque **`🧠 Memoria compartida entre agentes (OBLIGATORIO)`** (apartado 0 del índice) delimitado por `<!-- MEMORIA-COMPARTIDA:INICIO -->` y `<!-- MEMORIA-COMPARTIDA:FIN -->`. Es común a todos los agentes de Antonio y vive en la bóveda:
 
 ```
-C:\Users\anmarui74\MEGA\Obsidian\Obsidian\armarui74\Memoria-Compartida
+C:\Users\anmarui74\MEGA\Obsidian\armarui74\Memoria-Compartida
 ```
 
 | Momento | Qué exige |

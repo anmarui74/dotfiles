@@ -22,6 +22,8 @@ FORZAR="${HERMES_READY_FORZAR:-0}"
 # Disco compartido del dual boot y registro de arranque para el agente.
 COMUN="${HERMES_COMUN:-/mnt/seagate/HermesSync}"
 LOG_ARRANQUE="${HERMES_LOG_ARRANQUE:-$HOME/Config/hermes/logs/arranque-linux.log}"
+# Cuánto se espera a que el disco compartido esté montado antes de dar el aviso por bueno.
+ESPERA_COMUN="${HERMES_COMUN_ESPERA:-60}"
 
 log() { printf '%s %s\n' "$(date +%H:%M:%S)" "$*"; }
 
@@ -126,8 +128,49 @@ if [ -x "$hermes_bin" ]; then
   log "update --check: $(printf '%s' "$chk" | tr '\n' '|' | head -c 300)"
 fi
 
+# --- Disco compartido: espera a que termine de montarse --------------------
+# El 13/12/2026, al arrancar, el automontaje de /mnt/seagate se rindió (el NTFS llegó con la
+# marca de sucio) y este aviso salió con «no encuentro la carpeta compartida» y el import en
+# código 3, como si el disco no existiera. Ahora se espera hasta ESPERA_COMUN s tocando la ruta,
+# que es lo que dispara el automontaje. No se monta por nuestra cuenta: hace falta root y, si el
+# volumen viene sucio, montarlo a mano es cómo se corrompe el estado compartido de los dos sistemas.
+_diagnostico_comun() {
+  local base estado unidad cuando pistas=""
+  case "$COMUN" in
+    */HermesSync) base="${COMUN%/HermesSync}" ;;
+    *) return 0 ;;
+  esac
+  if ! findmnt -rn -M "$base" >/dev/null 2>&1; then
+    pistas="$base no está montado"
+    unidad=$(systemd-escape -p --suffix=automount "$base")
+    if [ "$(systemctl show -p LoadState --value "$unidad" 2>/dev/null)" = "loaded" ]; then
+      estado=$(systemctl show -p ActiveState --value "$unidad" 2>/dev/null)
+      [ -n "$estado" ] && [ "$estado" != "active" ] && pistas="$pistas; automontaje $estado"
+    fi
+    cuando=$(journalctl -k -b --no-pager -n 1 -o short-iso -g "volume is dirty" 2>/dev/null \
+      | sed -n 's/.*T\([0-9][0-9]:[0-9][0-9]\).*/\1/p')
+    [ -n "$cuando" ] && pistas="$pistas; NTFS sucio según el journal ($cuando)"
+  fi
+  printf '%s' "$pistas"
+}
+
+espera_comun=0
+while [ ! -d "$COMUN" ] && [ "$espera_comun" -lt "$ESPERA_COMUN" ]; do
+  sleep 5
+  espera_comun=$((espera_comun + 5))
+done
+if [ -d "$COMUN" ] && [ "$espera_comun" -gt 0 ]; then
+  log "el disco compartido apareció a los ${espera_comun}s de esperar"
+elif [ ! -d "$COMUN" ]; then
+  log "el disco compartido sigue sin aparecer tras ${ESPERA_COMUN}s: $(_diagnostico_comun)"
+fi
+
 # --- Canal del dual boot: qué ha dejado Windows ---------------------------
 dual_line="⚠️ no encuentro el disco compartido ($COMUN)"
+if [ ! -d "$COMUN" ]; then
+  diag_comun=$(_diagnostico_comun)
+  [ -n "$diag_comun" ] && dual_line="⚠️ no encuentro el disco compartido ($COMUN — $diag_comun)"
+fi
 if [ -d "$COMUN" ]; then
   imp=$(sed -n 's/.*"ultimo_import_utc": *"\([^"]*\)".*/\1/p' "$HERMES_HOME/.dual-sync/estado.json" 2>/dev/null | head -1)
   [ -n "$imp" ] || imp="desconocida"

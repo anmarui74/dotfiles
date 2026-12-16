@@ -109,7 +109,7 @@ python3 -c "import json; [json.loads(l) for l in open('/home/antonio/.config/ope
 ### Paso 5 — Reiniciar OpenCode
 
 El servidor MCP memory lee `MEMORY_FILE_PATH` (vía `environment` en el bloque
-`mcp.memory` de los 3 perfiles JSON). Al abrir `opencode`/`ocv` se recarga el
+`mcp.memory` de `opencode.json`; los perfiles lo heredan). Al abrir `opencode`/`ocv` se recarga el
 grafo automáticamente.
 
 ---
@@ -230,8 +230,13 @@ Tras cualquier restauración, ejecuta en orden:
 # 1. Cargar variables de entorno
 set -a; source ~/.config/opencode/.env; set +a
 
-# 2. Inicializar componentes (LM Studio, modelo, proxy, PWAs, memoria)
-bash ~/.config/opencode/init-opencode.sh
+# 2. Componentes: comprobar sin arrancar motores (16/12/2026)
+#    ⚠️ init-opencode.sh sigue arrancando LM Studio y cargando el modelo 9B, lo que
+#    contradice la política de no arrancar motores por defecto. Solo lanzarlo si se
+#    quiere levantar LM Studio a propósito; para verificar, mejor:
+wc -l ~/.config/opencode/data/memory/memory.jsonl      # grafo de memoria
+systemctl --user is-active opencode-serve opencode-go-proxy   # servicios
+# Motores locales: arrancar a mano con `strata-switch` (Strata) o `LMSTUDIO=1 ocv` (9B)
 
 # 3. Arrancar el timer de sync de nuevo
 systemctl --user start opencode-sync.timer
@@ -246,8 +251,8 @@ bash ~/.config/opencode/backup-completo.sh
 
 | # | Comprobación | Comando |
 |---|--------------|---------|
-| 1 | Motor principal Strata en 8090 | `curl -s http://127.0.0.1:8090/v1/models | head` |
-| 1b | LM Studio en 1234 (**solo si** se ha pedido con `LMSTUDIO=1 ocv`/`ocv-local`) | `curl -s http://localhost:1234/v1/models | head` |
+| 1 | Strata en 8090 (**apagado por defecto**; se arranca con `strata-switch compact\|iq3xxs`) | `strata-switch status` · `curl -s http://127.0.0.1:8090/v1/models | head` |
+| 1b | LM Studio en 1234 (**solo si** se ha pedido con `LMSTUDIO=1 ocv`) | `curl -s http://localhost:1234/v1/models | head` |
 | 2 | Proxy del 9B en 4001 (solo con LM Studio levantado) | `curl -s http://localhost:4001/v1/models | head` |
 | 3 | Dashboard de métricas en 4200 | `curl -s http://localhost:4200/api/metrics` |
 | 4 | Grafo de memoria cargado | `wc -l ~/.config/opencode/data/memory/memory.jsonl` |

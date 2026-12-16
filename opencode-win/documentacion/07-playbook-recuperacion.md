@@ -36,7 +36,7 @@
 | Variables de entorno | `C:\Users\anmarui74\.config\opencode\.env` |
 | Credenciales de proveedores LLM (NVIDIA, OpenCode GO) | `C:\Users\anmarui74\.local\share\opencode\auth.json` (backup en `credenciales\auth.json`) |
 | Base de datos de sesiones | `C:\Users\anmarui74\.local\share\opencode\opencode.db` |
-| Cache de plugins npm | `C:\Users\anmarui74\.cache\opencode\node_modules\` |
+| Dependencias npm de plugins (V2) | `C:\Users\anmarui74\.config\opencode\node_modules\` |
 | Instalador completo | `D:\Linux\Config\opencode-win\instalar-opencode-win.ps1` |
 
 ### ⏸️ Detener servicios antes de restaurar

@@ -3,7 +3,7 @@ Cómo conectar el **AI agent** («Chat de IA») de ONLYOFFICE Desktop a la suscr
 
 | ⚙️ Estado | 📅 Fecha | 👤 Usuario |
 |-----------|----------|------------|
-| ✅ Activo | 22/10/2026 · rev. 22/10/2026 | Antonio |
+| ✅ Activo (`:4002`), clave dedicada renovada y operativa (16/12/2026) | 22/10/2026 · rev. 16/12/2026 | Antonio |
 
 > 💡 Convive con el proveedor local `OpenCode Local` (LM Studio, puerto 4001): puedes tener los dos y elegir por conversación.
 
@@ -140,10 +140,15 @@ Debe devolver `204` con `Allow-Origin: onlyoffice://plugin`,
 | `~/.config/opencode/opencode-go-proxy.py` | Proxy OpenAI-compatible con CORS/PNA y cabecera de sesión |
 | `~/.config/systemd/user/opencode-go-proxy.service` | Arranque automático en cada sesión |
 | `~/.config/opencode/data/onlyoffice-ai/inject-go-provider.py` | Registra el proveedor sin pasar por la interfaz |
-| `~/.config/opencode/.env` | Guarda `OPENCODE_GO_ONLYOFFICE_KEY` (clave dedicada) |
+| `~/.config/opencode/.env` | Guarda `OPENCODE_GO_ONLYOFFICE_KEY` (clave dedicada **renovada el 16/12/2026**; la anterior caducó) |
 
-La clave del `.env` es **exclusiva para OnlyOffice**. El proxy la lee en orden:
-variable de entorno → `.env` → `auth.json` de OpenCode.
+El proxy lee la clave en orden: variable de entorno → `OPENCODE_GO_ONLYOFFICE_KEY`
+del `.env` → `auth.json` de OpenCode. Desde el 16/12/2026 usa la clave dedicada
+**renovada** del `.env`: `GET /v1/models` → 200 (37 modelos) y `POST /chat/completions`
+→ 200. OnlyOffice no guarda la clave real: su proveedor `OpenCode Go` apunta a
+`http://localhost:4002/v1` con la key marcador `opencode-go` (el proxy no la valida).
+Al rotar la clave del proxy **no** hay que tocar el LevelDB de OnlyOffice; si se
+reinyecta con `inject-go-provider.py`, vuelve a poner `opencode-go`.
 
 ---
 
@@ -175,7 +180,9 @@ muestra el aviso de conectar, basta con volver a añadirlo desde el formulario.
 
 Solo funcionan con este proxy los modelos servidos por `/openai/v1/chat/completions`.
 Los de `/anthropic` y `/responses` (Claude Haiku, Qwen3.8, Grok, GPT Luna, Muse
-Spark) **no** valen. El proxy filtra `/v1/models` para ofrecer solo los válidos.
+Spark) **no** valen. El proxy filtra `/v1/models` para ofrecer solo los válidos y los ordena
+según `CHAT_MODELS` en `opencode-go-proxy.py` (18 en orden preferente; el 16/12/2026
+`/v1/models` devuelve 37: los 18 primero y al final los demás válidos no listados):
 
 | Modelo | Cuota/mes | Uso recomendado |
 |--------|-----------|-----------------|
@@ -184,10 +191,22 @@ Spark) **no** valen. El proxy filtra `/v1/models` para ofrecer solo los válidos
 | `kimi-k2.7-code` | 60 $ | Código y fórmulas |
 | `mimo-v2.6-flash` | 60 $ | Alternativa rápida |
 | `minimax-m3.1-flash-free` | Gratis | Pruebas sin gastar |
+| `longcat-2.0`, `glm-5.3`, `glm-5.2`, `kimi-k3`, `deepseek-v4-pro`, `mimo-v2.6-pro`, `mimo-v2.5`, `mimo-v2.5-pro`, `hy3`, `hy4-preview`, `step-5-preview`, `longcat-2.5-preview-free`, `beam-free` | — | Resto de `CHAT_MODELS` (el proxy añade al final los nuevos no listados) |
 
 > ⚠️ `deepseek-v4.1-flash` emite `reasoning_content` antes del texto: con límites
 > de tokens muy bajos puede devolver contenido vacío. Para tareas cortas,
 > `glm-5.3-flash`.
+
+> ⚠️ **Incidencia resuelta el 16/12/2026:** `GET /v1/models` daba **502** porque la
+> `OPENCODE_GO_ONLYOFFICE_KEY` del `.env` había **caducado** (`401 api_key_expired` en
+> el upstream: `Authentication error: This API key has expired. Create a new API key in
+> OpenCode Console`). La clave de `auth.json` (`opencode-go`) daba 200 en `/v1/models` y
+> en chat. Se retiró temporalmente la caducada (el proxy pasó a `auth.json`) y Antonio
+> generó una **nueva clave dedicada** en OpenCode Console, que se puso en `.env` como
+> `OPENCODE_GO_ONLYOFFICE_KEY` y se reinició `opencode-go-proxy.service`: `/v1/models`
+> → **200** (37 modelos) y `POST /chat/completions` → **200**. Probado también el flujo
+> exacto de OnlyOffice (`Authorization: Bearer opencode-go` → proxy `:4002` → upstream):
+> HTTP **200**.
 
 ---
 
@@ -213,7 +232,7 @@ El log registra el `Origin`, las cabeceras pedidas y si la petición trae
 | Varios `OPTIONS` y ningún `GET` en el log | CORS o Private Network Access | Verificar `Allow-Credentials`, `Origin` reflejado y `Allow-Private-Network` |
 | «Error al pegar la API key» | El preflight falla | Es CORS, no la clave: revisar el log del proxy |
 | Lista de modelos vacía | Proxy parado o 404 en `/v1/models` | `systemctl --user restart opencode-go-proxy` |
-| `401 Unauthorized` | Clave caducada o revocada | Regenerarla en el console y actualizar `.env` |
+| `401 Unauthorized` / `api_key_expired` | Clave caducada o revocada | Regenerar en OpenCode Console y actualizar `.env`, o retirar la dedicada del `.env` para que el proxy use `auth.json` (caso del 16/12/2026) |
 | Respuesta vacía | Modelo con razonamiento y `max_tokens` bajo | Cambiar a `glm-5.3-flash` |
 | El proveedor desaparece | Se inyectó con OnlyOffice abierto | Cerrar OnlyOffice y volver a inyectar |
 

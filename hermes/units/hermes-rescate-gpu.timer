@@ -1,0 +1,12 @@
+[Unit]
+Description=Hermes: comprueba la GPU cada minuto (rescate automatico)
+Documentation=file:///home/antonio/Config/hermes/hermes-rescate-gpu.py
+
+[Timer]
+OnBootSec=60
+OnUnitActiveSec=60
+AccuracySec=5s
+Unit=hermes-rescate-gpu.service
+
+[Install]
+WantedBy=timers.target
